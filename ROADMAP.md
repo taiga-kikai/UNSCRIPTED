@@ -45,12 +45,12 @@
 
 ## 5. GitHub運用・公開
 
-- [x] 公開リポジトリー名を `rule-based-action-rpg` に決定（作成は未実施）。
+- [x] 公開リポジトリー名を `rule-based-action-rpg` に決定し、公開リポジトリーを作成済み。
 - [ ] 運用ブランチを決定。
-- [ ] GitHubへ初期同期し、仕様変更もコミットする運用を開始。
+- [x] GitHubへ資料6ファイルを登録し、仕様変更もコミットする運用を開始。
 - [ ] Cloudflare Pagesの公開条件を設定。
 - [ ] 公開URL上で1戦、分析、保存、JSON入出力を確認。
 
 完了条件: 公開URLで最小の一巡を遊べ、変更履歴と公開条件を追える。
 
-Git操作・外部更新は未実施。資料6ファイルの初期アップロードは指示済みで、GitHub接続待ち。Cloudflare Pagesの公開時期と運用ブランチは未決。
+GitHub接続を確認し、公開リポジトリー `taiga-kikai/rule-based-action-rpg` に資料6ファイルを個別コミットで登録済み。ローカルGit設定は未実施。Cloudflare Pagesの公開時期と運用ブランチは未決。

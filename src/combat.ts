@@ -143,6 +143,8 @@ export class Battle {
   private gainExperience(amount: number): void {
     // 最大レベル到達後は経験値を増やさず、数値が際限なく増えるのを防ぎます。
     if (this.player.level >= this.balance.maxLevel) return;
+    // レベルアップ前の最大HPを覚え、増えた分だけを回復量にします。
+    const previousMaxHp = this.stats.maxHp;
     // 今回倒した敵の経験値を足します。
     this.player.experience += amount;
     // 複数レベル分を一度に獲得した場合も、正しい回数だけ上がります。
@@ -152,6 +154,8 @@ export class Battle {
     }
     // 上限には次のレベルがないため、経験値は0にそろえます。
     if (this.player.level >= this.balance.maxLevel) this.player.experience = 0;
+    // 複数レベル上昇や覚醒の増加分も合算し、最大HPを超えず、倒れたキャラは復活させません。
+    if (this.player.hp > 0) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + Math.max(0, this.stats.maxHp - previousMaxHp));
   }
   // 出現間隔ごとに、プレイヤーとつながる安全な床から1マスを抽選します。
   private spawn(): void {

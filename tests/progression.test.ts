@@ -29,17 +29,32 @@ test('経験値は撃破時に一度だけ、必要量ちょうどでレベル�
   const hurt = battle(1, { attackDamage: 1 }); hurt.step(16, attack); assert.equal(hurt.player.experience, 0);
 });
 // 覚醒は一度だけ適用し、成長と画面に同じ値を使います。
-test('Lv.15で剣聖の能力となり、HPは自動回復せず、倍率は重複しない', () => {
+test('Lv.15で剣聖となり、最大HPの増加分を回復し、倍率は重複しない', () => {
   // 大量の経験値でも、設定した15で必ず止まります。
   const game = battle(1, { slimeExperience: 10000 }); game.player.hp = 72; game.step(16, attack);
   // 成長後の最大HP・攻撃・防御へ1.5倍を掛けます。
-  assert.equal(game.player.level, 15); assert.equal(game.stats.maxHp, 318); assert.equal(game.stats.attack, 192); assert.equal(game.stats.defense, 21); assert.equal(game.stats.awakened, true); assert.equal(game.player.hp, 72);
+  assert.equal(game.player.level, 15); assert.equal(game.stats.maxHp, 318); assert.equal(game.stats.attack, 192); assert.equal(game.stats.defense, 21); assert.equal(game.stats.awakened, true); assert.equal(game.player.hp, 290);
   // 何回表示しても倍率が増えません。
   assert.deepEqual(game.stats, game.stats); assert.equal(game.player.experience, 0);
   // 通常設定の攻撃力と、覚醒直前の能力を比較します。
   assert.equal(playerStats(15, defaultBalance).attack, 66); assert.equal(playerStats(14, defaultBalance).awakened, false);
   // 指定されたスキル枠の解放順序を保ちます。
   assert.deepEqual(skillMilestones(defaultBalance), [4, 8, 13]);
+});
+// 全回復ではなく、増えた最大HPだけを現在HPへ足すことを確認します。
+test('レベルアップのHP回復は増加分だけで、複数上昇・上限・成長0にも対応する', () => {
+  // 60/100からレベルが1つ上がると、68/108になります。
+  const single = battle(1, { slimeExperience: 30 }); single.player.hp = 60; single.step(16, attack); assert.equal(single.player.hp, 68); assert.equal(single.stats.maxHp, 108);
+  // 3レベル分をまとめて上げる場合は、24回復します。
+  const multiple = battle(1, { slimeExperience: 200 }); multiple.player.hp = 60; multiple.step(16, attack); assert.equal(multiple.player.hp, 84);
+  // 元が満タンなら成長後も満タンになり、設定したレベル上限までの分だけ回復します。
+  const capped = battle(1, { slimeExperience: 200, maxLevel: 3 }); capped.step(16, attack); assert.equal(capped.player.hp, 116); assert.equal(capped.stats.maxHp, 116);
+  // 最大HPが増えない設定では回復しません。
+  const flat = battle(1, { slimeExperience: 30, hpPerLevel: 0 }); flat.player.hp = 60; flat.step(16, attack); assert.equal(flat.player.hp, 60);
+  // 経験値が足りないときや、すでに最大レベルなら回復しません。
+  const unchanged = battle(); unchanged.player.hp = 60; unchanged.step(16, attack); assert.equal(unchanged.player.hp, 60);
+  // 最大レベルでの撃破も、回復を繰り返す手段にはしません。
+  const maximum = battle(); maximum.player.level = 15; maximum.player.hp = 60; maximum.step(16, attack); assert.equal(maximum.player.hp, 60);
 });
 // 表示だけでなく、能力値が実際のダメージにも反映されることを確かめます。
 test('成長後の攻撃を使い、防御しても最低1ダメージを受ける', () => {

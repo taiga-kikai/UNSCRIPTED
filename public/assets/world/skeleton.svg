@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 24 32" shape-rendering="crispEdges">
+<!-- 骨の体と茶色い弓を描いた仮素材です。正式なドット素材へ後で差し替えられます。 -->
+<path d="M7 1h9v2h2v7h-2v3H7v-3H5V3h2ZM9 13h5v9H9ZM5 15h4v2H5ZM14 15h4v2h-4ZM5 17h2v7H5ZM17 17h2v6h-2ZM7 22h4v7H7ZM13 22h4v7h-4ZM5 29h6v2H5ZM13 29h6v2h-6Z" fill="#4b4651"/>
+<path d="M8 2h7v2h2v5h-2v3H8V9H6V4h2ZM10 13h3v10h-3ZM6 16h11v2H6ZM8 23h2v6H8ZM14 23h2v6h-2ZM6 29h4v1H6ZM14 29h4v1h-4Z" fill="#e6dfca"/>
+<path d="M8 5h3v3H8ZM13 5h3v3h-3ZM11 9h2v2h-2ZM9 11h1v2H9ZM13 11h1v2h-1ZM8 18h7v1H8ZM8 21h7v1H8Z" fill="#554e55"/>
+<path d="M19 10h2v3h1v10h-1v3h-2v-2h1V13h-1Z" fill="#ac7849"/><path d="M19 11v14" stroke="#ded2af" stroke-width=".5"/><path d="M15 17h5v2h-5ZM6 17v6h1v-6Z" fill="#f3e9cd"/>
+</svg>

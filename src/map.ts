@@ -1,7 +1,9 @@
 // 座標は、マップ左上から右・下へ数えるピクセル位置です。
 export type Point = { x: number; y: number };
+// 全テーマの共通タイルを、同じ規則で検証します。
+import { isFloorTile, isWallTile } from './tile-catalog.ts';
 // ゲームが使う部屋の情報を、Tiled固有の細部から切り離します。
-export type Room = { width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: Point[] };
+export type Room = { width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: Point[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point };
 // 外部データが辞書型かどうかを確かめます。
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 // 有限の数だけを座標として受け入れます。
@@ -15,7 +17,9 @@ export function parseRoom(data: unknown): Room {
   // タイルは床や壁を描く小さな正方形で、今回は32ピクセルです。
   if (!number(width) || !Number.isInteger(width) || width < 10 || width > 80 || !number(height) || !Number.isInteger(height) || height < 8 || height > 60 || tilewidth !== 32 || tileheight !== 32 || !Array.isArray(layers)) throw Error('マップは幅10〜80、高さ8〜60、タイル32×32で作ってください。');
   // 付属タイルセットと同じ名前・番号であることを確認します。
-  if (!Array.isArray(tilesets) || tilesets.length !== 1 || !record(tilesets[0]) || tilesets[0].name !== 'training-tiles' || tilesets[0].firstgid !== 1 || tilesets[0].source) throw Error('埋め込みのtraining-tilesタイルセットを維持してください。');
+  if (!Array.isArray(tilesets) || tilesets.length < 1 || tilesets.length > 2 || !record(tilesets[0]) || tilesets[0].name !== 'training-tiles' || tilesets[0].firstgid !== 1 || tilesets[0].source) throw Error('埋め込みのtraining-tilesタイルセットを維持してください。');
+  // 共通階段は追加の1枚だけ許可し、元の88枚の番号は変えません。
+  if (tilesets.length === 2 && (!record(tilesets[1]) || tilesets[1].name !== 'common-stairs' || tilesets[1].firstgid !== 89 || tilesets[1].tilecount !== 1 || tilesets[1].source)) throw Error('共通階段はcommon-stairs・開始番号89・1枚の埋め込みタイルにしてください。');
   // 名前付きレイヤーを探し、重複や欠落は明示して止めます。
   const named = (name: string) => { const found = layers.filter(layer => record(layer) && layer.name === name); if (found.length !== 1 || !record(found[0])) throw Error(`レイヤー「${name}」を1つ置いてください。`); return found[0]; };
   // 歩ける場所には床を敷き、壁の下の床は空欄でも受け入れます。
@@ -25,9 +29,9 @@ export function parseRoom(data: unknown): Room {
     // レイヤー設定とマスの置き間違いを分けて案内します。
     if (layer.type !== 'tilelayer' || layer.width !== width || layer.height !== height || !Array.isArray(layer.data) || layer.data.length !== width * height || layer.offsetx || layer.offsety || layer.x || layer.y || layer.visible === false || (layer.opacity !== undefined && layer.opacity !== 1)) throw Error(`「${name}」のサイズ・表示ON・不透明度100%・位置ずれなしを確認してください。`);
     // 壁を先に検証し、正しい壁があるマスに限って床の空欄を許可します。
-    const index = layer.data.findIndex((tile: unknown, cell: number) => !number(tile) || !Number.isInteger(tile) || !(name === 'Walls' ? tile === 0 || tile === 2 || tile >= 13 && tile <= 24 : tile === 1 || tile === 3 || tile === 4 || tile >= 5 && tile <= 12 || tile === 0 && (wallLayer.data as number[])[cell] !== 0));
+    const index = layer.data.findIndex((tile: unknown, cell: number) => !number(tile) || !Number.isInteger(tile) || tile === 89 && tilesets.length !== 2 || !(name === 'Walls' ? tile === 0 || isWallTile(tile) : isFloorTile(tile) || tile === 0 && (wallLayer.data as number[])[cell] !== 0));
     // 左上を横1・縦1とした位置と、具体的な直し方を表示します。
-    if (index !== -1) throw Error(`「${name}」横${index % width + 1}・縦${Math.floor(index / width) + 1}：${name === 'Ground' ? (layer.data[index] === 0 ? '床が空欄です。床で埋めてください。' : '床以外の絵か反転タイルです。床（1段目の1・3・4枚目、または2・3段目）で塗り直してください。') : '壁以外の絵か反転タイルです。消すか、壁・障害物（1段目の2枚目、または4〜6段目）にしてください。'} Tiledの「マップ→床・壁の問題をチェック」で問題のマスを選択表示できます。`);
+    if (index !== -1) throw Error(`「${name}」横${index % width + 1}・縦${Math.floor(index / width) + 1}：${name === 'Ground' ? (layer.data[index] === 0 ? '床が空欄です。床で埋めてください。' : '床以外の絵か反転タイルです。床（置くレイヤー：Ground）で塗り直してください。') : '壁以外の絵か反転タイルです。消すか、壁・障害物（置くレイヤー：Walls）にしてください。'} Tiledの「マップ→床・壁の問題をチェック」で問題のマスを選択表示できます。`);
   }
   // 壁の座標を、素早く探せる文字列の集合へ変えます。
   const walls = new Set<string>(); (wallLayer.data as number[]).forEach((gid, index) => { if (gid !== 0) walls.add(`${index % width},${Math.floor(index / width)}`); });
@@ -50,8 +54,49 @@ export function parseRoom(data: unknown): Room {
   if (players.length !== 1 || slimes.length > 20) throw Error('playerを1点、slimeを0〜20点置いてください。敵は0点でも時間経過で出現します。');
   // 出現直後の重なりを防ぎます。
   const all = [...players, ...slimes]; for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) if (Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y) < 34) throw Error('出現位置同士を34ピクセル以上離してください。');
+  // 階段の絵と点を同じマス単位へまとめ、重複した階段を1つにします。
+  const stairs = new Map<string, Point>();
+  // 階段の位置は足元のマスの中央として扱います。
+  const addStairs = (x: number, y: number) => {
+    // 点が少しずれていても、置いたマスで判定できるようにします。
+    const col = Math.floor(x / 32), row = Math.floor(y / 32), point = { x: (col + 0.5) * 32, y: (row + 0.5) * 32 };
+    // 壁の中やマップ外では階段を踏めないため、具体的な場所を案内します。
+    if (!canStand({ width, height, tileSize: 32, walls } as Room, point.x, point.y, 10)) throw Error(`階段の横${col + 1}・縦${row + 1}を、壁のない歩ける床へ置いてください。`);
+    // 同じマスに絵と点があっても、確認画面は1回だけ出します。
+    stairs.set(`${col},${row}`, point);
+  };
+  // 共通階段の絵をGroundへ置くだけでも、階段として認識します。
+  (ground.data as number[]).forEach((gid, index) => { if (gid === 89) addStairs(index % width * 32, Math.floor(index / width) * 32); });
+  // 点で指定する従来の編集方法にも対応します。レイヤーがなくても遊べます。
+  const transitions = layers.filter(layer => record(layer) && layer.name === 'Transitions');
+  // 重複や非表示・位置ずれを、黙って無視しません。
+  if (transitions.length > 1) throw Error('Transitionsレイヤーは1つにしてください。');
+  // 点がある場合だけ、その形式と位置を検証します。
+  if (transitions.length === 1) {
+    // 外部のJSONは、内容を確認してから扱います。
+    const layer = transitions[0]; if (!record(layer) || layer.type !== 'objectgroup' || !Array.isArray(layer.objects) || layer.visible === false || layer.x || layer.y || layer.offsetx || layer.offsety) throw Error('Transitionsは表示ON・位置ずれなしのオブジェクトレイヤーにしてください。');
+    // 階段用の点だけを受け入れます。
+    for (const point of layer.objects) { if (!record(point) || point.name !== 'stairs-down' || point.point !== true || !number(point.x) || !number(point.y)) throw Error('Transitionsにはstairs-downという名前の点を置いてください。'); addStairs(point.x, point.y); }
+  }
   // 表示側と戦闘側で同じ部屋を共有します。
-  return { width, height, tileSize: 32, walls, player: players[0], slimes };
+  // TiledのマッププロパティrandomSpawnsをfalseにすると、ボス会場で雑魚の自然出現を止められます。
+  const spawnProperty = Array.isArray(data.properties) ? data.properties.find((property: unknown) => record(property) && property.name === 'randomSpawns') : undefined;
+  // 文字列などの誤設定は、意図しない敵出現を防ぐためエラーにします。
+  if (spawnProperty && (!record(spawnProperty) || spawnProperty.type !== 'bool' || typeof spawnProperty.value !== 'boolean')) throw Error('randomSpawnsはTiledのbool（チェックボックス）で設定してください。');
+  // 指定のない既存マップは、今までどおり自然出現します。
+  // 神様の配置点があるマップだけ、ボス戦として読み込みます。
+  const markers = layers.filter(layer => record(layer) && layer.name === 'BossMarkers'); let boss: Point | undefined;
+  // 非表示や位置ずれを見落とさず、1体だけのボスを受け入れます。
+  if (markers.length) {
+    // Tiledの点は名前godで指定し、床の上へ置きます。
+    const layer = markers[0]; if (markers.length !== 1 || !record(layer) || layer.type !== 'objectgroup' || layer.visible === false || layer.x || layer.y || layer.offsetx || layer.offsety || !Array.isArray(layer.objects) || layer.objects.length !== 1) throw Error('BossMarkersには表示ON・位置ずれなしでgodを1点置いてください。');
+    // 外部JSONの座標と、開始位置との重なりを検証します。
+    const point = layer.objects[0]; if (!record(point) || point.name !== 'god' || point.point !== true || !number(point.x) || !number(point.y) || !canStand({ width, height, tileSize: 32, walls } as Room, point.x, point.y, 16) || Math.hypot(point.x - players[0].x, point.y - players[0].y) < 64) throw Error('godは壁から離れた床へ、playerから64ピクセル以上離して置いてください。');
+    // 検証できた位置だけを戦闘処理へ渡します。
+    boss = { x: point.x, y: point.y };
+  }
+  // ボス戦では雑魚を自動出現させず、神様との戦いに集中させます。
+  return { width, height, tileSize: 32, walls, player: players[0], slimes, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss };
 }
 // 足元の四角い当たり判定が床の上に収まるかを調べます。
 export function canStand(room: Room, x: number, y: number, radius: number): boolean {

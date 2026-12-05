@@ -1,3 +1,7 @@
+// 共通タイルのうち、従来の床と各テーマの先頭8枚を床と判定します。
+function floorTile(id) { return id === 0 || id >= 2 && id <= 11 || id >= 24 && id <= 87 && (id - 24) % 16 < 8; }
+// 壁・黒・各テーマの後半8枚を、通れない絵と判定します。
+function wallTile(id) { return id === 1 || id >= 12 && id <= 23 || id >= 24 && id <= 87 && (id - 24) % 16 >= 8; }
 // Tiledの編集中マップを調べます。床や壁そのものは変更しません。
 function checkTrainingMap() {
     // 現在開いているマップを使い、未保存の編集も確認します。
@@ -23,7 +27,7 @@ function checkTrainingMap() {
             // tileはそのマスの絵です。空欄の場合はnullになります。
             var tile = layer.tileAt(x, y);
             // 1段目は従来の絵、2・3段目は床、4〜6段目は壁と障害物です。
-            var valid = name === 'Ground' ? tile && tile.tileset.name === 'training-tiles' && ([0, 2, 3].indexOf(tile.id) !== -1 || tile.id >= 4 && tile.id <= 11) : !tile || tile.tileset.name === 'training-tiles' && (tile.id === 1 || tile.id >= 12 && tile.id <= 23);
+            var valid = name === 'Ground' ? tile && (tile.tileset.name === 'common-stairs' && tile.id === 0 || tile.tileset.name === 'training-tiles' && floorTile(tile.id)) : !tile || tile.tileset.name === 'training-tiles' && wallTile(tile.id);
             // 床が空でも、同じマスに正しい壁が表示されていれば問題にしません。
             if (name === 'Ground' && !tile) {
                 // 重複・非表示・位置ずれの壁を、床の代わりに使わないよう確認します。
@@ -35,13 +39,13 @@ function checkTrainingMap() {
                     // 黒タイルを含む壁の絵が、空欄の床を覆っているか確かめます。
                     var cover = walls[0].tileAt(x, y);
                     // 壁の番号は、Tiled内部では0から数えます。
-                    valid = cover && cover.tileset.name === 'training-tiles' && (cover.id === 1 || cover.id >= 12 && cover.id <= 23) && walls[0].flagsAt(x, y) === 0;
+                    valid = cover && cover.tileset.name === 'training-tiles' && wallTile(cover.id) && walls[0].flagsAt(x, y) === 0;
                 }
             }
             // 反転した絵も、ゲーム側の制約に合わせて問題にします。
             var flipped = layer.flagsAt(x, y) !== 0;
             // 直す場所と、そのレイヤーで使える絵を保存します。
-            if (!valid || flipped) issues.push({ layer: layer, x: x, y: y, message: name + ' 横' + (x + 1) + '・縦' + (y + 1) + '：' + (flipped ? 'タイルの反転を解除してください。' : name === 'Ground' ? (tile ? '壁などが混ざっています。床（1段目の1・3・4枚目、または2・3段目）で塗り直してください。' : '床が空欄です。床（1段目の1・3・4枚目、または2・3段目）で埋めてください。') : '床などが混ざっています。消すか、壁・障害物（1段目の2枚目、または4〜6段目）にしてください。') });
+            if (!valid || flipped) issues.push({ layer: layer, x: x, y: y, message: name + ' 横' + (x + 1) + '・縦' + (y + 1) + '：' + (flipped ? 'タイルの反転を解除してください。' : name === 'Ground' ? (tile ? '壁などが混ざっています。床（タイルの「置くレイヤー」がGroundの絵）で塗り直してください。' : '床が空欄です。床（タイルの「置くレイヤー」がGroundの絵）で埋めてください。') : '床などが混ざっています。消すか、壁・障害物（タイルの「置くレイヤー」がWallsの絵）にしてください。') });
         }
     });
     // 選択範囲だけを変え、マップの保存内容は変えません。

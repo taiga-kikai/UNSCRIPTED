@@ -32,4 +32,6 @@ test('Tiledチェックは問題マスを選び、絵を変更せず、再検査
   ground[1] = null; walls[1] = { ...tiles[1], id: 23 }; warnings.length = 0; action(); assert.equal(warnings.length, 0);
   // 壁を消したら、床の空欄を再び案内します。
   walls[1] = null; action(); assert.equal(warnings.length, 1); assert.match(warnings[0].message, /空欄/);
+  // 共通階段の絵はGroundへ置けば、Tiledの検査でも受け入れます。
+  ground[1] = { id: 0, tileset: { name: 'common-stairs' } }; warnings.length = 0; action(); assert.equal(warnings.length, 0);
 });

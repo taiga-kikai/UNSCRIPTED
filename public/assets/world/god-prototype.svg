@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="112" viewBox="0 0 48 56" shape-rendering="crispEdges">
+<!-- 白金の翼・光輪・衣を組み合わせた仮の神様です。正式な外見は後で差し替えます。 -->
+<path d="M4 19h7v3h7v5h6v12h-9v-4H9v-5H5v-5H2v-6ZM44 19h-7v3h-7v5h-6v12h9v-4h6v-5h4v-5h3v-6Z" fill="#b9a363"/>
+<path d="M5 20h5v4h7v5h5v7h-6v-4h-5v-4H7v-4H5ZM43 20h-5v4h-7v5h-5v7h6v-4h5v-4h4v-4h2Z" fill="#f4f0d9"/>
+<path d="M18 2h12v2h5v5h-5v2H18V9h-5V4h5Z" fill="#dfb953"/><path d="M19 4h10v2h4v1h-4v2H19V7h-4V6h4Z" fill="#fff0b1"/>
+<path d="M18 13h12v3h3v10h-3v3H18v-3h-3V16h3Z" fill="#6f647d"/><path d="M18 17h12v9H18Z" fill="#efd3ad"/><path d="M17 12h14v5H17ZM16 15h3v8h-3ZM29 15h3v8h-3Z" fill="#f3eee0"/><path d="M20 20h2v3h-2ZM26 20h2v3h-2Z" fill="#333046"/>
+<path d="M18 28h12l5 23H13Z" fill="#a391b2"/><path d="M19 28h10l3 21H16Z" fill="#ede7d8"/><path d="M23 28h2v22h-2ZM15 46h18v3H15Z" fill="#d4ac53"/><path d="M12 29h6v6h-6ZM30 29h6v6h-6Z" fill="#efd3ad"/><path d="M17 51h6v3h-6ZM25 51h6v3h-6Z" fill="#685c70"/>
+</svg>

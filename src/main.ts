@@ -146,7 +146,7 @@ class TrainingRoom extends Phaser.Scene {
       ui('open-stats').onclick = () => this.menuPage('stats'); ui('open-controls').onclick = () => this.menuPage('controls'); ui('menu-back').onclick = () => this.menuPage('main');
       // 再挑戦は戦闘を作り直し、残HPや予兆を引き継ぎません。
       // 空の再開ではPhaserが直前の階層・引き継ぎデータを再利用するため、第1層と引き継ぎなしを明示します。
-      ui('retry').onclick = () => this.scene.restart();
+      ui('retry').onclick = () => this.scene.restart({ floorIndex: 0, carryBattle: undefined });
       // タブやウィンドウを離れたら自動停止し、復帰時の不意打ちを防ぎます。
       const onBlur = () => { if (this.battle?.result === 'playing' && !this.stairsOpen && !this.changingFloor) { this.battle.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); } };
       // 非表示・フォーカス喪失の両方へ対応します。

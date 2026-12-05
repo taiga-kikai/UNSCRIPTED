@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 // ゲームと同じ戦闘処理を使います。
 import { Battle } from '../src/combat.ts';
 // 時間と距離の初期設定を読み込みます。
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
+// この検査では10秒・10体を使い、実プレイの出現設定は変更しません。
+const defaultBalance = { ...initialBalance, spawnIntervalSeconds: 10, maxMonsters: 10 };
 // テスト専用の部屋の型です。
 import type { Room } from '../src/map.ts';
 // 初期敵が0体の広い部屋で、ユーザーのマップとは独立して検査します。

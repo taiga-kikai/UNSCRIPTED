@@ -1,5 +1,5 @@
 // 画面やPhaserに依存しない、戦闘の記録形式です。
-export type BattleEvent = { id: number; kind: 'attack' | 'hit' | 'hurt' | 'dodge'; attackId?: number; amount?: number };
+export type BattleEvent = { id: number; kind: 'attack' | 'hit' | 'hurt' | 'dodge' | 'heal'; attackId?: number; amount?: number; critical?: boolean };
 // 同じ記録を重複受信しても、回数が増えない集計にします。
 export function analyze(events: BattleEvent[], elapsedMs: number): { attacks: number; hitRate: number | null; damage: number; hurt: number; dodges: number; advice: string } {
   // イベント番号で重複を除きます。

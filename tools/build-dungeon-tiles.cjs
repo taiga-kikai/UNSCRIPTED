@@ -4,6 +4,8 @@ const fs = require('node:fs'), path = require('node:path'), sharp = require('sha
 const root = path.resolve(__dirname, '..'), world = path.join(root, 'public/assets/world');
 // 非同期の画像処理をまとめ、失敗時はマップ設定を変更しません。
 async function build() {
+  // 共通88枚がある場合は旧パレットへ戻さず、最新の生成手順を案内します。
+  if (fs.existsSync(path.join(world, 'dungeon-tiles-v2.png'))) { console.log('共通88枚を維持します。更新はtools/build-themed-worlds.cjsを使用してください。'); return; }
   // 原画は公開用ファイルと分けて保管します。
   const source = path.join(__dirname, 'assets/dungeon-atlas-source.png');
   // 4列4段の原画を、正確なマス単位に分割します。
@@ -26,7 +28,7 @@ async function build() {
   // タイルセットの参照を変える前に、マップをバックアップします。
   fs.mkdirSync(path.join(root, 'backups'), { recursive: true }); fs.copyFileSync(file, path.join(root, 'backups/training-room-before-tiles-' + Date.now() + '.tmj'));
   // 画像の参照と枚数だけを更新し、Tiledとゲームの両方へ伝えます。
-  Object.assign(map.tilesets[0], { image: '../assets/world/dungeon-tiles-v1.png', imagewidth: 128, imageheight: 192, tilecount: 20, columns: 4 });
+  Object.assign(map.tilesets[0], { image: '../assets/world/dungeon-tiles-v1.png', imagewidth: 128, imageheight: 192, tilecount: 24, columns: 4 });
   // 読み込み元のJSONを普通に保存できる形式で書き出します。
   fs.writeFileSync(file, JSON.stringify(map, null, 2) + '\n');
   // 更新された枚数を表示します。

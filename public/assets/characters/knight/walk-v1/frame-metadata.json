@@ -1,0 +1,749 @@
+{
+  "status": "prototype",
+  "id": "knight",
+  "name": "騎士",
+  "bodyFile": "body-walk.png",
+  "gearFile": "equipment-layer.png",
+  "frameSize": 96,
+  "groundY": 78,
+  "frameMs": 150,
+  "gearGrip": [
+    32.1734693877551,
+    35.40816326530612
+  ],
+  "directions": [
+    {
+      "id": "down",
+      "row": 0,
+      "angle": -28,
+      "behind": false,
+      "flipX": false
+    },
+    {
+      "id": "left",
+      "row": 1,
+      "angle": -75,
+      "behind": true,
+      "flipX": false
+    },
+    {
+      "id": "right",
+      "row": 2,
+      "angle": 75,
+      "behind": false,
+      "flipX": false
+    },
+    {
+      "id": "up",
+      "row": 3,
+      "angle": 25,
+      "behind": true,
+      "flipX": false
+    }
+  ],
+  "frames": [
+    [
+      {
+        "source": [
+          0,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          42,
+          55
+        ],
+        "secondary": {
+          "hand": [
+            64,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          40,
+          56
+        ],
+        "secondary": {
+          "hand": [
+            60,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          42,
+          56
+        ],
+        "secondary": {
+          "hand": [
+            60,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          38,
+          56
+        ],
+        "secondary": {
+          "hand": [
+            59,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ],
+    [
+      {
+        "source": [
+          0,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          32,
+          54
+        ],
+        "secondary": {
+          "hand": [
+            52,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          36,
+          57
+        ],
+        "secondary": {
+          "hand": [
+            51,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          31,
+          54
+        ],
+        "secondary": {
+          "hand": [
+            51,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          35,
+          56
+        ],
+        "secondary": {
+          "hand": [
+            51,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": false,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ],
+    [
+      {
+        "source": [
+          0,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          53,
+          57
+        ],
+        "secondary": {
+          "hand": [
+            60,
+            54
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          49,
+          57
+        ],
+        "secondary": {
+          "hand": [
+            58,
+            54
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          56,
+          58
+        ],
+        "secondary": {
+          "hand": [
+            60,
+            54
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          51,
+          58
+        ],
+        "secondary": {
+          "hand": [
+            58,
+            54
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ],
+    [
+      {
+        "source": [
+          0,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          63,
+          52
+        ],
+        "secondary": {
+          "hand": [
+            37,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          61,
+          55
+        ],
+        "secondary": {
+          "hand": [
+            37,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          63,
+          53
+        ],
+        "secondary": {
+          "hand": [
+            36,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          62,
+          54
+        ],
+        "secondary": {
+          "hand": [
+            36,
+            55
+          ],
+          "gearAngle": 0,
+          "display": {
+            "behind": true,
+            "hideGear": false,
+            "flipX": false
+          }
+        },
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ]
+  ],
+  "measurements": [
+    {
+      "row": 0,
+      "col": 0,
+      "sourceRect": [
+        77,
+        18,
+        202,
+        296
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "sourceRect": [
+        375,
+        19,
+        191,
+        289
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "sourceRect": [
+        657,
+        19,
+        190,
+        296
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "sourceRect": [
+        957,
+        19,
+        167,
+        291
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "sourceRect": [
+        98,
+        347,
+        190,
+        269
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "sourceRect": [
+        393,
+        348,
+        167,
+        269
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "sourceRect": [
+        676,
+        348,
+        186,
+        269
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "sourceRect": [
+        962,
+        348,
+        166,
+        270
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "sourceRect": [
+        63,
+        652,
+        203,
+        266
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "sourceRect": [
+        382,
+        652,
+        166,
+        266
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "sourceRect": [
+        655,
+        653,
+        187,
+        265
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "sourceRect": [
+        959,
+        653,
+        161,
+        265
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "sourceRect": [
+        91,
+        956,
+        172,
+        286
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "sourceRect": [
+        379,
+        957,
+        169,
+        282
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "sourceRect": [
+        659,
+        957,
+        180,
+        282
+      ],
+      "handDetected": false
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "sourceRect": [
+        956,
+        957,
+        167,
+        282
+      ],
+      "handDetected": false
+    }
+  ],
+  "secondary": {
+    "gearFile": "secondary-layer.png",
+    "gearGrip": [
+      31.8,
+      21.6
+    ],
+    "directions": [
+      {
+        "id": "down",
+        "row": 0,
+        "angle": 0,
+        "behind": false,
+        "flipX": false
+      },
+      {
+        "id": "left",
+        "row": 1,
+        "angle": 0,
+        "behind": false,
+        "flipX": false
+      },
+      {
+        "id": "right",
+        "row": 2,
+        "angle": 0,
+        "behind": true,
+        "flipX": false
+      },
+      {
+        "id": "up",
+        "row": 3,
+        "angle": 0,
+        "behind": true,
+        "flipX": false
+      }
+    ]
+  }
+}

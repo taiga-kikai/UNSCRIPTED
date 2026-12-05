@@ -1,0 +1,31 @@
+{
+  "framesChecked": 16,
+  "checks": [
+    {
+      "direction": "down",
+      "frames": 4,
+      "attachmentError": 0,
+      "distinctLegFrames": 4
+    },
+    {
+      "direction": "left",
+      "frames": 4,
+      "attachmentError": 0,
+      "distinctLegFrames": 4
+    },
+    {
+      "direction": "right",
+      "frames": 4,
+      "attachmentError": 0,
+      "distinctLegFrames": 4
+    },
+    {
+      "direction": "up",
+      "frames": 4,
+      "attachmentError": 0,
+      "distinctLegFrames": 4
+    }
+  ],
+  "browserUI": "not yet verified",
+  "generatedAt": "2026-12-04T16:32:21.448Z"
+}

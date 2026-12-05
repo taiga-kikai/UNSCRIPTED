@@ -48,3 +48,8 @@ GitHub連携で静的成果物を公開する。設定候補はビルド `npm ru
 公開前に、本番ビルドで画像・音・日本語表示・JSONダウンロード・セーブ復元を確認する。生成AIのAPIキーは不要。Viteでクライアントへ渡す環境変数に秘密情報を入れない。
 
 GitHubへのpushと本番公開が連動する構成では、仕様文書のみの変更でもビルドが走る場合がある。実際の自動公開条件を設定時に記録する。GitHub接続と資料登録は完了。Cloudflareのアカウント接続・デプロイ・料金プラン確認は未実施。
+
+## 2026-12-05：導入・検証済み
+
+Node.js 26.13.0、npm 11.20.0、TypeScript 5.9.3、Phaser 3.90.0、Vite 7.3.8、Tiled 1.12.2。依存はpackage-lock.jsonに固定。npm.cmd testは10件成功、buildは型チェックとマップ検証を含む。出力はdist。開発はゲームを起動.cmd、編集はTILED_EDITING.mdを参照。Cloudflare Pagesは未設定。
+

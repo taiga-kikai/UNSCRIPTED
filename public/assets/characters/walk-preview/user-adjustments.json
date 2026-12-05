@@ -1,0 +1,1619 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "id": "warrior",
+      "frames": [
+        [
+          {
+            "hand": [
+              39,
+              51
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              40,
+              53
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              41,
+              52
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              41,
+              55
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              36,
+              53
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              38,
+              54
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              38,
+              51
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              41,
+              55
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              42,
+              58
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              40,
+              58
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              43,
+              58
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              44,
+              58
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              60,
+              53
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              60,
+              54
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              59,
+              52
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              59,
+              53
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "offensive-mage",
+      "frames": [
+        [
+          {
+            "hand": [
+              41,
+              54
+            ],
+            "gearAngle": -52,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              41,
+              54
+            ],
+            "gearAngle": -45,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              41,
+              54
+            ],
+            "gearAngle": -38,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              41,
+              54
+            ],
+            "gearAngle": -45,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              38,
+              54
+            ],
+            "gearAngle": -72,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              38,
+              54
+            ],
+            "gearAngle": -65,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              38,
+              54
+            ],
+            "gearAngle": -58,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              39,
+              55
+            ],
+            "gearAngle": -65,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              46,
+              57
+            ],
+            "gearAngle": 58,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              46,
+              57
+            ],
+            "gearAngle": 65,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              47,
+              59
+            ],
+            "gearAngle": 72,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              47,
+              56
+            ],
+            "gearAngle": 65,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              59,
+              55
+            ],
+            "gearAngle": 18,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              59,
+              56
+            ],
+            "gearAngle": 25,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              58,
+              55
+            ],
+            "gearAngle": 32,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              59,
+              56
+            ],
+            "gearAngle": 25,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "archer",
+      "frames": [
+        [
+          {
+            "hand": [
+              65,
+              51
+            ],
+            "gearAngle": 25,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": true
+            }
+          },
+          {
+            "hand": [
+              62,
+              55
+            ],
+            "gearAngle": 25,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": true
+            }
+          },
+          {
+            "hand": [
+              62,
+              52
+            ],
+            "gearAngle": 25,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": true
+            }
+          },
+          {
+            "hand": [
+              62,
+              54
+            ],
+            "gearAngle": 25,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": true
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              45,
+              53
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              44,
+              52
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              45,
+              53
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              46,
+              53
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              63,
+              47
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": true
+            }
+          },
+          {
+            "hand": [
+              60,
+              48
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": true
+            }
+          },
+          {
+            "hand": [
+              63,
+              47
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": true
+            }
+          },
+          {
+            "hand": [
+              61,
+              46
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": true
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              33,
+              55
+            ],
+            "gearAngle": 0,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              34,
+              55
+            ],
+            "gearAngle": 0,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              33,
+              55
+            ],
+            "gearAngle": 0,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              34,
+              55
+            ],
+            "gearAngle": 0,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "thief",
+      "frames": [
+        [
+          {
+            "hand": [
+              40,
+              53
+            ],
+            "gearAngle": -35,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                67,
+                54
+              ],
+              "gearAngle": 30,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              40,
+              54
+            ],
+            "gearAngle": -35,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                67,
+                54
+              ],
+              "gearAngle": 32,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              39,
+              55
+            ],
+            "gearAngle": -35,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                66,
+                53
+              ],
+              "gearAngle": 39,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              39,
+              53
+            ],
+            "gearAngle": -35,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                67,
+                55
+              ],
+              "gearAngle": 32,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              32,
+              52
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                40,
+                54
+              ],
+              "gearAngle": -55,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              34,
+              55
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                37,
+                55
+              ],
+              "gearAngle": -55,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              31,
+              51
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                46,
+                54
+              ],
+              "gearAngle": -55,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              35,
+              51
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                39,
+                54
+              ],
+              "gearAngle": -55,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              58,
+              56
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                66,
+                51
+              ],
+              "gearAngle": 55,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              55,
+              57
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                62,
+                50
+              ],
+              "gearAngle": 55,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              58,
+              58
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                64,
+                53
+              ],
+              "gearAngle": 55,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              56,
+              57
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                64,
+                50
+              ],
+              "gearAngle": 55,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              68,
+              53
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                40,
+                55
+              ],
+              "gearAngle": -25,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              67,
+              53
+            ],
+            "gearAngle": 27,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                40,
+                56
+              ],
+              "gearAngle": -25,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              67,
+              53
+            ],
+            "gearAngle": 21,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                38,
+                55
+              ],
+              "gearAngle": -25,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              67,
+              54
+            ],
+            "gearAngle": 18,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                40,
+                55
+              ],
+              "gearAngle": -25,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "support-mage",
+      "frames": [
+        [
+          {
+            "hand": [
+              36,
+              56
+            ],
+            "gearAngle": -46,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              34,
+              55
+            ],
+            "gearAngle": -40,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              36,
+              53
+            ],
+            "gearAngle": -34,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              35,
+              52
+            ],
+            "gearAngle": -40,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              35,
+              53
+            ],
+            "gearAngle": -71,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              39,
+              55
+            ],
+            "gearAngle": -65,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              40,
+              57
+            ],
+            "gearAngle": -59,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              41,
+              56
+            ],
+            "gearAngle": -65,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              59,
+              53
+            ],
+            "gearAngle": 59,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              54,
+              53
+            ],
+            "gearAngle": 65,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              55,
+              53
+            ],
+            "gearAngle": 71,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              53,
+              54
+            ],
+            "gearAngle": 65,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              58,
+              55
+            ],
+            "gearAngle": 7,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              58,
+              56
+            ],
+            "gearAngle": 9,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              58,
+              58
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          },
+          {
+            "hand": [
+              57,
+              59
+            ],
+            "gearAngle": 18,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "knight",
+      "frames": [
+        [
+          {
+            "hand": [
+              42,
+              55
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                64,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              40,
+              56
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                60,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              42,
+              56
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                60,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              38,
+              56
+            ],
+            "gearAngle": -28,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                59,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              32,
+              54
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                52,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              36,
+              57
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                51,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              31,
+              54
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                51,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              35,
+              56
+            ],
+            "gearAngle": -75,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                51,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": false,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              53,
+              57
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                60,
+                54
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              49,
+              57
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                58,
+                54
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              56,
+              58
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                60,
+                54
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              51,
+              58
+            ],
+            "gearAngle": 75,
+            "display": {
+              "behind": false,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                58,
+                54
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ],
+        [
+          {
+            "hand": [
+              63,
+              52
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                37,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              61,
+              55
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                37,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              63,
+              53
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                36,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          },
+          {
+            "hand": [
+              62,
+              54
+            ],
+            "gearAngle": 15,
+            "display": {
+              "behind": true,
+              "hideGear": false,
+              "flipX": false
+            },
+            "secondary": {
+              "hand": [
+                36,
+                55
+              ],
+              "gearAngle": 0,
+              "display": {
+                "behind": true,
+                "hideGear": false,
+                "flipX": false
+              }
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

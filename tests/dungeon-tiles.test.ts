@@ -1,0 +1,52 @@
+// 新しい床は歩け、壁・木箱などは通れないことを確認します。
+import { test } from 'node:test';
+// 期待した当たり判定との比較に使います。
+import assert from 'node:assert/strict';
+// ユーザーのマップを変更せず、テスト用のコピーを読みます。
+import fs from 'node:fs';
+// ゲーム本体と同じマップ検査・壁判定を使います。
+import { parseRoom, canStand } from '../src/map.ts';
+// マップの編集状態に左右されない、小さな検査用の部屋を作ります。
+function fixture() {
+  // タイルセット設定だけを使い、出現位置や床はテスト専用にします。
+  const source = JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj', import.meta.url), 'utf8'));
+  // 10×8の床と空の壁、離れた2つの出現点で十分に検査できます。
+  return { ...source, width: 10, height: 8, layers: [{ name: 'Ground', type: 'tilelayer', width: 10, height: 8, data: Array(80).fill(1) }, { name: 'Walls', type: 'tilelayer', width: 10, height: 8, data: Array(80).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 64, y: 64 }, { name: 'slime', point: true, x: 240, y: 176 }] }] };
+}
+// 床8種類と障害物8種類を、1種類ずつ確かめます。
+test('追加の床は歩け、壁・飾りは衝突し、置くレイヤーも検証する', () => {
+  // 床はGroundでだけ使え、Wallsに置くと編集エラーになります。
+  for (let gid = 5; gid <= 12; gid++) {
+    // 検査用コピーの1マスだけを新しい床に変えます。
+    const map = fixture(); map.layers[0].data![44] = gid;
+    // 歩ける床として受け入れることを確かめます。
+    assert.equal(canStand(parseRoom(map), 144, 144, 0), true);
+    // 同じ床を壁として使う間違いは拒否します。
+    map.layers[1].data![44] = gid; assert.throws(() => parseRoom(map));
+  }
+  // 壁と障害物はWallsへ置き、当たり判定に含めます。
+  for (let gid = 13; gid <= 24; gid++) {
+    // 開始位置に重ならないマスを、壁へ変えます。
+    const map = fixture(); map.layers[1].data![44] = gid;
+    // 木箱や宝箱も、壁と同じように足を止めます。
+    assert.equal(canStand(parseRoom(map), 144, 144, 0), false);
+    // 障害物を床レイヤーへ描く間違いは拒否します。
+    map.layers[0].data![44] = gid; assert.throws(() => parseRoom(map));
+  }
+});
+// 床の空欄を許可する条件と、引き続き拒否する条件を確かめます。
+test('壁の下の床は空欄でよく、壁なし・不正な壁・不正な床は拒否する', () => {
+  // 通常の壁から黒タイルまで、床なしでも通れないことを確かめます。
+  for (const gid of [2, ...Array.from({ length: 12 }, (_, i) => i + 13)]) {
+    // 検査用の1マスを、床なしの壁にします。
+    const map = fixture(); map.layers[0].data![44] = 0; map.layers[1].data![44] = gid;
+    // 壁の下の空欄は認めても、移動は認めません。
+    assert.equal(canStand(parseRoom(map), 144, 144, 0), false);
+    // 壁がなければ、歩ける場所の床不足として拒否します。
+    map.layers[1].data![44] = 0; assert.throws(() => parseRoom(map), /床が空欄/);
+    // 床を壁レイヤーへ置いても、正しい壁の代わりにはなりません。
+    map.layers[1].data![44] = 5; assert.throws(() => parseRoom(map), /Walls/);
+    // 壁の下でも、空欄以外の不正な床番号は拒否します。
+    map.layers[1].data![44] = gid; map.layers[0].data![44] = 999; assert.throws(() => parseRoom(map), /Ground/);
+  }
+});

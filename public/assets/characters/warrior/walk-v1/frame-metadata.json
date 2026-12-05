@@ -1,0 +1,683 @@
+{
+  "status": "prototype",
+  "bodyFile": "body-walk.png",
+  "swordFile": "sword-layer.png",
+  "frameSize": 96,
+  "bodyHeight": 60,
+  "groundY": 78,
+  "frameMs": 150,
+  "swordGrip": [
+    32,
+    46.75
+  ],
+  "directions": [
+    {
+      "id": "down",
+      "row": 0,
+      "angle": -28,
+      "behind": false
+    },
+    {
+      "id": "left",
+      "row": 1,
+      "angle": -75,
+      "behind": true
+    },
+    {
+      "id": "right",
+      "row": 2,
+      "angle": 75,
+      "behind": false
+    },
+    {
+      "id": "up",
+      "row": 3,
+      "angle": 25,
+      "behind": true
+    }
+  ],
+  "frames": [
+    [
+      {
+        "source": [
+          0,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          39,
+          51
+        ],
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          40,
+          53
+        ],
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          41,
+          52
+        ],
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          0,
+          96,
+          96
+        ],
+        "hand": [
+          41,
+          55
+        ],
+        "gearAngle": -28,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ],
+    [
+      {
+        "source": [
+          0,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          36,
+          53
+        ],
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          38,
+          54
+        ],
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          38,
+          51
+        ],
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          96,
+          96,
+          96
+        ],
+        "hand": [
+          41,
+          55
+        ],
+        "gearAngle": -75,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ],
+    [
+      {
+        "source": [
+          0,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          42,
+          58
+        ],
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          40,
+          58
+        ],
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          43,
+          58
+        ],
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          192,
+          96,
+          96
+        ],
+        "hand": [
+          44,
+          58
+        ],
+        "gearAngle": 75,
+        "display": {
+          "behind": false,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ],
+    [
+      {
+        "source": [
+          0,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          60,
+          53
+        ],
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          96,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          60,
+          54
+        ],
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          192,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          59,
+          52
+        ],
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      },
+      {
+        "source": [
+          288,
+          288,
+          96,
+          96
+        ],
+        "hand": [
+          59,
+          53
+        ],
+        "gearAngle": 15,
+        "display": {
+          "behind": true,
+          "hideGear": false,
+          "flipX": false
+        }
+      }
+    ]
+  ],
+  "sourceFrames": [
+    [
+      {
+        "rect": [
+          91,
+          14,
+          152,
+          285
+        ],
+        "scale": 0.21052631578947367,
+        "drawX": 32,
+        "drawY": 18,
+        "hand": [
+          39,
+          53
+        ],
+        "sourceHand": [
+          123,
+          180
+        ],
+        "column": 0,
+        "direction": "down"
+      },
+      {
+        "rect": [
+          386,
+          13,
+          148,
+          285
+        ],
+        "scale": 0.21052631578947367,
+        "drawX": 32,
+        "drawY": 18,
+        "hand": [
+          40,
+          53
+        ],
+        "sourceHand": [
+          423,
+          180
+        ],
+        "column": 1,
+        "direction": "down"
+      },
+      {
+        "rect": [
+          674,
+          13,
+          142,
+          286
+        ],
+        "scale": 0.2097902097902098,
+        "drawX": 33,
+        "drawY": 18,
+        "hand": [
+          43,
+          53
+        ],
+        "sourceHand": [
+          720,
+          180
+        ],
+        "column": 2,
+        "direction": "down"
+      },
+      {
+        "rect": [
+          964,
+          14,
+          144,
+          279
+        ],
+        "scale": 0.21505376344086022,
+        "drawX": 33,
+        "drawY": 18,
+        "hand": [
+          44,
+          56
+        ],
+        "sourceHand": [
+          1014,
+          190
+        ],
+        "column": 3,
+        "direction": "down"
+      }
+    ],
+    [
+      {
+        "rect": [
+          79,
+          339,
+          157,
+          288
+        ],
+        "scale": 0.20833333333333334,
+        "drawX": 32,
+        "drawY": 18,
+        "hand": [
+          39,
+          55
+        ],
+        "sourceHand": [
+          192,
+          522
+        ],
+        "column": 0,
+        "direction": "left"
+      },
+      {
+        "rect": [
+          379,
+          339,
+          138,
+          287
+        ],
+        "scale": 0.20905923344947736,
+        "drawX": 34,
+        "drawY": 18,
+        "hand": [
+          41,
+          54
+        ],
+        "sourceHand": [
+          495,
+          523
+        ],
+        "column": 1,
+        "direction": "left"
+      },
+      {
+        "rect": [
+          665,
+          339,
+          158,
+          288
+        ],
+        "scale": 0.20833333333333334,
+        "drawX": 32,
+        "drawY": 18,
+        "hand": [
+          40,
+          55
+        ],
+        "sourceHand": [
+          791,
+          520
+        ],
+        "column": 2,
+        "direction": "left"
+      },
+      {
+        "rect": [
+          961,
+          338,
+          136,
+          288
+        ],
+        "scale": 0.20833333333333334,
+        "drawX": 34,
+        "drawY": 18,
+        "hand": [
+          40,
+          54
+        ],
+        "sourceHand": [
+          1092,
+          520
+        ],
+        "column": 3,
+        "direction": "left"
+      }
+    ],
+    [
+      {
+        "rect": [
+          79,
+          669,
+          164,
+          286
+        ],
+        "scale": 0.2097902097902098,
+        "drawX": 31,
+        "drawY": 18,
+        "hand": [
+          42,
+          58
+        ],
+        "sourceHand": [
+          130,
+          858
+        ],
+        "column": 0,
+        "direction": "right"
+      },
+      {
+        "rect": [
+          397,
+          668,
+          134,
+          287
+        ],
+        "scale": 0.20905923344947736,
+        "drawX": 34,
+        "drawY": 18,
+        "hand": [
+          40,
+          58
+        ],
+        "sourceHand": [
+          426,
+          858
+        ],
+        "column": 1,
+        "direction": "right"
+      },
+      {
+        "rect": [
+          663,
+          667,
+          169,
+          288
+        ],
+        "scale": 0.20833333333333334,
+        "drawX": 30,
+        "drawY": 18,
+        "hand": [
+          43,
+          58
+        ],
+        "sourceHand": [
+          726,
+          858
+        ],
+        "column": 2,
+        "direction": "right"
+      },
+      {
+        "rect": [
+          976,
+          667,
+          136,
+          288
+        ],
+        "scale": 0.20833333333333334,
+        "drawX": 34,
+        "drawY": 18,
+        "hand": [
+          44,
+          58
+        ],
+        "sourceHand": [
+          1024,
+          858
+        ],
+        "column": 3,
+        "direction": "right"
+      }
+    ],
+    [
+      {
+        "rect": [
+          83,
+          998,
+          150,
+          290
+        ],
+        "scale": 0.20689655172413793,
+        "drawX": 32,
+        "drawY": 18,
+        "hand": [
+          59,
+          51
+        ],
+        "sourceHand": [
+          214,
+          1157
+        ],
+        "column": 0,
+        "direction": "up"
+      },
+      {
+        "rect": [
+          377,
+          998,
+          145,
+          289
+        ],
+        "scale": 0.20761245674740483,
+        "drawX": 33,
+        "drawY": 18,
+        "hand": [
+          61,
+          51
+        ],
+        "sourceHand": [
+          514,
+          1159
+        ],
+        "column": 1,
+        "direction": "up"
+      },
+      {
+        "rect": [
+          664,
+          998,
+          147,
+          290
+        ],
+        "scale": 0.20689655172413793,
+        "drawX": 33,
+        "drawY": 18,
+        "hand": [
+          64,
+          51
+        ],
+        "sourceHand": [
+          812,
+          1159
+        ],
+        "column": 2,
+        "direction": "up"
+      },
+      {
+        "rect": [
+          961,
+          998,
+          144,
+          289
+        ],
+        "scale": 0.20761245674740483,
+        "drawX": 33,
+        "drawY": 18,
+        "hand": [
+          65,
+          52
+        ],
+        "sourceHand": [
+          1113,
+          1161
+        ],
+        "column": 3,
+        "direction": "up"
+      }
+    ]
+  ]
+}

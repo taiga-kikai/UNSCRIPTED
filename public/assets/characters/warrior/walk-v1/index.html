@@ -1,0 +1,45 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>戦士の持ち方・4方向歩行</title>
+<style>
+body{font:16px/1.7 sans-serif;background:#202735;color:#edf2fc;margin:24px;max-width:1100px}h1{font-size:24px}button,select{padding:8px;margin:4px;background:#405370;color:white;border:1px solid #7a91af;border-radius:6px}label{display:inline-block;margin:8px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article{padding:12px;border-radius:12px;background:#303c50}canvas{width:100%;image-rendering:pixelated;background:repeating-conic-gradient(#43516a 0 25%,#39465b 0 50%) 0/20px 20px}#sheet{max-width:768px}.note{color:#bacce1}@media(max-width:650px){main{grid-template-columns:repeat(2,1fr)}}
+</style>
+<h1>戦士の持ち方・4方向歩行</h1><p><a style="color:#bce3ff" href="../../walk-preview/index.html">更新：戦士・攻撃魔法使い・弓使いを切り替えて見る</a></p><p>足を交互に出す歩行と、別画像の剣の接続を確認する試作です。</p>
+<button id="play">一時停止</button><button id="step">1コマ進む</button><label><input id="equipped" type="checkbox" checked>剣を表示</label><label><input id="guides" type="checkbox">手と足元の目印</label><label>速さ<select id="speed"><option value="200">ゆっくり</option><option value="150" selected>標準</option><option value="100">速い</option></select></label>
+<p id="status">画像を読み込み中…</p><main id="directions"></main><h2>歩行4コマの一覧</h2><canvas id="sheet" width="384" height="384"></canvas>
+<p class="note">表示は96×96の仮枠です。上向きでは剣を体の奥へ置きます。斜めの剣のドットの乱れ・肩や布の細部の揺れは、実装前の仕上げ調整が残っています。</p>
+<script src="animation.js"></script><script>
+// 再生状態は、止めたり1コマずつ確認したりするための画面内だけの値です。
+let running=true,frame=0,lastTime=0,model;
+// 4方向分のカードを作り、方向を混同せず比較できるようにします。
+const cards=WALK_CONFIG.directions.map(direction=>{
+ // 方向名と、小さな実表示・拡大表示に使う描画面を用意します。
+ const card=document.createElement('article');card.innerHTML=`<strong>${direction.label}</strong><canvas width="96" height="96"></canvas><p>手元調整：<input type="range" min="-12" max="12" value="0" title="剣の角度" aria-label="${direction.label}の剣の角度"></p>`;
+ // 確認画面へ追加し、角度を動かしたらその場で描き直します。
+ document.querySelector('#directions').append(card);card.oninput=paint;return card;
+});
+// 現在のコマと、比較用の全16コマを同じ描画処理で表示します。
+function paint(){
+ // 読み込み前の操作では、まだ描画しません。
+ if(!model)return;
+ // 装備と目印の表示状態を読みます。
+ const equipped=document.querySelector('#equipped').checked,guides=document.querySelector('#guides').checked;
+ // 各方向を同時に再生し、剣の角度はその方向のつまみを反映します。
+ cards.forEach((card,index)=>model.render(card.querySelector('canvas').getContext('2d'),index,frame,{equipped,guides,adjust:{angle:Number(card.querySelector('input').value)}}));
+ // 一覧を消し、方向ごとに4コマを横へ並べます。
+ const sheet=document.querySelector('#sheet').getContext('2d');sheet.clearRect(0,0,384,384);
+ // 同じ96四方のコマを使うので、一覧でも位置合わせが変わりません。
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++){const tile=document.createElement('canvas');tile.width=96;tile.height=96;model.render(tile.getContext('2d'),row,col,{equipped,guides});sheet.drawImage(tile,col*96,row*96);}
+ // 画面に現在のコマ番号を表示します。
+ document.querySelector('#status').textContent=`${running?'再生中':'停止中'}：${frame+1} / 4 コマ（4方向）`;
+}
+// 一時停止と再開はボタンで切り替えます。
+document.querySelector('#play').onclick=()=>{running=!running;document.querySelector('#play').textContent=running?'一時停止':'再生';lastTime=performance.now();paint();};
+// 1コマ進めるときは自動再生を止め、見落とさず確認できるようにします。
+document.querySelector('#step').onclick=()=>{running=false;frame=(frame+1)%4;document.querySelector('#play').textContent='再生';paint();};
+// 装備や目印を切り替えたら、即座に反映します。
+document.querySelector('#equipped').onchange=document.querySelector('#guides').onchange=paint;
+// 時間に合わせてコマを進め、パソコンの速さで歩行速度が変わらないようにします。
+function tick(time){if(running&&time-lastTime>=Number(document.querySelector('#speed').value)){frame=(frame+1)%4;lastTime=time;paint();}requestAnimationFrame(tick);}
+// 必要な2枚だけを読み込み、モデルを用意してから再生します。
+Promise.all([WarriorWalk.loadImage('body-walk-source.png'),WarriorWalk.loadImage('sword-source.png')]).then(([body,sword])=>{model=new WarriorWalk(body,sword);globalThis.walkPreview=model;paint();requestAnimationFrame(tick);}).catch(error=>{document.querySelector('#status').textContent=error.message;});
+</script></html>

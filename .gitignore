@@ -1,0 +1,11 @@
+node_modules/
+backups/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+*.tmj.bak
+*.tmx.bak
+.tiled-session
+*.tiled-session

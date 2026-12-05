@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6職の体・装備の分離試作</title>
+<style>
+body{margin:24px;background:#202634;color:#edf0f7;font:16px/1.7 sans-serif}h1{font-size:24px}main{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:16px}article{background:#30394b;padding:16px;border-radius:12px}canvas{width:100%;image-rendering:pixelated;background:repeating-conic-gradient(#3c475b 0 25%,#354054 0 50%) 0/24px 24px}label{display:block}input{width:130px}small{color:#bdc9dc}@media(max-width:800px){main{grid-template-columns:1fr}}
+</style>
+<h1>6職の体・装備の分離試作</h1>
+<section style="padding:16px;background:#334b65;border-radius:12px"><strong>更新：戦士・攻撃魔法使い・弓使いの歩行</strong><p><a style="color:#bce3ff" href="../walk-preview/index.html">最新の歩行確認画面を開く</a></p><div style="display:flex;flex-wrap:wrap;gap:8px"><img width="180" src="../warrior/walk-v1/walk-preview.gif" alt="戦士の歩行"><img width="180" src="../offensive-mage/walk-v1/walk-preview.gif" alt="攻撃魔法使いの歩行"><img width="180" src="../archer/walk-v1/walk-preview.gif" alt="弓使いの歩行"></div></section>
+<p>魔法使い2職は女の子に変更。右向きの構え1ポーズで、体・装備・手の前後関係を確認します。</p>
+<p><label><input id="equipped" type="checkbox" checked> 装備を表示</label><label><input id="guides" type="checkbox" checked> 足元と持ち手の目印を表示</label></p>
+<small>画像原案からの試作です。4方向・歩行・攻撃の完成素材ではありません。数値はこの画面だけで調整できます。</small>
+<main id="cards"></main><p id="status">読み込み中…</p>
+<script>
+// この一覧は、元画像の切り出し範囲と、手・持ち手の位置を表す仮設定です。
+const jobs=[
+ {name:'戦士',body:[130,75,320,420],hand:[414,315],gear:[35,20,255,550],grip:[168,485],angle:40},
+ {name:'騎士',body:[570,75,350,420],hand:[881,311],gear:[360,85,165,480],grip:[445,488],angle:25,extra:{rect:[545,205,275,345],grip:[680,380],hand:[716,330],scale:0.15,angle:0}},
+ {name:'攻撃魔法使い（女の子）',body:[1070,60,340,435],hand:[1349,322],gear:[910,15,250,560],grip:[1025,438],angle:25},
+ {name:'支援魔法使い（女の子）',body:[120,545,310,430],hand:[390,790],gear:[25,635,240,605],grip:[158,1060],angle:25},
+ {name:'盗賊',body:[560,550,355,425],hand:[882,784],gear:[350,765,155,350],grip:[425,1040],angle:55,extra:{rect:[520,765,155,350],grip:[595,1040],hand:[713,800],scale:0.10,angle:-35}},
+ {name:'弓使い',body:[1060,550,350,425],hand:[1370,787],gear:[795,630,260,605],grip:[930,930],angle:0,extra:{rect:[1060,715,135,430],grip:[1120,1080],hand:[1370,787],scale:0.14,angle:90}}
+];
+// 体と装備を別々に読み込み、ゲームと同じように重ねて表示します。
+const bodyImage=new Image(),gearImage=new Image();
+// 読み込み完了まで待つことで、画像がない状態で描くことを防ぎます。
+const ready=image=>new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject});
+// 元画像を開く前に、完了を待つ約束を用意します。
+const loaded=Promise.all([ready(bodyImage),ready(gearImage)]);
+// 同じフォルダーの透明PNGを使うので、ネット接続は必要ありません。
+bodyImage.src='bodies.png';gearImage.src='equipment.png';
+// 各職業の確認用カードを作ります。
+for(const job of jobs){
+ // HTMLに表示する名前と調整つまみを用意します。
+ const card=document.createElement('article');
+ // 名前は固定の開発データだけを使っています。
+ card.innerHTML=`<strong>${job.name}</strong><canvas width="192" height="160"></canvas><label>横の調整 <input type="range" min="-20" max="20" value="0" data-key="dx"></label><label>縦の調整 <input type="range" min="-20" max="20" value="0" data-key="dy"></label><label>装備の角度 <input type="range" min="-90" max="90" value="${job.angle}" data-key="angle"></label>`;
+ // カードを画面へ追加し、その描画場所を覚えます。
+ document.querySelector('#cards').append(card);job.card=card;
+ // つまみを動かすと、その場で持ち方を描き直します。
+ card.oninput=()=>draw(job);
+}
+// 1職の体・装備を低解像度の画面へ重ねる処理です。
+function draw(job){
+ // 描画場所を取り出し、前回の絵を消します。
+ const ctx=job.card.querySelector('canvas').getContext('2d');ctx.clearRect(0,0,192,160);
+ // 補間を切り、拡大・縮小時にドットをぼかさないようにします。
+ ctx.imageSmoothingEnabled=false;
+ // 体の枠を高さ96ピクセルに揃え、足元を144に置きます。
+ const [bx,by,bw,bh]=job.body,s=96/bh,x=40,y=144-96;
+ // 手の元画像内の座標を、確認画面の座標へ変換します。
+ const hx=Math.round(x+(job.hand[0]-bx)*s),hy=Math.round(y+(job.hand[1]-by)*s);
+ // 調整つまみの値を数値として読み取ります。
+ const value=key=>Number(job.card.querySelector(`[data-key="${key}"]`).value);
+ // まず体を描き、装備を持たない姿も確認できるようにします。
+ ctx.drawImage(bodyImage,bx,by,bw,bh,x,y,Math.round(bw*s),96);
+ // 装備表示を選んだ場合にだけ、別画像を重ねます。
+ if(document.querySelector('#equipped').checked){
+  // 装備の切り出し範囲と、体に対する表示倍率を用意します。
+  const [gx,gy,gw,gh]=job.gear,gs=job.name==='盗賊'?0.10:0.14;
+  // 回転前の状態を保存し、持ち手をキャラの手へ移動します。
+  ctx.save();ctx.translate(hx+value('dx'),hy+value('dy'));ctx.rotate(value('angle')*Math.PI/180);
+  // 持ち手を回転の中心にして、装備画像を描きます。
+  ctx.drawImage(gearImage,gx,gy,gw,gh,-(job.grip[0]-gx)*gs,-(job.grip[1]-gy)*gs,gw*gs,gh*gs);
+  // 次の処理に回転が残らないよう、座標を元へ戻します。
+  ctx.restore();
+  // 盾・2本目の短剣・矢も、体に焼き込まず別の画像領域から描きます。
+  if(job.extra){
+   // 補助装備の持ち手を、その装備を持つ側の手へ合わせます。
+   const e=job.extra,[ex,ey,ew,eh]=e.rect,px=Math.round(x+(e.hand[0]-bx)*s),py=Math.round(y+(e.hand[1]-by)*s);
+   // 補助装備の回転は、この描画だけに適用します。
+   ctx.save();ctx.translate(px,py);ctx.rotate(e.angle*Math.PI/180);
+   // 元画像から補助装備だけを切り出して表示します。
+   ctx.drawImage(gearImage,ex,ey,ew,eh,-(e.grip[0]-ex)*e.scale,-(e.grip[1]-ey)*e.scale,ew*e.scale,eh*e.scale);ctx.restore();
+   // 補助装備を握る拳も、装備より手前に重ねます。
+   ctx.drawImage(bodyImage,e.hand[0]-14,e.hand[1]-14,28,28,px-3,py-3,6,6);
+  }
+  // 元画像の拳の中心だけを前へ重ね、持ち手を握る見え方を作ります。
+  ctx.drawImage(bodyImage,job.hand[0]-14,job.hand[1]-14,28,28,hx-3,hy-3,6,6);
+ }
+ // 位置合わせの目印は、素材ではなく確認画面だけに描きます。
+ if(document.querySelector('#guides').checked){
+  // 緑が足元の基準、黄色が装備を接続する手の中心です。
+  ctx.fillStyle='#76dfa1';ctx.fillRect(8,144,176,1);ctx.fillStyle='#ffe17d';ctx.fillRect(hx-2,hy,5,1);ctx.fillRect(hx,hy-2,1,5);
+ }
+}
+// 共通のチェックボックスで、全職を一緒に描き直します。
+document.querySelector('#equipped').onchange=document.querySelector('#guides').onchange=()=>jobs.forEach(draw);
+// 読み込みが成功したら全職を描き、失敗した場合は原因を表示します。
+loaded.then(()=>{jobs.forEach(draw);document.querySelector('#status').textContent='6職の別レイヤー表示を読み込みました。持ち手と重なりの数値は仮設定です。4方向と両手持ちの最終調整は未完了です。'}).catch(()=>{document.querySelector('#status').textContent='画像を読み込めません。同じフォルダーのPNGが揃っているか確認してください。'});
+</script>
+</html>

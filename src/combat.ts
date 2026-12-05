@@ -13,7 +13,9 @@ export type FlyingSlash = Point & { angle: number; remaining: number; damage: nu
 // ダメージや回復の文字は、戦闘時刻に合わせて消します。
 export type CombatText = Point & { id: number; text: string; color: string; started: number; until: number };
 // 敵は接近・予兆・攻撃後の休みを順に繰り返します。
-export type Slime = Point & { id: number; hp: number; boss?: boolean; phase: 'idle' | 'chase' | 'warning' | 'recover'; until: number; blast: Point; flashUntil: number };
+export type Slime = Point & { id: number; hp: number; boss?: boolean; skeleton?: boolean; phase: 'idle' | 'chase' | 'warning' | 'recover'; until: number; blast: Point; flashUntil: number };
+// 敵の矢は発射方向と残距離を持ち、壁やプレイヤーに触れると消えます。
+export type EnemyArrow = Point & { angle: number; remaining: number };
 // Battleは画面表示を持たない戦闘本体で、テストからも同じ処理を動かせます。
 export class Battle {
   // 部屋と設定を保持し、Nodeの型除去だけでもテストできる形で宣言します。
@@ -34,6 +36,8 @@ export class Battle {
   fan?: Point & { angle: number; until: number }; combatTexts: CombatText[] = []; private textId = 0;
   // スキルが使えない理由も画面へ伝えます。
   skillMessage = ''; skillMessageUntil = 0;
+  // 敵の矢も戦闘時刻で管理し、メニュー停止中は動かしません。
+  arrows: EnemyArrow[] = [];
   // 出現時刻と敵番号、抽選方法を保持します。テストでは抽選を固定できます。
   private nextSpawn = 0; private slimeId = 0; private random: () => number;
   // 部屋と設定を受け取り、出現位置へキャラを配置します。
@@ -57,8 +61,10 @@ export class Battle {
     if (room.boss) this.slimes.push({ ...this.makeSlime(room.boss), hp: this.balance.bossHp, boss: true });
     // 次の自然出現は、到着から設定した間隔を待ちます。
     this.nextSpawn = this.elapsed + this.balance.spawnIntervalSeconds * 1000; this.paused = false;
+    // 前の階層から飛んできた矢は持ち込みません。
+    this.arrows = [];
   }
-  // 今はスライムだけを作ります。敵の生成をここへまとめ、種類追加の入口にします。
+  // 共通の敵データを作り、自然出現の抽選時にスケルトンの能力へ切り替えます。
   private makeSlime(point: Point): Slime { return { ...point, id: this.slimeId++, hp: this.balance.slimeHp, phase: 'idle', until: 0, blast: { ...point }, flashUntil: 0 }; }
   // 今のレベルから次へ進むための経験値を、共通設定から計算します。
   get experienceToNextLevel(): number { return this.balance.levelExperienceBase + (this.player.level - 1) * this.balance.levelExperienceIncrease; }
@@ -85,7 +91,7 @@ export class Battle {
       if (heal > 0) { this.log({ kind: 'heal', amount: heal }); this.combatTexts.push({ ...this.player, y: this.player.y - 65, id: ++this.textId, text: `+${Number(heal.toFixed(1))} HP`, color: '#9cefae', started: this.elapsed, until: this.elapsed + 800 }); }
     }
     // 撃破した瞬間にだけ、1体分の経験値を加えます。
-    if (slime.hp === 0) { if (slime.boss) this.result = 'won'; else this.gainExperience(this.balance.slimeExperience); }
+    if (slime.hp === 0) { if (slime.boss) this.result = 'won'; else this.gainExperience(slime.skeleton ? this.balance.skeletonExperience : this.balance.slimeExperience); }
   }
   // 前方の扇内にいて、壁に遮られていない敵だけへ命中させます。
   private hitFan(range: number, arcDegrees: number, power: number, id: number, critical: boolean): void {
@@ -187,7 +193,31 @@ export class Battle {
       }
     }
     // 候補がない場合は無理に出現させず、次の間隔で再試行します。
-    if (chosen) this.slimes.push(this.makeSlime(chosen));
+    if (chosen) { const enemy = this.makeSlime(chosen); if (this.random() < this.balance.skeletonSpawnPercent / 100) { enemy.skeleton = true; enemy.hp = this.balance.skeletonHp; } this.slimes.push(enemy); }
+  }
+  // 発射済みの敵の矢を細かく進め、高速でも壁やプレイヤーを飛び越えさせません。
+  private advanceArrows(dt: number): void {
+    // 消えなかった矢だけを次の更新に残します。
+    this.arrows = this.arrows.filter(arrow => {
+      // 1回の移動を残距離以内へ収めます。
+      let travel = Math.min(arrow.remaining, this.balance.skeletonArrowSpeed * dt / 1000);
+      // 最大4ピクセルずつ進めて衝突を確認します。
+      while (travel > 0) {
+        // 発射時の方向を保ち、後からプレイヤーを追尾しません。
+        const step = Math.min(4, travel); arrow.x += Math.cos(arrow.angle) * step; arrow.y += Math.sin(arrow.angle) * step; arrow.remaining -= step; travel -= step;
+        // 壁・マップ端に触れた矢は消えます。
+        if (!canStand(this.room, arrow.x, arrow.y, 3)) return false;
+        // 回避中や被弾直後はダメージを与えず、接触した矢自体は消します。
+        if (Math.hypot(this.player.x - arrow.x, this.player.y - arrow.y) <= this.balance.playerRadius + 3) {
+          // 防御力を引いたダメージを記録し、HPは0未満へ落としません。
+          if (this.elapsed >= this.player.dodgeUntil && this.elapsed >= this.player.hurtUntil && this.player.hp > 0) { const damage = Math.min(this.player.hp, Math.max(1, this.balance.skeletonDamage - this.stats.defense)); this.player.hp -= damage; this.player.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.log({ kind: 'hurt', amount: damage }); }
+          // 同じ矢の多重命中を防ぎます。
+          return false;
+        }
+      }
+      // 最大飛距離に達した矢は消します。
+      return arrow.remaining > 0.00001;
+    });
   }
   // 移動を小分けにし、高速の回避でも壁を突き抜けないようにします。
   private move(entity: Point, dx: number, dy: number, radius: number): void {
@@ -243,6 +273,21 @@ export class Battle {
       const trigger = slime.boss ? b.bossTriggerRange : b.slimeTriggerRange, warning = slime.boss ? b.bossWarningMs : b.slimeWarningMs, speed = slime.boss ? b.bossSpeed : b.slimeSpeed, radius = slime.boss ? b.bossBlastRadius : b.slimeBlastRadius;
       // 接近中は足元同士の距離を測ります。
       const dx = p.x - slime.x, dy = p.y - slime.y, distance = Math.hypot(dx, dy);
+      // スケルトンは射程まで接近し、弓を構えてから固定方向へ矢を撃ちます。
+      if (slime.skeleton) {
+        // 反応する距離と壁越しの判定は、スライムと同じ設定を使います。
+        const visible = distance <= b.monsterDetectionTiles * this.room.tileSize && lineClear(this.room, slime, p);
+        // 構え中の照準は固定し、発射直前の追尾をしません。
+        if (slime.phase === 'warning') { if (this.elapsed >= slime.until) { this.arrows.push({ x: slime.x, y: slime.y, angle: Math.atan2(slime.blast.y - slime.y, slime.blast.x - slime.x), remaining: b.skeletonArrowRangeTiles * this.room.tileSize }); slime.phase = 'recover'; slime.until = this.elapsed + b.skeletonRecoveryMs; } }
+        // 攻撃後は決めた時間だけ休みます。
+        else if (slime.phase === 'recover') { if (this.elapsed >= slime.until) slime.phase = 'idle'; }
+        // 射程に入り、壁がなければ現在のプレイヤー位置へ狙いを定めます。
+        else if (visible && distance <= b.skeletonRangeTiles * this.room.tileSize) { slime.phase = 'warning'; slime.blast = { x: p.x, y: p.y }; slime.until = this.elapsed + b.skeletonWarningMs; }
+        // 遠い場合だけ接近し、射程内では立ち止まります。
+        else { slime.phase = visible ? 'chase' : 'idle'; if (visible && distance > 1) this.move(slime, dx / distance * b.skeletonSpeed * dt / 1000, dy / distance * b.skeletonSpeed * dt / 1000, b.slimeRadius); }
+        // スライムの近接攻撃処理には進みません。
+        continue;
+      }
       // 待機・追跡中は、15マス以内かつ壁越しでない場合だけ反応します。
       if (slime.phase === 'idle' || slime.phase === 'chase') slime.phase = (slime.boss || distance <= b.monsterDetectionTiles * this.room.tileSize) && lineClear(this.room, slime, p) ? 'chase' : 'idle';
       // 近くて壁越しでなければ、現在位置に予兆を固定します。
@@ -262,7 +307,9 @@ export class Battle {
       // 攻撃後の休みが終われば、再び接近します。
       else if (slime.phase === 'recover' && this.elapsed >= slime.until) slime.phase = 'chase';
     }
-    // クリア条件は設けず、HPが0になった場合だけ戦闘を終了します。
+    // すべての敵の行動後に矢を進め、一時停止や勝利後には処理しません。
+    this.advanceArrows(dt);
+    // 通常階層は全滅しても続行し、プレイヤーのHP0で敗北します。
     if (p.hp <= 0) this.result = 'lost';
   }
 }

@@ -64,6 +64,8 @@ class TrainingRoom extends Phaser.Scene {
     this.load.image('sanctuary-tiles', `${base}assets/world/sanctuary-tiles.png`);
     // 正式デザイン前の神様は、小さなドット調SVGで表示します。
     this.load.image('god', `${base}assets/world/god-prototype.svg`);
+    // 遠距離の敵は、骨の体と弓の仮画像で見分けられるようにします。
+    this.load.image('skeleton', `${base}assets/world/skeleton.svg`);
     // 戦士は完成版の96四方の歩行と、独立した剣を使います。
     this.load.spritesheet('warrior', `${base}assets/characters/warrior/walk-v1/body-walk.png`, { frameWidth: 96, frameHeight: 96 }); this.load.image('sword', `${base}assets/characters/warrior/walk-v1/sword-layer.png`);
     // ユーザー調整済みの持ち位置と、ゲームバランスを読みます。
@@ -195,7 +197,7 @@ class TrainingRoom extends Phaser.Scene {
     // メニューを開いている間は戦闘・敵出現の時計が止まります。
     const paused = !!this.battle?.paused; ui('pause-menu').hidden = !paused;
     // ボタンと状態表示を、実際の停止状態に合わせます。
-    ui('pause').textContent = paused ? '再開する（Esc）' : 'メニュー（Esc）'; ui('battle-status').textContent = paused ? '一時停止中 — 敵の出現も停止しています' : this.battle?.room.boss ? 'ボス戦 — 赤い円から離れて光の攻撃を避けよう' : this.battle?.room.randomSpawns === false ? '探索中 — 雑魚の自然出現なし' : '探索中 — スライムは時間経過で出現します';
+    ui('pause').textContent = paused ? '再開する（Esc）' : 'メニュー（Esc）'; ui('battle-status').textContent = paused ? '一時停止中 — 敵の出現も停止しています' : this.battle?.room.boss ? 'ボス戦 — 赤い円から離れて光の攻撃を避けよう' : this.battle?.room.randomSpawns === false ? '探索中 — 雑魚の自然出現なし' : '探索中 — 敵は時間経過で出現します';
     // メニューをキーボードでも使えるよう、再開ボタンへ移動します。
     if (paused) this.menuPage('main'); else ui('game').focus();
   }
@@ -248,6 +250,8 @@ class TrainingRoom extends Phaser.Scene {
     this.sword.setPosition(p.x + frame.hand[0] - 48, p.y + frame.hand[1] - 78).setRotation(angle).setFlipX(!!direction.flipX).setVisible(!direction.hideGear).setDepth(p.y + (direction.behind && !attacking ? -1 : 2)).setAlpha(this.bodySprite.alpha);
     // 演出は毎回消し、現在の予兆だけを描き直します。
     this.effects.clear();
+    // 敵の矢を飛行方向へ向け、プレイヤー用の青い斬撃と区別します。
+    for (const arrow of battle.arrows) { const dx = Math.cos(arrow.angle), dy = Math.sin(arrow.angle); this.effects.lineStyle(2, 0x533a2c, 1).lineBetween(arrow.x - dx * 12, arrow.y - dy * 12, arrow.x, arrow.y); this.effects.fillStyle(0xf2e5bd, 1).fillTriangle(arrow.x + dx * 4, arrow.y + dy * 4, arrow.x - dy * 3 - dx * 3, arrow.y + dx * 3 - dy * 3, arrow.x + dy * 3 - dx * 3, arrow.y - dx * 3 - dy * 3); }
     // 自己強化中は足元へ金色の輪を表示します。
     if (now < battle.buffUntil) this.effects.lineStyle(3, 0xf1be62, 0.85).strokeEllipse(p.x, p.y, 44, 20);
     // 飛ぶ斬撃を、画像生成なしの青い光の弧で描きます。
@@ -277,13 +281,15 @@ class TrainingRoom extends Phaser.Scene {
       // 倒した敵は見えなくします。
       if (slime.hp <= 0) return;
       // 新しく出現した敵だけ画像を作り、敵番号に結び付けます。
-      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.boss ? 'god' : 'slime').setOrigin(0.5, slime.boss ? 1 : 27 / 32).setScale(slime.boss ? 1 : 1.5));
+      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.boss ? 'god' : slime.skeleton ? 'skeleton' : 'slime').setOrigin(0.5, slime.boss || slime.skeleton ? 1 : 27 / 32).setScale(slime.boss || slime.skeleton ? 1 : 1.5));
       // 同じ敵には同じ画像を使い続けます。
       const sprite = this.enemies.get(slime.id)!;
       // 生きている敵は小さく上下動します。
-      sprite.setPosition(slime.x, slime.y).setDepth(slime.y + 1).setTint(now < slime.flashUntil ? 0xffefba : 0xffffff); if (!slime.boss) sprite.setFrame(Math.floor(now / 180 + index) % 4);
+      sprite.setPosition(slime.x, slime.y).setDepth(slime.y + 1).setTint(now < slime.flashUntil ? 0xffefba : slime.skeleton && slime.phase === 'warning' ? 0xffc781 : 0xffffff); if (!slime.boss && !slime.skeleton) sprite.setFrame(Math.floor(now / 180 + index) % 4);
       // 敵HPの背景と残量です。
-      if (!slime.boss) { this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - 46, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - 46, 36 * slime.hp / b.slimeHp, 4); }
+      if (!slime.boss) { const top = slime.skeleton ? 70 : 46; this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - top, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - top, 36 * slime.hp / (slime.skeleton ? b.skeletonHp : b.slimeHp), 4); }
+      // 弓を構えている間は発射方向を線で予告し、照準が固定されたことを示します。
+      if (slime.skeleton) { if (slime.phase === 'warning') this.effects.lineStyle(2, 0xc46634, 0.7).lineBetween(slime.x, slime.y, slime.blast.x, slime.blast.y); return; }
       // 赤い円は固定された攻撃範囲です。時間とともに濃くなります。
       if (slime.phase === 'warning') { const radius = slime.boss ? b.bossBlastRadius : b.slimeBlastRadius, charge = 1 - (slime.until - now) / (slime.boss ? b.bossWarningMs : b.slimeWarningMs); this.effects.fillStyle(0xed755c, 0.08 + charge * 0.2).fillCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf39173, 0.95).strokeCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf8c2a1, 0.9).strokeCircle(slime.blast.x, slime.blast.y, Math.max(2, radius * charge)); }
     });

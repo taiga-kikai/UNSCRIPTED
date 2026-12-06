@@ -48,7 +48,7 @@ test('自然出現率0と100で敵種を切り替え、不正な設定を拒否�
   // 初期敵が0体のマップで、最初の出現を確認します。
   for (const percent of [0, 100]) {
     // プレイヤーから離れた候補は同じにし、敵種だけを変えます。
-    const game = new Battle({ width: 30, height: 18, tileSize: 32, walls: new Set(), player: { x: 400, y: 300 }, slimes: [] }, { ...defaultBalance, spawnIntervalSeconds: 0.1, skeletonSpawnPercent: percent }, () => 0);
+    const game = new Battle({ width: 30, height: 18, tileSize: 32, walls: new Set(), player: { x: 400, y: 300 }, slimes: [] }, { ...defaultBalance, spawnIntervalSeconds: 0.1, skeletonSpawnPercent: percent, dragonSpawnPercent:0,golemSpawnPercent:0 }, () => 0);
     // 100ミリ秒で1体が出現し、割合に対応するHPを持ちます。
     advance(game, 2); assert.equal(game.slimes.length, 1); assert.equal(!!game.slimes[0].skeleton, percent === 100); assert.equal(game.slimes[0].hp, percent === 100 ? defaultBalance.skeletonHp : defaultBalance.slimeHp);
   }

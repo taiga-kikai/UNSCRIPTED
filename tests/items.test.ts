@@ -19,26 +19,26 @@ const balance = { ...defaultBalance, potionStartCount: 1, potionMaxCount: 3, pot
 // 初期数・消費・満タン・停止・死亡を検査します。
 test('Qは現在の最大HPの30%回復し、満タンや0個なら消費せず、停止と死亡後は使えない', () => {
   // 最大HP108なら回復量32.4で、余分に回復しません。
-  const game = new Battle(room(), balance); game.player.level = 2; game.player.hp = 40; game.step(16, { ...idle, potion: true }); assert.ok(Math.abs(game.player.hp - 72.4) < 0.00001); assert.equal(game.potionCount, 0);
+  const game = new Battle(room(), balance,()=>0); game.player.level = 2; game.player.hp = 40; game.step(16, { ...idle, potion: true }); assert.ok(Math.abs(game.player.hp - 72.4) < 0.00001); assert.equal(game.potionCount, 0);
   // 使い切った後は追加で回復できません。
   game.step(16, { ...idle, potion: true }); assert.ok(Math.abs(game.player.hp - 72.4) < 0.00001);
   // 満タン時は消費せず、あと1だけ不足なら1だけ回復します。
-  const full = new Battle(room(), balance); full.step(16, { ...idle, potion: true }); assert.equal(full.potionCount, 1); full.player.hp--; full.step(16, { ...idle, potion: true }); assert.equal(full.player.hp, full.stats.maxHp); assert.equal(full.potionCount, 0);
+  const full = new Battle(room(), balance,()=>0); full.step(16, { ...idle, potion: true }); assert.equal(full.potionCount, 1); full.player.hp--; full.step(16, { ...idle, potion: true }); assert.equal(full.player.hp, full.stats.maxHp); assert.equal(full.potionCount, 0);
   // メニュー停止中は、薬も宝箱も触れません。
-  const paused = new Battle(room(), balance); paused.player.hp = 40; paused.paused = true; paused.step(16, { ...idle, potion: true, interact: true }); assert.equal(paused.player.hp, 40); assert.equal(paused.potionCount, 1); assert.equal(paused.chests[0].opened, false);
+  const paused = new Battle(room(), balance,()=>0); paused.player.hp = 40; paused.paused = true; paused.step(16, { ...idle, potion: true, interact: true }); assert.equal(paused.player.hp, 40); assert.equal(paused.potionCount, 1); assert.equal(paused.chests[0].opened, false);
   // HP0から復活しないことを確認します。
-  const dead = new Battle(room(), balance); dead.player.hp = 0; dead.step(16, { ...idle, potion: true }); assert.equal(dead.player.hp, 0); assert.equal(dead.potionCount, 1); assert.equal(dead.result, 'lost');
+  const dead = new Battle(room(), balance,()=>0); dead.player.hp = 0; dead.step(16, { ...idle, potion: true }); assert.equal(dead.player.hp, 0); assert.equal(dead.potionCount, 1); assert.equal(dead.result, 'lost');
 });
 // 開封と拾得を分け、上限時の取りこぼしと増殖を防ぎます。
 test('Eは一度だけ剣を出し、薬は増やさず、壁越しと遠距離では開けない', () => {
   // 薬が満杯でも装備は拾え、宝箱から薬は増えません。
-  const game = new Battle(room(), balance); game.potionCount = 3; game.step(16, { ...idle, interact: true }); assert.equal(game.chests[0].opened, true); assert.equal(game.swordCount, 1); assert.equal(game.potionCount, 3);
+  const game = new Battle(room(), balance,()=>0); game.potionCount = 3; game.step(16, { ...idle, interact: true }); assert.equal(game.chests[0].opened, true); assert.equal(game.swordCount, 1); assert.equal(game.potionCount, 3);
   // Eを再度押しても剣は増えません。
   game.step(16, { ...idle, interact: true }); assert.equal(game.swordCount, 1);
   // 使った薬は宝箱から補充されず、装備と消耗品を分けます。
   game.player.hp = 40; game.step(16, { ...idle, potion: true }); assert.equal(game.potionCount, 2); assert.equal(game.drops.length, 0);
   // 距離が離れていれば箱は開きません。
-  const far = new Battle(room(), balance); far.player.x = 80; far.step(16, { ...idle, interact: true }); assert.equal(far.chests[0].opened, false);
+  const far = new Battle(room(), balance,()=>0); far.player.x = 80; far.step(16, { ...idle, interact: true }); assert.equal(far.chests[0].opened, false);
   // 途中の壁で、Eと自動取得の両方を止めます。
   const blockedRoom = room(); blockedRoom.player.x = 208; blockedRoom.walls.add('7,7'); blockedRoom.potions = [{ x: 272, y: 240 }]; const blocked = new Battle(blockedRoom, { ...balance, potionPickupRange: 100 }); blocked.step(16, { ...idle, interact: true }); assert.equal(blocked.chests[0].opened, false); assert.equal(blocked.potionCount, 1); assert.equal(blocked.drops.length, 1);
   // 階層移動では薬の個数を保持し、再挑戦では開始個数から作ります。

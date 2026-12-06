@@ -89,3 +89,34 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
 #snipe-charge[hidden]{display:none}
 /* 狭い画面でもスキル欄の高さは固定したまま、文字と余白を小さくします。 */
 @media(max-width:600px){#snipe-charge{left:3px;top:3px;width:calc(50% - 110px);padding:2px;font-size:8px}}
+
+/* 状態異常はカード全体を薄く着色します。HP色と既存の強化アイコンはそのままです。 */
+.party-member[data-ailments="burn"]{background-image:linear-gradient(#f46b6233,#f46b6233);border-color:#c6847e}
+.party-member[data-ailments="poison"]{background-image:linear-gradient(#b376e33b,#b376e33b);border-color:#b091c7}
+/* 同時付与は赤と紫の両方を見せ、片方の状態を隠しません。 */
+.party-member[data-ailments="burn poison"]{background-image:linear-gradient(110deg,#f46b6244,#b376e344);border-color:#c18fae}
+.ailment-labels{display:block;color:#f1c3d7;font-weight:bold;letter-spacing:1px}
+
+/* ステータス・装備では全員の顔付き一覧を広いメニューに表示します。 */
+.menu-card:has(#menu-party:not([hidden])){width:min(800px,94vw);max-width:800px}#menu-party{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:14px 0}#menu-party[hidden]{display:none}.menu-member{display:flex;align-items:center;gap:10px;padding:9px;text-align:left;min-width:0;border:1px solid #667b8d;background:#182733}.menu-member[aria-pressed=true]{border:2px solid #e5c36c;background:#334038}.menu-member .portrait{display:block;flex:0 0 40px;width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.menu-member b{font-size:12px;display:block}.menu-member small{font-size:10px;color:#ced8dd;display:block;margin-top:4px}.menu-member>span:last-child{min-width:0;overflow-wrap:anywhere}#equipment-page #equipment-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}@media(max-width:500px){#menu-party{grid-template-columns:1fr}.menu-member{padding:7px}.menu-card:has(#menu-party:not([hidden])){width:94vw}}
+
+/* 武器の使用者は小さな顔で示し、剣を共有する戦士と騎士も見分けられます。 */
+.equipment-option>span:first-child{display:block;white-space:pre-line}.weapon-users{display:flex;align-items:center;gap:5px;margin-top:8px;padding-top:6px;border-top:1px solid #70829555}.weapon-users small{font-size:10px;color:#ced8dd}.weapon-user-face{display:inline-block;width:24px;height:24px;flex:0 0 24px;border:1px solid #718999;background-size:345.6px 345.6px;background-position:-113.4px -14.4px;image-rendering:pixelated;background-color:#14212b}
+/* 下段は左から6枠・行動状態・コメント。戦場と右のMAPには重ねません。 */
+.skill-dock{position:relative;inset:auto;display:grid;grid-template-columns:max-content minmax(130px,180px) minmax(0,1fr);align-items:stretch;gap:10px;flex:0 0 98px;height:98px;min-width:0;padding:7px 9px;overflow:hidden;text-align:left}
+.skill-dock .action-bar{margin:0;align-self:center;justify-content:flex-start}
+/* チャージは絶対配置をやめ、スロットのすぐ右に固定します。 */
+.action-status{min-width:0;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #47565c;padding-left:9px;overflow:hidden}
+.skill-dock #snipe-charge{position:static;inset:auto;width:auto;max-width:none;flex-shrink:0;margin:0;padding:3px 5px;border-left:2px solid #caa35e;font:10px/1.4 monospace;white-space:pre-line}
+.skill-dock #snipe-charge[hidden]{display:none}
+.skill-dock #skill-status{height:auto;min-height:0;margin:3px 0 0;font-size:10px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#d4dfdf;text-shadow:none}
+/* コメント欄だけをスクロールし、ページ全体は固定したままにします。 */
+.event-panel{min-width:0;min-height:0;display:flex;flex-direction:column;padding:4px 8px;background:#142027;border:1px solid #475b65;border-radius:3px;overflow:hidden}
+.event-heading{flex:0 0 auto;font-size:9px;letter-spacing:1px;color:#9cafba;margin-bottom:3px}
+#event-comments{flex:1;min-height:0;margin:0;padding:0;overflow-y:auto;overflow-x:hidden;list-style:none;scrollbar-width:thin;overscroll-behavior:contain;font-size:11px;line-height:1.45}
+#event-comments:empty::before{content:'入手品や冒険中の出来事をここに表示します';color:#8a9ba5;font-size:10px}
+.event-comment{display:flex;gap:7px;align-items:baseline;padding:2px 0;color:#d9e4e6;border-bottom:1px solid #ffffff0a;overflow-wrap:anywhere}
+.comment-speaker{flex:0 0 auto;font-size:9px;color:#9cafba}.comment-loot{color:#ffe1a1}.comment-loot .comment-speaker{color:#edc574}.comment-growth{color:#b9e2b2}.comment-dialogue{color:#bde2ff}
+/* 横幅が少ないときも重ねず、記録を次の行にして読みやすさを保ちます。 */
+@media(max-width:900px){.skill-dock{gap:6px;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);flex-basis:136px;height:136px;padding:5px}.event-panel{grid-column:1/-1}.action-status{padding-left:6px}.skill-dock #snipe-charge{font-size:9px;line-height:1.2}.skill-dock #snipe-charge:not([hidden])+#skill-status{display:none}.skill-dock #skill-status{font-size:9px}.event-heading{display:none}}
+@media(max-width:500px){.skill-dock{flex-basis:132px;height:132px;grid-template-rows:48px minmax(0,1fr);gap:4px;padding:4px}.skill-dock .action-slot{width:23px;flex-basis:23px}.skill-dock .action-button{height:25px;padding:1px}.skill-dock .action-bar{gap:1px;padding:2px}.skill-dock .slot-key{font-size:6px;line-height:8px;padding:0}.skill-dock #snipe-charge{font-size:8px;padding:1px}.skill-dock #skill-status{font-size:8px}#event-comments{font-size:10px}.event-panel{padding:3px 5px}.comment-speaker{font-size:8px}.event-comment{gap:4px}}

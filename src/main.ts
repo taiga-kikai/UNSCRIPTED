@@ -1,7 +1,17 @@
+// イベント履歴は本文を安全な文字として表示し、新着時だけ更新します。
+import { renderComments } from './comment-feed.ts';
+// 敵ごとの最大HPを戦闘処理と同じ設定から読みます。
+import { enemyMaxHp } from './enemy-types.ts';
+// 魔力弾の色は発射時の武器属性から選びます。
+import { magicBoltColor } from './weapon-visuals.ts';
+// 宝箱の武器画像と属性色を、共通カタログから読みます。
+import { weaponDefinition, weaponIcon, lootWeapons } from './weapons.ts';
+// 状態異常のプロフィール色を更新し、残り時間は表示しません。
+import { renderStatusProfile } from './status-ui.ts';
 // 冒険を始める前に6職から1人と仲間2人を選びます。
 import { chooseParty } from './party-ui.ts';
 // 技名・解放レベル・待ち時間を戦闘側と共通にします。
-import { jobAttacks, jobSkills, jobMilestones, jobCooldowns, type PartySelection } from './party.ts';
+import { allyNormalCooldown, jobAttacks, jobSkills, jobMilestones, jobCooldowns, type PartySelection } from './party.ts';
 // 一時効果をプロフィール内のアイコンとして表示します。
 import { allyEffects, renderEffects } from './effects-ui.ts';
 // 仲間の職業一覧と表示名を、Tiled・戦闘と共通にします。
@@ -59,7 +69,7 @@ class TrainingRoom extends Phaser.Scene {
   // 薬と調べる操作は、押した瞬間だけ処理し、画像は部屋ごとに作り直します。
   private potionQueued = false; private interactQueued = false; private chestSprites = new Map<number, Phaser.GameObjects.Image>(); private dropSprites = new Map<number, Phaser.GameObjects.Image>();
   // 選択中と装備中は別にし、「装備する」を押すまで攻撃力を変えません。
-  private selectedWeapon: WeaponId = 'starter'; private equipmentSignature = '';
+  private menuMemberKey = 'player'; private menuPartySignature = ''; private selectedWeapon: WeaponId = 'starter'; private equipmentSignature = '';
   // 同じ騎士には同じ体・剣・盾・名前表示を使い、毎フレーム作り直しません。
   private knightSprites = new Map<number, { body: Phaser.GameObjects.Sprite; sword: Phaser.GameObjects.Image; shield: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text }>(); private partySignature = '';
   // 主人公が蘇生した瞬間だけ、待機表示から通常の探索表示へ戻します。
@@ -78,6 +88,11 @@ class TrainingRoom extends Phaser.Scene {
     for (const floor of floors) this.load.tilemapTiledJSON(floor.key, `${base}maps/${floor.file}`);
     // 床と壁、輪郭と陰影を整えた4コマのスライムを読みます。
     this.load.image('tiles', `${base}assets/world/dungeon-tiles-v2.png`); this.load.spritesheet('slime', `${base}assets/world/slime-v2.png`, { frameWidth: 32, frameHeight: 32 });
+    // 属性スライムは同じ4コマ、属性スケルトンは同じ体格で色違いを読みます。
+    // 新種も4コマのドット画像を読み込み、待機と移動で呼吸の動きを表示します。
+    for(const kind of ['dragon','golem'])this.load.spritesheet(kind,`${base}assets/world/${kind}.png`,{frameWidth:64,frameHeight:64});
+    for(const variant of ['poison','fire','heal'])this.load.spritesheet('slime-'+variant,`${base}assets/world/slime-${variant}.png`,{frameWidth:32,frameHeight:32});
+    for(const variant of ['poison','fire'])this.load.image('skeleton-'+variant,`${base}assets/world/skeleton-${variant}.png`);
     // 全階層で同じ1枚の降り階段を使います。
     this.load.image('stairs', `${base}assets/world/common-stairs.png`);
     // 天空神殿だけは白と金の専用タイルを使います。
@@ -90,6 +105,8 @@ class TrainingRoom extends Phaser.Scene {
     this.load.image('potion', `${base}assets/ui/potion.svg`); this.load.image('chest', `${base}assets/world/chest.svg`);
     // 拾った鉄の剣を、地面とキャラの持ち替えの両方に使います。
     this.load.image('iron-sword', `${base}assets/world/iron-sword.svg`);
+    // 落ちた武器には既存のドット調アイコンを使い、武器種を見分けられるようにします。
+    for(const weapon of lootWeapons)this.load.image(weapon.id,`${base}assets/ui/${weaponIcon(weapon.id)}.svg`);
     // 死亡したキャラの体と、左上の顔の代わりに棺桶を使います。
     this.load.image('coffin', `${base}assets/ui/coffin.svg`);
     // 完成済みの騎士素材と、ユーザー調整済みの装備位置を読み込みます。
@@ -105,6 +122,8 @@ class TrainingRoom extends Phaser.Scene {
   create(): void {
     // 再挑戦では前回のレベルアップ報告を残しません。
     this.notifiedLevel = 1; this.levelNoticeUntil = 0; ui('level-notice').hidden = true;
+    // 階層移動でも表示側を作り直し、再挑戦で古い履歴が残らないようにします。
+    ui('event-comments').replaceChildren(); delete ui('event-comments').dataset.comments;
     // 再挑戦では、古い飛び文字や入力を引き継ぎません。
     this.damageTexts = new Map(); this.skillQueued = undefined; this.snipeReleaseQueued=false;
     // 前の階段選択や暗転の状態を、新しい画面へ残しません。
@@ -114,7 +133,7 @@ class TrainingRoom extends Phaser.Scene {
     // 前の部屋の拾い物や、押しかけのQ・Eを残しません。
     this.chestSprites = new Map(); this.dropSprites = new Map(); this.potionQueued = false; this.interactQueued = false;
     // 再挑戦で前の選択や装備変更メッセージを残しません。
-    this.selectedWeapon = 'starter'; this.equipmentSignature = ''; ui('equipment-status').textContent = '';
+    this.menuMemberKey='player';this.menuPartySignature='';this.selectedWeapon = 'starter'; this.equipmentSignature = ''; ui('equipment-status').textContent = '';
     // 仲間の表示も部屋ごとに作り直し、前の顔カードを残しません。
     this.knightSprites = new Map(); this.partySignature = ''; ui('ally-party').replaceChildren();
     // 前の冒険で出ていた蘇生ゲージを初期化します。
@@ -126,7 +145,7 @@ class TrainingRoom extends Phaser.Scene {
       // 設定から戦闘を初期化します。
       this.battle = this.carriedBattle ?? new Battle(room, balance); if (this.carriedBattle) this.battle.enterRoom(room); if (!this.carriedBattle) this.battle.configureParty(selectedParty); this.carriedBattle = undefined; this.notifiedLevel = this.battle.player.level; this.aim = { x: room.player.x + 100, y: room.player.y };
       // 到着点が階段と重なっていても、その場で再び確認を出さないようにします。
-      this.lastStair = stairCell(room, this.battle.player); ui('floor-label').textContent = floors[this.floorIndex].label;
+      this.lastStair = stairCell(room, this.battle.player); ui('floor-label').textContent = floors[this.floorIndex].label; this.battle.comments.add(floors[this.floorIndex].label+'へ到着',this.battle.elapsed);
       // 地形はゲームと同じ検証済みデータを使い、食い違いを防ぎます。
       this.minimap = new Minimap(ui('minimap') as HTMLCanvasElement, room);
       // 見える範囲は960×576に固定し、大きな部屋はカメラで見渡します。
@@ -191,7 +210,7 @@ class TrainingRoom extends Phaser.Scene {
       // 縦並びの各ボタンから、停止中の詳細ページを切り替えます。
       ui('open-stats').onclick = () => this.menuPage('stats'); ui('open-controls').onclick = () => this.menuPage('controls'); ui('menu-back').onclick = () => this.menuPage('main');
       // 装備画面は停止したまま開き、確定ボタンでのみ持ち替えます。
-      ui('open-equipment').onclick = () => this.menuPage('equipment'); ui('equip-selected').onclick = () => { if (this.battle?.equipWeapon(this.selectedWeapon)) ui('equipment-status').textContent = `${this.battle.weaponName}を装備しました`; this.renderEquipment(); };
+      ui('open-equipment').onclick = () => this.menuPage('equipment'); ui('equip-selected').onclick = () => { if (this.battle?.equipWeapon(this.selectedWeapon,this.menuMemberKey)) ui('equipment-status').textContent = (this.battle.equipmentFor(this.menuMemberKey).find(item=>item.equipped)?.name??'武器')+'を装備しました'; this.renderEquipment(); };
       // 再挑戦は戦闘を作り直し、残HPや予兆を引き継ぎません。
       // 空の再開ではPhaserが直前の階層・引き継ぎデータを再利用するため、第1層と引き継ぎなしを明示します。
       ui('retry').onclick = () => this.selectParty();
@@ -240,24 +259,55 @@ class TrainingRoom extends Phaser.Scene {
   // 戦闘を進めずに、メニュー内の表示だけを切り替えます。
   private menuPage(page: 'main' | 'stats' | 'controls' | 'equipment'): void {
     // 選んだページだけを表示します。
-    ui('menu-actions').hidden = page !== 'main'; ui('stats-page').hidden = page !== 'stats'; ui('controls-page').hidden = page !== 'controls'; ui('equipment-page').hidden = page !== 'equipment'; ui('menu-back').hidden = page === 'main';
+    ui('menu-actions').hidden = page !== 'main'; ui('stats-page').hidden = page !== 'stats'; ui('controls-page').hidden = page !== 'controls'; ui('equipment-page').hidden = page !== 'equipment'; ui('menu-back').hidden = page === 'main';ui('menu-party').hidden=page!=='stats'&&page!=='equipment';
     // 開いたときは装備中の剣を選び、所持一覧を最新の状態で表示します。
-    if (page === 'equipment' && this.battle) { this.selectedWeapon = this.battle.equippedWeapon; this.equipmentSignature = ''; ui('equipment-status').textContent = ''; this.renderEquipment(); }
+    if (page === 'equipment' && this.battle) { this.selectedWeapon = this.battle.equipmentFor(this.menuMemberKey).find(item=>item.equipped)?.id??'starter'; this.equipmentSignature = ''; ui('equipment-status').textContent = ''; this.renderEquipment(); }
+    if(page==='stats'||page==='equipment'){this.menuPartySignature='';this.renderMenuMembers();this.renderMemberDetails();}
     // キーボードでも次の操作へ進めるよう、表示中のボタンに移動します。
     ui(page === 'main' ? 'resume' : 'menu-back').focus();
   }
+  // 全員を顔・名前・レベル・HP・装備付きで並べ、選択中の人を枠色で示します。
+  private renderMenuMembers(): void {
+    const battle=this.battle;if(!battle)return;if(!battle.menuMember(this.menuMemberKey))this.menuMemberKey='player';
+    // 停止中は一覧を作り直さず、カードを押したときのフォーカスを保ちます。
+    const signature=JSON.stringify([this.menuMemberKey,battle.partyMembers.map(({key,member})=>[key,member.level,member.hp,battle.equipmentFor(key).find(item=>item.equipped)?.id])]);if(signature===this.menuPartySignature)return;this.menuPartySignature=signature;ui('menu-party').replaceChildren();
+    for(const {key,member}of battle.partyMembers){const button=document.createElement('button'),face=document.createElement('span'),text=document.createElement('span'),name=document.createElement('b'),hp=document.createElement('small'),gear=document.createElement('small'),stats=battle.memberStats(key)!;button.type='button';button.className='menu-member';button.setAttribute('aria-pressed',String(key===this.menuMemberKey));button.setAttribute('aria-label',allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level+'のステータス・装備');face.className='portrait'+(member.hp<=0?' portrait-coffin':'');face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'assets/characters/'+member.job+"/walk-v1/body-walk.png')";face.setAttribute('aria-hidden','true');name.textContent=(key==='player'?'操作中：':'仲間：')+allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level;hp.textContent=Number(member.hp.toFixed(1))+' / '+stats.maxHp+' HP'+(member.hp<=0?'（戦闘不能）':'');gear.textContent=battle.equipmentFor(key).find(item=>item.equipped)?.name??'';text.append(name,hp,gear);button.append(face,text);
+      // 顔を選ぶと能力詳細と装備先を同時に切り替え、他の人へ誤装備させません。
+      button.onclick=()=>{this.menuMemberKey=key;this.selectedWeapon=battle.equipmentFor(key).find(item=>item.equipped)?.id??'starter';this.equipmentSignature='';ui('equipment-status').textContent='';this.renderMenuMembers();this.renderMemberDetails();this.renderEquipment();};ui('menu-party').append(button);
+    }
+  }
+  // 詳細は選んだ本人の能力・成長・回復力・通常攻撃CDを表示します。
+  private renderMemberDetails(): void {
+    const battle=this.battle,member=battle?.menuMember(this.menuMemberKey);if(!battle||!member)return;const b=battle.balance,stats=battle.memberStats(this.menuMemberKey)!,weapon=battle.equipmentFor(this.menuMemberKey).find(item=>item.equipped)!,name=allyDisplayName(member.job,member.level,b);
+    // 能力は戦闘と同じ計算を使い、装備補正や強化を表示へ反映します。
+    ui('stats-job').textContent=name+'のステータス';ui('equipment-owner').textContent=name+'の装備';ui('stats-level').textContent=member.level+' / '+b.maxLevel;ui('stats-hp').textContent=Number(member.hp.toFixed(1))+' / '+stats.maxHp;ui('stats-attack').textContent=String(stats.attack);ui('stats-defense').textContent=String(stats.defense);ui('stats-healing').textContent=member.job==='support-mage'?String(stats.healing):'—';
+    // CDは選択した人の操作・NPC設定を参照し、盗賊の高速化も考慮します。
+    ui('stats-cooldown').textContent=((member.job==='thief'&&battle.elapsed<member.hasteUntil?b.thiefHasteAttackCooldownMs:this.menuMemberKey==='player'?allyProfile(member.job,b).cooldown:allyNormalCooldown(member.job,b))/1000)+'秒';ui('stats-weapon').textContent=weapon.name+'（攻撃＋'+weapon.attackBonus+'）'+(weapon.ailment==='burn'?'／炎付与':weapon.ailment==='poison'?'／毒付与':'');ui('stats-experience').textContent=member.level>=b.maxLevel?'最大レベル':Number((experienceRequired(member.level,b)-member.experience).toFixed(2))+' EXP';
+    // スキルと覚醒名も本人の職業・レベルから求めます。
+    ui('stats-skills').textContent=jobMilestones(member.job,b).map((level,i)=>(i+1)+'：'+jobSkills[member.job][i]+' — '+(member.level>=level?'習得済み':'Lv.'+level+'で習得')).join('\n');ui('stats-awakening').textContent=stats.awakened?'覚醒済み：'+name:'Lv.'+b.awakeningLevel+'で覚醒';
+  }
+
   // 所持装備を一覧にし、選択状態が変わったときだけボタンを作り直します。
   private renderEquipment(): void {
     // 初期化できていない画面から、装備を操作させません。
     const battle = this.battle; if (!battle) return;
     // 所持本数・補正・装備中・選択中を比較し、毎フレームのフォーカス消失を防ぎます。
-    const items = battle.equipment, signature = JSON.stringify([items, this.selectedWeapon]);
+    const items = battle.equipmentFor(this.menuMemberKey).filter(item=>item.compatible).map(item=>({...item,users:item.id==='starter'?(item.equipped?[{key:this.menuMemberKey,member:battle.menuMember(this.menuMemberKey)!}]:[]):battle.partyMembers.filter(person=>battle.equipmentFor(person.key).some(gear=>gear.id===item.id&&gear.equipped))})), signature = JSON.stringify([this.menuMemberKey,items.map(item=>({...item,users:item.users.map(person=>[person.key,person.member.job])})), this.selectedWeapon]);
     // 名前や本数は文字として表示し、HTMLとして解釈させません。
-    if (signature !== this.equipmentSignature) { this.equipmentSignature = signature; ui('equipment-list').replaceChildren(); for (const item of items) { const button = document.createElement('button'); button.type = 'button'; button.className = 'equipment-option'; button.setAttribute('aria-pressed', String(item.id === this.selectedWeapon)); button.textContent = `${item.name}　攻撃＋${item.attackBonus}\n所持${item.count}本${item.equipped ? '　【装備中】' : ''}`; button.onclick = () => { this.selectedWeapon = item.id; ui('equipment-status').textContent = ''; this.renderEquipment(); ui('equipment-list').querySelectorAll<HTMLButtonElement>('button')[items.findIndex(choice => choice.id === item.id)]?.focus(); }; ui('equipment-list').append(button); } }
+    if (signature !== this.equipmentSignature) {
+      this.equipmentSignature=signature;ui('equipment-list').replaceChildren();
+      // 選択職が使える武器だけを表示し、使用中の人は小さな顔で区別します。
+      for(const item of items){const button=document.createElement('button'),summary=document.createElement('span');button.type='button';button.className='equipment-option';button.setAttribute('aria-pressed',String(item.id===this.selectedWeapon));summary.textContent=item.name+'　攻撃＋'+item.attackBonus+'\n所持'+item.count+'本'+(item.equipped?'　【装備中】':item.available<=0?'　【使用中】':'')+(item.ailment==='burn'?'　炎付与':item.ailment==='poison'?'　毒付与':'');button.append(summary);
+        // アイコンの説明にも職業と操作中／仲間を含め、顔だけに頼らず確認できます。
+        if(item.users.length){const users=document.createElement('span');users.className='weapon-users';const caption=document.createElement('small');caption.textContent='装備中：';users.append(caption);for(const person of item.users){const face=document.createElement('span'),label=(person.key==='player'?'操作中の':'仲間の')+allyDisplayName(person.member.job,person.member.level,battle.balance);face.className='weapon-user-face';face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'assets/characters/'+person.member.job+"/walk-v1/body-walk.png')";face.title=label;face.setAttribute('role','img');face.setAttribute('aria-label',label);users.append(face);}button.append(users);}
+        // 一覧で選ぶだけでは装備を変えず、確認ボタンで付け替えます。
+        button.onclick=()=>{this.selectedWeapon=item.id;ui('equipment-status').textContent='';this.renderEquipment();ui('equipment-list').querySelectorAll<HTMLButtonElement>('button')[items.findIndex(choice=>choice.id===item.id)]?.focus();};ui('equipment-list').append(button);
+      }
+    }
     // 一覧で選ぶだけでは装備せず、現在の装備との差を確認できるようにします。
-    const selected = items.find(item => item.id === this.selectedWeapon); ui('equipment-detail').textContent = selected ? `${selected.name}：攻撃力に＋${selected.attackBonus}${selected.equipped ? '（装備中）' : ''}` : '装備を選んでください';
+    const selected = items.find(item => item.id === this.selectedWeapon); ui('equipment-detail').textContent = selected ? `${selected.name}：攻撃力に＋${selected.attackBonus}${selected.equipped ? '（装備中）' : ''}${!selected.compatible?'／この職業では装備不可':''}${selected.ailment==='burn'?'／通常攻撃で炎':selected.ailment==='poison'?'／通常攻撃で毒':''}` : '装備を選んでください';
     // 同じ装備の再適用や、停止していない状態からの変更を防ぎます。
-    const equipButton = ui('equip-selected') as HTMLButtonElement; equipButton.disabled = !selected || selected.equipped || !battle.paused || battle.result !== 'playing' || battle.player.hp <= 0; equipButton.textContent = selected?.equipped ? '装備中' : '装備する';
+    const equipButton = ui('equip-selected') as HTMLButtonElement; equipButton.disabled = !selected || !selected.compatible || selected.available<=0 || selected.equipped || !battle.paused || battle.result !== 'playing' || (battle.menuMember(this.menuMemberKey)?.hp??0) <= 0; equipButton.textContent = selected?.equipped ? '装備中' : '装備する';
   }
   // 停止中の案内を表示します。
   private syncPause(): void {
@@ -321,6 +371,8 @@ class TrainingRoom extends Phaser.Scene {
     if(p.job!=='warrior'){const meta=this.gearMetadata(p.job),pose=meta.frames[this.row][this.frame],display={...meta.directions[this.row],...pose.display};this.sword.setTexture(p.job+'-sword').setOrigin(meta.gearGrip[0]/64,meta.gearGrip[1]/64).setPosition(p.x+pose.hand[0]-48,p.y+pose.hand[1]-78).setRotation((pose.gearAngle??display.angle)*Math.PI/180).setFlipX(!!display.flipX).setVisible(p.hp>0&&!display.hideGear).setDepth(p.y+(display.behind?-1:2));const secondary=pose.secondary;this.playerShield.setVisible(false);if(secondary&&meta.secondary){const d={...meta.secondary.directions[this.row],...secondary.display};this.playerShield.setTexture(p.job+'-shield').setOrigin(meta.secondary.gearGrip[0]/64,meta.secondary.gearGrip[1]/64).setPosition(p.x+secondary.hand[0]-48,p.y+secondary.hand[1]-78).setRotation((secondary.gearAngle??d.angle??0)*Math.PI/180).setFlipX(!!d.flipX).setDepth(p.y+(d.behind?-1:3)).setVisible(p.hp>0&&!d.hideGear);}}else{this.sword.setOrigin(this.metadata.swordGrip[0]/64,this.metadata.swordGrip[1]/64);this.playerShield.setVisible(false);}
     // ステルス中も本人には薄く見えるようにし、武器も同じ透明度にします。
     if(now<p.stealthUntil){this.bodySprite.setAlpha(.2);this.sword.setAlpha(.2);this.playerShield.setAlpha(.2);}else this.playerShield.setAlpha(this.bodySprite.alpha);
+    // 属性装備の剣・杖・弓・短剣は同じ持ち位置のまま、炎を赤・毒を紫にします。
+    this.sword.setTint(battle.weaponStatus==='burn'?0xffaa88:battle.weaponStatus==='poison'?0xc7a0ff:0xffffff);
     // 演出は毎回消し、現在の予兆だけを描き直します。
     this.effects.clear();
     // 騎士の向きと歩行を、既存4方向のコマへ合わせます。
@@ -341,6 +393,8 @@ class TrainingRoom extends Phaser.Scene {
       if (attacking && knight.hp > 0 && (knight.job === 'support-mage' || knight.job === 'offensive-mage')) this.effects.fillStyle(knight.job === 'support-mage' ? 0x9cefae : 0xc5a0ff, 0.9).fillCircle(parts.sword.x + Math.sin(parts.sword.rotation) * metadata.gearGrip[1], parts.sword.y - Math.cos(parts.sword.rotation) * metadata.gearGrip[1], 6);
       // 未救出の騎士へは近づく案内、倒れた騎士へは死亡状態を表示します。
       parts.label.setPosition(knight.x, knight.y - 88).setText(knight.hp <= 0 ? allyDisplayName(knight.job, knight.level, b) + '：蘇生待ち' : knight.reviveTarget ? allyDisplayName(knight.job, knight.level, b) + '：蘇生中' : now < knight.escapingUntil ? profile.name + '：範囲外へ退避' : battle.attackWarnings.some(warning => warning.ownerId === knight.id) ? profile.name + '：範囲技を準備' : now < knight.safetyWaitUntil ? profile.name + '：巻き込み回避' : now < knight.stealthUntil ? '' : knight.rescued ? '' : `${profile.name}：${b.knightRescueTiles}マス以内で救出`);
+      // 仲間の属性装備も武器の色へ反映します。
+      const attribute=weaponDefinition(knight.weapon)?.ailment;parts.sword.setTint(attribute==='burn'?0xffaa88:attribute==='poison'?0xc7a0ff:0xffffff);
       // 棺桶に武器を重ねず、蘇生したら同じ装備を表示し直します。
       if (knight.hp <= 0) { parts.sword.setVisible(false); parts.shield.setVisible(false); }
       // 騎士の斬撃も、実際の扇と同じ向きへ出します。
@@ -356,7 +410,7 @@ class TrainingRoom extends Phaser.Scene {
     // 棺桶画像の中央（足元より32px上）を中心に薄緑サークルを描き、蘇生できる半径2マスの範囲を示します。
     if (battle.result === 'playing') for (const member of [{ ...p, eligible: true }, ...battle.knights.map(knight => ({ ...knight, eligible: knight.rescued }))]) if (member.eligible && member.hp <= 0) { this.effects.fillStyle(0x9be8ad, 0.16).fillCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); this.effects.lineStyle(2, 0x9be8ad, 0.6).strokeCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); }
     // 矢は細い線、魔法弾は紫の光として、実際の弾の位置を表示します。
-    for (const shot of battle.allyShots) { if (shot.dagger) this.effects.lineStyle(4, 0xe7f3ff, 1).lineBetween(shot.x - Math.cos(shot.angle) * 9, shot.y - 24 - Math.sin(shot.angle) * 9, shot.x, shot.y - 24); else if (shot.magic) this.effects.fillStyle(0xc5a0ff, 0.95).fillCircle(shot.x, shot.y - 24, b.mageBoltVisualRadius); else this.effects.lineStyle(2, shot.homing ? 0x8ee9d9 : 0xf5d88f, 1).lineBetween(shot.x - Math.cos(shot.angle) * 12, shot.y - 24 - Math.sin(shot.angle) * 12, shot.x, shot.y - 24); }
+    for (const shot of battle.allyShots) { if (shot.dagger) this.effects.lineStyle(4, 0xe7f3ff, 1).lineBetween(shot.x - Math.cos(shot.angle) * 9, shot.y - 24 - Math.sin(shot.angle) * 9, shot.x, shot.y - 24); else if (shot.magic) this.effects.fillStyle(magicBoltColor(shot.ailment), 0.95).fillCircle(shot.x, shot.y - 24, b.mageBoltVisualRadius); else this.effects.lineStyle(2, shot.homing ? 0x8ee9d9 : 0xf5d88f, 1).lineBetween(shot.x - Math.cos(shot.angle) * 12, shot.y - 24 - Math.sin(shot.angle) * 12, shot.x, shot.y - 24); }
     // 味方と戦士の範囲スキルの予兆は黄色に統一し、敵の赤色と区別します。
     for (const warning of battle.attackWarnings) { const s = warning.shape, progress = Math.max(0, Math.min(1, (now - warning.started) / (warning.until - warning.started))), color = 0xffd064; this.effects.fillStyle(color, 0.08 + progress * 0.12); this.effects.lineStyle(2, color, 0.8);
       // 円は予告位置、レーザーと突進は壁までの固定された線を表示します。
@@ -379,13 +433,13 @@ class TrainingRoom extends Phaser.Scene {
     // 拾った薬だけ画像を消し、満杯で拾えない分は表示し続けます。
     for (const [id, sprite] of this.dropSprites) if (!battle.drops.some(drop => drop.id === id)) { sprite.destroy(); this.dropSprites.delete(id); }
     // 地面の薬は足元より少し上へ表示し、箱から出たことを見やすくします。
-    for (const drop of battle.drops) { if (!this.dropSprites.has(drop.id)) this.dropSprites.set(drop.id, this.add.image(drop.x, drop.y - 12, drop.kind).setDisplaySize(drop.kind === 'iron-sword' ? 32 : 24, drop.kind === 'iron-sword' ? 32 : 24)); this.dropSprites.get(drop.id)!.setDepth(drop.y); }
+    for (const drop of battle.drops) { if (!this.dropSprites.has(drop.id)) this.dropSprites.set(drop.id, this.add.image(drop.x, drop.y - 12, drop.kind).setDisplaySize(drop.kind !== 'potion' ? 32 : 24, drop.kind === 'iron-sword' ? 32 : 24)); const attribute=weaponDefinition(drop.kind)?.ailment;this.dropSprites.get(drop.id)!.setDepth(drop.y).setTint(attribute==='burn'?0xff9d77:attribute==='poison'?0xc694ff:0xffffff); }
     // 右端に個数とQキーの使い方を表示し、使えない場合はボタンだけ無効にします。
     ui('potion-count').textContent = `${battle.potionCount}/${b.potionMaxCount}`; const potionButton = ui('potion') as HTMLButtonElement; potionButton.disabled = battle.paused || battle.result !== 'playing' || battle.potionCount <= 0 || p.hp <= 0 || p.hp >= stats.maxHp; potionButton.setAttribute('aria-label', `回復ポーション（Q）：${battle.potionCount}個、最大HPの${b.potionHealPercent}%回復`); potionButton.title = `Q：ポーション（${battle.potionCount}個）`;
     // 近くの箱をEで開けられることを、戦闘中だけ案内します。
     ui('interact-hint').textContent = !battle.paused && battle.result === 'playing' && p.hp > 0 && !battle.revivals.length && battle.nearbyChest ? 'E：宝箱を開ける' : '';
     // 敵の矢を飛行方向へ向け、プレイヤー用の青い斬撃と区別します。
-    for (const arrow of battle.arrows) { const dx = Math.cos(arrow.angle), dy = Math.sin(arrow.angle); this.effects.lineStyle(2, 0x533a2c, 1).lineBetween(arrow.x - dx * 12, arrow.y - dy * 12, arrow.x, arrow.y); this.effects.fillStyle(0xf2e5bd, 1).fillTriangle(arrow.x + dx * 4, arrow.y + dy * 4, arrow.x - dy * 3 - dx * 3, arrow.y + dx * 3 - dy * 3, arrow.x + dy * 3 - dx * 3, arrow.y - dx * 3 - dy * 3); }
+    for (const arrow of battle.arrows) { const dx = Math.cos(arrow.angle), dy = Math.sin(arrow.angle); this.effects.lineStyle(2, arrow.ailment==='burn'?0xc93636:arrow.ailment==='poison'?0x9956d4:0x533a2c, 1).lineBetween(arrow.x - dx * 12, arrow.y - dy * 12, arrow.x, arrow.y); this.effects.fillStyle(arrow.ailment==='burn'?0xff9b65:arrow.ailment==='poison'?0xd6a4ff:0xf2e5bd, 1).fillTriangle(arrow.x + dx * 4, arrow.y + dy * 4, arrow.x - dy * 3 - dx * 3, arrow.y + dx * 3 - dy * 3, arrow.x + dy * 3 - dx * 3, arrow.y - dx * 3 - dy * 3); }
     // 自己強化中は足元へ金色の輪を表示します。
     // 戦士の自己強化は足元へ描かず、プロフィールの剣とハートで知らせます。
     renderEffects(ui('player-effects'), p.job!=='warrior' ? allyEffects(p,now,b,battle.partyAttackUntil,battle.partyRegen?.until??0) : p.hp > 0 ? [...(now < battle.buffUntil ? [{ icon: 'attack', label: '攻撃力アップ', until: battle.buffUntil }, { icon: 'heal', label: '与ダメージの' + b.skill2LifestealPercent + '％を回復', until: battle.buffUntil }] : []), ...(now < battle.partyAttackUntil ? [{ icon: 'attack', label: '魔法使いの全体攻撃強化', until: battle.partyAttackUntil }] : []), ...(battle.partyRegen && now < battle.partyRegen.until ? [{ icon: 'heal', label: '全体持続回復', until: battle.partyRegen.until }] : [])] : [], now);
@@ -416,13 +470,17 @@ class TrainingRoom extends Phaser.Scene {
       // 倒した敵は見えなくします。
       if (slime.hp <= 0) return;
       // 新しく出現した敵だけ画像を作り、敵番号に結び付けます。
-      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.boss ? 'god' : slime.skeleton ? 'skeleton' : 'slime').setOrigin(0.5, slime.boss || slime.skeleton ? 1 : 27 / 32).setScale(slime.boss || slime.skeleton ? 1 : 1.5));
+      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.boss ? 'god' : slime.beast??(slime.skeleton?'skeleton':'slime')+(slime.variant&&slime.variant!=='normal'?'-'+slime.variant:'')).setOrigin(0.5, slime.boss || slime.skeleton || slime.beast ? 1 : 27 / 32).setScale(slime.boss || slime.skeleton || slime.beast ? 1 : 1.5));
       // 同じ敵には同じ画像を使い続けます。
       const sprite = this.enemies.get(slime.id)!;
       // 生きている敵は小さく上下動します。
-      sprite.setPosition(slime.x, slime.y).setDepth(slime.y + 1).setTint(now < slime.flashUntil ? 0xffefba : slime.skeleton && slime.phase === 'warning' ? 0xffc781 : 0xffffff); if (!slime.boss && !slime.skeleton) sprite.setFrame(Math.floor(now / 180 + index) % 4);
+      sprite.setPosition(slime.x, slime.y).setDepth(slime.y + 1).setTint(now < slime.flashUntil ? 0xffefba : slime.variant&&slime.variant!=='normal'?0xffffff: battle.statusKinds({kind:'enemy',id:slime.id}).includes('burn') ? 0xffaaaa : battle.statusKinds({kind:'enemy',id:slime.id}).includes('poison') ? 0xd1aaff : slime.skeleton && slime.phase === 'warning' ? 0xffc781 : 0xffffff); if (!slime.boss && !slime.skeleton) sprite.setFrame(Math.floor(now / 180 + index) % 4);
       // 敵HPの背景と残量です。
-      if (!slime.boss) { const top = slime.skeleton ? 70 : 46; this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - top, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - top, 36 * slime.hp / (slime.skeleton ? b.skeletonHp : b.slimeHp), 4); }
+      if (!slime.boss) { const top = slime.skeleton || slime.beast ? 70 : 46; this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - top, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - top, 36 * slime.hp / enemyMaxHp(slime,b), 4); }
+      // 新種の予兆と実際の攻撃は同じ範囲を使い、炎ブレスは前方の扇形にします。
+      if(slime.beast){if(slime.phase==='warning'||now<(slime.attackVisualUntil??0)){const dragon=slime.beast==='dragon',radius=(dragon?b.dragonRangeTiles:b.golemRangeTiles)*32,active=slime.phase!=='warning',color=dragon?0xff9d46:0xe4be73;this.effects.fillStyle(color,active?.5:.16).lineStyle(2,color,.9);if(dragon){const angle=slime.attackAngle??0,half=b.dragonArcDegrees*Math.PI/360,points=[new Phaser.Geom.Point(slime.blast.x,slime.blast.y)];for(let i=0;i<=20;i++){const a=angle-half+2*half*i/20;points.push(new Phaser.Geom.Point(slime.blast.x+Math.cos(a)*radius,slime.blast.y+Math.sin(a)*radius));}this.effects.fillPoints(points,true).strokePoints(points,true);}else{this.effects.fillCircle(slime.blast.x,slime.blast.y,radius).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
+      // 回復役にはピンクの十字を付け、攻撃予兆を表示しません。
+      if(slime.variant==='heal'){this.effects.fillStyle(0xffa4d4,1).fillRect(slime.x-2,slime.y-40,4,12).fillRect(slime.x-6,slime.y-36,12,4);const target=battle.slimes.find(enemy=>enemy.id===slime.healTargetId);if(target&&now<(slime.healVisualUntil??0))this.effects.lineStyle(3,0xffa4d4,.75).lineBetween(slime.x,slime.y-14,target.x,target.y-14);return;}
       // 弓を構えている間は発射方向を線で予告し、照準が固定されたことを示します。
       if (slime.skeleton) { if (slime.phase === 'warning') this.effects.lineStyle(2, 0xc46634, 0.7).lineBetween(slime.x, slime.y, slime.blast.x, slime.blast.y); return; }
       // 赤い円は固定された攻撃範囲です。時間とともに濃くなります。
@@ -438,6 +496,9 @@ class TrainingRoom extends Phaser.Scene {
     ui('player-level').textContent = `Lv.${p.level}`;
     // 覚醒後は職業名を切り替えます。顔画像は現在の戦士のままです。
     ui('player-job').textContent = battle.memberDisplayName('player');
+    // 本人と仲間のカード全体へ、炎は赤・毒は紫の薄い色を重ねます。
+    renderStatusProfile(ui('player-hp').closest('.party-member') as HTMLElement,battle.statusKinds({kind:'player'}));
+    for(const member of rescued)renderStatusProfile(ui('knight-hp-'+member.id).closest('.party-member') as HTMLElement,battle.statusKinds({kind:'ally',id:member.id}));
     // 上限到達時は、次のレベルがないことを明記します。
     ui('experience-text').textContent = p.level >= b.maxLevel ? '最大レベル' : `EXP ${Number(p.experience.toFixed(2))} / ${battle.experienceToNextLevel}`;
     // HP残量の状態をCSSへ渡し、バーと枠を同じ色へ変えます。
@@ -463,7 +524,7 @@ class TrainingRoom extends Phaser.Scene {
     // メニューの数値も、戦闘と同じ能力計算から表示します。
     ui('stats-job').textContent = battle.memberDisplayName('player') + (stats.awakened ? '（覚醒済み）' : ''); ui('stats-level').textContent = `${p.level} / ${b.maxLevel}`; ui('stats-hp').textContent = `${Number(p.hp.toFixed(1))} / ${stats.maxHp}`; ui('stats-attack').textContent = `${stats.attack}${now < battle.buffUntil ? '（強化中）' : ''}`; ui('stats-defense').textContent = String(stats.defense);
     // 装備名と補正、重複入手した本数もステータス画面で確認できます。
-    ui('stats-weapon').textContent = `${battle.weaponName}（攻撃＋${battle.weaponAttackBonus}）`; ui('stats-equipment-count').textContent = `鉄の剣 ${battle.swordCount}本`;
+    ui('stats-weapon').textContent = `${battle.weaponName}（攻撃＋${battle.weaponAttackBonus}）`; ui('stats-equipment-count').textContent = `武器 ${battle.equipment.filter(item=>item.id!=='starter').reduce((sum,item)=>sum+item.count,0)}本`;
     // 停止中も装備の表示だけ更新し、敵や時計は進めません。
     if (!ui('equipment-page').hidden) this.renderEquipment();
     // 上限では次のレベルまでの経験値を要求しません。
@@ -499,7 +560,11 @@ class TrainingRoom extends Phaser.Scene {
     if(charge){panel.textContent='チャージ中 '+charge.seconds.toFixed(1)+'秒\n攻撃力 ×'+charge.multiplier.toFixed(1)+' ／ 威力 '+charge.damage+'\n2を離して発射';ui('skill-2-state').textContent='溜め';ui('skill-2').setAttribute('aria-label',panel.textContent);ui('skill-2').title=panel.textContent;}
 
     // 強化の残り時間や失敗理由を、画面下の案内へ表示します。
-    ui('skill-status').textContent = p.hp <= 0 ? '仲間の蘇生を待っています' : charge ? 'スナイプ：チャージ時間に比例して威力上昇（上限なし）' : now < battle.skillMessageUntil ? battle.skillMessage : now < battle.buffUntil ? `自己強化：残り${((battle.buffUntil - now) / 1000).toFixed(1)}秒` : '1・2・3キー：習得したスキルを使用';
+    ui('skill-status').textContent = p.hp <= 0 ? '仲間の蘇生を待っています' : charge ? 'スナイプ：チャージ時間に比例して威力上昇（上限なし）' : now < battle.skillMessageUntil && !/宝箱|入手|装備|拾った|ポーションで|蘇生！|救出！/.test(battle.skillMessage) ? battle.skillMessage : now < battle.buffUntil ? `自己強化：残り${((battle.buffUntil - now) / 1000).toFixed(1)}秒` : '1・2・3キー：習得したスキルを使用';
+    // 入手品や蘇生は最新スキルの文章で上書きせず、右隣の履歴へ残します。
+    renderComments(ui('event-comments'),battle.comments);
+    // メニュー中は選択した本人の能力と装備へ詳細を合わせます。
+    if(!ui('menu-party').hidden){this.renderMenuMembers();this.renderMemberDetails();}
     // 新しく湧いた敵は表示し、倒れた敵は消します。仲間加入はまだ未実装です。
     this.minimap?.draw(p, battle.knights.filter(knight => knight.rescued && knight.hp > 0 && now >= knight.stealthUntil), battle.slimes.filter(slime => slime.hp > 0));
   }

@@ -1,9 +1,11 @@
+// 仲間の点の名前を、戦闘と同じ職業一覧で検証します。
+import { allyJobs, type AllyJob } from './allies.ts';
 // 座標は、マップ左上から右・下へ数えるピクセル位置です。
 export type Point = { x: number; y: number };
 // 全テーマの共通タイルを、同じ規則で検証します。
-import { isFloorTile, isWallTile } from './tile-catalog.ts';
+import { isFloorTile, isWallTile, isChestTile } from './tile-catalog.ts';
 // ゲームが使う部屋の情報を、Tiled固有の細部から切り離します。
-export type Room = { width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: Point[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point };
+export type Room = { width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: Point[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
 // 外部データが辞書型かどうかを確かめます。
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 // 有限の数だけを座標として受け入れます。
@@ -34,26 +36,28 @@ export function parseRoom(data: unknown): Room {
     if (index !== -1) throw Error(`「${name}」横${index % width + 1}・縦${Math.floor(index / width) + 1}：${name === 'Ground' ? (layer.data[index] === 0 ? '床が空欄です。床で埋めてください。' : '床以外の絵か反転タイルです。床（置くレイヤー：Ground）で塗り直してください。') : '壁以外の絵か反転タイルです。消すか、壁・障害物（置くレイヤー：Walls）にしてください。'} Tiledの「マップ→床・壁の問題をチェック」で問題のマスを選択表示できます。`);
   }
   // 壁の座標を、素早く探せる文字列の集合へ変えます。
-  const walls = new Set<string>(); (wallLayer.data as number[]).forEach((gid, index) => { if (gid !== 0) walls.add(`${index % width},${Math.floor(index / width)}`); });
+  const sharedTiles = typeof tilesets[0].image === 'string' && tilesets[0].image.endsWith('dungeon-tiles-v2.png');
+  // 以前Wallsへ置いた宝箱も、共通画像の場合に限って通れる調べ物へ変えます。
+  const walls = new Set<string>(); (wallLayer.data as number[]).forEach((gid, index) => { if (gid !== 0 && !(sharedTiles && isChestTile(gid))) walls.add(`${index % width},${Math.floor(index / width)}`); });
   // 出現位置は点オブジェクトで置きます。
   if (objects.type !== 'objectgroup' || !Array.isArray(objects.objects) || objects.offsetx || objects.offsety || objects.x || objects.y || objects.visible === false) throw Error('「Spawns」は表示中・オフセットなしのオブジェクトレイヤーにしてください。');
   // 開始地点と敵を別々に集めます。
-  const players: Point[] = [], slimes: Point[] = [];
+  const players: Point[] = [], slimes: Point[] = [], knights: (Point & { job?: AllyJob })[] = [];
   // 名前を確認し、意図しない敵や位置を黙って無視しないようにします。
   for (const object of objects.objects) {
     // pointはTiledの「点を挿入」で作られる目印です。
-    if (!record(object) || object.point !== true || !number(object.x) || !number(object.y) || !['player', 'slime'].includes(String(object.name))) throw Error('Spawnsには名前がplayerかslimeの点を置いてください。');
+    if (!record(object) || object.point !== true || !number(object.x) || !number(object.y) || !['player', 'slime', ...allyJobs].includes(String(object.name))) throw Error('Spawnsにはplayer・slime・knight・offensive-mage・support-mage・thief・archerという名前の点を置いてください。');
     // 端から1マス以上離すと、キャラが画面外へはみ出しません。
     const point = { x: object.x, y: object.y };
     // 壁の中や直近に出現しないよう、半径16の範囲を確認します。
     if (point.x < 32 || point.y < 32 || point.x > (width - 1) * 32 || point.y > (height - 1) * 32 || !canStand({ width, height, tileSize: 32, walls } as Room, point.x, point.y, 16)) throw Error('出現位置は壁・マップ端から離れた床へ置いてください。');
     // 名前ごとの配列へ登録します。
-    (object.name === 'player' ? players : slimes).push(point);
+    if (object.name === 'player') players.push(point); else if (object.name === 'slime') slimes.push(point); else knights.push({ ...point, job: object.name as AllyJob });
   }
   // 戦闘を成立させ、処理量を抑えるための制限です。
-  if (players.length !== 1 || slimes.length > 20) throw Error('playerを1点、slimeを0〜20点置いてください。敵は0点でも時間経過で出現します。');
+  if (players.length !== 1 || slimes.length > 20 || knights.length > 20) throw Error('playerを1点、slimeと仲間全職の合計をそれぞれ0〜20点置いてください。');
   // 出現直後の重なりを防ぎます。
-  const all = [...players, ...slimes]; for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) if (Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y) < 34) throw Error('出現位置同士を34ピクセル以上離してください。');
+  const all = [...players, ...slimes, ...knights]; for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) if (Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y) < 34) throw Error('出現位置同士を34ピクセル以上離してください。');
   // 階段の絵と点を同じマス単位へまとめ、重複した階段を1つにします。
   const stairs = new Map<string, Point>();
   // 階段の位置は足元のマスの中央として扱います。
@@ -95,8 +99,18 @@ export function parseRoom(data: unknown): Room {
     // 検証できた位置だけを戦闘処理へ渡します。
     boss = { x: point.x, y: point.y };
   }
+  // 宝箱はマスごとにまとめ、同じ場所へ二重に置いても報酬を増殖させません。
+  const chestPoints = new Map<string, Point>(), potionPoints = new Map<string, Point>();
+  // 調べ物や落ちている薬は、通れる床の上へ置きます。
+  const addItem = (kind: string, x: number, y: number) => { const col = Math.floor(x / 32), row = Math.floor(y / 32), point = { x: col * 32 + 16, y: row * 32 + 16 }; if (!canStand({ width, height, tileSize: 32, walls } as Room, point.x, point.y, 8)) throw Error(`Itemsの横${col + 1}・縦${row + 1}を歩ける床へ置いてください。`); (kind === 'chest' ? chestPoints : potionPoints).set(`${col},${row}`, point); };
+  // 既存の宝箱タイルは、Groundへ塗るだけで開けられるようにします。
+  if (sharedTiles) for (const layer of [ground, wallLayer]) (layer.data as number[]).forEach((gid, index) => { if (isChestTile(gid)) addItem('chest', index % width * 32, Math.floor(index / width) * 32); });
+  // 洞窟でも使えるよう、Itemsのchest点・potion点にも対応します。
+  const itemLayers = layers.filter(layer => record(layer) && layer.name === 'Items');
+  // 隠れた物や位置ずれを黙って無視せず、編集方法を案内します。
+  if (itemLayers.length) { const layer = itemLayers[0]; if (itemLayers.length !== 1 || !record(layer) || layer.type !== 'objectgroup' || layer.visible === false || layer.x || layer.y || layer.offsetx || layer.offsety || !Array.isArray(layer.objects) || layer.objects.length > 200) throw Error('Itemsは表示ON・位置ずれなしのオブジェクトレイヤー1つ、点200個以内にしてください。'); for (const point of layer.objects) { if (!record(point) || point.point !== true || !['chest', 'potion'].includes(String(point.name)) || !number(point.x) || !number(point.y)) throw Error('Itemsにはchestかpotionという名前の点を置いてください。'); addItem(String(point.name), point.x, point.y); } }
   // ボス戦では雑魚を自動出現させず、神様との戦いに集中させます。
-  return { width, height, tileSize: 32, walls, player: players[0], slimes, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss };
+  return { width, height, tileSize: 32, walls, player: players[0], slimes, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss, chests: [...chestPoints.values()], potions: [...potionPoints.values()], knights };
 }
 // 足元の四角い当たり判定が床の上に収まるかを調べます。
 export function canStand(room: Room, x: number, y: number, radius: number): boolean {

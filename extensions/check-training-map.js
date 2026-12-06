@@ -1,5 +1,5 @@
 // 共通タイルのうち、従来の床と各テーマの先頭8枚を床と判定します。
-function floorTile(id) { return id === 0 || id >= 2 && id <= 11 || id >= 24 && id <= 87 && (id - 24) % 16 < 8; }
+function floorTile(id) { return id === 19 || id === 55 || id === 71 || id === 87 || id === 0 || id >= 2 && id <= 11 || id >= 24 && id <= 87 && (id - 24) % 16 < 8; }
 // 壁・黒・各テーマの後半8枚を、通れない絵と判定します。
 function wallTile(id) { return id === 1 || id >= 12 && id <= 23 || id >= 24 && id <= 87 && (id - 24) % 16 >= 8; }
 // Tiledの編集中マップを調べます。床や壁そのものは変更しません。

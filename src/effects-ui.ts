@@ -1,0 +1,10 @@
+// 状態の表示だけを取り出し、戦闘の判定と同じ期限を使います。
+import type { Balance } from './balance.ts';
+// 仲間の持続時間とHPを読み、存在する効果だけを表示します。
+import type { Knight } from './knights.ts';
+// 各アイコンには説明・色の種類・効果終了時刻を持たせます。
+export type ProfileEffect = { icon: string; label: string; until: number; kind?: 'state' | 'debuff' };
+// 仲間の有効な自己強化だけをプロフィールへ渡します。
+export function allyEffects(member: Knight, now: number, balance: Balance): ProfileEffect[] { if (member.hp <= 0) return []; return [ ...(member.charge ? [{ icon: 'defense', label: '突進中：被ダメージ' + balance.knightChargeReductionPercent + '％軽減', until: now + 1 }] : []), ...(now < member.guardUntil ? [{ icon: 'defense', label: '防御力アップ', until: member.guardUntil }, { icon: 'heal', label: '最大HP' + balance.knightRegenPercent + '％ずつ再生', until: member.guardUntil }, { icon: 'taunt', label: '挑発', until: member.guardUntil }] : []), ...(now < member.counterUntil ? [{ icon: 'counter', label: 'カウンター：ダメージ無効・反射', until: member.counterUntil }] : []), ...(now < member.hasteUntil ? [{ icon: 'speed', label: '移動・攻撃速度アップ', until: member.hasteUntil }] : []), ...(now < member.stealthUntil ? [{ icon: 'stealth', label: 'ステルス：敵味方から認知されない', until: member.stealthUntil, kind: 'state' as const }] : []) ]; }
+// 表示内容が同じ間は作り直さず、期限切れ・死亡時にだけアイコンを消します。
+export function renderEffects(element: HTMLElement, effects: ProfileEffect[], now: number): void { const active = effects.filter(effect => effect.until > now), signature = active.map(effect => effect.icon + effect.label + effect.kind + Math.ceil((effect.until - now) / 1000)).join('|'); if (element.dataset.effects === signature) return; element.dataset.effects = signature; element.replaceChildren(); for (const effect of active) { const badge = document.createElement('span'), image = document.createElement('img'); badge.className = 'profile-effect ' + (effect.kind ?? 'buff'); badge.title = effect.label + '（残り' + Math.ceil((effect.until - now) / 1000) + '秒）'; badge.setAttribute('role', 'img'); badge.setAttribute('aria-label', badge.title); image.src = import.meta.env.BASE_URL + 'assets/ui/effect-' + effect.icon + '.svg'; image.alt = ''; badge.append(image); element.append(badge); } }

@@ -13,7 +13,11 @@ export function parseBalance(input: unknown): Balance {
   // バランス版は変更理由と一緒に記録する文字列です。
   if (typeof data.version !== 'string' || data.version.length < 1 || data.version.length > 60) throw Error('バランスのversionを短い文字列で指定してください。');
   // 防御力や成長量は0にもでき、それ以外は正の有限の数だけを受け入れます。
-  for (const key of Object.keys(defaults)) if (key !== 'version' && (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || (['playerDefense', 'hpPerLevel', 'attackPerLevel', 'defensePerLevel', 'criticalChancePercent', 'skeletonSpawnPercent'].includes(key) ? (data[key] as number) < 0 : (data[key] as number) <= 0) || (data[key] as number) > 10000)) throw Error(`設定「${key}」の数値を確認してください。防御力・成長量・クリティカル率は0以上、ほかは正の有限の数です。`);
+  for (const key of Object.keys(defaults)) if (key !== 'version' && (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || (['playerDefense', 'hpPerLevel', 'attackPerLevel', 'defensePerLevel', 'criticalChancePercent', 'skeletonSpawnPercent', 'potionStartCount', 'potionDropPercent', 'ironSwordAttackBonus', 'knightDefense', 'thiefDefense'].includes(key) ? (data[key] as number) < 0 : (data[key] as number) <= 0) || (data[key] as number) > 10000)) throw Error(`設定「${key}」の数値を確認してください。防御力・成長量・クリティカル率は0以上、ほかは正の有限の数です。`);
+  // 回復割合の誤入力で、1回の回復が最大HPを超える設定を防ぎます。
+  if ((data.supportHealPercent as number) > 100) throw Error('supportHealPercentは100以下にしてください。');
+  // 突進の軽減率や回復割合は100％以下、倍率は1以上に制限します。
+  if (['knightChargeReductionPercent', 'knightRegenPercent'].some(key => (data[key] as number) > 100) || ['knightGuardDefenseMultiplier', 'knightAwakeningMultiplier', 'thiefAwakeningMultiplier', 'thiefAwakeningSpeedMultiplier', 'thiefHasteSpeedMultiplier'].some(key => (data[key] as number) < 1)) throw Error('仲間スキルの割合・倍率を確認してください。');
   // 判定を壊す大きさや角度を拒否します。
   if ((data.attackArc as number) > 180 || (data.playerRadius as number) > 15 || (data.slimeRadius as number) > 15 || (data.dodgeDurationMs as number) > (data.dodgeCooldownMs as number)) throw Error('攻撃角度は180以下、半径は15以下、回避時間は待ち時間以下にしてください。');
   // 秒数・マス数・上限を扱いやすい範囲に制限し、処理量の急増を防ぎます。
@@ -28,6 +32,12 @@ export function parseBalance(input: unknown): Balance {
   if (['firstSkillLevel', 'secondSkillLevel', 'thirdSkillLevel', 'awakeningLevel'].some(key => !Number.isInteger(data[key]) || (data[key] as number) < 2) || (data.firstSkillLevel as number) >= (data.secondSkillLevel as number) || (data.secondSkillLevel as number) >= (data.thirdSkillLevel as number) || (data.thirdSkillLevel as number) >= (data.awakeningLevel as number) || (data.awakeningMultiplier as number) < 1 || (data.awakeningMultiplier as number) > 10) throw Error('スキル解放は2以上の整数で第1＜第2＜第3＜覚醒、覚醒倍率は1〜10にしてください。');
   // 出現割合は0〜100%、射程は100マス以内、矢は秒速10以上、予兆と休みは100ミリ秒以上にします。
   if ((data.skeletonSpawnPercent as number) > 100 || (data.skeletonRangeTiles as number) > 100 || (data.skeletonArrowRangeTiles as number) > 100 || (data.skeletonArrowSpeed as number) < 10 || (data.skeletonWarningMs as number) < 100 || (data.skeletonRecoveryMs as number) < 100 || !Number.isInteger(data.skeletonExperience)) throw Error('スケルトンの割合・射程・矢の速度・予兆と休み・整数経験値を確認してください。');
+  // ポーションの個数は整数、回復割合は100%以下、調べる距離は10マス以内にします。
+  if (['potionMaxCount', 'potionStartCount', 'potionDropCount'].some(key => !Number.isInteger(data[key])) || (data.potionStartCount as number) > (data.potionMaxCount as number) || (data.potionHealPercent as number) > 100 || (data.chestInteractRange as number) > 320 || (data.potionPickupRange as number) > 320 || (data.potionDropCount as number) > 100 || (data.potionDropPercent as number) > 100) throw Error('ポーションの個数・回復割合・取得距離を確認してください。開始個数は所持上限以下です。');
+  // 騎士の救出・行動範囲は100マス以下、攻撃は180度・10マス以下にします。
+  if ((data.knightRescueTiles as number) > 100 || (data.knightRoamTiles as number) > 100 || (data.knightRescueTiles as number) > (data.knightRoamTiles as number) || (data.knightDetectionTiles as number) > 100 || (data.knightAttackRange as number) > 320 || (data.knightAttackArc as number) > 180 || (data.knightAttackCooldownMs as number) < 100) throw Error('騎士の救出範囲・行動範囲・攻撃設定を確認してください。');
+  // 蘇生の範囲・時間・回復率を、誤った数値から守ります。
+  if ((data.reviveRangeTiles as number) > 100 || (data.reviveDurationMs as number) < 100 || (data.reviveHpPercent as number) > 100) throw Error('蘇生は100マス以内、100ミリ秒以上、回復率100%以下にしてください。');
   // 検証できた設定だけを取り出します。
   return Object.fromEntries(Object.keys(defaults).map(key => [key, data[key]])) as Balance;
 }

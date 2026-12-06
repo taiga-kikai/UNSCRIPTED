@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" shape-rendering="crispEdges">
+<!-- 柄の中心を既存の剣と同じ32・46.75へそろえ、持ち手の調整を引き継ぎます。 -->
+<path d="M32 3L40 15V38H44V44H36V55H28V44H20V38H24V15Z" fill="#26384a"/><path d="M32 7L37 16V38H27V16Z" fill="#c3e1ed"/><path d="M32 8V36H27V17Z" fill="#f0f5ed"/><path d="M34 16h3v20h-3Z" fill="#729db3"/><path d="M22 39h20v3H22Z" fill="#7292a8"/><path d="M29 43h6v9h-6Z" fill="#684e4a"/><path d="M30 44h4v2h-4ZM30 48h4v2h-4Z" fill="#bd9d70"/><path d="M28 53h8v4h-8Z" fill="#9fb7c1"/>
+</svg>

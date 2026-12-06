@@ -7,7 +7,7 @@ import { Battle } from '../src/combat.ts';
 // 検証に使う初期設定を読み込みます。
 import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
 // 経験値の境界検査は10EXPで固定し、ユーザーが調整した実プレイの値は変更しません。
-const defaultBalance = { ...initialBalance, criticalChancePercent: 0, slimeExperience: 10 };
+const defaultBalance = { ...initialBalance, playerDefense: 0, criticalChancePercent: 0, slimeExperience: 10 };
 // 残量の色を判定する共通処理です。
 import { healthState } from '../src/hud.ts';
 // 能力計算と、スキルの到達レベルも同じ設定から確かめます。

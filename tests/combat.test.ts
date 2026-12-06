@@ -7,7 +7,7 @@ import { Battle, type Input } from '../src/combat.ts';
 // 設定の初期値と検証関数です。
 import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
 // 既存のダメージ検査では抽選を止め、クリティカルは専用テストで調べます。
-const defaultBalance = { ...initialBalance, criticalChancePercent: 0 };
+const defaultBalance = { ...initialBalance, playerDefense: 0, criticalChancePercent: 0 };
 // 地形の読み込みに本番と同じ検証を使います。
 import { parseRoom, type Room } from '../src/map.ts';
 // ルール分析を境界条件で確認します。

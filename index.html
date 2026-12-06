@@ -7,36 +7,48 @@
     <div class="intro"><div><p class="eyebrow">TRAINING ROOM / 01</p><h1>戦士の訓練室</h1><p>斬る。避ける。動きを読む。</p></div><div class="room-tag"><span></span> TILEDで編集できる部屋</div></div>
     <section id="game-panel" class="game-panel" aria-label="訓練室のゲーム">
       <!-- 顔・職業・レベル・HPはカメラと一緒に動かさず、画面左上へ固定します。 -->
-      <div class="game-viewport">
+      <!-- 操作領域と情報欄を分け、仲間や地図が敵を隠さない配置にします。 -->
+      <div class="play-area"><div class="game-viewport">
       <div id="floor-label" class="floor-label">第1層・洞窟</div>
       <!-- ボスHPはカメラに追従させず、画面上部へ常に表示します。 -->
       <div id="boss-hud" hidden><b>天空の守護神（仮）</b><div id="boss-hp" role="progressbar" aria-label="天空の守護神のHP" aria-valuemin="0" aria-valuemax="600" aria-valuenow="600"><i id="boss-fill"></i></div><small id="boss-hp-text"></small></div>
+      <div id="game" tabindex="0" aria-label="ゲーム画面。WASD移動、左クリック攻撃、Space回避"></div>
+      <!-- レベルアップを操作を止めずに報告し、読み上げ機能にも伝えます。 -->
+      <!-- 数字キーと画面ボタンを共通の発動処理へつなぎます。 -->
+      <!-- 宝箱のそばで、調べるキーを表示します。 -->
+      <!-- 蘇生中は時間とゲージを表示し、停止メニュー中は進めません。 -->
+      <div id="revive-panel" role="status" hidden><b id="revive-title">蘇生中</b><div id="revive-gauge" role="progressbar" aria-label="蘇生の進捗" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="0"><i id="revive-fill"></i></div><small id="revive-time"></small></div>
+      <div id="interact-hint" role="status" aria-live="polite"></div>
+      <div id="level-notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      </div>
+      <div class="skill-dock"><div class="action-bar" aria-label="攻撃とスキルの6スロット"><div class="action-slot"><button id="attack" class="action-button" aria-label="通常攻撃（LMB）" title="通常攻撃"><span class="slot-art"><img src="./assets/ui/skill-attack.svg" alt=""><span id="attack-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="attack-state"></span></span></button><kbd class="slot-key">LMB</kbd></div><div class="action-slot"><button id="skill-1" class="action-button" aria-label="飛ぶ斬撃（1）" title="飛ぶ斬撃"><span class="slot-art"><img src="./assets/ui/skill-slash.svg" alt=""><span id="skill-1-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="skill-1-state"></span></span></button><kbd class="slot-key">1</kbd></div><div class="action-slot"><button id="skill-2" class="action-button" aria-label="自己強化（2）" title="自己強化"><span class="slot-art"><img src="./assets/ui/skill-buff.svg" alt=""><span id="skill-2-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="skill-2-state"></span></span></button><kbd class="slot-key">2</kbd></div><div class="action-slot"><button id="skill-3" class="action-button" aria-label="必殺斬り（3）" title="必殺斬り"><span class="slot-art"><img src="./assets/ui/skill-finisher.svg" alt=""><span id="skill-3-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="skill-3-state"></span></span></button><kbd class="slot-key">3</kbd></div><div class="action-slot"><button class="action-button unused-slot" disabled aria-label="未実装・キー未割当" title="未実装"><span class="slot-art"><img src="./assets/ui/skill-locked.svg" alt=""><span class="slot-state">未実装</span></span></button><kbd class="slot-key">—</kbd></div><div class="action-slot"><button id="potion" class="action-button" aria-label="回復ポーション（Q）" title="回復ポーション"><span class="slot-art"><img src="./assets/ui/potion.svg" alt="赤い回復ポーション"><span class="slot-state" id="potion-count">1/3</span></span></button><kbd class="slot-key">Q</kbd></div></div><p id="skill-status" role="status" aria-live="polite"></p></div>
+      </div>
+      <aside class="info-sidebar" aria-label="パーティーとマップ">
       <div class="hud">
         <!-- 仲間が加わったら、同じ形式のカードをこの一覧に縦に並べます。 -->
         <div class="party-list" aria-label="操作キャラと仲間の状態">
           <div class="party-member" aria-label="戦士の状態">
             <!-- 新規生成はせず、完成済みの歩行画像から顔を表示します。 -->
-            <div class="portrait portrait-warrior" role="img" aria-label="戦士の顔"></div>
-            <div class="member-status"><small class="member-role">操作中</small><b><span id="player-job">戦士</span> <span id="player-level">Lv.1</span></b><div class="hp-track" id="player-hp" role="progressbar" aria-label="戦士のHP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hp-fill"></i></div><small id="hp-text">準備中</small><small id="experience-text">EXP 0 / 30</small></div>
+            <div id="player-portrait" class="portrait portrait-warrior" role="img" aria-label="戦士の顔"></div>
+            <div class="member-status"><small class="member-role">操作中</small><b><span id="player-job">戦士</span> <span id="player-level">Lv.1</span></b><div class="hp-track" id="player-hp" role="progressbar" aria-label="戦士のHP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hp-fill"></i></div><small id="hp-text">準備中</small><small id="experience-text">EXP 0 / 30</small><!-- 強化中だけ剣・ハート等を表示し、足元の戦闘表示を増やしません。 --><div id="player-effects" class="profile-effects" aria-label="戦士の一時効果"></div></div>
           </div>
         </div>
         <!-- 地形はTiled、点の位置は現在の戦闘データから描きます。 -->
         <div class="minimap-panel"><b>MAP</b><canvas id="minimap" width="240" height="180" role="img" aria-label="現在のマップ。青い四角は自分、緑は味方、赤は敵"></canvas><div class="map-legend"><span class="map-self">■ 自分</span><span class="map-ally">● 味方</span><span class="map-enemy">● 敵</span><span class="map-stairs">■ 階段</span></div></div>
       </div>
-      <div id="game" tabindex="0" aria-label="ゲーム画面。WASD移動、左クリック攻撃、Space回避"></div>
-      <!-- レベルアップを操作を止めずに報告し、読み上げ機能にも伝えます。 -->
-      <!-- 数字キーと画面ボタンを共通の発動処理へつなぎます。 -->
-      <div class="skill-dock"><div class="action-bar" aria-label="攻撃とスキルの6スロット"><div class="action-slot"><button id="attack" class="action-button" aria-label="通常攻撃（LMB）" title="通常攻撃"><span class="slot-art"><img src="./assets/ui/skill-attack.svg" alt=""><span id="attack-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="attack-state"></span></span></button><kbd class="slot-key">LMB</kbd></div><div class="action-slot"><button id="skill-1" class="action-button" aria-label="飛ぶ斬撃（1）" title="飛ぶ斬撃"><span class="slot-art"><img src="./assets/ui/skill-slash.svg" alt=""><span id="skill-1-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="skill-1-state"></span></span></button><kbd class="slot-key">1</kbd></div><div class="action-slot"><button id="skill-2" class="action-button" aria-label="自己強化（2）" title="自己強化"><span class="slot-art"><img src="./assets/ui/skill-buff.svg" alt=""><span id="skill-2-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="skill-2-state"></span></span></button><kbd class="slot-key">2</kbd></div><div class="action-slot"><button id="skill-3" class="action-button" aria-label="必殺斬り（3）" title="必殺斬り"><span class="slot-art"><img src="./assets/ui/skill-finisher.svg" alt=""><span id="skill-3-cover" class="cooldown-cover" aria-hidden="true"></span><span class="slot-state" id="skill-3-state"></span></span></button><kbd class="slot-key">3</kbd></div><div class="action-slot"><button class="action-button unused-slot" disabled aria-label="未実装・キー未割当" title="未実装"><span class="slot-art"><img src="./assets/ui/skill-locked.svg" alt=""><span class="slot-state">未実装</span></span></button><kbd class="slot-key">—</kbd></div><div class="action-slot"><button class="action-button unused-slot" disabled aria-label="未実装・キー未割当" title="未実装"><span class="slot-art"><img src="./assets/ui/skill-locked.svg" alt=""><span class="slot-state">未実装</span></span></button><kbd class="slot-key">—</kbd></div></div><p id="skill-status" role="status" aria-live="polite"></p></div>
-      <div id="level-notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-      </div>
+      <!-- 救出した仲間全員の顔・レベル・HPを、カメラとは別に表示します。 -->
+      <div id="ally-party" aria-label="救出した仲間"></div>
+      </aside>
       <!-- 一時停止中だけ表示し、戦闘と出現の時計が止まっていることを案内します。 -->
       <div id="pause-menu" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="menu-card"><p class="eyebrow">PAUSED</p><h2 id="pause-title">一時停止メニュー</h2><p class="menu-caption">移動・攻撃・敵の出現を停止しています。</p>
         <!-- メニューは縦一列に並べ、大きなボタンで選べるようにします。 -->
-        <div id="menu-actions" class="menu-actions"><button id="resume">ゲームに戻る（Esc）</button><button id="open-stats">ステータス</button><button id="open-controls">操作方法</button></div>
+        <div id="menu-actions" class="menu-actions"><button id="resume">ゲームに戻る（Esc）</button><button id="open-stats">ステータス</button><button id="open-equipment">装備</button><button id="open-controls">操作方法</button></div>
         <!-- 能力とスキルの表示は、戦闘で使う値から更新します。 -->
-        <section id="stats-page" aria-label="現在のステータス" hidden><h3 id="stats-job"></h3><dl class="stats-grid"><dt>レベル</dt><dd id="stats-level"></dd><dt>HP / 最大HP</dt><dd id="stats-hp"></dd><dt>攻撃力</dt><dd id="stats-attack"></dd><dt>防御力</dt><dd id="stats-defense"></dd><dt>次のレベルまで</dt><dd id="stats-experience"></dd></dl><p id="stats-skills" class="skill-list"></p><p id="stats-awakening"></p><p class="menu-footnote">スキルは1・2・3キーで使用。装備補正は未実装です。</p></section>
+        <section id="stats-page" aria-label="現在のステータス" hidden><h3 id="stats-job"></h3><dl class="stats-grid"><dt>レベル</dt><dd id="stats-level"></dd><dt>HP / 最大HP</dt><dd id="stats-hp"></dd><dt>攻撃力</dt><dd id="stats-attack"></dd><dt>防御力</dt><dd id="stats-defense"></dd><dt>装備中の武器</dt><dd id="stats-weapon"></dd><dt>入手した装備</dt><dd id="stats-equipment-count"></dd><dt>次のレベルまで</dt><dd id="stats-experience"></dd></dl><p id="stats-skills" class="skill-list"></p><p id="stats-awakening"></p><p class="menu-footnote">スキルは1・2・3キーで使用。初めての鉄の剣は自動装備。「装備」画面で持ち替えできます。</p></section>
         <!-- 操作説明は別画面へ移動せず、停止したまま読めます。 -->
-        <section id="controls-page" hidden><h3>操作方法</h3><p>WASD：移動<br>左クリック：マウス方向へ攻撃<br>Space：回避<br>1：飛ぶ斬撃／2：自己強化／3：必殺斬り<br>Esc：メニューを閉じて再開</p></section>
+        <section id="controls-page" hidden><h3>操作方法</h3><p>WASD：移動<br>左クリック：マウス方向へ攻撃<br>Space：回避<br>1：飛ぶ斬撃／2：自己強化／3：必殺斬り<br>Q：回復ポーション／E：近くの宝箱を開ける<br>Esc：メニューを閉じて再開</p></section>
+        <!-- 名前・攻撃力・装備中を確認し、選んでから持ち替えます。 -->
+        <section id="equipment-page" aria-label="装備の付け替え" hidden><h3>装備</h3><p class="menu-footnote">武器の攻撃力はキャラへ足す値です。同じ剣は本数をまとめて表示します。</p><div id="equipment-list" aria-label="所持装備"></div><p id="equipment-detail"></p><button id="equip-selected" disabled>装備する</button><p id="equipment-status" role="status" aria-live="polite"></p></section>
         <button id="menu-back" hidden>メニューへ戻る</button>
       </div></div>
       <!-- 階段を踏んだときだけ表示し、選択中は一時停止します。 -->
@@ -44,7 +56,7 @@
       <div id="overlay" hidden><div><p class="eyebrow" id="result-label"></p><h2 id="result-title"></h2><p id="result-detail"></p><button id="retry">もう一度挑む</button></div></div>
       <div class="game-footer"><span id="battle-status">画像とマップを読み込み中…</span><span>ルールベース戦闘 / OFFLINE READY</span></div>
     </section>
-    <div class="under-game"><section class="controls"><h2>操作</h2><p><kbd>W A S D</kbd> 移動 <kbd>左クリック</kbd> マウス方向へ攻撃 <kbd>Space</kbd> 回避 <kbd>1 2 3</kbd> スキル <kbd>Esc</kbd> 一時停止</p><small>まずゲーム画面をクリック。赤い円は攻撃の予兆です。離れるか、回避で抜けましょう。</small></section><section class="edit-note"><h2>自分で部屋を変える</h2><p>Tiledで <code>training-room.tmj</code> を開く → 保存 → この画面を更新。</p><small>壁・床・開始位置・スライムの配置を編集できます。詳しくはフォルダーの「TILED_EDITING.md」。</small></section></div>
+    <div class="under-game"><section class="controls"><h2>操作</h2><p><kbd>W A S D</kbd> 移動 <kbd>左クリック</kbd> マウス方向へ攻撃 <kbd>Space</kbd> 回避 <kbd>1 2 3</kbd> スキル <kbd>Q</kbd> 薬 <kbd>E</kbd> 宝箱 <kbd>Esc</kbd> 一時停止</p><small>まずゲーム画面をクリック。赤い円は攻撃の予兆です。離れるか、回避で抜けましょう。</small></section><section class="edit-note"><h2>自分で部屋を変える</h2><p>Tiledで <code>training-room.tmj</code> を開く → 保存 → この画面を更新。</p><small>壁・床・開始位置・スライムの配置を編集できます。詳しくはフォルダーの「TILED_EDITING.md」。</small></section></div>
     <p class="prototype">この画面は戦闘の試作です。HP・速度・攻撃の数値、斬撃・スライム・床や壁の絵は仮素材。セーブと職業選択は未実装です。</p>
   </main><script type="module" src="/src/main.ts"></script>
 </body></html>

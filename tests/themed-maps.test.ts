@@ -7,7 +7,7 @@ import fs from 'node:fs';
 // マップ検証と足元の壁判定です。
 import { parseRoom, canStand } from '../src/map.ts';
 // 共通タイルの用途判定を使います。
-import { isFloorTile, isWallTile } from '../src/tile-catalog.ts';
+import { isFloorTile, isWallTile, isChestTile } from '../src/tile-catalog.ts';
 // Tiled用スクリプトも同じ用途判定か、別環境で照合します。
 import vm from 'node:vm';
 // 各テーマを検査し、開始から出口候補へ歩けることを確認します。
@@ -23,7 +23,7 @@ test('4テーマは全88タイルを共有し、開始から出口候補へ到�
     // 全マップで同じパレットを使い、64枚が別のテーマでも選べるようにします。
     assert.equal(data.tilesets[0].tilecount, 88); assert.equal(data.tilesets[0].image, '../assets/world/dungeon-tiles-v2.png'); assert.equal(data.tilesets[0].tiles.length, 88);
     // 床8枚・壁8枚が重複せず、正しい番号として検査を通ります。
-    for (let i = 0; i < 16; i++) { assert.equal(isFloorTile(theme.firstGid + i), i < 8); assert.equal(isWallTile(theme.firstGid + i), i >= 8); }
+    for (let i = 0; i < 16; i++) { assert.equal(isFloorTile(theme.firstGid + i), i < 8 || isChestTile(theme.firstGid + i)); assert.equal(isWallTile(theme.firstGid + i), i >= 8); }
     // 開始地点から、上下左右の歩けるマスを調べます。
     const start = [Math.floor(room.player.x / 32), Math.floor(room.player.y / 32)], goal = room.stairs![0]; const queue = [start], visited = new Set([start.join(',')]);
     // 敵の半径より大きい半径16でも、道を通れるか確かめます。

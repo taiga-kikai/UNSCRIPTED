@@ -11,7 +11,7 @@ import { parseRoom, canStand, type Room } from '../src/map.ts';
 // タイルセットだけを検査用コピーへ受け継ぎます。
 import fs from 'node:fs';
 // 敵の攻撃を遅らせ、騎士のルールを独立して確かめます。
-const balance = { ...defaultBalance, knightRescueTiles: 2, knightRoamTiles: 10, knightHp: 160, knightAttack: 18, knightDefense: 4, knightSpeed: 165, slimeWarningMs: 10000, slimeSpeed: 1, criticalChancePercent: 0, potionDropPercent: 0 };
+const balance = { ...defaultBalance, allyFFAllowedTargets: 0, knightRescueTiles: 2, knightRoamTiles: 10, knightHp: 160, knightAttack: 18, knightDefense: 4, knightSpeed: 165, slimeWarningMs: 10000, slimeSpeed: 1, criticalChancePercent: 0, potionDropPercent: 0 };
 // 壁のない検査用マップに騎士を1体だけ置きます。
 const room = (): Room => ({ width: 40, height: 24, tileSize: 32, walls: new Set(), player: { x: 400, y: 304 }, slimes: [], knights: [{ x: 500, y: 304 }], randomSpawns: false });
 // プレイヤーは移動・攻撃せず、仲間の行動だけを観察します。
@@ -37,18 +37,21 @@ test('救出後の追従は壁を通り抜けず、離れた仲間は道を探�
   assert.ok(game.knights[0].x > 480); assert.equal(game.knights[0].rescued, true);
 });
 // 仲間を狙うことと、敵狙いの攻撃が仲間へ当たることを区別します。
-test('騎士は敵だけを狙うが、攻撃の扇にプレイヤーや他の騎士がいればFFになる', () => {
+test('騎士は巻き込みを予測して保留するが、発動後の攻撃にはFFが残る', () => {
   // 敵がいなければ、プレイヤーの近くでも攻撃しません。
   const peaceful = room(); peaceful.player = { x: 300, y: 300 }; peaceful.knights = [{ x: 260, y: 300 }]; const idleGame = new Battle(peaceful, balance, () => 0); advance(idleGame, 30); assert.equal(idleGame.player.hp, balance.playerHp); assert.equal(idleGame.knights[0].targetId, undefined); assert.equal(idleGame.knights[0].slashUntil, 0);
   // 敵へ向かう扇にプレイヤーと別の騎士を入れます。
   const battleRoom = { ...peaceful, slimes: [{ x: 320, y: 300 }], knights: [{ x: 260, y: 300 }, { x: 285, y: 300 }] }; const game = new Battle(battleRoom, { ...balance, slimeHp: 1000 }, () => 0); game.step(50, idle);
-  // 狙いは敵番号で、プレイヤーと味方もダメージを受けます。
+  // 狙いは敵番号ですが、安全確認で通常攻撃を保留します。
+  assert.equal(game.player.hp, balance.playerHp); assert.equal(game.knights[1].hp, balance.knightHp);
+  // 発動済みの攻撃の判定自体は残し、後から味方が入った状況を再現します。
+  (game as unknown as { allyMelee: (member: typeof game.knights[number], angle: number, power: number) => void }).allyMelee(game.knights[0], 0, balance.knightAttack);
   assert.equal(game.knights[0].targetId, game.slimes[0].id); assert.ok(game.slimes[0].hp < 1000); assert.ok(game.player.hp < balance.playerHp); assert.ok(game.knights[1].hp < balance.knightHp); assert.ok(game.combatTexts.some(text => text.text.startsWith('FF')));
 });
 // プレイヤーの3種類の攻撃も、射線へ入った仲間に当たります。
 test('通常攻撃・飛ぶ斬撃・必殺斬りで味方にも当たり、壁越しでは防ぐ', () => {
   // 味方を近い右側に置き、各攻撃を別々の戦闘で試します。
-  for (const skill of [undefined, 1, 3] as const) { const data = room(); data.player = { x: 240, y: 300 }; data.knights = [{ x: 280, y: 300 }]; const game = new Battle(data, { ...balance, knightHp: 1000 }, () => 0); game.player.level = 15; game.step(50, { ...idle, aim: { x: 400, y: 300 }, attack: !skill, skill }); advance(game, 20); assert.ok(game.knights[0].hp < 1000); }
+  for (const skill of [undefined, 1, 3] as const) { const data = room(); data.player = { x: 240, y: 300 }; data.knights = [{ x: 280, y: 300 }]; const game = new Battle(data, { ...balance, knightHp: 1000, knightSpeed: 0 }, () => 0); game.player.level = 15; game.step(50, { ...idle, aim: { x: 400, y: 300 }, attack: !skill, skill }); advance(game, 20); assert.ok(game.knights[0].hp < 1000); }
   // 壁に遮られた騎士には剣の扇が当たりません。
   const blocked = room(); blocked.player = { x: 240, y: 300 }; blocked.knights = [{ x: 300, y: 300 }]; blocked.walls.add('8,9'); const game = new Battle(blocked, balance); game.step(50, { ...idle, attack: true }); assert.equal(game.knights[0].hp, balance.knightHp);
 });

@@ -47,7 +47,7 @@ test('自己強化は全攻撃の基礎を上げ、実ダメージの10%を吸�
 // 第3スキルは前方の広い扇だけに確定クリティカルを与えます。
 test('必殺斬りは前方・壁判定・確定クリティカル込み倍率を使う', () => {
   // 正面・扇の外・背後・壁の奥の4体を用意します。
-  const game = create([{ x: 340, y: 300 }, { x: 240, y: 150 }, { x: 150, y: 300 }, { x: 400, y: 330 }]); game.player.level = 13; game.room.walls.add('11,10'); game.step(16, { ...idle, skill: 3 });
+  const game = create([{ x: 340, y: 300 }, { x: 240, y: 150 }, { x: 150, y: 300 }, { x: 400, y: 330 }]); game.player.level = 13; game.room.walls.add('11,10'); game.step(16, { ...idle, skill: 3 }); assert.equal(game.slimes[0].hp, 1000); advance(game, defaultBalance.areaAttackWarningMs);
   // Lv.13の攻撃40×必殺4で160。通常クリティカル2倍は重ねません。
   assert.equal(game.slimes[0].hp, 840); assert.equal(game.slimes[1].hp, 1000); assert.equal(game.slimes[2].hp, 1000); assert.equal(game.slimes[3].hp, 1000); assert.equal(game.events.find(e => e.kind === 'hit')?.critical, true);
 });

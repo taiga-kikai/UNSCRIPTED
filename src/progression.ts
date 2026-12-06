@@ -13,7 +13,14 @@ export function playerStats(level: number, balance: Balance) {
 export function skillMilestones(balance: Balance) { return [balance.firstSkillLevel, balance.secondSkillLevel, balance.thirdSkillLevel]; }
 
 // 仲間の成長は仮に主人公と同じ増加量を使い、職業固有の初期能力に加えます。
-export function knightStats(level: number, balance: Balance, job: AllyJob = 'knight') { const base = allyProfile(job, balance), awakened = level >= balance.awakeningLevel && (job === 'knight' || job === 'thief'), multiplier = awakened ? job === 'knight' ? balance.knightAwakeningMultiplier : balance.thiefAwakeningMultiplier : 1; return { maxHp: Math.floor((base.hp + (level - 1) * balance.hpPerLevel) * multiplier), attack: Math.floor((base.attack + (level - 1) * balance.attackPerLevel) * multiplier), defense: Math.floor((base.defense + (level - 1) * balance.defensePerLevel) * multiplier), awakened }; }
+export function knightStats(level: number, balance: Balance, job: AllyJob = 'knight') {
+  // 仲間の戦士も、操作する戦士と同じ能力・覚醒倍率にします。
+  if (job === 'warrior') return { ...playerStats(level, balance), healing: 0 };
+  // 職業ごとの覚醒倍率を選び、魔導士は攻撃、聖者は回復を特に伸ばします。
+  const base = allyProfile(job, balance), awakened = level >= balance.awakeningLevel, multiplier = !awakened ? 1 : { knight: balance.knightAwakeningMultiplier, thief: balance.thiefAwakeningMultiplier, 'offensive-mage': balance.mageAwakeningMultiplier, 'support-mage': balance.supportAwakeningMultiplier, archer: balance.archerAwakeningMultiplier }[job];
+  // 回復力は支援職だけが持つ値で、他の職業は0として扱います。
+  return { maxHp: Math.floor((base.hp + (level - 1) * balance.hpPerLevel) * multiplier), attack: Math.floor((base.attack + (level - 1) * balance.attackPerLevel) * (awakened && job === 'offensive-mage' ? balance.mageAwakeningAttackMultiplier : multiplier)), defense: Math.floor((base.defense + (level - 1) * balance.defensePerLevel) * multiplier), healing: job === 'support-mage' ? (balance.supportHealPower + (level - 1) * balance.supportHealPerLevel) * (awakened ? balance.supportAwakeningHealMultiplier : 1) : 0, awakened };
+}
 // 次のレベルまでの必要経験値は、主人公と仲間で同じ式を使います。
 export function experienceRequired(level: number, balance: Balance): number { return balance.levelExperienceBase + (level - 1) * balance.levelExperienceIncrease; }
 // 経験値を人数で均等に分け、上限で余った分を残りのメンバーへ配り直します。

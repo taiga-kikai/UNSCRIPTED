@@ -1,9 +1,9 @@
 // 初期設定から型だけを作り、実際の数値は起動時に読み込めるようにします。
 import defaults from '../public/config/balance.json' with { type: 'json' };
-// BalanceはHP・移動・攻撃の数値をまとめた設定の型です。
-export type Balance = typeof defaults;
-// 検証や初期化で使う標準の試作設定です。
-export const defaultBalance: Balance = defaults;
+// Balanceはゲームで使う設定の型です。_comment_で始まる説明用の見出しは除外します。
+export type Balance = { [Key in keyof typeof defaults as Key extends `_comment_${string}` ? never : Key]: (typeof defaults)[Key] };
+// 説明用の文字列を除き、ゲームで使う値だけを標準設定へ取り出します。
+export const defaultBalance: Balance = Object.fromEntries(Object.entries(defaults).filter(([key]) => !key.startsWith('_comment_'))) as Balance;
 // 手で編集したJSONも、異常値をゲームへ渡す前に検証します。
 export function parseBalance(input: unknown): Balance {
   // 配列・nullなどを拒否します。
@@ -13,11 +13,17 @@ export function parseBalance(input: unknown): Balance {
   // バランス版は変更理由と一緒に記録する文字列です。
   if (typeof data.version !== 'string' || data.version.length < 1 || data.version.length > 60) throw Error('バランスのversionを短い文字列で指定してください。');
   // 防御力や成長量は0にもでき、それ以外は正の有限の数だけを受け入れます。
-  for (const key of Object.keys(defaults)) if (key !== 'version' && (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || (['playerDefense', 'hpPerLevel', 'attackPerLevel', 'defensePerLevel', 'criticalChancePercent', 'skeletonSpawnPercent', 'potionStartCount', 'potionDropPercent', 'ironSwordAttackBonus', 'knightDefense', 'thiefDefense'].includes(key) ? (data[key] as number) < 0 : (data[key] as number) <= 0) || (data[key] as number) > 10000)) throw Error(`設定「${key}」の数値を確認してください。防御力・成長量・クリティカル率は0以上、ほかは正の有限の数です。`);
+  for (const key of Object.keys(defaultBalance)) if (key !== 'version' && (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || (['playerDefense', 'hpPerLevel', 'attackPerLevel', 'defensePerLevel', 'criticalChancePercent', 'skeletonSpawnPercent', 'potionStartCount', 'potionDropPercent', 'ironSwordAttackBonus', 'knightDefense', 'thiefDefense', 'allyFFAllowedTargets'].includes(key) ? (data[key] as number) < 0 : (data[key] as number) <= 0) || (data[key] as number) > 10000)) throw Error(`設定「${key}」の数値を確認してください。防御力・成長量・クリティカル率は0以上、ほかは正の有限の数です。`);
   // 回復割合の誤入力で、1回の回復が最大HPを超える設定を防ぎます。
   if ((data.supportHealPercent as number) > 100) throw Error('supportHealPercentは100以下にしてください。');
   // 突進の軽減率や回復割合は100％以下、倍率は1以上に制限します。
   if (['knightChargeReductionPercent', 'knightRegenPercent'].some(key => (data[key] as number) > 100) || ['knightGuardDefenseMultiplier', 'knightAwakeningMultiplier', 'thiefAwakeningMultiplier', 'thiefAwakeningSpeedMultiplier', 'thiefHasteSpeedMultiplier'].some(key => (data[key] as number) < 1)) throw Error('仲間スキルの割合・倍率を確認してください。');
+  // 新3職の広さ・本数・時間を、表示や弾処理が破綻しない範囲で検証します。
+  if (!Number.isInteger(data.archerMultiCount) || (data.archerMultiCount as number) > 32 || (data.archerMultiArcDegrees as number) > 180 || (data.mageBoltRadius as number) > 32 || (data.mageLaserRadius as number) > 32 || (data.supportHealLevel as number) >= (data.secondSkillLevel as number) || !Number.isInteger(data.supportHealLevel) || ['mageAwakeningMultiplier','mageAwakeningAttackMultiplier','supportAwakeningMultiplier','supportAwakeningHealMultiplier','archerAwakeningMultiplier','mageAttackBuffMultiplier'].some(key => (data[key] as number) < 1) || ['supportRegenIntervalMs','mageLaserVisualMs'].some(key => (data[key] as number) < 50)) throw Error('魔法・支援・弓の本数・範囲・習得レベル・倍率・時間を確認してください。');
+  // 安全確認の余白や位置変更を広げすぎず、調整後も軽い処理に保ちます。
+  if ((data.allyFFSafetyMargin as number) > 32 || (data.allyFFRepositionTiles as number) > 6 || (data.allyFFRepositionTiles as number) < 1 || (data.allyFFRepositionDurationMs as number) < 100) throw Error('FF回避は余白32px以下、移動1〜6マス、待機100ms以上にしてください。');
+  // FF許容人数は整数、予兆は短い時間、退避探索は有限の範囲に限定します。
+  if (!Number.isInteger(data.allyFFAllowedTargets) || (data.allyFFAllowedTargets as number) > 20 || (data.areaAttackWarningMs as number) < 100 || (data.areaAttackWarningMs as number) > 5000 || (data.allyWarningEscapeTiles as number) < 1 || (data.allyWarningEscapeTiles as number) > 10) throw Error('FF許容人数0〜20、予兆100〜5000ms、退避探索1〜10マスで設定してください。');
   // 判定を壊す大きさや角度を拒否します。
   if ((data.attackArc as number) > 180 || (data.playerRadius as number) > 15 || (data.slimeRadius as number) > 15 || (data.dodgeDurationMs as number) > (data.dodgeCooldownMs as number)) throw Error('攻撃角度は180以下、半径は15以下、回避時間は待ち時間以下にしてください。');
   // 秒数・マス数・上限を扱いやすい範囲に制限し、処理量の急増を防ぎます。
@@ -39,5 +45,5 @@ export function parseBalance(input: unknown): Balance {
   // 蘇生の範囲・時間・回復率を、誤った数値から守ります。
   if ((data.reviveRangeTiles as number) > 100 || (data.reviveDurationMs as number) < 100 || (data.reviveHpPercent as number) > 100) throw Error('蘇生は100マス以内、100ミリ秒以上、回復率100%以下にしてください。');
   // 検証できた設定だけを取り出します。
-  return Object.fromEntries(Object.keys(defaults).map(key => [key, data[key]])) as Balance;
+  return Object.fromEntries(Object.keys(defaultBalance).map(key => [key, data[key]])) as Balance;
 }

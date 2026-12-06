@@ -412,7 +412,7 @@
                 {
                  "height":0,
                  "id":52,
-                 "name":"knight",
+                 "name":"thief",
                  "opacity":1,
                  "point":true,
                  "rotation":0,
@@ -425,7 +425,7 @@
                 {
                  "height":0,
                  "id":53,
-                 "name":"knight",
+                 "name":"archer",
                  "opacity":1,
                  "point":true,
                  "rotation":0,

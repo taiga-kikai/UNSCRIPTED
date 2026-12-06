@@ -1,3 +1,7 @@
+// 各仲間の装備を保持し、階層移動でも同じ武器を使います。
+import type { WeaponId } from './weapons.ts';
+// 盗賊の二段目は、攻撃時点の武器属性も覚えます。
+import type { AilmentKind } from './status.ts';
 // 全職を共通の仲間状態へ登録します。
 import { allyProfile, type AllyJob } from './allies.ts';
 // 騎士の行動は固定ルールだけで決め、表示や画像には依存させません。
@@ -5,7 +9,7 @@ import { canStand, lineClear, type Point, type Room } from './map.ts';
 // 救出距離・行動範囲・能力は編集可能な設定から読みます。
 import type { Balance } from './balance.ts';
 // 未救出・救出済み・死亡と、歩行や攻撃の表示に必要な状態です。
-export type Knight = Point & { warriorBuffUntil?: number; warningMove?: Point; escapingUntil: number; ffMove?: Point; ffMoveUntil: number; safetyWaitUntil: number; homingUntil: number; snipe?: { started: number; homing: boolean }; dodgeAngle: number; dodgeUntil: number; dodgeReady: number; skillReady: number[]; guardUntil: number; counterUntil: number; hasteUntil: number; stealthUntil: number; regenNext: number; charge?: { angle: number; remaining: number; hits: string[] }; doubleHit?: { at: number; angle: number; damage: number }; id: number; job: AllyJob; hp: number; level: number; experience: number; rescued: boolean; angle: number; walking: boolean; hurtUntil: number; attackReady: number; slashUntil: number; targetId?: number; reviveTarget?: string; wander?: Point; wanderUntil: number; waypoint?: Point; navigateAt: number };
+export type Knight = Point & { weapon?: WeaponId; warriorBuffUntil?: number; warningMove?: Point; escapingUntil: number; ffMove?: Point; ffMoveUntil: number; safetyWaitUntil: number; homingUntil: number; snipe?: { started: number; homing: boolean }; dodgeAngle: number; dodgeUntil: number; dodgeReady: number; skillReady: number[]; guardUntil: number; counterUntil: number; hasteUntil: number; stealthUntil: number; regenNext: number; charge?: { angle: number; remaining: number; hits: string[] }; doubleHit?: { at: number; angle: number; damage: number; ailment?: AilmentKind }; id: number; job: AllyJob; hp: number; level: number; experience: number; rescued: boolean; angle: number; walking: boolean; hurtUntil: number; attackReady: number; slashUntil: number; targetId?: number; reviveTarget?: string; wander?: Point; wanderUntil: number; waypoint?: Point; navigateAt: number };
 // 新しく配置した騎士は救出待ちで、その場から動きません。
 export function makeKnight(point: Point & { job?: AllyJob }, id: number, balance: Balance): Knight { return { ...point, escapingUntil: 0, ffMoveUntil: 0, safetyWaitUntil: 0, homingUntil: 0, dodgeAngle: 0, dodgeUntil: 0, dodgeReady: 0, skillReady: [0, 0, 0], guardUntil: 0, counterUntil: 0, hasteUntil: 0, stealthUntil: 0, regenNext: 0, id, job: point.job ?? 'knight', hp: allyProfile(point.job ?? 'knight', balance).hp, level: 1, experience: 0, rescued: false, angle: Math.PI / 2, walking: false, hurtUntil: 0, attackReady: 0, slashUntil: 0, wanderUntil: 0, navigateAt: 0 }; }
 // 壁で直進できない場合は、床をたどって次の1マスを探します。

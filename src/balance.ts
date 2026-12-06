@@ -13,7 +13,7 @@ export function parseBalance(input: unknown): Balance {
   // バランス版は変更理由と一緒に記録する文字列です。
   if (typeof data.version !== 'string' || data.version.length < 1 || data.version.length > 60) throw Error('バランスのversionを短い文字列で指定してください。');
   // 防御力や成長量は0にもでき、それ以外は正の有限の数だけを受け入れます。
-  for (const key of Object.keys(defaultBalance)) if (key !== 'version' && (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || (['playerDefense', 'hpPerLevel', 'attackPerLevel', 'defensePerLevel', 'criticalChancePercent', 'skeletonSpawnPercent', 'potionStartCount', 'potionDropPercent', 'ironSwordAttackBonus', 'knightDefense', 'thiefDefense', 'allyFFAllowedTargets'].includes(key) ? (data[key] as number) < 0 : (data[key] as number) <= 0) || (data[key] as number) > 10000)) throw Error(`設定「${key}」の数値を確認してください。防御力・成長量・クリティカル率は0以上、ほかは正の有限の数です。`);
+  for (const key of Object.keys(defaultBalance)) if (key !== 'version' && (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || (['playerDefense', 'hpPerLevel', 'attackPerLevel', 'defensePerLevel', 'criticalChancePercent', 'skeletonSpawnPercent', 'potionStartCount', 'potionDropPercent', 'ironSwordAttackBonus', 'knightDefense', 'thiefDefense', 'allyFFAllowedTargets','weaponStatusChancePercent','daggerAttackBonus','staffAttackBonus','bowAttackBonus','poisonSlimeSpawnPercent','fireSlimeSpawnPercent','healSlimeSpawnPercent','poisonSkeletonSpawnPercent','fireSkeletonSpawnPercent','dragonSpawnPercent','golemSpawnPercent'].includes(key) ? (data[key] as number) < 0 : (data[key] as number) <= 0) || (data[key] as number) > 10000)) throw Error(`設定「${key}」の数値を確認してください。防御力・成長量・クリティカル率は0以上、ほかは正の有限の数です。`);
   // 回復割合の誤入力で、1回の回復が最大HPを超える設定を防ぎます。
   if ((data.supportHealPercent as number) > 100) throw Error('supportHealPercentは100以下にしてください。');
   // 突進の軽減率や回復割合は100％以下、倍率は1以上に制限します。
@@ -44,6 +44,14 @@ export function parseBalance(input: unknown): Balance {
   if ((data.knightRescueTiles as number) > 100 || (data.knightRoamTiles as number) > 100 || (data.knightRescueTiles as number) > (data.knightRoamTiles as number) || (data.knightDetectionTiles as number) > 100 || (data.knightAttackRange as number) > 320 || (data.knightAttackArc as number) > 180 || (data.knightAttackCooldownMs as number) < 100) throw Error('騎士の救出範囲・行動範囲・攻撃設定を確認してください。');
   // 蘇生の範囲・時間・回復率を、誤った数値から守ります。
   if ((data.reviveRangeTiles as number) > 100 || (data.reviveDurationMs as number) < 100 || (data.reviveHpPercent as number) > 100) throw Error('蘇生は100マス以内、100ミリ秒以上、回復率100%以下にしてください。');
+  // 継続ダメージは最大HPの100％以下、間隔は50ms以上で持続時間以内にします。
+  for (const prefix of ['burn','poison']) if ((data[prefix+'DamagePercent'] as number)>100 || (data[prefix+'TickIntervalMs'] as number)<50 || (data[prefix+'TickIntervalMs'] as number)>(data[prefix+'DurationSeconds'] as number)*1000) throw Error('毒・炎はダメージ100％以下、間隔50ms以上かつ持続時間以内にしてください。');
+  // 属性武器の付与率は0～100％、武器補正は0も認めます。
+  if ((data.weaponStatusChancePercent as number)>100) throw Error('武器の状態異常付与率は0～100％にしてください。');
+  // 属性割合の合計はファミリーごとに100％以下、回復量は最大HPの100％以下にします。
+  if ((data.poisonSlimeSpawnPercent as number)+(data.fireSlimeSpawnPercent as number)+(data.healSlimeSpawnPercent as number)>100 || (data.poisonSkeletonSpawnPercent as number)+(data.fireSkeletonSpawnPercent as number)>100 || (data.healSlimeHealPercent as number)>100 || (data.healSlimeRangeTiles as number)>100) throw Error('属性敵の出現割合は合計100％以下、回復量100％以下、回復射程100マス以下にしてください。');
+  // 出現率の合計とブレス角度を制限し、100％超えの抽選や表示崩れを防ぎます。
+  if ((data.dragonSpawnPercent as number)+(data.golemSpawnPercent as number)>100 || (data.dragonArcDegrees as number)>180 || ['dragonRangeTiles','golemRangeTiles'].some(key=>(data[key] as number)>30)) throw Error('ドラゴン・ゴーレムは出現合計100％以下、角度180度以下、射程30マス以下にしてください。');
   // 検証できた設定だけを取り出します。
   return Object.fromEntries(Object.keys(defaultBalance).map(key => [key, data[key]])) as Balance;
 }

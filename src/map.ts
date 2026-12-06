@@ -1,3 +1,5 @@
+// 属性敵の配置名を、自然出現と同じ一覧で検証します。
+import { enemyKinds, type EnemySpawn, type EnemyKind } from './enemy-types.ts';
 // 仲間の点の名前を、戦闘と同じ職業一覧で検証します。
 import { allyJobs, type AllyJob } from './allies.ts';
 // 座標は、マップ左上から右・下へ数えるピクセル位置です。
@@ -5,7 +7,7 @@ export type Point = { x: number; y: number };
 // 全テーマの共通タイルを、同じ規則で検証します。
 import { isFloorTile, isWallTile, isChestTile } from './tile-catalog.ts';
 // ゲームが使う部屋の情報を、Tiled固有の細部から切り離します。
-export type Room = { width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: Point[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
+export type Room = { width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: EnemySpawn[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
 // 外部データが辞書型かどうかを確かめます。
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 // 有限の数だけを座標として受け入れます。
@@ -42,17 +44,17 @@ export function parseRoom(data: unknown): Room {
   // 出現位置は点オブジェクトで置きます。
   if (objects.type !== 'objectgroup' || !Array.isArray(objects.objects) || objects.offsetx || objects.offsety || objects.x || objects.y || objects.visible === false) throw Error('「Spawns」は表示中・オフセットなしのオブジェクトレイヤーにしてください。');
   // 開始地点と敵を別々に集めます。
-  const players: Point[] = [], slimes: Point[] = [], knights: (Point & { job?: AllyJob })[] = [];
+  const players: Point[] = [], slimes: EnemySpawn[] = [], knights: (Point & { job?: AllyJob })[] = [];
   // 名前を確認し、意図しない敵や位置を黙って無視しないようにします。
   for (const object of objects.objects) {
     // pointはTiledの「点を挿入」で作られる目印です。
-    if (!record(object) || object.point !== true || !number(object.x) || !number(object.y) || !['player', 'slime', ...allyJobs].includes(String(object.name))) throw Error('Spawnsにはplayer・slime・knight・offensive-mage・support-mage・thief・archerという名前の点を置いてください。');
+    if (!record(object) || object.point !== true || !number(object.x) || !number(object.y) || !['player', ...enemyKinds, ...allyJobs].includes(String(object.name))) throw Error('Spawnsにはplayer・slime・poison-slime・fire-slime・heal-slime・skeleton・poison-skeleton・fire-skeleton・dragon・golem、または仲間の職業名の点を置いてください。');
     // 端から1マス以上離すと、キャラが画面外へはみ出しません。
     const point = { x: object.x, y: object.y };
     // 壁の中や直近に出現しないよう、半径16の範囲を確認します。
     if (point.x < 32 || point.y < 32 || point.x > (width - 1) * 32 || point.y > (height - 1) * 32 || !canStand({ width, height, tileSize: 32, walls } as Room, point.x, point.y, 16)) throw Error('出現位置は壁・マップ端から離れた床へ置いてください。');
     // 名前ごとの配列へ登録します。
-    if (object.name === 'player') players.push(point); else if (object.name === 'slime') slimes.push(point); else knights.push({ ...point, job: object.name as AllyJob });
+    if (object.name === 'player') players.push(point); else if (enemyKinds.includes(object.name as EnemyKind)) slimes.push(object.name==='slime'?point:{...point,kind:object.name as EnemyKind}); else knights.push({ ...point, job: object.name as AllyJob });
   }
   // 戦闘を成立させ、処理量を抑えるための制限です。
   if (players.length !== 1 || slimes.length > 20 || knights.length > 20) throw Error('playerを1点、slimeと仲間全職の合計をそれぞれ0〜20点置いてください。');

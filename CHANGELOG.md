@@ -764,3 +764,28 @@
 - 実変更を戦闘処理・素材・UI・テスト・編集マップ・編集ガイド・概要・詳細仕様の8コミットに分割し、mainへまとめてpushする運用。空コミットなし。
 - ユーザーが編集した洞窟の配置点の移動もそのまま保存。既存の海中Walls配置エラーは未修正。Cloudflare Pagesの公開設定は実施していない。
 - 最終確認は157件中156件成功（既存マップエラー1件）、型チェック・洞窟マップ検証・ビルド成功。宝箱取得の履歴表示をブラウザー確認済み。
+
+
+## 2026-12-07のコミット案内
+
+日付内の実装を8コミットで保存しました。**編集場所を探すなら[READMEの早見表](README.md#編集したいものから探す)、変更差分を読むなら下表**を使います。公開済みの履歴は書き換えていません。
+
+| 分類 | このコミットにあるもの | 差分 |
+| --- | --- | --- |
+| 戦闘・設定 | 毒炎、属性装備、新種の行動、コメント記録の土台、JSON設定 | [0c4cccf](https://github.com/taiga-kikai/UNSCRIPTED/commit/0c4cccf) |
+| 敵の画像 | 属性スライム／スケルトン、ドラゴン、ゴーレムのPNGと生成処理 | [3cdad80](https://github.com/taiga-kikai/UNSCRIPTED/commit/3cdad80) |
+| 画面 | 全員の装備メニュー、属性色、左寄せスロットとイベント履歴 | [cdf980a](https://github.com/taiga-kikai/UNSCRIPTED/commit/cdf980a) |
+| テスト | 状態異常、装備、敵、コメントの動作確認 | [ee8a9ef](https://github.com/taiga-kikai/UNSCRIPTED/commit/ee8a9ef) |
+| ステージ | ユーザー編集の洞窟の配置点移動 | [a9081b2](https://github.com/taiga-kikai/UNSCRIPTED/commit/a9081b2) |
+| 編集ガイド | Tiledの敵配置名・設定項目の説明 | [a5709c0](https://github.com/taiga-kikai/UNSCRIPTED/commit/a5709c0) |
+| 概要・予定 | READMEと開発ロードマップ | [dc75c11](https://github.com/taiga-kikai/UNSCRIPTED/commit/dc75c11) |
+| 仕様・記録 | 詳細仕様、変更理由、検証結果 | [96f476e](https://github.com/taiga-kikai/UNSCRIPTED/commit/96f476e) |
+
+戦闘処理と画面のコミットは複数の関連機能を含みます。個別機能を探す場合は上表の分類と、READMEにある実ファイルへのリンクを併用してください。
+
+## 2026-12-07：編集場所を目的別に整理
+
+- README冒頭に目的→編集ファイル→説明の早見表を追加。ステージ6種と使用状況、画像・画面・会話の場所を一覧化。
+- 既存の設定ガイドを検索する項目名で整理し、古い固定数値・未実装表記の矛盾を解消。数値の正本はbalance.json。
+- テーママップ案内の階段・草原→ボス・宝箱の説明を現在の実装へ更新。
+- 文書だけの変更。ゲーム・数値・マップ・公開済みコミットは変更しない。相対リンクと設定名の存在を確認。

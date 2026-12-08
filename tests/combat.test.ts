@@ -80,14 +80,14 @@ test('分析は分母0・時間0・重複記録・複数命中でも壊れない
 });
 // Tiledの編集間違いを、無言で読み込まず検出します。
 test('付属マップは読め、不正タイル・開始位置の重複・壁内の敵は拒否', () => {
-  // 元ファイルは毎回コピーして、ユーザーのマップ自体を変更しません。
-  const original = JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj', import.meta.url), 'utf8')); assert.ok(parseRoom(original).slimes.length >= 1);
+  // 自然出現のみで初期の敵が0体でも読めることを確認し、ユーザーのマップ自体は変更しません。
+  const original = JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj', import.meta.url), 'utf8')); assert.equal(parseRoom(original).width, original.width);
   // 間違った壁タイルは拒否します。
   const badTile = structuredClone(original); badTile.layers[1].data[0] = 999; assert.throws(() => parseRoom(badTile));
   // プレイヤーが2つある場合は拒否します。
   const duplicate = structuredClone(original); duplicate.layers[2].objects.push({ ...duplicate.layers[2].objects[0] }); assert.throws(() => parseRoom(duplicate));
   // 敵を壁へ置く場合は拒否します。
-  const wall = structuredClone(original); wall.layers[2].objects[1].x = 16; assert.throws(() => parseRoom(wall));
+  const wall = structuredClone(original); wall.layers.find((layer: {name:string})=>layer.name==='Spawns').objects.push({id:99999,name:'slime',point:true,x:16,y:16}); assert.throws(() => parseRoom(wall));
 });
 // 手で設定を編集した場合も、負数や不正な回避時間を拒否します。
 test('戦闘設定は有限の範囲を検証する', () => { assert.deepEqual(parseBalance(defaultBalance), defaultBalance); assert.throws(() => parseBalance({ ...defaultBalance, playerSpeed: -1 })); assert.throws(() => parseBalance({ ...defaultBalance, dodgeDurationMs: 2000 })); });

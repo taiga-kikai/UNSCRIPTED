@@ -5,10 +5,10 @@ import { enemyMaxHp, enemyArtFile, newEnemyKinds, newEnemyStats } from './enemy-
 // 魔力弾の色は発射時の武器属性から選びます。
 import { magicBoltColor } from './weapon-visuals.ts';
 // 宝箱の武器画像と属性色を、共通カタログから読みます。
-import { weaponDefinition, weaponIcon, lootWeapons } from './weapons.ts';
+import { isLegendWeapon, rarityLabels, weaponDefinition, weaponIcon, lootWeapons } from './weapons.ts';
 // 状態異常のプロフィール色を更新し、残り時間は表示しません。
 import { renderStatusProfile } from './status-ui.ts';
-// 冒険を始める前に6職から1人と仲間2人を選びます。
+// 冒険を始める前に主人公の職業だけを選びます。
 import { chooseParty } from './party-ui.ts';
 // 技名・解放レベル・待ち時間を戦闘側と共通にします。
 import { allyNormalCooldown, jobAttacks, jobSkills, jobMilestones, jobCooldowns, type PartySelection } from './party.ts';
@@ -111,7 +111,10 @@ class TrainingRoom extends Phaser.Scene {
     // 拾った鉄の剣を、地面とキャラの持ち替えの両方に使います。
     this.load.image('iron-sword', `${base}assets/world/iron-sword.svg`);
     // 落ちた武器には既存のドット調アイコンを使い、武器種を見分けられるようにします。
-    for(const weapon of lootWeapons)this.load.image(weapon.id,`${base}assets/ui/${weaponIcon(weapon.id)}.svg`);
+    for(const weapon of lootWeapons)this.load.image(weapon.id,weapon.rarity==='legend'?`${base}assets/weapons/legend-${weapon.family}-icon.png`:`${base}assets/ui/${weaponIcon(weapon.id)}.svg`);
+    // 職業別に同じ柄位置へ整えたレジェンドを読み、既存の歩行と持ち方を引き継ぎます。
+    for(const job of allyJobs)this.load.image('legend-gear-'+job,`${base}assets/weapons/legend-${job}.png`);
+    this.load.image('legend-thief-secondary',`${base}assets/weapons/legend-thief-secondary.png`);
     // 死亡したキャラの体と、左上の顔の代わりに棺桶を使います。
     this.load.image('coffin', `${base}assets/ui/coffin.svg`);
     // 完成済みの騎士素材と、ユーザー調整済みの装備位置を読み込みます。
@@ -126,7 +129,7 @@ class TrainingRoom extends Phaser.Scene {
   // 検証後に、部屋・キャラ・操作を作成します。
   create(): void {
     // 再挑戦では前回のレベルアップ報告を残しません。
-    this.notifiedLevel = 1; this.levelNoticeUntil = 0; ui('level-notice').hidden = true;
+    this.notifiedLevel = 1; this.levelNoticeUntil = 0; ui('level-notice').hidden = true; ui('legend-notice').hidden=true;
     // 階層移動でも表示側を作り直し、再挑戦で古い履歴が残らないようにします。
     ui('event-comments').replaceChildren(); delete ui('event-comments').dataset.comments;
     // 再挑戦では、古い飛び文字や入力を引き継ぎません。
@@ -299,12 +302,15 @@ class TrainingRoom extends Phaser.Scene {
     // 初期化できていない画面から、装備を操作させません。
     const battle = this.battle; if (!battle) return;
     // 所持本数・補正・装備中・選択中を比較し、毎フレームのフォーカス消失を防ぎます。
-    const items = battle.equipmentFor(this.menuMemberKey).filter(item=>item.compatible).map(item=>({...item,users:item.id==='starter'?(item.equipped?[{key:this.menuMemberKey,member:battle.menuMember(this.menuMemberKey)!}]:[]):battle.partyMembers.filter(person=>battle.equipmentFor(person.key).some(gear=>gear.id===item.id&&gear.equipped))})), signature = JSON.stringify([this.menuMemberKey,items.map(item=>({...item,users:item.users.map(person=>[person.key,person.member.job])})), this.selectedWeapon]);
+    const items = battle.equipmentFor(this.menuMemberKey).filter(item=>item.compatible).map(item=>({...item,users:item.id==='starter'?(item.equipped?[{key:this.menuMemberKey,member:battle.menuMember(this.menuMemberKey)!}]:[]):battle.partyMembers.filter(person=>battle.equipmentFor(person.key).some(gear=>gear.id===item.id&&gear.equipped))})), signature = JSON.stringify([this.menuMemberKey,items.map(item=>battle.equipmentComparison(this.menuMemberKey,item.id)),items.map(item=>({...item,users:item.users.map(person=>[person.key,person.member.job])})), this.selectedWeapon]);
     // 名前や本数は文字として表示し、HTMLとして解釈させません。
     if (signature !== this.equipmentSignature) {
       this.equipmentSignature=signature;ui('equipment-list').replaceChildren();
       // 選択職が使える武器だけを表示し、使用中の人は小さな顔で区別します。
-      for(const item of items){const button=document.createElement('button'),summary=document.createElement('span');button.type='button';button.className='equipment-option';button.setAttribute('aria-pressed',String(item.id===this.selectedWeapon));summary.textContent=item.name+'　攻撃＋'+item.attackBonus+'\n所持'+item.count+'本'+(item.equipped?'　【装備中】':item.available<=0?'　【使用中】':'')+(item.ailment==='burn'?'　炎付与':item.ailment==='poison'?'　毒付与':'');button.append(summary);
+      // 同じ種類は1項目にまとめ、装備中も含む総所持数を名前の横へ「×本数」で表示します。
+      for(const item of items){const button=document.createElement('button'),summary=document.createElement('span');button.type='button';button.className='equipment-option';button.setAttribute('aria-pressed',String(item.id===this.selectedWeapon));const definition=weaponDefinition(item.id);summary.textContent=(definition?'【'+rarityLabels[definition.rarity]+'】':'')+item.name+' ×'+item.count+'\n攻撃＋'+item.attackBonus+(item.equipped?'　【装備中】':item.available<=0?'　【使用中】':'')+(item.ailment==='burn'?'　炎付与':item.ailment==='poison'?'　毒付与':'')+(definition?.rarity==='legend'?'　通常攻撃2セット':'');if(definition?.rarity==='legend'){const icon=document.createElement('img');icon.src=import.meta.env.BASE_URL+'assets/weapons/legend-'+definition.family+'-icon.png';icon.alt=definition.name;icon.width=40;icon.height=40;icon.style.imageRendering='pixelated';button.append(icon);}button.append(summary);
+        // 各武器に装備後の攻撃力と増減を添え、選ぶ前から強さを比較できます。
+        const comparison=battle.equipmentComparison(this.menuMemberKey,item.id);if(comparison){const power=document.createElement('span');power.className='equipment-power '+(comparison.difference>0?'up':comparison.difference<0?'down':'same');power.textContent='装備時の攻撃力 '+comparison.next+'（'+(comparison.difference>0?'+':'')+comparison.difference+'）／通常'+comparison.hits+'回';button.append(power);}
         // アイコンの説明にも職業と操作中／仲間を含め、顔だけに頼らず確認できます。
         if(item.users.length){const users=document.createElement('span');users.className='weapon-users';const caption=document.createElement('small');caption.textContent='装備中：';users.append(caption);for(const person of item.users){const face=document.createElement('span'),label=(person.key==='player'?'操作中の':'仲間の')+allyDisplayName(person.member.job,person.member.level,battle.balance);face.className='weapon-user-face';face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'assets/characters/'+person.member.job+"/walk-v1/body-walk.png')";face.title=label;face.setAttribute('role','img');face.setAttribute('aria-label',label);users.append(face);}button.append(users);}
         // 一覧で選ぶだけでは装備を変えず、確認ボタンで付け替えます。
@@ -312,7 +318,11 @@ class TrainingRoom extends Phaser.Scene {
       }
     }
     // 一覧で選ぶだけでは装備せず、現在の装備との差を確認できるようにします。
-    const selected = items.find(item => item.id === this.selectedWeapon); ui('equipment-detail').textContent = selected ? `${selected.name}：攻撃力に＋${selected.attackBonus}${selected.equipped ? '（装備中）' : ''}${!selected.compatible?'／この職業では装備不可':''}${selected.ailment==='burn'?'／通常攻撃で炎':selected.ailment==='poison'?'／通常攻撃で毒':''}` : '装備を選んでください';
+    const selected = items.find(item => item.id === this.selectedWeapon);
+    // 現在値と候補の値を大きく示し、装備を変更する前に結果を確認できます。
+    const comparison=selected?battle.equipmentComparison(this.menuMemberKey,selected.id):undefined,comparisonBox=ui('equipment-comparison');comparisonBox.textContent=comparison?'現在の攻撃力 '+comparison.current+' → 装備後 '+comparison.next+'（'+(comparison.difference>0?'+':'')+comparison.difference+'）\n通常攻撃 '+comparison.hits+'回／1回の操作・攻撃セット':'現在の攻撃力 '+battle.memberStats(this.menuMemberKey)?.attack;comparisonBox.dataset.change=comparison?(comparison.difference>0?'up':comparison.difference<0?'down':'same'):'same';
+    // 所持本数は攻撃力に掛けず、武器そのものの補正を説明します。
+     ui('equipment-detail').textContent = selected ? `${selected.name}：攻撃力に＋${selected.attackBonus}${selected.equipped ? '（装備中）' : ''}${!selected.compatible?'／この職業では装備不可':''}${selected.ailment==='burn'?'／通常攻撃で炎':selected.ailment==='poison'?'／通常攻撃で毒':''}` : '装備を選んでください';
     // 同じ装備の再適用や、停止していない状態からの変更を防ぎます。
     const equipButton = ui('equip-selected') as HTMLButtonElement; equipButton.disabled = !selected || !selected.compatible || selected.available<=0 || selected.equipped || !battle.paused || battle.result !== 'playing' || (battle.menuMember(this.menuMemberKey)?.hp??0) <= 0; equipButton.textContent = selected?.equipped ? '装備中' : '装備する';
   }
@@ -376,6 +386,9 @@ class TrainingRoom extends Phaser.Scene {
     this.sword.setPosition(p.x + frame.hand[0] - 48, p.y + frame.hand[1] - 78).setRotation(angle).setFlipX(!!direction.flipX).setVisible(!direction.hideGear && p.hp > 0).setDepth(p.y + (direction.behind && !attacking ? -1 : 2)).setAlpha(this.bodySprite.alpha);
     // 他職業の主装備・盾・短剣も、完成済みのコマ別持ち位置に合わせます。
     if(p.job!=='warrior'){const meta=this.gearMetadata(p.job),pose=meta.frames[this.row][this.frame],display={...meta.directions[this.row],...pose.display};this.sword.setTexture(p.job+'-sword').setOrigin(meta.gearGrip[0]/64,meta.gearGrip[1]/64).setPosition(p.x+pose.hand[0]-48,p.y+pose.hand[1]-78).setRotation((pose.gearAngle??display.angle)*Math.PI/180).setFlipX(!!display.flipX).setVisible(p.hp>0&&!display.hideGear).setDepth(p.y+(display.behind?-1:2));const secondary=pose.secondary;this.playerShield.setVisible(false);if(secondary&&meta.secondary){const d={...meta.secondary.directions[this.row],...secondary.display};this.playerShield.setTexture(p.job+'-shield').setOrigin(meta.secondary.gearGrip[0]/64,meta.secondary.gearGrip[1]/64).setPosition(p.x+secondary.hand[0]-48,p.y+secondary.hand[1]-78).setRotation((secondary.gearAngle??d.angle??0)*Math.PI/180).setFlipX(!!d.flipX).setDepth(p.y+(d.behind?-1:3)).setVisible(p.hp>0&&!d.hideGear);}}else{this.sword.setOrigin(this.metadata.swordGrip[0]/64,this.metadata.swordGrip[1]/64);this.playerShield.setVisible(false);}
+    // レジェンドは既存と同じ64四方・柄位置の画像なので、手の位置・左右の重なりを維持します。
+    if(isLegendWeapon(battle.equippedWeapon))this.sword.setTexture('legend-gear-'+p.job);
+    if(p.job==='thief'&&isLegendWeapon(battle.equippedWeapon))this.playerShield.setTexture('legend-thief-secondary');
     // ステルス中も本人には薄く見えるようにし、武器も同じ透明度にします。
     if(now<p.stealthUntil){this.bodySprite.setAlpha(.2);this.sword.setAlpha(.2);this.playerShield.setAlpha(.2);}else this.playerShield.setAlpha(this.bodySprite.alpha);
     // 属性装備の剣・杖・弓・短剣は同じ持ち位置のまま、炎を赤・毒を紫にします。
@@ -400,6 +413,9 @@ class TrainingRoom extends Phaser.Scene {
       if (attacking && knight.hp > 0 && (knight.job === 'support-mage' || knight.job === 'offensive-mage')) this.effects.fillStyle(knight.job === 'support-mage' ? 0x9cefae : 0xc5a0ff, 0.9).fillCircle(parts.sword.x + Math.sin(parts.sword.rotation) * metadata.gearGrip[1], parts.sword.y - Math.cos(parts.sword.rotation) * metadata.gearGrip[1], 6);
       // 未救出の騎士へは近づく案内、倒れた騎士へは死亡状態を表示します。
       parts.label.setPosition(knight.x, knight.y - 88).setText(knight.hp <= 0 ? allyDisplayName(knight.job, knight.level, b) + '：蘇生待ち' : knight.reviveTarget ? allyDisplayName(knight.job, knight.level, b) + '：蘇生中' : now < knight.escapingUntil ? profile.name + '：範囲外へ退避' : battle.attackWarnings.some(warning => warning.ownerId === knight.id) ? profile.name + '：範囲技を準備' : now < knight.safetyWaitUntil ? profile.name + '：巻き込み回避' : now < knight.stealthUntil ? '' : knight.rescued ? '' : `${profile.name}：${b.knightRescueTiles}マス以内で救出`);
+      // 仲間も装備した武器の絵を使い、歩行と攻撃の回転は既存の持ち位置に追従します。
+      parts.sword.setTexture(isLegendWeapon(knight.weapon)?'legend-gear-'+knight.job:knight.job==='warrior'?'sword':knight.job+'-sword');
+      if(knight.job==='thief')parts.shield.setTexture(isLegendWeapon(knight.weapon)?'legend-thief-secondary':'thief-shield');
       // 仲間の属性装備も武器の色へ反映します。
       const attribute=weaponDefinition(knight.weapon)?.ailment;parts.sword.setTint(attribute==='burn'?0xffaa88:attribute==='poison'?0xc7a0ff:0xffffff);
       // 棺桶に武器を重ねず、蘇生したら同じ装備を表示し直します。
@@ -531,6 +547,8 @@ class TrainingRoom extends Phaser.Scene {
     }
     // 報告は4秒間表示します。一時停止中はゲームの時計と一緒に止まります。
     ui('level-notice').hidden = battle.result !== 'playing' || now >= this.levelNoticeUntil;
+    // 武器取得時の4秒間だけ金色の報告を出し、通常の入手コメントとは独立させます。
+    const legendNotice=battle.legendAcquisitions[0],legendBox=ui('legend-notice');legendBox.hidden=battle.result!=='playing'||!legendNotice;if(legendNotice)legendBox.textContent='レジェンド武器ゲット！\n'+legendNotice.name+' ×'+legendNotice.count;
     // HPの値を読み上げ機能にも渡し、色やバーの長さだけに頼らず確認できます。
     ui('player-hp').setAttribute('aria-valuenow', String(p.hp)); ui('player-hp').setAttribute('aria-valuemax', String(stats.maxHp));
     // メニューの数値も、戦闘と同じ能力計算から表示します。

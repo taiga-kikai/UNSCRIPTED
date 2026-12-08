@@ -2483,936 +2483,1199 @@
     }
   ],
   "tilesets": [
-    {
-      "firstgid": 1,
-      "name": "training-tiles",
-      "tilewidth": 32,
-      "tileheight": 32,
-      "tilecount": 88,
-      "columns": 8,
-      "spacing": 0,
-      "margin": 0,
-      "image": "../assets/world/sanctuary-tiles.png",
-      "imagewidth": 256,
-      "imageheight": 352,
-      "tiles": [
-        {
-          "id": 0,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "白い大理石"
-            }
-          ]
-        },
-        {
-          "id": 1,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "雲海（通行不可）"
-            }
-          ]
-        },
-        {
-          "id": 2,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章1"
-            }
-          ]
-        },
-        {
-          "id": 3,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章2"
-            }
-          ]
-        },
-        {
-          "id": 4,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章3"
-            }
-          ]
-        },
-        {
-          "id": 5,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章4"
-            }
-          ]
-        },
-        {
-          "id": 6,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章5"
-            }
-          ]
-        },
-        {
-          "id": 7,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章6"
-            }
-          ]
-        },
-        {
-          "id": 8,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章7"
-            }
-          ]
-        },
-        {
-          "id": 9,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章8"
-            }
-          ]
-        },
-        {
-          "id": 10,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章9"
-            }
-          ]
-        },
-        {
-          "id": 11,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章10"
-            }
-          ]
-        },
-        {
-          "id": 12,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "雲海（通行不可）"
-            }
-          ]
-        },
-        {
-          "id": 13,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "外周の縁石"
-            }
-          ]
-        },
-        {
-          "id": 14,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "会場外の柱"
-            }
-          ]
-        },
-        {
-          "id": 15,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 16,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 17,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 18,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 19,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 20,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 21,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 22,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 23,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 24,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章11"
-            }
-          ]
-        },
-        {
-          "id": 25,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章12"
-            }
-          ]
-        },
-        {
-          "id": 26,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章13"
-            }
-          ]
-        },
-        {
-          "id": 27,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章14"
-            }
-          ]
-        },
-        {
-          "id": 28,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章15"
-            }
-          ]
-        },
-        {
-          "id": 29,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章16"
-            }
-          ]
-        },
-        {
-          "id": 30,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章17"
-            }
-          ]
-        },
-        {
-          "id": 31,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章18"
-            }
-          ]
-        },
-        {
-          "id": 32,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 33,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 34,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 35,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 36,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 37,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 38,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 39,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 40,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章19"
-            }
-          ]
-        },
-        {
-          "id": 41,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章20"
-            }
-          ]
-        },
-        {
-          "id": 42,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章21"
-            }
-          ]
-        },
-        {
-          "id": 43,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章22"
-            }
-          ]
-        },
-        {
-          "id": 44,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章23"
-            }
-          ]
-        },
-        {
-          "id": 45,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章24"
-            }
-          ]
-        },
-        {
-          "id": 46,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章25"
-            }
-          ]
-        },
-        {
-          "id": 47,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章26"
-            }
-          ]
-        },
-        {
-          "id": 48,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 49,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 50,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 51,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 52,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 53,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 54,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 55,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 56,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章27"
-            }
-          ]
-        },
-        {
-          "id": 57,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章28"
-            }
-          ]
-        },
-        {
-          "id": 58,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章29"
-            }
-          ]
-        },
-        {
-          "id": 59,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章30"
-            }
-          ]
-        },
-        {
-          "id": 60,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章31"
-            }
-          ]
-        },
-        {
-          "id": 61,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章32"
-            }
-          ]
-        },
-        {
-          "id": 62,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章33"
-            }
-          ]
-        },
-        {
-          "id": 63,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章34"
-            }
-          ]
-        },
-        {
-          "id": 64,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 65,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 66,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 67,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 68,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 69,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 70,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 71,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 72,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章35"
-            }
-          ]
-        },
-        {
-          "id": 73,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "中央紋章36"
-            }
-          ]
-        },
-        {
-          "id": 74,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 75,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 76,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 77,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 78,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 79,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 80,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 81,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 82,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 83,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 84,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 85,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 86,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        },
-        {
-          "id": 87,
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "天空神殿の床"
-            }
-          ]
-        }
-      ]
+  {
+    "firstgid": 1,
+    "name": "training-tiles",
+    "tilewidth": 32,
+    "tileheight": 32,
+    "tilecount": 88,
+    "columns": 8,
+    "spacing": 0,
+    "margin": 0,
+    "image": "../assets/world/sanctuary-tiles.png",
+    "imagewidth": 256,
+    "imageheight": 352,
+    "tiles": [
+      {
+        "id": 0,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "白い大理石"
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "雲海（通行不可）"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章1"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章2"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章3"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章4"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章5"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章6"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章7"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章8"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章9"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章10"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "雲海（通行不可）"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "外周の縁石"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "会場外の柱"
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章11"
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章12"
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章13"
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章14"
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章15"
+          }
+        ]
+      },
+      {
+        "id": 29,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章16"
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章17"
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章18"
+          }
+        ]
+      },
+      {
+        "id": 32,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 33,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 35,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 37,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 38,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 39,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 40,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章19"
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章20"
+          }
+        ]
+      },
+      {
+        "id": 42,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章21"
+          }
+        ]
+      },
+      {
+        "id": 43,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章22"
+          }
+        ]
+      },
+      {
+        "id": 44,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章23"
+          }
+        ]
+      },
+      {
+        "id": 45,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章24"
+          }
+        ]
+      },
+      {
+        "id": 46,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章25"
+          }
+        ]
+      },
+      {
+        "id": 47,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章26"
+          }
+        ]
+      },
+      {
+        "id": 48,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 49,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 50,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 51,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 52,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 53,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 54,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 55,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 56,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章27"
+          }
+        ]
+      },
+      {
+        "id": 57,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章28"
+          }
+        ]
+      },
+      {
+        "id": 58,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章29"
+          }
+        ]
+      },
+      {
+        "id": 59,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章30"
+          }
+        ]
+      },
+      {
+        "id": 60,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章31"
+          }
+        ]
+      },
+      {
+        "id": 61,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章32"
+          }
+        ]
+      },
+      {
+        "id": 62,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章33"
+          }
+        ]
+      },
+      {
+        "id": 63,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章34"
+          }
+        ]
+      },
+      {
+        "id": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 65,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 66,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 67,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 68,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 69,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 70,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 71,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 72,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章35"
+          }
+        ]
+      },
+      {
+        "id": 73,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "中央紋章36"
+          }
+        ]
+      },
+      {
+        "id": 74,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 75,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 76,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 77,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 78,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 79,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 80,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 81,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 82,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 83,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 84,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 85,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 86,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      },
+      {
+        "id": 87,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "天空神殿の床"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "firstgid": 89,
+    "name": "common-stairs",
+    "tilewidth": 32,
+    "tileheight": 32,
+    "tilecount": 1,
+    "columns": 1,
+    "spacing": 0,
+    "margin": 0,
+    "image": "../assets/world/common-stairs.png",
+    "imagewidth": 32,
+    "imageheight": 32,
+    "tiles": [
+      {
+        "id": 0,
+        "type": "floor",
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "共通の降り階段"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          },
+          {
+            "name": "用途",
+            "type": "string",
+            "value": "階段の絵。移動機能は未実装。同じマスにTransitions/stairs-downを置く。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "firstgid": 90,
+    "name": "monsters",
+    "tilewidth": 64,
+    "tileheight": 64,
+    "tilecount": 13,
+    "columns": 0,
+    "objectalignment": "bottomleft",
+    "grid": {
+      "orientation": "orthogonal",
+      "width": 1,
+      "height": 1
     },
-    {
-      "firstgid": 89,
-      "name": "common-stairs",
-      "tilewidth": 32,
-      "tileheight": 32,
-      "tilecount": 1,
-      "columns": 1,
-      "spacing": 0,
-      "margin": 0,
-      "image": "../assets/world/common-stairs.png",
-      "imagewidth": 32,
-      "imageheight": 32,
-      "tiles": [
-        {
-          "id": 0,
-          "type": "floor",
-          "properties": [
-            {
-              "name": "名前",
-              "type": "string",
-              "value": "共通の降り階段"
-            },
-            {
-              "name": "置くレイヤー",
-              "type": "string",
-              "value": "Ground"
-            },
-            {
-              "name": "用途",
-              "type": "string",
-              "value": "階段の絵。移動機能は未実装。同じマスにTransitions/stairs-downを置く。"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+    "tiles": [
+      {
+        "id": 0,
+        "type": "enemy",
+        "image": "../assets/world/goblin.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "goblin"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "type": "enemy",
+        "image": "../assets/world/lizardman.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "lizardman"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "type": "enemy",
+        "image": "../assets/world/orc.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "orc"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "type": "enemy",
+        "image": "../assets/world/wolf.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "wolf"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "type": "enemy",
+        "image": "../assets/world/demon.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "demon"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "type": "enemy",
+        "image": "../assets/world/slime-v3.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "slime"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "type": "enemy",
+        "image": "../assets/world/skeleton-v3.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "skeleton"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "type": "enemy",
+        "image": "../assets/world/dragon-v2.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "dragon"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "type": "enemy",
+        "image": "../assets/world/golem-v2.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "golem"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "type": "enemy",
+        "image": "../assets/world/minotaur.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "minotaur"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "type": "enemy",
+        "image": "../assets/world/kraken.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "kraken"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "type": "enemy",
+        "image": "../assets/world/lava-lizard.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "lava-lizard"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "type": "enemy",
+        "image": "../assets/world/voidwalker.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "voidwalker"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      }
+    ]
+  }
+]
 }

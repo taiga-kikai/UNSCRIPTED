@@ -1,3 +1,5 @@
+// Tiledとゲームで、同じ原画ファイル名を参照します。
+import artFiles from '../public/config/monster-art.json' with {type:'json'};
 // Tiledと自然出現で、同じ敵名・属性・回復役を使います。
 import type { Point } from './map.ts';
 import type { Balance } from './balance.ts';
@@ -5,9 +7,11 @@ import type { AilmentKind } from './status.ts';
 // 既存の通常敵も残し、属性と回復役を追加します。
 // 新種の名前はTiledの点・画像配置とゲーム本体で共用します。
 export const biomeEnemyKinds=['minotaur','kraken','lava-lizard','voidwalker'] as const;
-export const newEnemyKinds=['goblin','lizardman','orc','wolf','demon',...biomeEnemyKinds] as const;
+export const advancedEnemyKinds=['metal-slime','treant','saber-tiger','cerberus','spider','goblin-archer','goblin-shaman','hobgoblin','goblin-king','dark-elf','necromancer','mimic','killer-machine','gargoyle'] as const;
+export function enemyArtFile(kind:string):string{return (artFiles as Record<string,string>)[kind]??kind;}
+export const newEnemyKinds=['goblin','lizardman','orc','wolf','demon',...biomeEnemyKinds,...advancedEnemyKinds] as const;
 // Tiledパレットは新種に続けて、描き直した既存4種も選べます。
-export const tiledEnemyKinds=['goblin','lizardman','orc','wolf','demon','slime','skeleton','dragon','golem',...biomeEnemyKinds] as const;
+export const tiledEnemyKinds=['goblin','lizardman','orc','wolf','demon','slime','skeleton','dragon','golem',...biomeEnemyKinds,...advancedEnemyKinds,'gargoyle-statue'] as const;
 export type NewEnemyKind=typeof newEnemyKinds[number];
 export const enemyKinds=['slime','poison-slime','fire-slime','heal-slime','skeleton','poison-skeleton','fire-skeleton','dragon','golem',...newEnemyKinds] as const;
 export type EnemyKind=typeof enemyKinds[number];
@@ -23,11 +27,12 @@ export function enemyProfile(kind:EnemyKind){return {species:(newEnemyKinds.incl
 // 大型の通常敵も、共通の敵一覧で管理します。移動の当たり判定は従来と同じです。
 export type BeastKind='dragon'|'golem';
 // HP参照を統一し、毒炎・回復・HPバーでも同じ最大値を使います。
-export function enemyMaxHp(enemy:{boss?:boolean;skeleton?:boolean;beast?:BeastKind;species?:NewEnemyKind},b:Balance):number{return enemy.species?b[`${enemyConfigPrefix(enemy.species)}Hp`]:enemy.boss?b.bossHp:enemy.beast==='dragon'?b.dragonHp:enemy.beast==='golem'?b.golemHp:enemy.skeleton?b.skeletonHp:b.slimeHp;}
+export function enemyMaxHp(enemy:{boss?:boolean;skeleton?:boolean;beast?:BeastKind;species?:NewEnemyKind},b:Balance):number{return enemy.species?newEnemyStats(enemy.species,b).hp:enemy.boss?b.bossHp:enemy.beast==='dragon'?b.dragonHp:enemy.beast==='golem'?b.golemHp:enemy.skeleton?b.skeletonHp:b.slimeHp;}
 // 新種の抽選を先に行い、残りの枠では既存の属性割合を維持します。
 export function rollBeast(roll:number,b:Balance):BeastKind|undefined{return roll*100<b.dragonSpawnPercent?'dragon':roll*100<b.dragonSpawnPercent+b.golemSpawnPercent?'golem':undefined;}
 
 // 名前から専用能力を取り出し、似た敵でも数値を独立して調整できます。
 // 表示名のハイフンと、JSONの検索しやすい名前を対応させます。
-export function enemyConfigPrefix(kind:NewEnemyKind){return kind==='lava-lizard'?'lavaLizard':kind;}
-export function newEnemyStats(kind:NewEnemyKind,b:Balance){const prefix=enemyConfigPrefix(kind);return {hp:b[`${prefix}Hp`],damage:b[`${prefix}Damage`],defense:b[`${prefix}Defense`],speed:b[`${prefix}Speed`],experience:b[`${prefix}Experience`],meleeRange:b[`${prefix}MeleeRangeTiles`]*32,rangedRange:b[`${prefix}RangedRangeTiles`]*32,warning:b[`${prefix}WarningMs`],recovery:b[`${prefix}RecoveryMs`],projectileSpeed:b[`${prefix}ProjectileSpeed`],ranged:kind==='goblin'||kind==='lizardman'||kind==='demon'||kind==='kraken'||kind==='lava-lizard'};}
+type CamelName<S extends string>=S extends `${infer Head}-${infer Tail}`?`${Head}${Capitalize<CamelName<Tail>>}`:S;
+export function enemyConfigPrefix(kind:NewEnemyKind):CamelName<NewEnemyKind>{return kind.replace(/-([a-z])/g,(_,letter:string)=>letter.toUpperCase()) as CamelName<NewEnemyKind>;}
+export function newEnemyStats(kind:NewEnemyKind,b:Balance){const prefix=enemyConfigPrefix(kind),value=(suffix:string)=>(b as unknown as Record<string,number>)[prefix+suffix];return {hp:value('Hp'),damage:value('Damage'),defense:value('Defense'),speed:value('Speed'),experience:kind==='metal-slime'?b.slimeExperience*b.metalSlimeExperienceMultiplier:value('Experience'),meleeRange:value('MeleeRangeTiles')*32,rangedRange:value('RangedRangeTiles')*32,warning:value('WarningMs'),recovery:value('RecoveryMs'),projectileSpeed:value('ProjectileSpeed'),ranged:['lizardman','demon','kraken','lava-lizard','spider','goblin-archer','goblin-shaman','dark-elf','necromancer','killer-machine'].includes(kind)};}

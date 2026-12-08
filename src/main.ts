@@ -1,7 +1,7 @@
 // イベント履歴は本文を安全な文字として表示し、新着時だけ更新します。
 import { renderComments } from './comment-feed.ts';
 // 敵ごとの最大HPを戦闘処理と同じ設定から読みます。
-import { enemyMaxHp, newEnemyKinds, newEnemyStats } from './enemy-types.ts';
+import { enemyMaxHp, enemyArtFile, newEnemyKinds, newEnemyStats } from './enemy-types.ts';
 // 魔力弾の色は発射時の武器属性から選びます。
 import { magicBoltColor } from './weapon-visuals.ts';
 // 宝箱の武器画像と属性色を、共通カタログから読みます。
@@ -74,6 +74,8 @@ class TrainingRoom extends Phaser.Scene {
   private knightSprites = new Map<number, { body: Phaser.GameObjects.Sprite; sword: Phaser.GameObjects.Image; shield: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text }>(); private partySignature = '';
   // 主人公が蘇生した瞬間だけ、待機表示から通常の探索表示へ戻します。
   private playerWasDown = false;
+  // 動かない像の画像は敵の画像と別管理し、起動時に像だけ消します。
+  private statueSprites = new Map<string,Phaser.GameObjects.Image>();
   // 階層移動時だけ戦闘データを受け取り、再挑戦では第1層へ戻します。
   private floorIndex = 0; private carriedBattle?: Battle; private lastStair?: string; private stairsOpen = false; private changingFloor = false;
   // シーン名をPhaserへ登録します。
@@ -91,7 +93,8 @@ class TrainingRoom extends Phaser.Scene {
     // 属性スライムは同じ4コマ、属性スケルトンは同じ体格で色違いを読みます。
     // 新種も4コマのドット画像を読み込み、待機と移動で呼吸の動きを表示します。
     // 生成した5種の静止ドット絵を読み込み、歩行アニメは後の工程で追加します。
-    for(const kind of newEnemyKinds)this.load.image(kind,`${base}assets/world/${kind}.png`);
+    for(const key of ['gargoyle-statue','gargoyle-statue-glow'])this.load.image(key,`${base}assets/world/${key}.png`);
+    for(const kind of newEnemyKinds)this.load.image(kind,`${base}assets/world/${enemyArtFile(kind)}.png`);
     for(const kind of ['dragon','golem'])this.load.spritesheet(kind,`${base}assets/world/${kind}-v2-frames.png`,{frameWidth:64,frameHeight:64});
     for(const variant of ['poison','fire','heal'])this.load.spritesheet('slime-'+variant,`${base}assets/world/slime-${variant}-v3-frames.png`,{frameWidth:64,frameHeight:64});
     for(const variant of ['poison','fire'])this.load.image('skeleton-'+variant,`${base}assets/world/skeleton-${variant}-v3.png`);
@@ -131,7 +134,7 @@ class TrainingRoom extends Phaser.Scene {
     // 前の階段選択や暗転の状態を、新しい画面へ残しません。
     this.stairsOpen = false; this.changingFloor = false; ui('stairs-dialog').hidden = true; ui('boss-hud').hidden = true; ui('descend').removeAttribute('disabled'); ui('stay').removeAttribute('disabled');
     // 再挑戦で残った表示状態を初期化します。
-    this.enemies = new Map(); this.ended = false; this.attackQueued = false; this.dodgeQueued = false; this.row = 0; this.frame = 1; this.animationMs = 0; this.battle = undefined;
+    this.statueSprites=new Map();this.enemies = new Map(); this.ended = false; this.attackQueued = false; this.dodgeQueued = false; this.row = 0; this.frame = 1; this.animationMs = 0; this.battle = undefined;
     // 前の部屋の拾い物や、押しかけのQ・Eを残しません。
     this.chestSprites = new Map(); this.dropSprites = new Map(); this.potionQueued = false; this.interactQueued = false;
     // 再挑戦で前の選択や装備変更メッセージを残しません。
@@ -144,6 +147,8 @@ class TrainingRoom extends Phaser.Scene {
     try {
       // Phaserが読んだ元のTiledデータを検証します。
       const room = parseRoom(this.cache.tilemap.get(floors[this.floorIndex].key)?.data), balance = parseBalance(this.cache.json.get('balance'));
+      // ファイル名を部屋の識別名にし、再入場でも同じ像を再起動しません。
+      room.roomId=floors[this.floorIndex].file;
       // 設定から戦闘を初期化します。
       this.battle = this.carriedBattle ?? new Battle(room, balance); if (this.carriedBattle) this.battle.enterRoom(room); if (!this.carriedBattle) this.battle.configureParty(selectedParty); this.carriedBattle = undefined; this.notifiedLevel = this.battle.player.level; this.aim = { x: room.player.x + 100, y: room.player.y };
       // 到着点が階段と重なっていても、その場で再び確認を出さないようにします。
@@ -441,7 +446,7 @@ class TrainingRoom extends Phaser.Scene {
     // 近くの箱をEで開けられることを、戦闘中だけ案内します。
     ui('interact-hint').textContent = !battle.paused && battle.result === 'playing' && p.hp > 0 && !battle.revivals.length && battle.nearbyChest ? 'E：宝箱を開ける' : '';
     // 敵の矢を飛行方向へ向け、プレイヤー用の青い斬撃と区別します。
-    for (const arrow of battle.arrows) { if(arrow.magic){this.effects.fillStyle(arrow.ailment==='burn'?0xffbe78:0xd3a7ff,.3).fillCircle(arrow.x,arrow.y,7).fillStyle(arrow.ailment==='burn'?0xf08035:0x9f66df,1).fillCircle(arrow.x,arrow.y,4);continue;} const dx = Math.cos(arrow.angle), dy = Math.sin(arrow.angle); this.effects.lineStyle(2, arrow.ailment==='burn'?0xc93636:arrow.ailment==='poison'?0x9956d4:0x533a2c, 1).lineBetween(arrow.x - dx * 12, arrow.y - dy * 12, arrow.x, arrow.y); this.effects.fillStyle(arrow.ailment==='burn'?0xff9b65:arrow.ailment==='poison'?0xd6a4ff:0xf2e5bd, 1).fillTriangle(arrow.x + dx * 4, arrow.y + dy * 4, arrow.x - dy * 3 - dx * 3, arrow.y + dx * 3 - dy * 3, arrow.x + dy * 3 - dx * 3, arrow.y - dx * 3 - dy * 3); }
+    for (const arrow of battle.arrows) { if(arrow.web){this.effects.lineStyle(2,0xe5e5f0,1).strokeCircle(arrow.x,arrow.y,5).lineBetween(arrow.x-6,arrow.y,arrow.x+6,arrow.y).lineBetween(arrow.x,arrow.y-6,arrow.x,arrow.y+6);continue;} if(arrow.magic){this.effects.fillStyle(arrow.ailment==='burn'?0xffbe78:0xd3a7ff,.3).fillCircle(arrow.x,arrow.y,7).fillStyle(arrow.ailment==='burn'?0xf08035:0x9f66df,1).fillCircle(arrow.x,arrow.y,4);continue;} const dx = Math.cos(arrow.angle), dy = Math.sin(arrow.angle); this.effects.lineStyle(2, arrow.ailment==='burn'?0xc93636:arrow.ailment==='poison'?0x9956d4:0x533a2c, 1).lineBetween(arrow.x - dx * 12, arrow.y - dy * 12, arrow.x, arrow.y); this.effects.fillStyle(arrow.ailment==='burn'?0xff9b65:arrow.ailment==='poison'?0xd6a4ff:0xf2e5bd, 1).fillTriangle(arrow.x + dx * 4, arrow.y + dy * 4, arrow.x - dy * 3 - dx * 3, arrow.y + dx * 3 - dy * 3, arrow.x + dy * 3 - dx * 3, arrow.y - dx * 3 - dy * 3); }
     // 自己強化中は足元へ金色の輪を表示します。
     // 戦士の自己強化は足元へ描かず、プロフィールの剣とハートで知らせます。
     renderEffects(ui('player-effects'), p.job!=='warrior' ? allyEffects(p,now,b,battle.partyAttackUntil,battle.partyRegen?.until??0) : p.hp > 0 ? [...(now < battle.buffUntil ? [{ icon: 'attack', label: '攻撃力アップ', until: battle.buffUntil }, { icon: 'heal', label: '与ダメージの' + b.skill2LifestealPercent + '％を回復', until: battle.buffUntil }] : []), ...(now < battle.partyAttackUntil ? [{ icon: 'attack', label: '魔法使いの全体攻撃強化', until: battle.partyAttackUntil }] : []), ...(battle.partyRegen && now < battle.partyRegen.until ? [{ icon: 'heal', label: '全体持続回復', until: battle.partyRegen.until }] : [])] : [], now);
@@ -468,6 +473,8 @@ class TrainingRoom extends Phaser.Scene {
     // 足元の回避中の目印を描きます。
     if (now < p.dodgeUntil) this.effects.lineStyle(2, 0x9fe8d0, 0.8).strokeEllipse(p.x, p.y + 2, 34, 13);
     // 敵と、それぞれのHP・予兆を描きます。
+    // 下にある床はそのまま描き、像の暗い目／光る目を距離に応じて切り替えます。
+    for(const statue of battle.statues){let sprite=this.statueSprites.get(statue.key);if(!sprite){sprite=this.add.image(statue.x,statue.y,'gargoyle-statue').setOrigin(.5,1);this.statueSprites.set(statue.key,sprite);}sprite.setVisible(statue.phase!=='awakened').setTexture(statue.phase==='glowing'?'gargoyle-statue-glow':'gargoyle-statue').setScale(statue.renderScale??1).setDepth(statue.y+1);}
     battle.slimes.forEach((slime, index) => {
       // 倒した敵は見えなくします。
       if (slime.hp <= 0) return;
@@ -480,7 +487,8 @@ class TrainingRoom extends Phaser.Scene {
       // 敵HPの背景と残量です。
       if (!slime.boss) { const top = (slime.skeleton || slime.beast || slime.species ? 70 : 36)*(slime.renderScale??1); this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - top, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - top, 36 * slime.hp / enemyMaxHp(slime,b), 4); }
       // 新種は近接なら円、遠距離なら照準線を表示し、予兆後の発射方向を伝えます。
-      if(slime.species){sprite.setFlipX(battle.player.x<slime.x);if(slime.phase==='warning'||!slime.rangedAttack&&now<(slime.attackVisualUntil??0)){const stats=newEnemyStats(slime.species,b);if(slime.rangedAttack){const angle=slime.attackAngle??0;this.effects.lineStyle(2,slime.species==='demon'?0xb17aeb:0xe4b06c,.7).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*stats.rangedRange,slime.y+Math.sin(angle)*stats.rangedRange);}else this.effects.fillStyle(0xf0a46e,.15).fillCircle(slime.blast.x,slime.blast.y,stats.meleeRange).lineStyle(2,0xf0a46e,.8).strokeCircle(slime.blast.x,slime.blast.y,stats.meleeRange);}return;}
+      if(battle.isSlowed({kind:'enemy',id:slime.id}))this.effects.lineStyle(2,0x8ecce8,.8).strokeCircle(slime.x,slime.y,14);
+      if(slime.species){const healing=battle.slimes.find(e=>e.id===slime.healTargetId);if(healing&&now<(slime.healVisualUntil??0))this.effects.lineStyle(3,0x92e8b9,.8).lineBetween(slime.x,slime.y-20,healing.x,healing.y-20);sprite.setFlipX(slime.species==='metal-slime'?battle.player.x>slime.x:battle.player.x<slime.x);if(slime.phase==='warning'||!slime.rangedAttack&&now<(slime.attackVisualUntil??0)){const stats=newEnemyStats(slime.species,b);if(slime.rangedAttack){const angle=slime.attackAngle??0;this.effects.lineStyle(2,slime.species==='demon'?0xb17aeb:0xe4b06c,.7).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*stats.rangedRange,slime.y+Math.sin(angle)*stats.rangedRange);}else this.effects.fillStyle(0xf0a46e,.15).fillCircle(slime.blast.x,slime.blast.y,stats.meleeRange).lineStyle(2,0xf0a46e,.8).strokeCircle(slime.blast.x,slime.blast.y,stats.meleeRange);}return;}
       // 新種の予兆と実際の攻撃は同じ範囲を使い、炎ブレスは前方の扇形にします。
       if(slime.beast){if(slime.phase==='warning'||now<(slime.attackVisualUntil??0)){const dragon=slime.beast==='dragon',radius=(dragon?b.dragonRangeTiles:b.golemRangeTiles)*32,active=slime.phase!=='warning',color=dragon?0xff9d46:0xe4be73;this.effects.fillStyle(color,active?.5:.16).lineStyle(2,color,.9);if(dragon){const angle=slime.attackAngle??0,half=b.dragonArcDegrees*Math.PI/360,points=[new Phaser.Geom.Point(slime.blast.x,slime.blast.y)];for(let i=0;i<=20;i++){const a=angle-half+2*half*i/20;points.push(new Phaser.Geom.Point(slime.blast.x+Math.cos(a)*radius,slime.blast.y+Math.sin(a)*radius));}this.effects.fillPoints(points,true).strokePoints(points,true);}else{this.effects.fillCircle(slime.blast.x,slime.blast.y,radius).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
       // 回復役にはピンクの十字を付け、攻撃予兆を表示しません。
@@ -501,8 +509,8 @@ class TrainingRoom extends Phaser.Scene {
     // 覚醒後は職業名を切り替えます。顔画像は現在の戦士のままです。
     ui('player-job').textContent = battle.memberDisplayName('player');
     // 本人と仲間のカード全体へ、炎は赤・毒は紫の薄い色を重ねます。
-    renderStatusProfile(ui('player-hp').closest('.party-member') as HTMLElement,battle.statusKinds({kind:'player'}));
-    for(const member of rescued)renderStatusProfile(ui('knight-hp-'+member.id).closest('.party-member') as HTMLElement,battle.statusKinds({kind:'ally',id:member.id}));
+    renderStatusProfile(ui('player-hp').closest('.party-member') as HTMLElement,battle.statusKinds({kind:'player'}),battle.isSlowed({kind:'player'}));
+    for(const member of rescued)renderStatusProfile(ui('knight-hp-'+member.id).closest('.party-member') as HTMLElement,battle.statusKinds({kind:'ally',id:member.id}),battle.isSlowed({kind:'ally',id:member.id}));
     // 上限到達時は、次のレベルがないことを明記します。
     ui('experience-text').textContent = p.level >= b.maxLevel ? '最大レベル' : `EXP ${Number(p.experience.toFixed(2))} / ${battle.experienceToNextLevel}`;
     // HP残量の状態をCSSへ渡し、バーと枠を同じ色へ変えます。

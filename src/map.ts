@@ -1,5 +1,5 @@
 // 属性敵の配置名を、自然出現と同じ一覧で検証します。
-import { enemyKinds, tiledEnemyKinds, type EnemySpawn, type EnemyKind } from './enemy-types.ts';
+import { enemyKinds, tiledEnemyKinds, enemyArtFile, type EnemySpawn, type EnemyKind } from './enemy-types.ts';
 // 仲間の点の名前を、戦闘と同じ職業一覧で検証します。
 import { allyJobs, type AllyJob } from './allies.ts';
 // 座標は、マップ左上から右・下へ数えるピクセル位置です。
@@ -7,7 +7,8 @@ export type Point = { x: number; y: number };
 // 全テーマの共通タイルを、同じ規則で検証します。
 import { isFloorTile, isWallTile, isChestTile } from './tile-catalog.ts';
 // ゲームが使う部屋の情報を、Tiled固有の細部から切り離します。
-export type Room = { width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: EnemySpawn[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
+export type GargoyleSpawn=Point&{statueId:string;renderScale?:number};
+export type Room = { roomId?:string; gargoyles?:GargoyleSpawn[]; width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: EnemySpawn[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
 // 外部データが辞書型かどうかを確かめます。
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 // 有限の数だけを座標として受け入れます。
@@ -25,7 +26,7 @@ export function parseRoom(data: unknown): Room {
   // 共通階段は追加の1枚だけ許可し、元の88枚の番号は変えません。
   if (tilesets.length >= 2 && (!record(tilesets[1]) || tilesets[1].name !== 'common-stairs' || tilesets[1].firstgid !== 89 || tilesets[1].tilecount !== 1 || tilesets[1].source)) throw Error('共通階段はcommon-stairs・開始番号89・1枚の埋め込みタイルにしてください。');
   // 3番目はオブジェクト配置専用のモンスター画像集です。床・壁へは置けません。
-  if(tilesets.length===3){const set=tilesets[2];if(!record(set)||set.name!=='monsters'||set.firstgid!==90||set.source||set.tilecount!==tiledEnemyKinds.length||!Array.isArray(set.tiles)||set.tiles.length!==tiledEnemyKinds.length||set.tiles.some((tile:unknown,i:number)=>!record(tile)||tile.id!==i||tile.image!=='../assets/world/'+(({slime:'slime-v3',skeleton:'skeleton-v3',dragon:'dragon-v2',golem:'golem-v2'} as Record<string,string>)[tiledEnemyKinds[i]]??tiledEnemyKinds[i])+'.png'))throw Error('monstersは開始番号90の定義済みの画像集を維持してください。');}
+  if(tilesets.length===3){const set=tilesets[2];if(!record(set)||set.name!=='monsters'||set.firstgid!==90||set.source||set.tilecount!==tiledEnemyKinds.length||!Array.isArray(set.tiles)||set.tiles.length!==tiledEnemyKinds.length||set.tiles.some((tile:unknown,i:number)=>!record(tile)||tile.id!==i||tile.image!=='../assets/world/'+enemyArtFile(tiledEnemyKinds[i])+'.png'))throw Error('monstersは開始番号90の定義済みの画像集を維持してください。');}
   // 名前付きレイヤーを探し、重複や欠落は明示して止めます。
   const named = (name: string) => { const found = layers.filter(layer => record(layer) && layer.name === name); if (found.length !== 1 || !record(found[0])) throw Error(`レイヤー「${name}」を1つ置いてください。`); return found[0]; };
   // 歩ける場所には床を敷き、壁の下の床は空欄でも受け入れます。
@@ -46,6 +47,7 @@ export function parseRoom(data: unknown): Room {
   // 出現位置は点オブジェクトで置きます。
   if (objects.type !== 'objectgroup' || !Array.isArray(objects.objects) || objects.offsetx || objects.offsety || objects.x || objects.y || objects.visible === false) throw Error('「Spawns」は表示中・オフセットなしのオブジェクトレイヤーにしてください。');
   // 開始地点と敵を別々に集めます。
+  const gargoyles:GargoyleSpawn[]=[];
   const players: Point[] = [], slimes: EnemySpawn[] = [], knights: (Point & { job?: AllyJob })[] = [];
   // 名前を確認し、意図しない敵や位置を黙って無視しないようにします。
   for (const object of objects.objects) {
@@ -56,19 +58,22 @@ export function parseRoom(data: unknown): Room {
     const tile=object.gid===undefined?undefined:object.gid,placed=tile!==undefined;
     if(placed&&(!number(tile)||!Number.isInteger(tile)||tile<90||tile>=90+tiledEnemyKinds.length||tilesets.length!==3||!number(object.width)||!number(object.height)||object.width!==object.height||object.width<16||object.width>128))throw Error('モンスター画像はmonstersからSpawnsへ幅と高さを同じ16〜128pxにして、反転・回転なしで置いてください。');
     const kind=placed?tiledEnemyKinds[(tile as number)-90]:String(object.name);
-    if(!placed&&object.point!==true||!['player',...enemyKinds,...allyJobs].includes(kind)||placed&&object.name&&object.name!==kind)throw Error(`SpawnsのID${object.id??'?'}（${object.name||'名前なし'}）：${!placed&&object.point!==true?'画像でも点でもありません。青い四角は図形です。「タイルオブジェクトを挿入」か「点を挿入」で置き直してください。':'点名、または画像と名前の組み合わせを確認してください。画像の名前は空欄でも使えます。'}`);
+    if(!placed&&object.point!==true||!['player','gargoyle-statue',...enemyKinds,...allyJobs].includes(kind)||placed&&object.name&&object.name!==kind)throw Error(`SpawnsのID${object.id??'?'}（${object.name||'名前なし'}）：${!placed&&object.point!==true?'画像でも点でもありません。青い四角は図形です。「タイルオブジェクトを挿入」か「点を挿入」で置き直してください。':'点名、または画像と名前の組み合わせを確認してください。画像の名前は空欄でも使えます。'}`);
     // 端から1マス以上離すと、キャラが画面外へはみ出しません。
     const size=placed?object.width as number:64;
     const point = { x: object.x+(placed?size/2:0), y: object.y, ...(placed&&size!==64?{renderScale:size/64}:{}) };
     // 壁の中や直近に出現しないよう、半径16の範囲を確認します。
     if (point.x < 32 || point.y < 32 || point.x > (width - 1) * 32 || point.y > (height - 1) * 32 || !canStand({ width, height, tileSize: 32, walls } as Room, point.x, point.y, 16)) throw Error('出現位置は壁・マップ端から離れた床へ置いてください。');
     // 名前ごとの配列へ登録します。
+    if(kind==='gargoyle-statue'){gargoyles.push({...point,statueId:String(object.id??point.x+':'+point.y)});continue;}
     if (kind === 'player') players.push(point); else if (enemyKinds.includes(kind as EnemyKind)) slimes.push(kind==='slime'?point:{...point,kind:kind as EnemyKind}); else knights.push({ ...point, job: kind as AllyJob });
   }
   // 戦闘を成立させ、処理量を抑えるための制限です。
-  if (players.length !== 1 || slimes.length > 100 || knights.length > 20) throw Error('playerを1点、敵は0〜100体、仲間は0〜20人にしてください。');
+  if (players.length !== 1 || slimes.length > 100 || gargoyles.length>100 || knights.length > 20) throw Error('playerを1点、敵は0〜100体、仲間は0〜20人にしてください。');
+  // 同じIDで別の像を登録すると起動記録が衝突するため、読み込み時に拒否します。
+  if(new Set(gargoyles.map(g=>g.statueId)).size!==gargoyles.length)throw Error('石像のオブジェクトIDが重複しています。');
   // 出現直後の重なりを防ぎます。
-  const all = [...players, ...slimes, ...knights]; for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) if (Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y) < 34) throw Error('出現位置同士を34ピクセル以上離してください。');
+  const all = [...players, ...slimes, ...knights,...gargoyles]; for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) if (Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y) < 34) throw Error('出現位置同士を34ピクセル以上離してください。');
   // 階段の絵と点を同じマス単位へまとめ、重複した階段を1つにします。
   const stairs = new Map<string, Point>();
   // 階段の位置は足元のマスの中央として扱います。
@@ -121,7 +126,7 @@ export function parseRoom(data: unknown): Room {
   // 隠れた物や位置ずれを黙って無視せず、編集方法を案内します。
   if (itemLayers.length) { const layer = itemLayers[0]; if (itemLayers.length !== 1 || !record(layer) || layer.type !== 'objectgroup' || layer.visible === false || layer.x || layer.y || layer.offsetx || layer.offsety || !Array.isArray(layer.objects) || layer.objects.length > 200) throw Error('Itemsは表示ON・位置ずれなしのオブジェクトレイヤー1つ、点200個以内にしてください。'); for (const point of layer.objects) { if (!record(point) || point.point !== true || !['chest', 'potion'].includes(String(point.name)) || !number(point.x) || !number(point.y)) throw Error('Itemsにはchestかpotionという名前の点を置いてください。'); addItem(String(point.name), point.x, point.y); } }
   // ボス戦では雑魚を自動出現させず、神様との戦いに集中させます。
-  return { width, height, tileSize: 32, walls, player: players[0], slimes, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss, chests: [...chestPoints.values()], potions: [...potionPoints.values()], knights };
+  return { width, height, tileSize: 32, walls, player: players[0], slimes, gargoyles, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss, chests: [...chestPoints.values()], potions: [...potionPoints.values()], knights };
 }
 // 足元の四角い当たり判定が床の上に収まるかを調べます。
 export function canStand(room: Room, x: number, y: number, radius: number): boolean {

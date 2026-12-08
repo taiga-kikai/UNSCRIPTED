@@ -15,7 +15,7 @@ const idle = { x: 0, y: 0, aim: { x: 250, y: 240 }, attack: false, dodge: false 
 // 敵のいない小部屋へ、近くの宝箱を1個置きます。
 const room = (): Room => ({ width: 20, height: 12, tileSize: 32, walls: new Set(), player: { x: 240, y: 240 }, slimes: [], randomSpawns: false, chests: [{ x: 272, y: 240 }] });
 // 仮案の値で固定し、ユーザーが今後設定を調整しても検査の意味を保ちます。
-const balance = { ...defaultBalance, potionStartCount: 1, potionMaxCount: 3, potionHealPercent: 30, potionDropCount: 1, chestInteractRange: 64, potionPickupRange: 32 };
+const balance = { ...defaultBalance,mimicChestPercent:0, potionStartCount: 1, potionMaxCount: 3, potionHealPercent: 30, potionDropCount: 1, chestInteractRange: 64, potionPickupRange: 32 };
 // 初期数・消費・満タン・停止・死亡を検査します。
 test('Qは現在の最大HPの30%回復し、満タンや0個なら消費せず、停止と死亡後は使えない', () => {
   // 最大HP108なら回復量32.4で、余分に回復しません。

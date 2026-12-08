@@ -40,3 +40,21 @@
 - voidwalker：original tall slender midnight-indigo humanoid, long arms, faceless crescent-like head, violet crystalline fissures, floating crystals, digitigrade feet, tattered mantle; no cubic head or rectangular purple eyes。
 
 整形後の素材名は各名前.png。原画は各名前-source.png。
+
+
+## 特性付き14種の素材
+
+14種の原画と64×64透過PNGを作成。今回も組み込み画像生成を使用しました。各プロンプトと保存名は [batch14-prompts.json](batch14-prompts.json)、完成素材はpublic/assets/world、一覧はpublic/monster-draft-gallery.htmlです。
+
+
+メタル最新：metal-slime-flee-source.png（組み込み画像編集）。指示は体と金属の陰影を保ち、心配した小さな目と眉・O字の口・汗へ顔だけ変更。ゲーム用はmetal-slime-flee.png。元のmetal-slimeは保持。
+
+
+## ガーゴイル3状態
+
+組み込み画像生成・編集を使用。既存に合わせた透過ドット絵、右下向き全身。
+- gargoyle：灰色の石肌・角・翼・爪を持つ独自のガーゴイル。活動中の構え。
+- gargoyle-statue：同じ個体が翼を閉じて台座で静止。発光なし。
+- gargoyle-statue-glow：石像の形を保ち、目だけ琥珀色に発光。
+
+原画は各名前-source.png。64×64へ整形、体の高さ58pxと足元を統一。一覧はpublic/assets/world/gargoyle-states-preview.png。

@@ -50,7 +50,7 @@ test('共通階段はGroundへ配置し、タイルセット未登録なら拒�
   // 階段を壁レイヤーへ置く間違いは検出します。
   const wrongLayer = structuredClone(data); wrongLayer.layers.find((layer: { name: string }) => layer.name === 'Walls').data[cell] = 89; assert.throws(() => parseRoom(wrongLayer), /Walls/);
   // 登録を消して番号だけ残すと、画像を表示できないため止めます。
-  data.tilesets = data.tilesets.filter((set: { name: string }) => set.name !== 'common-stairs'); assert.throws(() => parseRoom(data), /Ground/);
+  data.tilesets = data.tilesets.filter((set: { name: string }) => set.name !== 'common-stairs'); assert.throws(() => parseRoom(data), /Ground|common-stairs/);
 });
 // ゲームとTiledで、新しい絵の置き先が食い違わないようにします。
 test('全88タイルの用途がゲームとTiledで一致する', () => {

@@ -72,7 +72,7 @@
          "width":80,
          "x":0,
          "y":0
-        }, 
+        },
         {
          "data":[68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68,
             68, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68,
@@ -143,7 +143,7 @@
          "width":80,
          "x":0,
          "y":0
-        }, 
+        },
         {
          "draworder":"topdown",
          "id":3,
@@ -167,7 +167,7 @@
          "visible":true,
          "x":0,
          "y":0
-        }, 
+        },
         {
          "draworder":"topdown",
          "id":4,
@@ -197,10 +197,15 @@
  "orientation":"orthogonal",
  "properties":[
         {
+         "name":"randomAlly",
+         "type":"bool",
+         "value":true
+        },
+        {
          "name":"\u30c6\u30fc\u30de",
          "type":"string",
          "value":"\u8349\u539f"
-        }, 
+        },
         {
          "name":"\u72b6\u614b",
          "type":"string",
@@ -1670,25 +1675,25 @@
     "tilewidth": 32
   },
   {
-    "firstgid": 90,
-    "name": "monsters",
-    "tilewidth": 64,
-    "tileheight": 64,
-    "tilecount": 28,
     "columns": 0,
-    "objectalignment": "bottomleft",
+    "firstgid": 90,
     "grid": {
+      "height": 1,
       "orientation": "orthogonal",
-      "width": 1,
-      "height": 1
+      "width": 1
     },
+    "margin": 0,
+    "name": "monsters",
+    "objectalignment": "bottomleft",
+    "spacing": 0,
+    "tilecount": 28,
+    "tileheight": 64,
     "tiles": [
       {
         "id": 0,
-        "type": "enemy",
         "image": "../assets/world/goblin-melee-v2.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1700,14 +1705,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 1,
-        "type": "enemy",
         "image": "../assets/world/lizardman.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1719,14 +1724,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 2,
-        "type": "enemy",
         "image": "../assets/world/orc.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1738,14 +1743,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 3,
-        "type": "enemy",
         "image": "../assets/world/wolf.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1757,14 +1762,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 4,
-        "type": "enemy",
         "image": "../assets/world/demon.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1776,14 +1781,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 5,
-        "type": "enemy",
         "image": "../assets/world/slime-v3.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1795,14 +1800,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 6,
-        "type": "enemy",
         "image": "../assets/world/skeleton-v3.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1814,14 +1819,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 7,
-        "type": "enemy",
         "image": "../assets/world/dragon-v2.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1833,14 +1838,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 8,
-        "type": "enemy",
         "image": "../assets/world/golem-v2.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1852,14 +1857,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 9,
-        "type": "enemy",
         "image": "../assets/world/minotaur.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1871,14 +1876,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 10,
-        "type": "enemy",
         "image": "../assets/world/kraken.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1890,14 +1895,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 11,
-        "type": "enemy",
         "image": "../assets/world/lava-lizard.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1909,14 +1914,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 12,
-        "type": "enemy",
         "image": "../assets/world/voidwalker.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1928,14 +1933,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 13,
-        "type": "enemy",
         "image": "../assets/world/metal-slime-flee.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1947,14 +1952,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 14,
-        "type": "enemy",
         "image": "../assets/world/treant.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1966,14 +1971,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 15,
-        "type": "enemy",
         "image": "../assets/world/saber-tiger.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -1985,14 +1990,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 16,
-        "type": "enemy",
         "image": "../assets/world/cerberus.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2004,14 +2009,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 17,
-        "type": "enemy",
         "image": "../assets/world/spider.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2023,14 +2028,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 18,
-        "type": "enemy",
         "image": "../assets/world/goblin-archer.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2042,14 +2047,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 19,
-        "type": "enemy",
         "image": "../assets/world/goblin-shaman.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2061,14 +2066,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 20,
-        "type": "enemy",
         "image": "../assets/world/hobgoblin.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2080,14 +2085,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 21,
-        "type": "enemy",
         "image": "../assets/world/goblin-king.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2099,14 +2104,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 22,
-        "type": "enemy",
         "image": "../assets/world/dark-elf.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2118,14 +2123,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 23,
-        "type": "enemy",
         "image": "../assets/world/necromancer.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2137,14 +2142,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 24,
-        "type": "enemy",
         "image": "../assets/world/mimic.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2156,14 +2161,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 25,
-        "type": "enemy",
         "image": "../assets/world/killer-machine.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2175,14 +2180,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 26,
-        "type": "enemy",
         "image": "../assets/world/gargoyle.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2194,14 +2199,14 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       },
       {
         "id": 27,
-        "type": "enemy",
         "image": "../assets/world/gargoyle-statue.png",
-        "imagewidth": 64,
         "imageheight": 64,
+        "imagewidth": 64,
         "properties": [
           {
             "name": "名前",
@@ -2213,13 +2218,15 @@
             "type": "string",
             "value": "Spawns（画像オブジェクト）"
           }
-        ]
+        ],
+        "type": "enemy"
       }
-    ]
+    ],
+    "tilewidth": 64
   }
 ],
  "tilewidth":32,
  "type":"map",
- "version":"1.11",
+ "version":"1.10",
  "width":80
 }

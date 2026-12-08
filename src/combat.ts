@@ -1,7 +1,7 @@
 // 入手品・成長・蘇生の文章を、上書きせずコメント欄へ残します。
 import { CommentFeed } from './comment-feed.ts';
 // 属性敵の攻撃・免疫・自然出現を共通定義から読みます。
-import { enemyAilment, enemyProfile, enemyMaxHp, rollBeast, rollEnemyKind, type BeastKind, type EnemyVariant, type EnemySpawn } from './enemy-types.ts';
+import { enemyAilment, enemyProfile, enemyMaxHp, newEnemyStats, type NewEnemyKind, rollBeast, rollEnemyKind, type BeastKind, type EnemyVariant, type EnemySpawn } from './enemy-types.ts';
 // 宝箱と装備は職業別の共通カタログから選びます。
 import { weaponFamily, lootWeapons, weaponDefinition, weaponBonus, rollChestWeapon, type LootWeaponId, type WeaponId } from './weapons.ts';
 export type { WeaponId } from './weapons.ts';
@@ -34,9 +34,9 @@ export type FlyingSlash = Point & { angle: number; remaining: number; damage: nu
 // ダメージや回復の文字は、戦闘時刻に合わせて消します。
 export type CombatText = Point & { id: number; text: string; color: string; started: number; until: number };
 // 敵は接近・予兆・攻撃後の休みを順に繰り返します。
-export type Slime = Point & { id: number; hp: number; beast?: BeastKind; attackAngle?: number; attackVisualUntil?: number; variant?: EnemyVariant; healReady?: number; healTargetId?: number; healVisualUntil?: number; boss?: boolean; skeleton?: boolean; phase: 'idle' | 'chase' | 'warning' | 'recover'; until: number; blast: Point; flashUntil: number };
+export type Slime = Point & { id: number; hp: number; renderScale?: number; species?: NewEnemyKind; rangedAttack?: boolean; beast?: BeastKind; attackAngle?: number; attackVisualUntil?: number; variant?: EnemyVariant; healReady?: number; healTargetId?: number; healVisualUntil?: number; boss?: boolean; skeleton?: boolean; phase: 'idle' | 'chase' | 'warning' | 'recover'; until: number; blast: Point; flashUntil: number };
 // 敵の矢は発射方向と残距離を持ち、壁やプレイヤーに触れると消えます。
-export type EnemyArrow = Point & { angle: number; remaining: number; ownerId?: number; ailment?: AilmentKind };
+export type EnemyArrow = Point & { angle: number; remaining: number; ownerId?: number; damage?:number; speed?:number; magic?:boolean; ailment?: AilmentKind };
 // 武器の種類を固定し、所持していない名前や不正な値を装備させません。
 
 // 攻撃者の陣営と番号を持ち、FFでも元の攻撃者へ反射できるようにします。
@@ -514,7 +514,7 @@ export class Battle {
     // 同じ敵を倒した後に、追加の経験値や回復を発生させません。
     if (slime.hp <= 0 || this.finished) return;
     // オーバーキル分を除いた、実際に減ったHPだけを記録します。
-    const damage = Math.min(slime.hp, exact ? Math.max(0, power) : Math.max(1, Math.floor(power))); slime.hp -= damage; slime.flashUntil = this.elapsed + 120; if (source === 'player') this.log({ kind: 'hit', attackId, amount: damage, critical });
+    const damage = Math.min(slime.hp, exact ? Math.max(0, power) : Math.max(1, Math.floor(power-(slime.species?newEnemyStats(slime.species,this.balance).defense:0)))); slime.hp -= damage; slime.flashUntil = this.elapsed + 120; if (source === 'player') this.log({ kind: 'hit', attackId, amount: damage, critical });
     // クリティカルは金色、通常ダメージは白で知らせます。
     this.combatTexts.push({ x: slime.x, y: slime.y - 48, id: ++this.textId, text: `${critical ? 'CRITICAL ' : ''}${damage}`, color: critical ? '#ffe39a' : '#ffffff', started: this.elapsed, until: this.elapsed + 800 });
     // 吸収は命中時点で強化が有効な場合だけで、最大HPを超えません。
@@ -529,7 +529,7 @@ export class Battle {
       // 神様は撃破クリアを優先し、通常モンスターだけ薬のドロップを抽選します。
       if (slime.boss) this.result = 'won';
       // 抽選はHPが0になった瞬間に1回だけ行い、死体への追撃で増やせません。
-      else { if (source !== 'enemy') this.gainExperience(slime.beast==='dragon'?this.balance.dragonExperience:slime.beast==='golem'?this.balance.golemExperience:slime.skeleton ? this.balance.skeletonExperience : this.balance.slimeExperience); if (this.random() < this.balance.potionDropPercent / 100) this.drops.push({ x: slime.x, y: slime.y, id: ++this.dropId, count: this.balance.potionDropCount, kind: 'potion' }); }
+      else { if (source !== 'enemy') this.gainExperience(slime.species?newEnemyStats(slime.species,this.balance).experience:slime.beast==='dragon'?this.balance.dragonExperience:slime.beast==='golem'?this.balance.golemExperience:slime.skeleton ? this.balance.skeletonExperience : this.balance.slimeExperience); if (this.random() < this.balance.potionDropPercent / 100) this.drops.push({ x: slime.x, y: slime.y, id: ++this.dropId, count: this.balance.potionDropCount, kind: 'potion' }); }
     }
   }
   // 前方の扇内にいて、壁に遮られていない敵だけへ命中させます。
@@ -640,7 +640,7 @@ export class Battle {
       // 他の矢で勝敗が決まった場合、後続の矢で結果を上書きしません。
       if (this.finished) return false;
       // 1回の移動を残距離以内へ収めます。
-      let travel = Math.min(arrow.remaining, this.balance.skeletonArrowSpeed * dt / 1000);
+      let travel = Math.min(arrow.remaining, (arrow.speed??this.balance.skeletonArrowSpeed) * dt / 1000);
       // 最大4ピクセルずつ進めて衝突を確認します。
       while (travel > 0) {
         // 発射時の方向を保ち、後からプレイヤーを追尾しません。
@@ -650,11 +650,11 @@ export class Battle {
         // 発射した本人以外の敵や騎士にも当たり、最初の接触で矢を消します。
         const enemy = this.slimes.filter(enemy => enemy.hp > 0 && enemy.id !== arrow.ownerId && Math.hypot(enemy.x - arrow.x, enemy.y - arrow.y) <= this.balance.slimeRadius + 3 && lineClear(this.room, arrow, enemy)).sort((a, b) => Math.hypot(a.x - arrow.x, a.y - arrow.y) - Math.hypot(b.x - arrow.x, b.y - arrow.y))[0]; const knight = this.knights.find(knight => knight.hp > 0 && Math.hypot(knight.x - arrow.x, knight.y - arrow.y) <= this.balance.playerRadius + 3 && lineClear(this.room, arrow, knight));
         // プレイヤーに先に触れた場合は、回避を含む共通の被弾処理へ進みます。
-        const heroDistance = this.player.hp > 0 ? Math.hypot(this.player.x - arrow.x, this.player.y - arrow.y) : Infinity; if (heroDistance > this.balance.playerRadius + 3 || (enemy && Math.hypot(enemy.x - arrow.x, enemy.y - arrow.y) < heroDistance) || (knight && Math.hypot(knight.x - arrow.x, knight.y - arrow.y) < heroDistance)) { if (knight && (!enemy || Math.hypot(knight.x - arrow.x, knight.y - arrow.y) <= Math.hypot(enemy.x - arrow.x, enemy.y - arrow.y))) { this.enemyContact({kind:'ally',id:knight.id},this.balance.skeletonDamage,arrow.ownerId,arrow.ailment); return false; } if (enemy) { this.enemyContact({kind:'enemy',id:enemy.id},this.balance.skeletonDamage,arrow.ownerId,arrow.ailment); return false; } }
+        const heroDistance = this.player.hp > 0 ? Math.hypot(this.player.x - arrow.x, this.player.y - arrow.y) : Infinity; if (heroDistance > this.balance.playerRadius + 3 || (enemy && Math.hypot(enemy.x - arrow.x, enemy.y - arrow.y) < heroDistance) || (knight && Math.hypot(knight.x - arrow.x, knight.y - arrow.y) < heroDistance)) { if (knight && (!enemy || Math.hypot(knight.x - arrow.x, knight.y - arrow.y) <= Math.hypot(enemy.x - arrow.x, enemy.y - arrow.y))) { this.enemyContact({kind:'ally',id:knight.id},arrow.damage??this.balance.skeletonDamage,arrow.ownerId,arrow.ailment); return false; } if (enemy) { this.enemyContact({kind:'enemy',id:enemy.id},arrow.damage??this.balance.skeletonDamage,arrow.ownerId,arrow.ailment); return false; } }
         // 回避中や被弾直後はダメージを与えず、接触した矢自体は消します。
         if (this.player.hp > 0 && Math.hypot(this.player.x - arrow.x, this.player.y - arrow.y) <= this.balance.playerRadius + 3) {
           // 防御力を引いたダメージを記録し、HPは0未満へ落としません。
-          this.enemyContact({kind:'player'},this.balance.skeletonDamage,arrow.ownerId,arrow.ailment);
+          this.enemyContact({kind:'player'},arrow.damage??this.balance.skeletonDamage,arrow.ownerId,arrow.ailment);
           // 同じ矢の多重命中を防ぎます。
           return false;
         }
@@ -662,6 +662,19 @@ export class Battle {
       // 最大飛距離に達した矢は消します。
       return arrow.remaining > 0.00001;
     });
+  }
+  // 距離に応じた仮行動。予兆中の照準を固定し、既存のFF・壁・回避判定を使います。
+  private advanceNewEnemy(enemy:Slime,target:Point,dt:number):void {
+    // それぞれのHP・攻撃・防御・速度は専用のJSON項目から読みます。
+    const s=newEnemyStats(enemy.species!,this.balance),dx=target.x-enemy.x,dy=target.y-enemy.y,distance=Math.hypot(dx,dy);
+    // 攻撃後は休憩し、同じ攻撃を毎フレーム命中させません。
+    if(enemy.phase==='recover'){if(this.elapsed>=enemy.until)enemy.phase='idle';return;}
+    // 予兆を終えたら近接範囲攻撃か、直進する矢／魔法を一度だけ出します。
+    if(enemy.phase==='warning'){if(this.elapsed<enemy.until)return;if(enemy.rangedAttack)this.arrows.push({x:enemy.x,y:enemy.y,angle:enemy.attackAngle??0,remaining:s.rangedRange,ownerId:enemy.id,damage:s.damage,speed:s.projectileSpeed,magic:enemy.species==='demon'||enemy.species==='kraken'||enemy.species==='lava-lizard',ailment:enemyAilment(enemy.variant)});else this.enemyArea(enemy,s.meleeRange,s.damage);enemy.attackVisualUntil=this.elapsed+250;enemy.phase='recover';enemy.until=this.elapsed+s.recovery;return;}
+    // 壁の向こうや認知距離外へは攻撃・追跡しません。
+    if(distance>this.balance.monsterDetectionTiles*32||!lineClear(this.room,enemy,target)){enemy.phase='idle';return;}
+    // 近距離を優先し、遠距離を使える敵だけ射程内から発射します。
+    if(distance<=s.meleeRange||s.ranged&&distance<=s.rangedRange){enemy.rangedAttack=distance>s.meleeRange;enemy.blast={x:enemy.x,y:enemy.y};enemy.attackAngle=Math.atan2(dy,dx);enemy.phase='warning';enemy.until=this.elapsed+s.warning;}else{enemy.phase='chase';this.move(enemy,dx/distance*s.speed*dt/1000,dy/distance*s.speed*dt/1000,this.balance.slimeRadius);}
   }
   // 新種の攻撃は位置・向きを予兆開始時に固定し、見てから避けられるようにします。
   private advanceBeast(enemy:Slime,target:Point,dt:number):void {
@@ -774,6 +787,8 @@ export class Battle {
       // 壁で見えない近い人より、見えている最も近い人を優先します。予兆の照準は従来どおり固定です。
       const taunters = [p, ...this.knights].filter(member => member.job === 'knight' && member.rescued && member.hp > 0 && this.elapsed < member.guardUntil && Math.hypot(member.x - slime.x, member.y - slime.y) <= b.monsterDetectionTiles * 32 && lineClear(this.room, slime, member)).sort((a, b) => Math.hypot(a.x - slime.x, a.y - slime.y) - Math.hypot(b.x - slime.x, b.y - slime.y)); const target = taunters[0] ?? candidates.find(member => lineClear(this.room, slime, member)) ?? candidates[0]; if (!target) continue; const dx = target.x - slime.x, dy = target.y - slime.y, distance = Math.hypot(dx, dy);
       // ドラゴン・ゴーレムは専用の予兆と攻撃を使い、既存の攻撃を二重実行しません。
+      // 追加5種は距離に応じて近接と遠距離を選び、専用能力で行動します。
+      if(slime.species){this.advanceNewEnemy(slime,target,dt);continue;}
       if(slime.beast){this.advanceBeast(slime,target,dt);continue;}
       // スケルトンは射程まで接近し、弓を構えてから固定方向へ矢を撃ちます。
       if (slime.skeleton) {

@@ -1,5 +1,5 @@
 // 属性敵の配置名を、自然出現と同じ一覧で検証します。
-import { enemyKinds, type EnemySpawn, type EnemyKind } from './enemy-types.ts';
+import { enemyKinds, tiledEnemyKinds, type EnemySpawn, type EnemyKind } from './enemy-types.ts';
 // 仲間の点の名前を、戦闘と同じ職業一覧で検証します。
 import { allyJobs, type AllyJob } from './allies.ts';
 // 座標は、マップ左上から右・下へ数えるピクセル位置です。
@@ -21,9 +21,11 @@ export function parseRoom(data: unknown): Room {
   // タイルは床や壁を描く小さな正方形で、今回は32ピクセルです。
   if (!number(width) || !Number.isInteger(width) || width < 10 || width > 80 || !number(height) || !Number.isInteger(height) || height < 8 || height > 60 || tilewidth !== 32 || tileheight !== 32 || !Array.isArray(layers)) throw Error('マップは幅10〜80、高さ8〜60、タイル32×32で作ってください。');
   // 付属タイルセットと同じ名前・番号であることを確認します。
-  if (!Array.isArray(tilesets) || tilesets.length < 1 || tilesets.length > 2 || !record(tilesets[0]) || tilesets[0].name !== 'training-tiles' || tilesets[0].firstgid !== 1 || tilesets[0].source) throw Error('埋め込みのtraining-tilesタイルセットを維持してください。');
+  if (!Array.isArray(tilesets) || tilesets.length < 1 || tilesets.length > 3 || !record(tilesets[0]) || tilesets[0].name !== 'training-tiles' || tilesets[0].firstgid !== 1 || tilesets[0].source) throw Error('埋め込みのtraining-tilesタイルセットを維持してください。');
   // 共通階段は追加の1枚だけ許可し、元の88枚の番号は変えません。
-  if (tilesets.length === 2 && (!record(tilesets[1]) || tilesets[1].name !== 'common-stairs' || tilesets[1].firstgid !== 89 || tilesets[1].tilecount !== 1 || tilesets[1].source)) throw Error('共通階段はcommon-stairs・開始番号89・1枚の埋め込みタイルにしてください。');
+  if (tilesets.length >= 2 && (!record(tilesets[1]) || tilesets[1].name !== 'common-stairs' || tilesets[1].firstgid !== 89 || tilesets[1].tilecount !== 1 || tilesets[1].source)) throw Error('共通階段はcommon-stairs・開始番号89・1枚の埋め込みタイルにしてください。');
+  // 3番目はオブジェクト配置専用のモンスター画像集です。床・壁へは置けません。
+  if(tilesets.length===3){const set=tilesets[2];if(!record(set)||set.name!=='monsters'||set.firstgid!==90||set.source||set.tilecount!==tiledEnemyKinds.length||!Array.isArray(set.tiles)||set.tiles.length!==tiledEnemyKinds.length||set.tiles.some((tile:unknown,i:number)=>!record(tile)||tile.id!==i||tile.image!=='../assets/world/'+(({slime:'slime-v3',skeleton:'skeleton-v3',dragon:'dragon-v2',golem:'golem-v2'} as Record<string,string>)[tiledEnemyKinds[i]]??tiledEnemyKinds[i])+'.png'))throw Error('monstersは開始番号90の定義済みの画像集を維持してください。');}
   // 名前付きレイヤーを探し、重複や欠落は明示して止めます。
   const named = (name: string) => { const found = layers.filter(layer => record(layer) && layer.name === name); if (found.length !== 1 || !record(found[0])) throw Error(`レイヤー「${name}」を1つ置いてください。`); return found[0]; };
   // 歩ける場所には床を敷き、壁の下の床は空欄でも受け入れます。
@@ -33,7 +35,7 @@ export function parseRoom(data: unknown): Room {
     // レイヤー設定とマスの置き間違いを分けて案内します。
     if (layer.type !== 'tilelayer' || layer.width !== width || layer.height !== height || !Array.isArray(layer.data) || layer.data.length !== width * height || layer.offsetx || layer.offsety || layer.x || layer.y || layer.visible === false || (layer.opacity !== undefined && layer.opacity !== 1)) throw Error(`「${name}」のサイズ・表示ON・不透明度100%・位置ずれなしを確認してください。`);
     // 壁を先に検証し、正しい壁があるマスに限って床の空欄を許可します。
-    const index = layer.data.findIndex((tile: unknown, cell: number) => !number(tile) || !Number.isInteger(tile) || tile === 89 && tilesets.length !== 2 || !(name === 'Walls' ? tile === 0 || isWallTile(tile) : isFloorTile(tile) || tile === 0 && (wallLayer.data as number[])[cell] !== 0));
+    const index = layer.data.findIndex((tile: unknown, cell: number) => !number(tile) || !Number.isInteger(tile) || tile === 89 && tilesets.length < 2 || !(name === 'Walls' ? tile === 0 || isWallTile(tile) : isFloorTile(tile) || tile === 0 && (wallLayer.data as number[])[cell] !== 0));
     // 左上を横1・縦1とした位置と、具体的な直し方を表示します。
     if (index !== -1) throw Error(`「${name}」横${index % width + 1}・縦${Math.floor(index / width) + 1}：${name === 'Ground' ? (layer.data[index] === 0 ? '床が空欄です。床で埋めてください。' : '床以外の絵か反転タイルです。床（置くレイヤー：Ground）で塗り直してください。') : '壁以外の絵か反転タイルです。消すか、壁・障害物（置くレイヤー：Walls）にしてください。'} Tiledの「マップ→床・壁の問題をチェック」で問題のマスを選択表示できます。`);
   }
@@ -48,16 +50,23 @@ export function parseRoom(data: unknown): Room {
   // 名前を確認し、意図しない敵や位置を黙って無視しないようにします。
   for (const object of objects.objects) {
     // pointはTiledの「点を挿入」で作られる目印です。
-    if (!record(object) || object.point !== true || !number(object.x) || !number(object.y) || !['player', ...enemyKinds, ...allyJobs].includes(String(object.name))) throw Error('Spawnsにはplayer・slime・poison-slime・fire-slime・heal-slime・skeleton・poison-skeleton・fire-skeleton・dragon・golem、または仲間の職業名の点を置いてください。');
+    // 点の名前と、右下のmonstersから置いた画像オブジェクトの両方を受け付けます。
+    if(!record(object)||!number(object.x)||!number(object.y)||object.rotation)throw Error('Spawnsには回転していない点かモンスター画像を置いてください。');
+    // タイル画像は左下基準なので、変更後の幅から足元中央を求めます。見た目だけを拡大縮小します。
+    const tile=object.gid===undefined?undefined:object.gid,placed=tile!==undefined;
+    if(placed&&(!number(tile)||!Number.isInteger(tile)||tile<90||tile>=90+tiledEnemyKinds.length||tilesets.length!==3||!number(object.width)||!number(object.height)||object.width!==object.height||object.width<16||object.width>128))throw Error('モンスター画像はmonstersからSpawnsへ幅と高さを同じ16〜128pxにして、反転・回転なしで置いてください。');
+    const kind=placed?tiledEnemyKinds[(tile as number)-90]:String(object.name);
+    if(!placed&&object.point!==true||!['player',...enemyKinds,...allyJobs].includes(kind)||placed&&object.name&&object.name!==kind)throw Error(`SpawnsのID${object.id??'?'}（${object.name||'名前なし'}）：${!placed&&object.point!==true?'画像でも点でもありません。青い四角は図形です。「タイルオブジェクトを挿入」か「点を挿入」で置き直してください。':'点名、または画像と名前の組み合わせを確認してください。画像の名前は空欄でも使えます。'}`);
     // 端から1マス以上離すと、キャラが画面外へはみ出しません。
-    const point = { x: object.x, y: object.y };
+    const size=placed?object.width as number:64;
+    const point = { x: object.x+(placed?size/2:0), y: object.y, ...(placed&&size!==64?{renderScale:size/64}:{}) };
     // 壁の中や直近に出現しないよう、半径16の範囲を確認します。
     if (point.x < 32 || point.y < 32 || point.x > (width - 1) * 32 || point.y > (height - 1) * 32 || !canStand({ width, height, tileSize: 32, walls } as Room, point.x, point.y, 16)) throw Error('出現位置は壁・マップ端から離れた床へ置いてください。');
     // 名前ごとの配列へ登録します。
-    if (object.name === 'player') players.push(point); else if (enemyKinds.includes(object.name as EnemyKind)) slimes.push(object.name==='slime'?point:{...point,kind:object.name as EnemyKind}); else knights.push({ ...point, job: object.name as AllyJob });
+    if (kind === 'player') players.push(point); else if (enemyKinds.includes(kind as EnemyKind)) slimes.push(kind==='slime'?point:{...point,kind:kind as EnemyKind}); else knights.push({ ...point, job: kind as AllyJob });
   }
   // 戦闘を成立させ、処理量を抑えるための制限です。
-  if (players.length !== 1 || slimes.length > 20 || knights.length > 20) throw Error('playerを1点、slimeと仲間全職の合計をそれぞれ0〜20点置いてください。');
+  if (players.length !== 1 || slimes.length > 100 || knights.length > 20) throw Error('playerを1点、敵は0〜100体、仲間は0〜20人にしてください。');
   // 出現直後の重なりを防ぎます。
   const all = [...players, ...slimes, ...knights]; for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) if (Math.hypot(all[a].x - all[b].x, all[a].y - all[b].y) < 34) throw Error('出現位置同士を34ピクセル以上離してください。');
   // 階段の絵と点を同じマス単位へまとめ、重複した階段を1つにします。

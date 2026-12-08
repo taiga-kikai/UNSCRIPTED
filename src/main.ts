@@ -1,7 +1,7 @@
 // イベント履歴は本文を安全な文字として表示し、新着時だけ更新します。
 import { renderComments } from './comment-feed.ts';
 // 敵ごとの最大HPを戦闘処理と同じ設定から読みます。
-import { enemyMaxHp } from './enemy-types.ts';
+import { enemyMaxHp, newEnemyKinds, newEnemyStats } from './enemy-types.ts';
 // 魔力弾の色は発射時の武器属性から選びます。
 import { magicBoltColor } from './weapon-visuals.ts';
 // 宝箱の武器画像と属性色を、共通カタログから読みます。
@@ -87,12 +87,14 @@ class TrainingRoom extends Phaser.Scene {
     // TiledのJSONをPhaserのタイルマップとして読み込みます。
     for (const floor of floors) this.load.tilemapTiledJSON(floor.key, `${base}maps/${floor.file}`);
     // 床と壁、輪郭と陰影を整えた4コマのスライムを読みます。
-    this.load.image('tiles', `${base}assets/world/dungeon-tiles-v2.png`); this.load.spritesheet('slime', `${base}assets/world/slime-v2.png`, { frameWidth: 32, frameHeight: 32 });
+    this.load.image('tiles', `${base}assets/world/dungeon-tiles-v2.png`); this.load.spritesheet('slime', `${base}assets/world/slime-v3-frames.png`, { frameWidth: 64, frameHeight: 64 });
     // 属性スライムは同じ4コマ、属性スケルトンは同じ体格で色違いを読みます。
     // 新種も4コマのドット画像を読み込み、待機と移動で呼吸の動きを表示します。
-    for(const kind of ['dragon','golem'])this.load.spritesheet(kind,`${base}assets/world/${kind}.png`,{frameWidth:64,frameHeight:64});
-    for(const variant of ['poison','fire','heal'])this.load.spritesheet('slime-'+variant,`${base}assets/world/slime-${variant}.png`,{frameWidth:32,frameHeight:32});
-    for(const variant of ['poison','fire'])this.load.image('skeleton-'+variant,`${base}assets/world/skeleton-${variant}.png`);
+    // 生成した5種の静止ドット絵を読み込み、歩行アニメは後の工程で追加します。
+    for(const kind of newEnemyKinds)this.load.image(kind,`${base}assets/world/${kind}.png`);
+    for(const kind of ['dragon','golem'])this.load.spritesheet(kind,`${base}assets/world/${kind}-v2-frames.png`,{frameWidth:64,frameHeight:64});
+    for(const variant of ['poison','fire','heal'])this.load.spritesheet('slime-'+variant,`${base}assets/world/slime-${variant}-v3-frames.png`,{frameWidth:64,frameHeight:64});
+    for(const variant of ['poison','fire'])this.load.image('skeleton-'+variant,`${base}assets/world/skeleton-${variant}-v3.png`);
     // 全階層で同じ1枚の降り階段を使います。
     this.load.image('stairs', `${base}assets/world/common-stairs.png`);
     // 天空神殿だけは白と金の専用タイルを使います。
@@ -100,7 +102,7 @@ class TrainingRoom extends Phaser.Scene {
     // 正式デザイン前の神様は、小さなドット調SVGで表示します。
     this.load.image('god', `${base}assets/world/god-prototype.svg`);
     // 骨の陰影と弓を描いたドット絵を読みます。表示サイズと当たり判定は変えません。
-    this.load.image('skeleton', `${base}assets/world/skeleton-v2.png`);
+    this.load.image('skeleton', `${base}assets/world/skeleton-v3.png`);
     // 同じ薬の絵を地面と右端スロットで使い、箱は開封前だけ表示します。
     this.load.image('potion', `${base}assets/ui/potion.svg`); this.load.image('chest', `${base}assets/world/chest.svg`);
     // 拾った鉄の剣を、地面とキャラの持ち替えの両方に使います。
@@ -439,7 +441,7 @@ class TrainingRoom extends Phaser.Scene {
     // 近くの箱をEで開けられることを、戦闘中だけ案内します。
     ui('interact-hint').textContent = !battle.paused && battle.result === 'playing' && p.hp > 0 && !battle.revivals.length && battle.nearbyChest ? 'E：宝箱を開ける' : '';
     // 敵の矢を飛行方向へ向け、プレイヤー用の青い斬撃と区別します。
-    for (const arrow of battle.arrows) { const dx = Math.cos(arrow.angle), dy = Math.sin(arrow.angle); this.effects.lineStyle(2, arrow.ailment==='burn'?0xc93636:arrow.ailment==='poison'?0x9956d4:0x533a2c, 1).lineBetween(arrow.x - dx * 12, arrow.y - dy * 12, arrow.x, arrow.y); this.effects.fillStyle(arrow.ailment==='burn'?0xff9b65:arrow.ailment==='poison'?0xd6a4ff:0xf2e5bd, 1).fillTriangle(arrow.x + dx * 4, arrow.y + dy * 4, arrow.x - dy * 3 - dx * 3, arrow.y + dx * 3 - dy * 3, arrow.x + dy * 3 - dx * 3, arrow.y - dx * 3 - dy * 3); }
+    for (const arrow of battle.arrows) { if(arrow.magic){this.effects.fillStyle(arrow.ailment==='burn'?0xffbe78:0xd3a7ff,.3).fillCircle(arrow.x,arrow.y,7).fillStyle(arrow.ailment==='burn'?0xf08035:0x9f66df,1).fillCircle(arrow.x,arrow.y,4);continue;} const dx = Math.cos(arrow.angle), dy = Math.sin(arrow.angle); this.effects.lineStyle(2, arrow.ailment==='burn'?0xc93636:arrow.ailment==='poison'?0x9956d4:0x533a2c, 1).lineBetween(arrow.x - dx * 12, arrow.y - dy * 12, arrow.x, arrow.y); this.effects.fillStyle(arrow.ailment==='burn'?0xff9b65:arrow.ailment==='poison'?0xd6a4ff:0xf2e5bd, 1).fillTriangle(arrow.x + dx * 4, arrow.y + dy * 4, arrow.x - dy * 3 - dx * 3, arrow.y + dx * 3 - dy * 3, arrow.x + dy * 3 - dx * 3, arrow.y - dx * 3 - dy * 3); }
     // 自己強化中は足元へ金色の輪を表示します。
     // 戦士の自己強化は足元へ描かず、プロフィールの剣とハートで知らせます。
     renderEffects(ui('player-effects'), p.job!=='warrior' ? allyEffects(p,now,b,battle.partyAttackUntil,battle.partyRegen?.until??0) : p.hp > 0 ? [...(now < battle.buffUntil ? [{ icon: 'attack', label: '攻撃力アップ', until: battle.buffUntil }, { icon: 'heal', label: '与ダメージの' + b.skill2LifestealPercent + '％を回復', until: battle.buffUntil }] : []), ...(now < battle.partyAttackUntil ? [{ icon: 'attack', label: '魔法使いの全体攻撃強化', until: battle.partyAttackUntil }] : []), ...(battle.partyRegen && now < battle.partyRegen.until ? [{ icon: 'heal', label: '全体持続回復', until: battle.partyRegen.until }] : [])] : [], now);
@@ -470,13 +472,15 @@ class TrainingRoom extends Phaser.Scene {
       // 倒した敵は見えなくします。
       if (slime.hp <= 0) return;
       // 新しく出現した敵だけ画像を作り、敵番号に結び付けます。
-      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.boss ? 'god' : slime.beast??(slime.skeleton?'skeleton':'slime')+(slime.variant&&slime.variant!=='normal'?'-'+slime.variant:'')).setOrigin(0.5, slime.boss || slime.skeleton || slime.beast ? 1 : 27 / 32).setScale(slime.boss || slime.skeleton || slime.beast ? 1 : 1.5));
+      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.boss ? 'god' : slime.species??slime.beast??(slime.skeleton?'skeleton':'slime')+(slime.variant&&slime.variant!=='normal'?'-'+slime.variant:'')).setOrigin(0.5,1).setScale(slime.renderScale??1));
       // 同じ敵には同じ画像を使い続けます。
       const sprite = this.enemies.get(slime.id)!;
       // 生きている敵は小さく上下動します。
-      sprite.setPosition(slime.x, slime.y).setDepth(slime.y + 1).setTint(now < slime.flashUntil ? 0xffefba : slime.variant&&slime.variant!=='normal'?0xffffff: battle.statusKinds({kind:'enemy',id:slime.id}).includes('burn') ? 0xffaaaa : battle.statusKinds({kind:'enemy',id:slime.id}).includes('poison') ? 0xd1aaff : slime.skeleton && slime.phase === 'warning' ? 0xffc781 : 0xffffff); if (!slime.boss && !slime.skeleton) sprite.setFrame(Math.floor(now / 180 + index) % 4);
+      sprite.setPosition(slime.x, slime.y).setDepth(slime.y + 1).setTint(now < slime.flashUntil ? 0xffefba : slime.variant&&slime.variant!=='normal'?0xffffff: battle.statusKinds({kind:'enemy',id:slime.id}).includes('burn') ? 0xffaaaa : battle.statusKinds({kind:'enemy',id:slime.id}).includes('poison') ? 0xd1aaff : slime.skeleton && slime.phase === 'warning' ? 0xffc781 : 0xffffff); if (!slime.boss && !slime.skeleton && !slime.species) sprite.setFrame(Math.floor(now / 180 + index) % 4);
       // 敵HPの背景と残量です。
-      if (!slime.boss) { const top = slime.skeleton || slime.beast ? 70 : 46; this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - top, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - top, 36 * slime.hp / enemyMaxHp(slime,b), 4); }
+      if (!slime.boss) { const top = (slime.skeleton || slime.beast || slime.species ? 70 : 36)*(slime.renderScale??1); this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - top, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - top, 36 * slime.hp / enemyMaxHp(slime,b), 4); }
+      // 新種は近接なら円、遠距離なら照準線を表示し、予兆後の発射方向を伝えます。
+      if(slime.species){sprite.setFlipX(battle.player.x<slime.x);if(slime.phase==='warning'||!slime.rangedAttack&&now<(slime.attackVisualUntil??0)){const stats=newEnemyStats(slime.species,b);if(slime.rangedAttack){const angle=slime.attackAngle??0;this.effects.lineStyle(2,slime.species==='demon'?0xb17aeb:0xe4b06c,.7).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*stats.rangedRange,slime.y+Math.sin(angle)*stats.rangedRange);}else this.effects.fillStyle(0xf0a46e,.15).fillCircle(slime.blast.x,slime.blast.y,stats.meleeRange).lineStyle(2,0xf0a46e,.8).strokeCircle(slime.blast.x,slime.blast.y,stats.meleeRange);}return;}
       // 新種の予兆と実際の攻撃は同じ範囲を使い、炎ブレスは前方の扇形にします。
       if(slime.beast){if(slime.phase==='warning'||now<(slime.attackVisualUntil??0)){const dragon=slime.beast==='dragon',radius=(dragon?b.dragonRangeTiles:b.golemRangeTiles)*32,active=slime.phase!=='warning',color=dragon?0xff9d46:0xe4be73;this.effects.fillStyle(color,active?.5:.16).lineStyle(2,color,.9);if(dragon){const angle=slime.attackAngle??0,half=b.dragonArcDegrees*Math.PI/360,points=[new Phaser.Geom.Point(slime.blast.x,slime.blast.y)];for(let i=0;i<=20;i++){const a=angle-half+2*half*i/20;points.push(new Phaser.Geom.Point(slime.blast.x+Math.cos(a)*radius,slime.blast.y+Math.sin(a)*radius));}this.effects.fillPoints(points,true).strokePoints(points,true);}else{this.effects.fillCircle(slime.blast.x,slime.blast.y,radius).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
       // 回復役にはピンクの十字を付け、攻撃予兆を表示しません。

@@ -3,9 +3,9 @@ import { allyJobs, allyProfile, type AllyJob } from './allies.ts';
 // 数値の正本は既存のbalance.jsonとし、選択画面へ重複コピーしません。
 import type { Balance } from './balance.ts';
 // 今回は3人固定の試験編成です。後から編成方式を変える入口として分離します。
-export type PartySelection = { player: AllyJob; companions: [AllyJob, AllyJob] };
+export type PartySelection = { player: AllyJob; companions: [] | [AllyJob, AllyJob] };
 // 不正な職業・人数・重複を拒否してから、戦闘データを変更します。
-export function validateParty(value: PartySelection): void { if (!value || !allyJobs.includes(value.player) || !Array.isArray(value.companions) || value.companions.length !== 2 || value.companions.some(job => !allyJobs.includes(job)) || new Set([value.player, ...value.companions]).size !== 3) throw Error('異なる職業を操作キャラ1人・仲間2人で選んでください。'); }
+export function validateParty(value: PartySelection): void { if (!value || !allyJobs.includes(value.player) || !Array.isArray(value.companions) || ![0,2].includes(value.companions.length) || value.companions.some(job => !allyJobs.includes(job)) || new Set([value.player, ...value.companions]).size !== 1 + value.companions.length) throw Error('操作職を選んでください。試験編成の仲間は異なる2職にしてください。'); }
 // 職業ごとの技名を選択画面・ホットバー・レベルアップ通知で共有します。
 export const jobSkills: Record<AllyJob, [string,string,string]> = { warrior: ['飛ぶ斬撃','自己強化','必殺斬り'], knight: ['突進','防御・再生・挑発','カウンター'], thief: ['高速行動','ステルス','ダガースロー'], 'offensive-mage': ['範囲魔法','全体攻撃強化','マジックレーザー'], 'support-mage': ['ヒール','即時蘇生','全体持続回復'], archer: ['マルチショット','スナイプ（2長押し）','ホーミングアロー'] };
 // 支援職のヒールだけLv.2、それ以外は既存の4・8・13を使います。

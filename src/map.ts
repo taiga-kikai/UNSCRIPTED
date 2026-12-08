@@ -8,7 +8,7 @@ export type Point = { x: number; y: number };
 import { isFloorTile, isWallTile, isChestTile } from './tile-catalog.ts';
 // ゲームが使う部屋の情報を、Tiled固有の細部から切り離します。
 export type GargoyleSpawn=Point&{statueId:string;renderScale?:number};
-export type Room = { roomId?:string; gargoyles?:GargoyleSpawn[]; width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: EnemySpawn[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
+export type Room = { randomAlly?:boolean; roomId?:string; gargoyles?:GargoyleSpawn[]; width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: EnemySpawn[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
 // 外部データが辞書型かどうかを確かめます。
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 // 有限の数だけを座標として受け入れます。
@@ -100,6 +100,9 @@ export function parseRoom(data: unknown): Room {
   }
   // 表示側と戦闘側で同じ部屋を共有します。
   // TiledのマッププロパティrandomSpawnsをfalseにすると、ボス会場で雑魚の自然出現を止められます。
+  // Tiledのチェックで、その階層にランダム救出相手を1人出せます。
+  const recruitProperty = Array.isArray(data.properties) ? data.properties.find((p: unknown) => record(p) && p.name === "randomAlly") : undefined;
+  if (recruitProperty && (!record(recruitProperty) || recruitProperty.type !== "bool" || typeof recruitProperty.value !== "boolean")) throw Error("randomAllyはboolで設定してください。");
   const spawnProperty = Array.isArray(data.properties) ? data.properties.find((property: unknown) => record(property) && property.name === 'randomSpawns') : undefined;
   // 文字列などの誤設定は、意図しない敵出現を防ぐためエラーにします。
   if (spawnProperty && (!record(spawnProperty) || spawnProperty.type !== 'bool' || typeof spawnProperty.value !== 'boolean')) throw Error('randomSpawnsはTiledのbool（チェックボックス）で設定してください。');
@@ -126,7 +129,7 @@ export function parseRoom(data: unknown): Room {
   // 隠れた物や位置ずれを黙って無視せず、編集方法を案内します。
   if (itemLayers.length) { const layer = itemLayers[0]; if (itemLayers.length !== 1 || !record(layer) || layer.type !== 'objectgroup' || layer.visible === false || layer.x || layer.y || layer.offsetx || layer.offsety || !Array.isArray(layer.objects) || layer.objects.length > 200) throw Error('Itemsは表示ON・位置ずれなしのオブジェクトレイヤー1つ、点200個以内にしてください。'); for (const point of layer.objects) { if (!record(point) || point.point !== true || !['chest', 'potion'].includes(String(point.name)) || !number(point.x) || !number(point.y)) throw Error('Itemsにはchestかpotionという名前の点を置いてください。'); addItem(String(point.name), point.x, point.y); } }
   // ボス戦では雑魚を自動出現させず、神様との戦いに集中させます。
-  return { width, height, tileSize: 32, walls, player: players[0], slimes, gargoyles, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss, chests: [...chestPoints.values()], potions: [...potionPoints.values()], knights };
+  return { randomAlly: recruitProperty?.value === true, width, height, tileSize: 32, walls, player: players[0], slimes, gargoyles, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss, chests: [...chestPoints.values()], potions: [...potionPoints.values()], knights };
 }
 // 足元の四角い当たり判定が床の上に収まるかを調べます。
 export function canStand(room: Room, x: number, y: number, radius: number): boolean {

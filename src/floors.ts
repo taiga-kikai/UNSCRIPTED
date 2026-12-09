@@ -1,5 +1,5 @@
-// 洞窟・草原・天空神殿の固定順にし、ボス本体とランダム抽選は後の工程にします。
-export const floors = [{ key: 'room-cave', file: 'training-room.tmj', label: '第1層・洞窟', tiles: 'tiles' }, { key: 'room-grassland', file: 'grassland-base.tmj', label: '第2層・草原', tiles: 'tiles' }, { key: 'room-sanctuary', file: 'boss-sanctuary.tmj', label: 'ボス会場・天空神殿', tiles: 'sanctuary-tiles' }] as const;
+// 洞窟→草原→異界（仮の第3層）→天空神殿の順で進みます。
+export const floors = [{ key: 'room-cave', file: 'training-room.tmj', label: '第1層・洞窟', tiles: 'tiles' }, { key: 'room-grassland', file: 'grassland-base.tmj', label: '第2層・草原', tiles: 'tiles' }, { key: 'room-void', file: 'void-realm-base.tmj', label: '第3層・異界', tiles: 'tiles' }, { key: 'room-sanctuary', file: 'boss-sanctuary.tmj', label: 'ボス会場・天空神殿', tiles: 'sanctuary-tiles' }] as const;
 // 同じ階段に立ち続けている間、確認を繰り返さないための判定です。
 export function stairCell(room: { tileSize: number; stairs?: { x: number; y: number }[] }, point: { x: number; y: number }): string | undefined {
   // 足元と階段が同じマスに入ったか比較します。

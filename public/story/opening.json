@@ -1,0 +1,447 @@
+{
+  "version": "opening-1",
+  "title": "はじまりの神託",
+  "scenes": {
+    "town": {
+      "image": "assets/story/town.png",
+      "alt": "朝の異世界の街並み"
+    },
+    "church": {
+      "image": "assets/story/church.png",
+      "alt": "職業を授かる祭典が開かれる教会"
+    },
+    "oracle": {
+      "image": "assets/story/oracle.png",
+      "alt": "金色の光が差す神託の空間"
+    },
+    "entrance": {
+      "image": "assets/story/entrance.png",
+      "alt": "翌朝、町の外にあるダンジョンの入口"
+    }
+  },
+  "speakers": {
+    "hero": {
+      "name": "主人公"
+    },
+    "thought": {
+      "name": "主人公・心の声"
+    },
+    "friend": {
+      "name": "幼馴染"
+    },
+    "priest": {
+      "name": "神官"
+    },
+    "god": {
+      "name": "神"
+    },
+    "narrator": {
+      "name": "物語"
+    },
+    "angel": {
+      "name": "天使",
+      "portrait": "assets/story/angel.png"
+    }
+  },
+  "controls": {
+    "next": "次へ",
+    "start": "探索を始める",
+    "skip": "導入を飛ばして職業を選ぶ",
+    "retry": "読み込み直す",
+    "hint": "画面クリック・Enter・Spaceで次へ",
+    "choiceHint": "選択肢を選んでください"
+  },
+  "nodes": [
+    {
+      "id": "wake",
+      "type": "line",
+      "scene": "town",
+      "speaker": "thought",
+      "text": "……まぶしい。\nここは、どこだ……？"
+    },
+    {
+      "id": "unknown-town",
+      "type": "line",
+      "scene": "town",
+      "speaker": "thought",
+      "text": "石畳に、見たことのない建物。\nどうしてここにいるのか、何も思い出せない。"
+    },
+    {
+      "id": "friend-call",
+      "type": "line",
+      "scene": "town",
+      "speaker": "friend",
+      "text": "おーい！ 何ぼーっとしてるんだ！\n行くぞ、間に合わなくなる！"
+    },
+    {
+      "id": "hero-follow",
+      "type": "line",
+      "scene": "town",
+      "speaker": "hero",
+      "text": "……わかった、今行くよ！"
+    },
+    {
+      "id": "who-is-he",
+      "type": "line",
+      "scene": "town",
+      "speaker": "thought",
+      "text": "誰だ、この人……。\nでも、俺のことを知ってるみたいだ。とりあえず、ついていこう。"
+    },
+    {
+      "id": "church-arrival",
+      "type": "line",
+      "scene": "church",
+      "speaker": "friend",
+      "text": "いよいよ今日から、俺たちも職業持ちかー！"
+    },
+    {
+      "id": "what-job",
+      "type": "line",
+      "scene": "church",
+      "speaker": "hero",
+      "text": "職業……？ 何の話？"
+    },
+    {
+      "id": "festival",
+      "type": "line",
+      "scene": "church",
+      "speaker": "friend",
+      "text": "おいおい、寝ぼけてるのか？\n今日は聖典の日だぞ。神様から職業を授かる、一生に一度の日！"
+    },
+    {
+      "id": "uninterested",
+      "type": "line",
+      "scene": "church",
+      "speaker": "hero",
+      "text": "へぇー……。"
+    },
+    {
+      "id": "friend-dream",
+      "type": "line",
+      "scene": "church",
+      "speaker": "friend",
+      "text": "もっと嬉しそうにしろよ！\n俺はかっこいい職業がいいなぁ。毎日、家の手伝いだけってのも飽きたしさ！"
+    },
+    {
+      "id": "hero-confused",
+      "type": "line",
+      "scene": "church",
+      "speaker": "thought",
+      "text": "神様が職業を決める……？\n何もわからないまま、話だけが進んでいく。"
+    },
+    {
+      "id": "line-up",
+      "type": "line",
+      "scene": "church",
+      "speaker": "friend",
+      "text": "お、始まるみたいだ。並ぼうぜ！"
+    },
+    {
+      "id": "your-turn",
+      "type": "line",
+      "scene": "church",
+      "speaker": "priest",
+      "text": "では、次の方。どうぞ前へ。"
+    },
+    {
+      "id": "prayer",
+      "type": "line",
+      "scene": "church",
+      "speaker": "priest",
+      "text": "祭壇の前に膝をついて、静かに祈ってください。\n神様がお導きくださいます。"
+    },
+    {
+      "id": "kneel",
+      "type": "line",
+      "scene": "church",
+      "speaker": "thought",
+      "text": "……これでいいのか？"
+    },
+    {
+      "id": "a-voice",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "ふむ。よう来たのぉ。"
+    },
+    {
+      "id": "surprise",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "hero",
+      "text": "えっ……！？"
+    },
+    {
+      "id": "inside-head",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "thought",
+      "text": "頭の中に、声が……。\n本当に、神様……？"
+    },
+    {
+      "id": "god-questions",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "そう驚くでない。おぬしに、いくつか聞きたいことがある。\n思うままに答えてくれればよい。"
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "仲間が魔物に襲われておる。\nおぬしなら、まずどうする？",
+      "choices": [
+        {
+          "id": "charge",
+          "text": "正面から切り込み、道を開く",
+          "jobs": [
+            "warrior"
+          ]
+        },
+        {
+          "id": "protect",
+          "text": "盾となって仲間を守る",
+          "jobs": [
+            "knight"
+          ]
+        },
+        {
+          "id": "magic",
+          "text": "強い魔法で魔物を退ける",
+          "jobs": [
+            "offensive-mage"
+          ]
+        },
+        {
+          "id": "heal",
+          "text": "傷ついた仲間を助ける",
+          "jobs": [
+            "support-mage"
+          ]
+        },
+        {
+          "id": "flank",
+          "text": "素早く回り込み、隙を突く",
+          "jobs": [
+            "thief"
+          ]
+        },
+        {
+          "id": "shoot",
+          "text": "離れた場所から狙い撃つ",
+          "jobs": [
+            "archer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "ふむ。では、ひとつ力を授けるならば、\nどのような力を望む？",
+      "choices": [
+        {
+          "id": "blade",
+          "text": "迷いを断ち切る剣の力",
+          "jobs": [
+            "warrior"
+          ]
+        },
+        {
+          "id": "shield",
+          "text": "揺るがぬ守りの力",
+          "jobs": [
+            "knight"
+          ]
+        },
+        {
+          "id": "arcane",
+          "text": "常識を超える魔法の力",
+          "jobs": [
+            "offensive-mage"
+          ]
+        },
+        {
+          "id": "life",
+          "text": "命を癒やす力",
+          "jobs": [
+            "support-mage"
+          ]
+        },
+        {
+          "id": "speed",
+          "text": "誰にも追いつけない速さ",
+          "jobs": [
+            "thief"
+          ]
+        },
+        {
+          "id": "aim",
+          "text": "遠くを射抜く正確さ",
+          "jobs": [
+            "archer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "最後じゃ。その力を手にしたおぬしは、\nどのように道を進みたい？",
+      "choices": [
+        {
+          "id": "front",
+          "text": "先頭に立って道を切り開く",
+          "jobs": [
+            "warrior"
+          ]
+        },
+        {
+          "id": "vow",
+          "text": "大切なものを守り抜く",
+          "jobs": [
+            "knight"
+          ]
+        },
+        {
+          "id": "learn",
+          "text": "未知の力を解き明かす",
+          "jobs": [
+            "offensive-mage"
+          ]
+        },
+        {
+          "id": "save",
+          "text": "倒れた者を見捨てず救う",
+          "jobs": [
+            "support-mage"
+          ]
+        },
+        {
+          "id": "free",
+          "text": "何にも縛られず自由に進む",
+          "jobs": [
+            "thief"
+          ]
+        },
+        {
+          "id": "watch",
+          "text": "遠くを見通し、好機を逃さない",
+          "jobs": [
+            "archer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vocation",
+      "type": "vocation",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "よかろう。おぬしに授ける職業は――\n「{job}」じゃ。",
+      "accept": "それでお願いします！",
+      "reject": "えっ（嫌だなぁ……）",
+      "rejectionText": "……はぁ。仕方のないやつじゃのぉ。\nおぬしは特別に、この中から選んでよいぞ。",
+      "choiceText": "心が決まったら、望む職業を選ぶのじゃ。",
+      "confirmText": "「{job}」でよいのじゃな？",
+      "confirmYes": "はい、この職業にします",
+      "confirmNo": "もう一度選ぶ"
+    },
+    {
+      "id": "blessing",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "これより、おぬしは「{job}」じゃ。\n授けた力、しっかり役立てるのじゃぞ。"
+    },
+    {
+      "id": "angel-introduction",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "そうじゃ。よかったら、こいつも連れていくとよい。\nおぬしの冒険を見守る、案内役の天使じゃ。"
+    },
+    {
+      "id": "angel-greeting",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "angel",
+      "text": "はじめまして！ よろしくお願いします！\nわたしが冒険をサポートしますね♪"
+    },
+    {
+      "id": "angel-role",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "angel",
+      "text": "戦うことはできませんが、成長したことや見つけたお宝は、\nちゃんとお知らせします。そばで応援させてくださいね！"
+    },
+    {
+      "id": "accept-angel",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "hero",
+      "text": "……ありがとう。\n何もわからないから、いてくれると心強いよ。"
+    },
+    {
+      "id": "request",
+      "type": "line",
+      "scene": "oracle",
+      "speaker": "god",
+      "text": "そうじゃ。明日は町の外の迷宮へ行ってみるとよい。\nおぬしの力を、少し見せてもらおうかの。"
+    },
+    {
+      "id": "back-to-church",
+      "type": "line",
+      "scene": "church",
+      "speaker": "priest",
+      "text": "……お疲れさまでした。神託は無事に終わったようですね。"
+    },
+    {
+      "id": "priest-dismiss",
+      "type": "line",
+      "scene": "church",
+      "speaker": "priest",
+      "text": "今日は帰って、ゆっくりお休みください。\n明日からは、その職業での新しい暮らしが始まりますよ。"
+    },
+    {
+      "id": "friend-after",
+      "type": "line",
+      "scene": "church",
+      "speaker": "friend",
+      "text": "終わったか！ どうだった？\n……ま、その顔なら大丈夫そうだな。今日は帰ろうぜ！"
+    },
+    {
+      "id": "next-morning",
+      "type": "line",
+      "scene": "entrance",
+      "speaker": "narrator",
+      "text": "翌朝。\n主人公はひとり、町の外にある迷宮の入口へやって来た。"
+    },
+    {
+      "id": "resolve",
+      "type": "line",
+      "scene": "entrance",
+      "speaker": "thought",
+      "text": "何も思い出せないままだけど……\nここに来れば、何かわかるかもしれない。"
+    },
+    {
+      "id": "title-line",
+      "type": "line",
+      "scene": "entrance",
+      "speaker": "narrator",
+      "text": "神の筋書きにない、小さな一歩。\nまだ誰も、この先に起きることを知らない。"
+    },
+    {
+      "id": "explore",
+      "type": "launch",
+      "scene": "entrance",
+      "speaker": "hero",
+      "text": "……よし、行こう。"
+    }
+  ]
+}

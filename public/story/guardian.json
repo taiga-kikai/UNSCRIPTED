@@ -1,0 +1,47 @@
+{
+  "bossName": "断罪の番犬・ケルベロス",
+  "lines": [
+    {
+      "speaker": "god",
+      "text": "おまえ、何をした？",
+      "red": true,
+      "durationMs": 3000
+    },
+    {
+      "speaker": "god",
+      "text": "{boss}に勝ったのか……？",
+      "red": false,
+      "durationMs": 3200
+    },
+    {
+      "speaker": "god",
+      "text": "あいつでも勝てなかったのに、何でお前が……",
+      "red": false,
+      "durationMs": 3800
+    },
+    {
+      "speaker": "god",
+      "text": "まあいい。どうせお前も、いつかは負けるだろう。",
+      "red": false,
+      "durationMs": 3800
+    },
+    {
+      "speaker": "god",
+      "text": "Ctrl Cっと",
+      "red": false,
+      "durationMs": 2500
+    },
+    {
+      "speaker": "angel",
+      "text": "神様、何を言っていたんだろう……。",
+      "red": false,
+      "durationMs": 3200
+    },
+    {
+      "speaker": "angel",
+      "text": "この先は、いっそう気を付けて進みましょうね。わたしも見守っています。",
+      "red": false,
+      "durationMs": 3800
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+// 中ボスの調整式と自動会話を表示から分離し、テストでも同じ規則を使います。
+import rawStory from '../public/story/guardian.json' with {type:'json'};
+import type {Balance} from './balance.ts';
+// HPは最大値を別に持ち、毒・回復・上部バーも同じ値を参照します。
+export type GuardianPower={maxHp:number;damage:number;defense:number;speed:number;totalLevel:number};
+export type GuardianEvent={phase:'fighting'|'talking'|'complete';enemyId:number;line:number;lineElapsed:number};
+// 出現後のレベルアップで敵が突然全回復しないよう、出現時に一度だけ計算します。
+export function guardianPower(totalLevel:number,b:Balance):GuardianPower{return {totalLevel,maxHp:Math.round(b.guardianHpBase+totalLevel*b.guardianHpPerLevel),damage:b.guardianDamageBase+totalLevel*b.guardianDamagePerLevel,defense:b.guardianDefenseBase+totalLevel*b.guardianDefensePerLevel,speed:b.guardianSpeed};}
+// 編集した会話が無限待ちや不正な表示を生まないよう検証します。
+export function parseGuardianStory(input:unknown){const data=input as typeof rawStory;if(!data||typeof data.bossName!=='string'||!data.bossName.trim()||!Array.isArray(data.lines)||data.lines.length<2||data.lines.length>30||data.lines.some(line=>!line||!['god','angel'].includes(line.speaker)||typeof line.text!=='string'||!line.text.trim()||line.text.length>500||typeof line.red!=='boolean'||!Number.isFinite(line.durationMs)||line.durationMs<500||line.durationMs>30000)||data.lines[0].speaker!=='god'||data.lines.at(-1)?.speaker!=='angel')throw Error('中ボス後の会話設定を確認してください。');return data;}
+// 画像に文字を焼き込まず、JSONだけで神と天使の言葉・表示時間を変更できます。
+export const guardianStory=parseGuardianStory(rawStory);

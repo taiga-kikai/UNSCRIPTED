@@ -13,7 +13,7 @@ export type Knight = Point & { slowUntil?: number; weapon?: WeaponId; warriorBuf
 // 新しく配置した騎士は救出待ちで、その場から動きません。
 export function makeKnight(point: Point & { job?: AllyJob }, id: number, balance: Balance): Knight { return { ...point, escapingUntil: 0, ffMoveUntil: 0, safetyWaitUntil: 0, homingUntil: 0, dodgeAngle: 0, dodgeUntil: 0, dodgeReady: 0, skillReady: [0, 0, 0], guardUntil: 0, counterUntil: 0, hasteUntil: 0, stealthUntil: 0, regenNext: 0, id, job: point.job ?? 'knight', hp: allyProfile(point.job ?? 'knight', balance).hp, level: 1, experience: 0, rescued: false, angle: Math.PI / 2, walking: false, hurtUntil: 0, attackReady: 0, slashUntil: 0, wanderUntil: 0, navigateAt: 0 }; }
 // 壁で直進できない場合は、床をたどって次の1マスを探します。
-function waypoint(room: Room, start: Point, goal: Point, radius: number): Point | undefined {
+export function waypoint(room: Room, start: Point, goal: Point, radius: number): Point | undefined {
   // 上下左右の床を探索し、斜めの壁を抜けない経路にします。
   const key = (point: Point) => `${Math.floor(point.x / 32)},${Math.floor(point.y / 32)}`, startKey = key(start), goalKey = key(goal), queue = [startKey], previous = new Map<string, string | undefined>([[startKey, undefined]]);
   // 訪れたマスを記録し、同じ場所を繰り返し調べません。

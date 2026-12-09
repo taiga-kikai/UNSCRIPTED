@@ -125,3 +125,19 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
 .equipment-comparison{padding:12px 16px;margin:12px 0;border:1px solid #8793a7;background:#101b28;white-space:pre-line;font-size:17px;font-weight:bold;line-height:1.7}.equipment-power{display:block;margin-top:8px;border-top:1px solid #526174;padding-top:8px;font-size:13px}.equipment-power.up,.equipment-comparison[data-change="up"]{color:#a9eca5}.equipment-power.down,.equipment-comparison[data-change="down"]{color:#ffb1a3}.equipment-power.same{color:#d7dfeb}
 /* レベルアップの位置とはずらし、操作を遮らないレジェンド専用の金色通知を出します。 */
 #legend-notice{position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:3;max-width:90%;width:max-content;padding:14px 24px;border:2px solid #ffe089;background:linear-gradient(135deg,#473114f5,#152333f5);box-shadow:0 0 20px #edb94d55;color:#fff0b1;font-size:21px;font-weight:bold;white-space:pre-line;text-align:center;line-height:1.6;pointer-events:none}#legend-notice[hidden]{display:none}@media(max-width:700px){#legend-notice{top:7%;font-size:15px;padding:8px 12px}.equipment-comparison{font-size:15px}}
+
+/* 天使の顔は会話の横に固定し、履歴だけをスクロールします。 */
+.angel-panel{background:linear-gradient(110deg,#24343d,#142027);border-color:#82999e}
+.angel-conversation{flex:1;min-height:0;display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px}
+#angel-portrait{width:60px;height:60px;object-fit:contain;image-rendering:pixelated;align-self:center;background:#e1d9ad16;border-radius:8px}
+.angel-panel .event-heading{color:#e6dcb4}
+.angel-panel #event-comments:empty::before{content:'天使が冒険を見守っています'}
+@media(max-width:900px){.angel-conversation{grid-template-columns:44px minmax(0,1fr);gap:5px}#angel-portrait{width:44px;height:44px}}
+
+/* 神の通信中は天使の顔と履歴を隠し、同じ枠を大きな文字の専用画面へ変えます。 */
+.angel-panel.god-transmission{background:#100a12;border:2px solid #ad3949;box-shadow:inset 0 0 22px #941e333b}
+.god-transmission .angel-conversation,.god-transmission .event-heading{display:none}
+#guardian-transmission:not([hidden]){display:flex;flex:1;min-height:0;align-items:center;justify-content:center;white-space:pre-line;text-align:center;overflow:auto;font-family:monospace;font-size:clamp(16px,1.7vw,24px);line-height:1.15;color:#eee1dc}
+#guardian-transmission.shock{color:#ff454f;font-weight:bold;font-size:clamp(20px,2.2vw,30px);animation:divine-shock .28s ease-out}
+@keyframes divine-shock{from{background:#a51e36;color:white}to{background:transparent;color:#ff454f}}
+@media(prefers-reduced-motion:reduce){#guardian-transmission.shock{animation:none}}

@@ -1,3 +1,5 @@
+// 階段の守護者と神の割り込み会話を共通設定から読みます。
+import {guardianPower,guardianStory,type GuardianPower,type GuardianEvent} from './guardian.ts';
 // 入手品・成長・蘇生の文章を、上書きせずコメント欄へ残します。
 import { CommentFeed } from './comment-feed.ts';
 // 属性敵の攻撃・免疫・自然出現を共通定義から読みます。
@@ -26,7 +28,7 @@ import type { BattleEvent } from './analysis.ts';
 // 成長後の能力計算を、表示側と共通にします。
 import { knightStats, experienceRequired, distributeExperience, playerStats } from './progression.ts';
 // 騎士の状態と、壁を避ける移動を表示から独立して使います。
-import { makeKnight, moveKnight, type Knight } from './knights.ts';
+import { makeKnight, moveKnight, waypoint, type Knight } from './knights.ts';
 // 1回の更新で渡す操作です。押した瞬間だけの操作と、押し続ける移動を分けます。
 export type Input = { x: number; y: number; aim: Point; attack: boolean; dodge: boolean; skill?: 1 | 2 | 3; snipeHeld?: boolean; snipeReleased?: boolean; potion?: boolean; interact?: boolean };
 // 飛ぶ斬撃は、発射時の威力・方向と残りの飛距離を持ちます。
@@ -34,7 +36,7 @@ export type FlyingSlash = Point & { angle: number; remaining: number; damage: nu
 // ダメージや回復の文字は、戦闘時刻に合わせて消します。
 export type CombatText = Point & { id: number; text: string; color: string; started: number; until: number };
 // 敵は接近・予兆・攻撃後の休みを順に繰り返します。
-export type Slime = Point & { id: number; hp: number; slowUntil?: number; summonOwnerId?: number; summonReady?: number; mimicReward?: boolean; machineCombo?: {stage:number;next:number;angle:number}; renderScale?: number; species?: NewEnemyKind; rangedAttack?: boolean; beast?: BeastKind; attackAngle?: number; attackVisualUntil?: number; variant?: EnemyVariant; healReady?: number; healTargetId?: number; healVisualUntil?: number; boss?: boolean; skeleton?: boolean; phase: 'idle' | 'chase' | 'warning' | 'recover'; until: number; blast: Point; flashUntil: number };
+export type Slime = Point & { id: number; hp: number; guardian?:GuardianPower; guardianAttack?:number; guardianWaypoint?:Point; guardianNavigateAt?:number; slowUntil?: number; summonOwnerId?: number; summonReady?: number; mimicReward?: boolean; machineCombo?: {stage:number;next:number;angle:number}; renderScale?: number; species?: NewEnemyKind; rangedAttack?: boolean; beast?: BeastKind; attackAngle?: number; attackVisualUntil?: number; variant?: EnemyVariant; healReady?: number; healTargetId?: number; healVisualUntil?: number; boss?: boolean; skeleton?: boolean; phase: 'idle' | 'chase' | 'warning' | 'recover'; until: number; blast: Point; flashUntil: number };
 // 敵の矢は発射方向と残距離を持ち、壁やプレイヤーに触れると消えます。
 export type EnemyArrow = Point & { angle: number; remaining: number; ownerId?: number; damage?:number; speed?:number; magic?:boolean; web?:boolean; ailment?: AilmentKind };
 // 武器の種類を固定し、所持していない名前や不正な値を装備させません。
@@ -200,6 +202,8 @@ export class Battle {
     this.slimes = room.slimes.slice(0, this.balance.maxMonsters).map(point => this.makeSlime(point)); this.projectiles = []; this.fan = undefined; this.combatTexts = []; this.slashUntil = 0;
     // ボス会場へ到着した時点で、神様のHPと行動を初期化します。
     if (room.boss) this.slimes.push({ ...this.makeSlime(room.boss), hp: this.balance.bossHp, boss: true });
+    // 再訪時は同じ守護者を復元し、倒した相手は再出現させません。
+    const guardian=this.guardianEvent;if(guardian?.phase==='fighting')this.slimes.push(guardian.enemy);
     // 次の自然出現は、到着から設定した間隔を待ちます。
     this.nextSpawn = this.elapsed + this.balance.spawnIntervalSeconds * 1000; this.paused = false;
     // 前の階層から飛んできた矢は持ち込みません。
@@ -217,6 +221,32 @@ export class Battle {
     // 階層を越えて途中の蘇生時間は持ち越しません。
     this.revivals = [];
   }
+  // 部屋ごとに守護者の実体と討伐状態を保存し、再訪・多重接近で増殖させません。
+  private guardianEvents=new Map<string,GuardianEvent & {enemy:Slime}>();
+  get guardianEvent(){return this.guardianEvents.get(this.room.roomId??'stair-guardian');}
+  get guardianTalking():boolean{return this.guardianEvent?.phase==='talking';}
+  // 中ボスが出る前から、天使の締めの言葉が終わるまで階段を封鎖します。
+  get stairsUnlocked():boolean{return !this.room.stairGuardian||this.guardianEvent?.phase==='complete';}
+  get guardianLine(){const event=this.guardianEvent;return event?.phase==='talking'?guardianStory.lines[event.line]:undefined;}
+  // 会話の時計だけを進め、戦闘時間・毒・敵の攻撃・スキルCDは止めます。
+  private advanceGuardianDialogue(delta:number):void {const event=this.guardianEvent;if(!event||event.phase!=='talking')return;event.lineElapsed+=Math.min(50,Math.max(0,delta));const line=guardianStory.lines[event.line];if(event.lineElapsed<line.durationMs)return;event.lineElapsed=0;event.line++;if(event.line>=guardianStory.lines.length){event.phase='complete';this.comments.add('階段を覆っていた力が消えました。先へ進めますよ。',this.elapsed,'dialogue','天使');return;}const next=guardianStory.lines[event.line];if(next.speaker==='angel')this.comments.add(next.text,this.elapsed,'dialogue','天使');}
+  // 階段から10マスで一度だけ出現。3人の合計レベルは生死を問わず出現時に固定します。
+  private triggerGuardian():void {if(!this.room.stairGuardian||this.guardianEvent||this.player.hp<=0)return;const stairs=this.room.stairs?.find(p=>Math.hypot(p.x-this.player.x,p.y-this.player.y)<=this.balance.guardianTriggerTiles*32);if(!stairs)return;
+    // 主人公からつながった床を探索し、壁・宝箱・生物と重ならない場所を探します。
+    const start={x:Math.floor(this.player.x/32),y:Math.floor(this.player.y/32)},queue=[start],seen=new Set([start.x+','+start.y]);let spot:Point|undefined,best=-Infinity;
+    for(let i=0;i<queue.length;i++){const cell=queue[i],point={x:(cell.x+.5)*32,y:(cell.y+.5)*32},distance=Math.hypot(point.x-this.player.x,point.y-this.player.y);if(Math.hypot(point.x-stairs.x,point.y-stairs.y)<=6*32&&distance>=3*32&&canStand(this.room,point.x,point.y,16)&&[...this.slimes.filter(e=>e.hp>0),...this.knights,...this.chests,...this.statues].every(p=>Math.hypot(p.x-point.x,p.y-point.y)>=48)&&distance>best){spot=point;best=distance;}for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const x=cell.x+dx,y=cell.y+dy,key=x+','+y;if(seen.has(key)||!canStand(this.room,(x+.5)*32,(y+.5)*32,16))continue;seen.add(key);queue.push({x,y});}}
+    // 狭い編集マップでは壁へ無理に置かず、広い床へ移動したフレームで再試行します。
+    if(!spot)return;const total=this.player.level+this.knights.filter(k=>k.rescued).reduce((sum,k)=>sum+k.level,0),power=guardianPower(total,this.balance),enemy={...this.makeSlime({...spot,kind:'cerberus'}),guardian:power,hp:power.maxHp,renderScale:this.balance.guardianRenderScale,guardianAttack:0};this.slimes.push(enemy);this.guardianEvents.set(this.room.roomId??'stair-guardian',{phase:'fighting',enemyId:enemy.id,line:0,lineElapsed:0,enemy});this.comments.add(guardianStory.bossName+'が現れました！ 階段の封印を解くには、この守護者を倒す必要があります……！',this.elapsed,'dialogue','天使');
+  }
+  // 専用AIは認知距離で帰還せず、壁の向こうでも道を探して追跡します。
+  private advanceGuardian(enemy:Slime,target:Point,dt:number):void {const b=this.balance,power=enemy.guardian!,rage=enemy.hp/power.maxHp<=b.guardianEnragePercent/100?b.guardianEnrageMultiplier:1,mode=(enemy.guardianAttack??0)%3,range=(mode===0?b.guardianBiteRadiusTiles:mode===1?10:12)*32;
+    if(enemy.phase==='recover'){if(this.elapsed<enemy.until)return;enemy.phase='chase';}
+    // 予兆開始時の狙いを固定し、攻撃が出るまでに回避できるようにします。
+    if(enemy.phase==='warning'){if(this.elapsed<enemy.until)return;if(mode===2){for(const spread of [-.28,0,.28])this.arrows.push({x:enemy.x,y:enemy.y,angle:(enemy.attackAngle??0)+spread,ownerId:enemy.id,damage:power.damage*b.guardianShotMultiplier,speed:b.guardianShotSpeed,remaining:b.guardianShotRangeTiles*32,magic:true,ailment:'burn'});}else this.enemyArea(enemy,(mode===0?b.guardianBiteRadiusTiles:b.guardianHowlRadiusTiles)*32,power.damage*(mode===1?b.guardianHowlMultiplier:1));enemy.attackVisualUntil=this.elapsed+300;enemy.guardianAttack=(enemy.guardianAttack??0)+1;enemy.phase='recover';enemy.until=this.elapsed+b.guardianRecoveryMs/rage;return;}
+    const distance=Math.hypot(target.x-enemy.x,target.y-enemy.y);if(distance<=range&&lineClear(this.room,enemy,target)){enemy.phase='warning';enemy.blast=mode===1?{x:target.x,y:target.y}:{x:enemy.x,y:enemy.y};enemy.attackAngle=Math.atan2(target.y-enemy.y,target.x-enemy.x);enemy.until=this.elapsed+b.guardianWarningMs/rage;return;}
+    // 経路探索は500msごとに行い、壁抜けせず、遠ざかっても追い続けます。
+    enemy.phase='chase';let goal:Point|undefined=target;if(!lineClear(this.room,enemy,target)){if(this.elapsed>=(enemy.guardianNavigateAt??0)||enemy.guardianWaypoint&&Math.hypot(enemy.x-enemy.guardianWaypoint.x,enemy.y-enemy.guardianWaypoint.y)<6){enemy.guardianWaypoint=waypoint(this.room,enemy,target,b.slimeRadius);enemy.guardianNavigateAt=this.elapsed+500;}goal=enemy.guardianWaypoint;}if(!goal)return;const dx=goal.x-enemy.x,dy=goal.y-enemy.y,d=Math.hypot(dx,dy);if(d>1){const travel=Math.min(d,power.speed*rage*dt/1000);this.move(enemy,dx/d*travel,dy/d*travel,b.slimeRadius);}
+  }
   // Tiledで有効にした階層へ、入口から歩いて行ける救出相手を抽選します。
   private prepareRecruit(): void {
     // 階層名で記録を取り出し、既に救出した相手を二重に作りません。
@@ -226,13 +256,13 @@ export class Battle {
     // 2回の出会いまでに制限し、主人公・同行者・別階層の候補との職業重複を避けます。
     if(this.recruitEncounters.size>=2)return;const jobs=allyJobs.filter(job=>job!==this.player.job&&!this.knights.some(k=>k.job===job)&&![...this.recruitEncounters.values()].some(k=>k.job===job));if(!jobs.length)return;
     // 入口のマスから上下左右へ探索し、壁で隔てられた孤立した床を候補にしません。
-    const size=room.tileSize,start={x:Math.floor(room.player.x/size),y:Math.floor(room.player.y/size)},queue=[start],seen=new Set([start.x+','+start.y]);let spot:Point|undefined,count=0;
-    // 階段から8マス、開始点から4マス離れ、敵や物と重ならない床を均等抽選します。
-    for(let i=0;i<queue.length;i++){const cell=queue[i],point={x:(cell.x+.5)*size,y:(cell.y+.5)*size};if(canStand(room,point.x,point.y,this.balance.playerRadius)&&Math.hypot(point.x-room.player.x,point.y-room.player.y)>=4*size&&(room.stairs??[]).every(p=>Math.hypot(p.x-point.x,p.y-point.y)>8*size)&&[...this.slimes,...this.knights,...this.statues,...(room.chests??[])].every(p=>Math.hypot(p.x-point.x,p.y-point.y)>=64)){count++;if(this.random()<1/count)spot=point;}
+    const size=room.tileSize,start={x:Math.floor(room.player.x/size),y:Math.floor(room.player.y/size),distance:0},queue=[start],seen=new Set([start.x+','+start.y]);let spot:Point|undefined,count=0;
+    // 入口から歩いて最大6マスの範囲を探索し、開始点から4マス以上離れた床で待ってもらいます。数値はbalance.jsonで調整できます。
+    for(let i=0;i<queue.length;i++){const cell=queue[i],point={x:(cell.x+.5)*size,y:(cell.y+.5)*size};if(canStand(room,point.x,point.y,this.balance.playerRadius)&&Math.hypot(point.x-room.player.x,point.y-room.player.y)>=this.balance.recruitEntranceMinTiles*size&&(room.stairs??[]).every(p=>Math.hypot(p.x-point.x,p.y-point.y)>8*size)&&[...this.slimes,...this.knights,...this.statues,...(room.chests??[])].every(p=>Math.hypot(p.x-point.x,p.y-point.y)>=64)){count++;if(this.random()<1/count)spot=point;}
       // キャラが通れる隣のマスだけを訪ね、マップ外や同じマスの再探索を防ぎます。
-      for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const x=cell.x+dx,y=cell.y+dy,id=x+','+y;if(x<0||y<0||x>=room.width||y>=room.height||seen.has(id)||!canStand(room,(x+.5)*size,(y+.5)*size,this.balance.playerRadius))continue;seen.add(id);queue.push({x,y});}}
+      for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const x=cell.x+dx,y=cell.y+dy,id=x+','+y;if(cell.distance>=this.balance.recruitEntranceMaxTiles||x<0||y<0||x>=room.width||y>=room.height||seen.has(id)||!canStand(room,(x+.5)*size,(y+.5)*size,this.balance.playerRadius))continue;seen.add(id);queue.push({x,y,distance:cell.distance+1});}}
     // 安全な場所がない場合は無理に壁へ置かず、編集時に直せるエラーを出します。
-    if(!spot)throw Error('仲間の配置場所がありません。階段から8マスより離れた、入口とつながる床を作ってください。');
+    if(!spot)throw Error('仲間の配置場所がありません。入口付近に敵・宝箱と重ならない床を作ってください。距離はbalance.jsonのrecruitEntranceMinTiles／recruitEntranceMaxTilesで調整できます（階段からは8マス離します）。');
     // 未救出の1人を作ります。近づくと既存の救出処理で同行を始めます。
     const job=jobs[Math.min(jobs.length-1,Math.floor(this.random()*jobs.length))],member=makeKnight({...spot,job},this.knightId++,this.balance);this.recruitEncounters.set(key,member);this.knights.push(member);
   }
@@ -265,17 +295,20 @@ export class Battle {
     this.revivals = next;
   }
   // 呼び出した処理内で決まった勝敗を、同じフレームの後続処理へ伝えます。
-  private get finished(): boolean { return this.result !== 'playing'; }
+  private get finished(): boolean { return this.result !== 'playing'||this.guardianTalking; }
+  // FFの注意は全員共通で間隔を空け、連撃や範囲攻撃で話し続けないようにします。
+  private nextFriendlyComment=0;
+  private warnFriendlyFire():void {if(this.elapsed<this.nextFriendlyComment)return;this.nextFriendlyComment=this.elapsed+this.balance.friendlyFireCommentCooldownMs;this.comments.add('味方に攻撃が当たりました',this.elapsed,'friendly-fire');}
   // プレイヤーは回避・被弾直後の無敵と防御力で、敵味方どちらの攻撃も防ぎます。
-  private hurtPlayer(power: number, friendly = false, source?: AttackSource): void { const p = this.player; if (p.job !== 'warrior') { this.hurtKnight(p, power, friendly, source); return; } if (this.finished || p.hp <= 0 || this.elapsed < p.dodgeUntil || this.elapsed < p.hurtUntil) return; const damage = Math.min(p.hp, Math.max(1, Math.floor(power - this.stats.defense))); p.hp -= damage; p.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.log({ kind: 'hurt', amount: damage }); if (friendly) this.combatTexts.push({ ...p, y: p.y - 65, id: ++this.textId, text: `FF -${damage}`, color: '#ffbc87', started: this.elapsed, until: this.elapsed + 800 }); this.checkTeamDefeat(); }
+  private hurtPlayer(power: number, friendly = false, source?: AttackSource): void { const p = this.player; if (p.job !== 'warrior') { this.hurtKnight(p, power, friendly, source); return; } if (this.finished || p.hp <= 0 || this.elapsed < p.dodgeUntil || this.elapsed < p.hurtUntil) return; const damage = Math.min(p.hp, Math.max(1, Math.floor(power - this.stats.defense))); p.hp -= damage; p.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.log({ kind: 'hurt', amount: damage }); if(friendly)this.warnFriendlyFire(); if (friendly) this.combatTexts.push({ ...p, y: p.y - 65, id: ++this.textId, text: `FF -${damage}`, color: '#ffbc87', started: this.elapsed, until: this.elapsed + 800 }); this.checkTeamDefeat(); }
   // 騎士は防御強化・突進中の軽減・カウンターを、敵味方どちらの攻撃にも適用します。
   private hurtKnight(knight: Knight, power: number, friendly: boolean, source?: AttackSource): void {
     // 死亡後の再命中を防ぎ、防御後に本来受けるダメージを計算します。
     if (this.finished || knight.hp <= 0 || this.elapsed < knight.dodgeUntil) return; const defense = knightStats(knight.level, this.balance, knight.job).defense * (this.elapsed < knight.guardUntil ? this.balance.knightGuardDefenseMultiplier : 1), damage = Math.max(1, Math.floor(power - defense)) * (knight.charge ? 1 - this.balance.knightChargeReductionPercent / 100 : 1);
     // カウンター中はHPを減らさず、そのままの量を攻撃者へ1回だけ返します。
-    if (this.elapsed < knight.counterUntil) { if (source) this.reflectDamage(source, damage); this.combatTexts.push({ ...knight, y: knight.y - 65, id: ++this.textId, text: 'カウンター！', color: '#8cdbff', started: this.elapsed, until: this.elapsed + 800 }); return; }
+    if (this.elapsed < knight.counterUntil) { if(friendly)this.warnFriendlyFire(); if (source) this.reflectDamage(source, damage); this.combatTexts.push({ ...knight, y: knight.y - 65, id: ++this.textId, text: 'カウンター！', color: '#8cdbff', started: this.elapsed, until: this.elapsed + 800 }); return; }
     // 通常被弾は既存の短い無敵時間を守ります。
-    if (this.elapsed < knight.hurtUntil) return; const dealt = Math.min(knight.hp, damage); knight.hp -= dealt; if(knight===this.player)this.log({kind:'hurt',amount:dealt}); knight.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.combatTexts.push({ ...knight, y: knight.y - 65, id: ++this.textId, text: (friendly ? 'FF ' : '') + '-' + Number(dealt.toFixed(1)), color: friendly ? '#ffbc87' : '#ffffff', started: this.elapsed, until: this.elapsed + 800 });
+    if (this.elapsed < knight.hurtUntil) return; const dealt = Math.min(knight.hp, damage); knight.hp -= dealt; if(friendly)this.warnFriendlyFire(); if(knight===this.player)this.log({kind:'hurt',amount:dealt}); knight.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.combatTexts.push({ ...knight, y: knight.y - 65, id: ++this.textId, text: (friendly ? 'FF ' : '') + '-' + Number(dealt.toFixed(1)), color: friendly ? '#ffbc87' : '#ffffff', started: this.elapsed, until: this.elapsed + 800 });
     // 倒れたら一時効果や突進・二段目の予約も消し、全滅を確認します。
     if (knight.hp <= 0) this.clearAllyEffects(knight); this.checkTeamDefeat();
   }
@@ -580,7 +613,7 @@ export class Battle {
     this.comments.add(this.memberDisplayName('knight:'+member.id)+'がポーションで'+Number(heal.toFixed(1))+'回復',this.elapsed);return true;
   }
   // 宝箱は1度だけ開け、現在のパーティーが使う武器種から1本出します。
-  private openChest(): void { const chest = this.nearbyChest; if (!chest) return; chest.opened = true; if(this.slimes.filter(e=>e.hp>0).length<this.balance.maxMonsters&&this.random()<this.balance.mimicChestPercent/100){const mimic=this.makeSlime({...chest,kind:'mimic'});mimic.mimicReward=true;this.slimes.push(mimic);this.comments.add('ミミックが現れた！ 撃破すると装備を入手',this.elapsed);return;} this.drops.push({ x: chest.x, y: chest.y, id: ++this.dropId, count: 1, kind: rollChestWeapon([this.player.job,...this.knights.filter(member=>member.rescued).map(member=>member.job)],this.random,this.balance) }); this.skillMessage = '宝箱から'+weaponDefinition(this.drops[this.drops.length-1].kind)!.name+'！ 近づくと拾えます'; this.skillMessageUntil = this.elapsed + 2200; this.comments.add(this.skillMessage,this.elapsed); }
+  private openChest(): void { const chest = this.nearbyChest; if (!chest) return; chest.opened = true; if(this.slimes.filter(e=>e.hp>0).length<this.balance.maxMonsters&&this.random()<this.balance.mimicChestPercent/100){const mimic=this.makeSlime({...chest,kind:'mimic'});mimic.mimicReward=true;this.slimes.push(mimic);this.comments.add('ミミックが現れた！ 撃破すると装備を入手',this.elapsed);return;} this.drops.push({ x: chest.x, y: chest.y, id: ++this.dropId, count: 1, kind: rollChestWeapon([this.player.job,...this.knights.filter(member=>member.rescued).map(member=>member.job)],this.random,this.balance) }); this.skillMessage = '宝箱から'+weaponDefinition(this.drops[this.drops.length-1].kind)!.name+'！ 近づくと拾えます'; this.skillMessageUntil = this.elapsed + 2200; this.comments.add(this.skillMessage,this.elapsed,'treasure'); }
   // 近くの薬や装備を自動取得し、薬の上限を超える分は残します。
   private collectPotions(): void {
     // 壁越しの取得はできず、歩いて近づいたときだけ所持数へ足します。
@@ -612,7 +645,7 @@ export class Battle {
     if (slime.hp <= 0 || this.finished) return;
     // オーバーキル分を除いた、実際に減ったHPだけを記録します。
     const ward=slime.species==='necromancer'&&this.slimes.some(other=>other.hp>0&&other.summonOwnerId===slime.id&&Math.hypot(other.x-slime.x,other.y-slime.y)<=this.balance.necromancerWardRangeTiles*32)?1-this.balance.necromancerWardReductionPercent/100:1;
-    const damage = Math.min(slime.hp, exact ? Math.max(0, power) : Math.max(1, Math.floor(power*ward-(slime.species?newEnemyStats(slime.species,this.balance).defense:0)))); slime.hp -= damage; slime.flashUntil = this.elapsed + 120; if (source === 'player') this.log({ kind: 'hit', attackId, amount: damage, critical });
+    const damage = Math.min(slime.hp, exact ? Math.max(0, power) : Math.max(1, Math.floor(power*ward-(slime.guardian?slime.guardian.defense:slime.species?newEnemyStats(slime.species,this.balance).defense:0)))); slime.hp -= damage; slime.flashUntil = this.elapsed + 120; if (source === 'player') this.log({ kind: 'hit', attackId, amount: damage, critical });
     // クリティカルは金色、通常ダメージは白で知らせます。
     this.combatTexts.push({ x: slime.x, y: slime.y - 48, id: ++this.textId, text: `${critical ? 'CRITICAL ' : ''}${damage}`, color: critical ? '#ffe39a' : '#ffffff', started: this.elapsed, until: this.elapsed + 800 });
     // 吸収は命中時点で強化が有効な場合だけで、最大HPを超えません。
@@ -627,7 +660,8 @@ export class Battle {
       // ミミックの装備は撃破時に一度だけ出し、開封時の通常報酬とは重ねません。
       if(slime.mimicReward){slime.mimicReward=false;this.drops.push({x:slime.x,y:slime.y,id:++this.dropId,count:1,kind:rollChestWeapon([this.player.job,...this.knights.filter(k=>k.rescued).map(k=>k.job)],this.random,this.balance)});}
       // 神様は撃破クリアを優先し、通常モンスターだけ薬のドロップを抽選します。
-      if (slime.boss) this.result = 'won';
+      if(slime.guardian){const event=this.guardianEvent;if(event&&event.phase==='fighting'){event.phase='talking';event.line=0;event.lineElapsed=0;this.attackWarnings=[];this.arrows=[];this.projectiles=[];this.gainExperience(this.balance.guardianExperience);}}
+      else if (slime.boss) this.result = 'won';
       // 抽選はHPが0になった瞬間に1回だけ行い、死体への追撃で増やせません。
       else { if (source !== 'enemy'&&slime.summonOwnerId===undefined) this.gainExperience(slime.species?newEnemyStats(slime.species,this.balance).experience:slime.beast==='dragon'?this.balance.dragonExperience:slime.beast==='golem'?this.balance.golemExperience:slime.skeleton ? this.balance.skeletonExperience : this.balance.slimeExperience); if (slime.summonOwnerId===undefined&&this.random() < this.balance.potionDropPercent / 100) this.drops.push({ x: slime.x, y: slime.y, id: ++this.dropId, count: this.balance.potionDropCount, kind: 'potion' }); }
     }
@@ -864,12 +898,15 @@ export class Battle {
   step(deltaMs: number, input: Input): void {
     // 一時停止と勝敗後は、敵も経過時間も動かしません。
     if (this.paused || this.result !== 'playing') return;
+    // 神の割り込み中は専用の会話時計だけを進め、戦闘を停止します。
+    if(this.guardianTalking){this.advanceGuardianDialogue(deltaMs);return;}
     // 全員が倒れたら、そのフレームで終了します。未救出の騎士は救助役になりません。
     this.checkTeamDefeat(); if (this.finished) return;
     // タブ復帰直後の大きな時間差を捨て、連続被弾やワープを防ぎます。
     const dt = Math.min(50, Math.max(0, deltaMs)); this.elapsed += dt; this.legendAcquisitions=this.legendAcquisitions.filter(notice=>notice.until>this.elapsed); this.advanceAilments(); if(this.finished)return; this.advanceNormalFollowups(); if(this.finished)return; this.advancePartyRegen(); this.magicAreas = this.magicAreas.filter(area => area.until > this.elapsed); this.laserBeams = this.laserBeams.filter(beam => beam.until > this.elapsed);
     // 短い名前で現在のプレイヤーと設定を参照します。
     const p = this.player, b = this.balance; this.manualAim = { ...input.aim };
+    this.triggerGuardian();
     this.advanceStatues();
     // 手動職の再生・二段目・追尾の保持だけを進め、自動発動は行いません。
     if(p.hp>0&&p.job!=='warrior')this.advanceAllySkills(p,false);
@@ -928,6 +965,7 @@ export class Battle {
       const taunters = [p, ...this.knights].filter(member => member.job === 'knight' && member.rescued && member.hp > 0 && this.elapsed < member.guardUntil && Math.hypot(member.x - slime.x, member.y - slime.y) <= b.monsterDetectionTiles * 32 && lineClear(this.room, slime, member)).sort((a, b) => Math.hypot(a.x - slime.x, a.y - slime.y) - Math.hypot(b.x - slime.x, b.y - slime.y)); const target = taunters[0] ?? candidates.find(member => lineClear(this.room, slime, member)) ?? candidates[0]; if (!target) continue; const dx = target.x - slime.x, dy = target.y - slime.y, distance = Math.hypot(dx, dy);
       // ドラゴン・ゴーレムは専用の予兆と攻撃を使い、既存の攻撃を二重実行しません。
       // 追加5種は距離に応じて近接と遠距離を選び、専用能力で行動します。
+      if(slime.guardian){this.advanceGuardian(slime,target,dt);continue;}
       if(slime.species){this.advanceNewEnemy(slime,target,dt);continue;}
       if(slime.beast){this.advanceBeast(slime,target,dt);continue;}
       // スケルトンは射程まで接近し、弓を構えてから固定方向へ矢を撃ちます。

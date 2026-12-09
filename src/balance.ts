@@ -26,6 +26,8 @@ export function parseBalance(input: unknown): Balance {
   if ((data.allyFFSafetyMargin as number) > 32 || (data.allyFFRepositionTiles as number) > 6 || (data.allyFFRepositionTiles as number) < 1 || (data.allyFFRepositionDurationMs as number) < 100) throw Error('FF回避は余白32px以下、移動1〜6マス、待機100ms以上にしてください。');
   // FF許容人数は整数、予兆は短い時間、退避探索は有限の範囲に限定します。
   if (!Number.isInteger(data.allyFFAllowedTargets) || (data.allyFFAllowedTargets as number) > 20 || (data.areaAttackWarningMs as number) < 100 || (data.areaAttackWarningMs as number) > 5000 || (data.allyWarningEscapeTiles as number) < 1 || (data.allyWarningEscapeTiles as number) > 10) throw Error('FF許容人数0〜20、予兆100〜5000ms、退避探索1〜10マスで設定してください。');
+  // 入口の仲間を配置する距離が逆転したり、広すぎたりする設定を拒否します。
+  if((data.recruitEntranceMinTiles as number)>(data.recruitEntranceMaxTiles as number)||(data.recruitEntranceMaxTiles as number)>12)throw Error('仲間の入口距離は最小≦最大、最大12マス以内にしてください。');
   // 判定を壊す大きさや角度を拒否します。
   if ((data.attackArc as number) > 180 || (data.playerRadius as number) > 15 || (data.slimeRadius as number) > 15 || (data.dodgeDurationMs as number) > (data.dodgeCooldownMs as number)) throw Error('攻撃角度は180以下、半径は15以下、回避時間は待ち時間以下にしてください。');
   // 秒数・マス数・上限を扱いやすい範囲に制限し、処理量の急増を防ぎます。
@@ -58,6 +60,8 @@ export function parseBalance(input: unknown): Balance {
   if(['hobgoblinSpawnPercent','goblinKingHobPercent','mimicChestPercent','goblinShamanHealPercent','darkElfHealPercent','darkElfHealThresholdPercent','necromancerWardReductionPercent'].some(key=>(data[key] as number)>100)||(data.spiderSlowPercent as number)>=100||['goblinKingSummonCount','goblinKingSummonLimit','necromancerSummonCount','necromancerSummonLimit'].some(key=>!Number.isInteger(data[key])||(data[key] as number)>50))throw Error('特性の割合・召喚数を確認してください。割合100％以下、減速100％未満、召喚数は整数50以下です。');
   // 目が光る距離より外で起動しないよう、二段階の距離を検証します。
   if((data.gargoyleWakeRangeTiles as number)>(data.gargoyleGlowRangeTiles as number)||(data.gargoyleGlowRangeTiles as number)>100||(data.gargoyleStatueRadius as number)>32)throw Error('ガーゴイルは起動距離≦発光距離≦100マス、像の半径32px以下にしてください。');
+  // 中ボスの割合と表示サイズを制限し、予兆を極端に短くしないようにします。
+  if((data.guardianEnragePercent as number)>100||(data.guardianRenderScale as number)>4||(data.guardianWarningMs as number)<300||(data.guardianEnrageMultiplier as number)<1||(data.guardianEnrageMultiplier as number)>3||(data.guardianTriggerTiles as number)>30)throw Error('中ボスは割合100％以下、表示4倍以下、予兆300ms以上、瀕死倍率1〜3、出現距離30マス以下です。');
   // 検証できた設定だけを取り出します。
   return Object.fromEntries(Object.keys(defaultBalance).map(key => [key, data[key]])) as Balance;
 }

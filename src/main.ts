@@ -1,5 +1,13 @@
+// 神の割り込み中だけ、天使欄を専用の大きなメッセージへ切り替えます。
+import {renderGuardianTransmission} from './guardian-ui.ts';
+import {guardianStory} from './guardian.ts';
+// ゲーム起動時は神託の物語を先に再生し、探索開始後だけPhaserを動かします。
+import {startOpening} from './opening-ui.ts';
+import './opening.css';
 // イベント履歴は本文を安全な文字として表示し、新着時だけ更新します。
 import { renderComments } from './comment-feed.ts';
+// 天使の会話は編集用JSONから読み、戦闘の記録を元に表示します。
+import {angelComments,parseAngelLines,type AngelLines} from './angel-support.ts';
 // 敵ごとの最大HPを戦闘処理と同じ設定から読みます。
 import { enemyMaxHp, enemyArtFile, newEnemyKinds, newEnemyStats } from './enemy-types.ts';
 // 魔力弾の色は発射時の武器属性から選びます。
@@ -50,6 +58,8 @@ function ui<T extends HTMLElement = HTMLElement>(id: string): T { const element 
 class TrainingRoom extends Phaser.Scene {
   // 戦闘モデルは読み込み後に作ります。
   private battle?: Battle;
+  // 天使は画面案内だけを担当し、戦闘人数には加えません。
+  private angelLines!: AngelLines;
   // キャラと武器は別画像のまま表示し、調整済みの接続点を使います。
   private playerShield!: Phaser.GameObjects.Image; private bodySprite!: Phaser.GameObjects.Sprite; private sword!: Phaser.GameObjects.Image; private shadow!: Phaser.GameObjects.Ellipse;
   // 敵画像とHP・予兆の描画先を保持します。
@@ -86,6 +96,8 @@ class TrainingRoom extends Phaser.Scene {
   preload(): void {
     // Viteの配置先が変わっても同じ相対フォルダーから読みます。
     const base = import.meta.env.BASE_URL;
+    // セリフを外部ファイルにして、文章だけを後から変更できます。
+    this.load.json('angel-lines',base+'story/angel.json');
     // TiledのJSONをPhaserのタイルマップとして読み込みます。
     for (const floor of floors) this.load.tilemapTiledJSON(floor.key, `${base}maps/${floor.file}`);
     // 床と壁、輪郭と陰影を整えた4コマのスライムを読みます。
@@ -111,7 +123,13 @@ class TrainingRoom extends Phaser.Scene {
     // 拾った鉄の剣を、地面とキャラの持ち替えの両方に使います。
     this.load.image('iron-sword', `${base}assets/world/iron-sword.svg`);
     // 落ちた武器には既存のドット調アイコンを使い、武器種を見分けられるようにします。
-    for(const weapon of lootWeapons)this.load.image(weapon.id,weapon.rarity==='legend'?`${base}assets/weapons/legend-${weapon.family}-icon.png`:`${base}assets/ui/${weaponIcon(weapon.id)}.svg`);
+    for(const weapon of lootWeapons){
+      // 鉄の剣は直前の専用画像を再利用し、同じ名前で二重登録しません。
+      if(weapon.id==='iron-sword')continue;
+      // SVGは明示した大きさで画像化してから登録し、ブラウザーごとの黒い表示を防ぎます。
+      if(weapon.rarity==='legend')this.load.image(weapon.id,`${base}assets/weapons/legend-${weapon.family}-icon.png`);
+      else this.load.svg(weapon.id,`${base}assets/ui/${weaponIcon(weapon.id)}.svg`,{width:32,height:32});
+    }
     // 職業別に同じ柄位置へ整えたレジェンドを読み、既存の歩行と持ち方を引き継ぎます。
     for(const job of allyJobs)this.load.image('legend-gear-'+job,`${base}assets/weapons/legend-${job}.png`);
     this.load.image('legend-thief-secondary',`${base}assets/weapons/legend-thief-secondary.png`);
@@ -150,10 +168,15 @@ class TrainingRoom extends Phaser.Scene {
     try {
       // Phaserが読んだ元のTiledデータを検証します。
       const room = parseRoom(this.cache.tilemap.get(floors[this.floorIndex].key)?.data), balance = parseBalance(this.cache.json.get('balance'));
+      // 天使の設定を検証し、案内欄の顔と名前を表示します。
+      this.angelLines=parseAngelLines(this.cache.json.get('angel-lines')); ui<HTMLImageElement>('angel-portrait').src=import.meta.env.BASE_URL+this.angelLines.portrait; ui('angel-heading').textContent=this.angelLines.name+'のサポート';
+      const newAdventure=!this.carriedBattle;
       // ファイル名を部屋の識別名にし、再入場でも同じ像を再起動しません。
       room.roomId=floors[this.floorIndex].file;
       // 設定から戦闘を初期化します。
       this.battle = this.carriedBattle ?? new Battle(room, balance); if (this.carriedBattle) this.battle.enterRoom(room); if (!this.carriedBattle) this.battle.configureParty(selectedParty); this.carriedBattle = undefined; this.notifiedLevel = this.battle.player.level; this.aim = { x: room.player.x + 100, y: room.player.y };
+      // 初回だけ挨拶し、階層移動で挨拶を繰り返しません。
+      if(newAdventure)this.battle.comments.add(this.angelLines.greetings[0],this.battle.elapsed,'dialogue',this.angelLines.name);
       // 到着点が階段と重なっていても、その場で再び確認を出さないようにします。
       this.lastStair = stairCell(room, this.battle.player); ui('floor-label').textContent = floors[this.floorIndex].label; this.battle.comments.add(floors[this.floorIndex].label+'へ到着',this.battle.elapsed);
       // 地形はゲームと同じ検証済みデータを使い、食い違いを防ぎます。
@@ -246,10 +269,12 @@ class TrainingRoom extends Phaser.Scene {
   private togglePause(): void { if (!ui('party-selection').hidden || !this.battle || this.battle.result !== 'playing' || this.changingFloor) return; if (this.stairsOpen) { this.stay(); return; } this.battle.paused = !this.battle.paused; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); }
   // 階段を踏んだら敵と時計を止め、選択を待ちます。
   private openStairs(): void {
+    // 神と天使の一連の会話が終わるまで階段に反応させません。
+    if(!this.battle?.stairsUnlocked)return;
     // 入力を持ち越して、選択を閉じた直後に攻撃しないようにします。
     this.stairsOpen = true; this.battle!.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys();
     // 未作成の第3層へ、空のマップとして移動させないようにします。
-    const next = floors[this.floorIndex + 1]; ui('stairs-detail').textContent = next ? `${next.label}へ降りますか？ レベル・HP・経験値は引き継ぎます。` : '第3層は準備中です。今回はここまで探索できます。'; (ui('descend') as HTMLButtonElement).disabled = !next;
+    const next = floors[this.floorIndex + 1]; ui('stairs-detail').textContent = next ? `${next.label}へ降りますか？ レベル・HP・経験値は引き継ぎます。` : 'この先の階層は準備中です。今回はここまで探索できます。'; (ui('descend') as HTMLButtonElement).disabled = !next;
     // 確認中は通常のメニューを重ねません。
     ui('pause-menu').hidden = true; ui('stairs-dialog').hidden = false; ui('battle-status').textContent = '階段 — 選択中は一時停止'; ui(next ? 'descend' : 'stay').focus();
   }
@@ -258,7 +283,7 @@ class TrainingRoom extends Phaser.Scene {
   // 移動先のデータが使えることを先に確かめ、失敗時は現在の階層を残します。
   private descend(): void {
     // 二重クリックや未作成の階層への移動を止めます。
-    const battle = this.battle, next = floors[this.floorIndex + 1]; if (!battle || !next || !this.stairsOpen || this.changingFloor) return;
+    const battle = this.battle, next = floors[this.floorIndex + 1]; if (!battle || !battle.stairsUnlocked || !next || !this.stairsOpen || this.changingFloor) return;
     // マップの読み込み失敗で、現在のキャラ状態を失わないようにします。
     try { parseRoom(this.cache.tilemap.get(next.key)?.data); } catch (error) { ui('stairs-detail').textContent = `移動先を確認してください：${error instanceof Error ? error.message : 'マップが不正です'} 「残る」で戻れます。`; return; }
     // 短い暗転中は選択ボタンを無効にして、1回だけ移動します。
@@ -362,7 +387,7 @@ class TrainingRoom extends Phaser.Scene {
     // 現在の状態を描きます。
     this.draw();
     // 階段のマスへ入った瞬間だけ、共通の選択画面を開きます。
-    if (battle.result === 'playing' && !battle.paused && battle.player.hp > 0) { const cell = stairCell(battle.room, battle.player); if (cell && cell !== this.lastStair) this.openStairs(); this.lastStair = cell; }
+    if (battle.result === 'playing' && !battle.paused && battle.player.hp > 0) { const cell = stairCell(battle.room, battle.player); if (cell && cell !== this.lastStair && battle.stairsUnlocked) this.openStairs(); this.lastStair = battle.stairsUnlocked?cell:undefined; }
     // 結果画面は一度だけ表示します。
     if (battle.result !== 'playing' && !this.ended) this.showResult();
   }
@@ -456,7 +481,7 @@ class TrainingRoom extends Phaser.Scene {
     // 拾った薬だけ画像を消し、満杯で拾えない分は表示し続けます。
     for (const [id, sprite] of this.dropSprites) if (!battle.drops.some(drop => drop.id === id)) { sprite.destroy(); this.dropSprites.delete(id); }
     // 地面の薬は足元より少し上へ表示し、箱から出たことを見やすくします。
-    for (const drop of battle.drops) { if (!this.dropSprites.has(drop.id)) this.dropSprites.set(drop.id, this.add.image(drop.x, drop.y - 12, drop.kind).setDisplaySize(drop.kind !== 'potion' ? 32 : 24, drop.kind === 'iron-sword' ? 32 : 24)); const attribute=weaponDefinition(drop.kind)?.ailment;this.dropSprites.get(drop.id)!.setDepth(drop.y).setTint(attribute==='burn'?0xff9d77:attribute==='poison'?0xc694ff:0xffffff); }
+    for (const drop of battle.drops) { if (!this.dropSprites.has(drop.id)) this.dropSprites.set(drop.id, this.add.image(drop.x, drop.y - 12, drop.kind).setDisplaySize(drop.kind !== 'potion' ? 32 : 24, drop.kind !== 'potion' ? 32 : 24)); const attribute=weaponDefinition(drop.kind)?.ailment;this.dropSprites.get(drop.id)!.setDepth(drop.y).setTint(attribute==='burn'?0xff9d77:attribute==='poison'?0xc694ff:0xffffff); }
     // 右端に個数とQキーの使い方を表示し、使えない場合はボタンだけ無効にします。
     ui('potion-count').textContent = `${battle.potionCount}/${b.potionMaxCount}`; const potionButton = ui('potion') as HTMLButtonElement; potionButton.disabled = battle.paused || battle.result !== 'playing' || battle.potionCount <= 0 || p.hp <= 0 || p.hp >= stats.maxHp; potionButton.setAttribute('aria-label', `回復ポーション（Q）：${battle.potionCount}個、最大HPの${b.potionHealPercent}%回復`); potionButton.title = `Q：ポーション（${battle.potionCount}個）`;
     // 近くの箱をEで開けられることを、戦闘中だけ案内します。
@@ -495,7 +520,7 @@ class TrainingRoom extends Phaser.Scene {
       // 倒した敵は見えなくします。
       if (slime.hp <= 0) return;
       // 新しく出現した敵だけ画像を作り、敵番号に結び付けます。
-      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.boss ? 'god' : slime.species??slime.beast??(slime.skeleton?'skeleton':'slime')+(slime.variant&&slime.variant!=='normal'?'-'+slime.variant:'')).setOrigin(0.5,1).setScale(slime.renderScale??1));
+      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.guardian?'cerberus':slime.boss ? 'god' : slime.species??slime.beast??(slime.skeleton?'skeleton':'slime')+(slime.variant&&slime.variant!=='normal'?'-'+slime.variant:'')).setOrigin(0.5,1).setScale(slime.renderScale??1));
       // 同じ敵には同じ画像を使い続けます。
       const sprite = this.enemies.get(slime.id)!;
       // 生きている敵は小さく上下動します。
@@ -504,6 +529,8 @@ class TrainingRoom extends Phaser.Scene {
       if (!slime.boss) { const top = (slime.skeleton || slime.beast || slime.species ? 70 : 36)*(slime.renderScale??1); this.effects.fillStyle(0x0a1813, 0.9).fillRect(slime.x - 18, slime.y - top, 36, 4); this.effects.fillStyle(0xb0ce80, 1).fillRect(slime.x - 18, slime.y - top, 36 * slime.hp / enemyMaxHp(slime,b), 4); }
       // 新種は近接なら円、遠距離なら照準線を表示し、予兆後の発射方向を伝えます。
       if(battle.isSlowed({kind:'enemy',id:slime.id}))this.effects.lineStyle(2,0x8ecce8,.8).strokeCircle(slime.x,slime.y,14);
+      // 守護者の攻撃範囲は実際の噛みつき・裁きと同じ位置と半径で表示します。
+      if(slime.guardian){if(slime.phase==='warning'){const mode=(slime.guardianAttack??0)%3;if(mode===2){for(const spread of [-.28,0,.28]){const angle=(slime.attackAngle??0)+spread;this.effects.lineStyle(3,0xff775b,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*240,slime.y+Math.sin(angle)*240);}}else{const radius=(mode===0?b.guardianBiteRadiusTiles:b.guardianHowlRadiusTiles)*32;this.effects.fillStyle(0xe74747,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,0xff715c,.95).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
       if(slime.species){const healing=battle.slimes.find(e=>e.id===slime.healTargetId);if(healing&&now<(slime.healVisualUntil??0))this.effects.lineStyle(3,0x92e8b9,.8).lineBetween(slime.x,slime.y-20,healing.x,healing.y-20);sprite.setFlipX(slime.species==='metal-slime'?battle.player.x>slime.x:battle.player.x<slime.x);if(slime.phase==='warning'||!slime.rangedAttack&&now<(slime.attackVisualUntil??0)){const stats=newEnemyStats(slime.species,b);if(slime.rangedAttack){const angle=slime.attackAngle??0;this.effects.lineStyle(2,slime.species==='demon'?0xb17aeb:0xe4b06c,.7).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*stats.rangedRange,slime.y+Math.sin(angle)*stats.rangedRange);}else this.effects.fillStyle(0xf0a46e,.15).fillCircle(slime.blast.x,slime.blast.y,stats.meleeRange).lineStyle(2,0xf0a46e,.8).strokeCircle(slime.blast.x,slime.blast.y,stats.meleeRange);}return;}
       // 新種の予兆と実際の攻撃は同じ範囲を使い、炎ブレスは前方の扇形にします。
       if(slime.beast){if(slime.phase==='warning'||now<(slime.attackVisualUntil??0)){const dragon=slime.beast==='dragon',radius=(dragon?b.dragonRangeTiles:b.golemRangeTiles)*32,active=slime.phase!=='warning',color=dragon?0xff9d46:0xe4be73;this.effects.fillStyle(color,active?.5:.16).lineStyle(2,color,.9);if(dragon){const angle=slime.attackAngle??0,half=b.dragonArcDegrees*Math.PI/360,points=[new Phaser.Geom.Point(slime.blast.x,slime.blast.y)];for(let i=0;i<=20;i++){const a=angle-half+2*half*i/20;points.push(new Phaser.Geom.Point(slime.blast.x+Math.cos(a)*radius,slime.blast.y+Math.sin(a)*radius));}this.effects.fillPoints(points,true).strokePoints(points,true);}else{this.effects.fillCircle(slime.blast.x,slime.blast.y,radius).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
@@ -515,7 +542,7 @@ class TrainingRoom extends Phaser.Scene {
       if (slime.phase === 'warning') { const radius = slime.boss ? b.bossBlastRadius : b.slimeBlastRadius, charge = 1 - (slime.until - now) / (slime.boss ? b.bossWarningMs : b.slimeWarningMs); this.effects.fillStyle(0xed755c, 0.08 + charge * 0.2).fillCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf39173, 0.95).strokeCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf8c2a1, 0.9).strokeCircle(slime.blast.x, slime.blast.y, Math.max(2, radius * charge)); }
     });
     // ボスが画面外でも確認できる、上部固定のHPと数値を更新します。
-    const boss = battle.slimes.find(enemy => enemy.boss); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / b.bossHp}%`; ui('boss-hp').setAttribute('aria-valuemax', String(b.bossHp)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${boss.hp} / ${b.bossHp}`; }
+    const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=boss?.guardian?guardianStory.bossName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',boss?.guardian?guardianStory.bossName+'のHP':'天空の守護神のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
     // 画面上のHPと残り敵数を更新します。
     ui('hp-fill').style.width = `${100 * p.hp / stats.maxHp}%`; ui('hp-text').textContent = `${Number(p.hp.toFixed(1))} / ${stats.maxHp} HP`;
     // 選んだ職業の顔と、現在のスキル名を反映します。
@@ -592,7 +619,8 @@ class TrainingRoom extends Phaser.Scene {
     // 強化の残り時間や失敗理由を、画面下の案内へ表示します。
     ui('skill-status').textContent = p.hp <= 0 ? '仲間の蘇生を待っています' : charge ? 'スナイプ：チャージ時間に比例して威力上昇（上限なし）' : now < battle.skillMessageUntil && !/宝箱|入手|装備|拾った|ポーションで|蘇生！|救出！/.test(battle.skillMessage) ? battle.skillMessage : now < battle.buffUntil ? `自己強化：残り${((battle.buffUntil - now) / 1000).toFixed(1)}秒` : '1・2・3キー：習得したスキルを使用';
     // 入手品や蘇生は最新スキルの文章で上書きせず、右隣の履歴へ残します。
-    renderComments(ui('event-comments'),battle.comments);
+    renderComments(ui('event-comments'),{items:angelComments(battle.comments.items,this.angelLines)},true);
+    renderGuardianTransmission(battle.guardianLine);
     // メニュー中は選択した本人の能力と装備へ詳細を合わせます。
     if(!ui('menu-party').hidden){this.renderMenuMembers();this.renderMemberDetails();}
     // 新しく湧いた敵は表示し、倒れた敵は消します。仲間加入はまだ未実装です。
@@ -618,7 +646,7 @@ class TrainingRoom extends Phaser.Scene {
 let game: Phaser.Game;
 // 編成決定後にだけPhaserを起動し、選択中の被弾や敵出現を防ぎます。
 let selectedParty: PartySelection;
-chooseParty(party=>{selectedParty=party;game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 960, height: 576, backgroundColor: '#1b2920', pixelArt: true, roundPixels: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: 'game-panel' }, scene: [TrainingRoom] }); });
+startOpening(party=>{selectedParty=party;game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 960, height: 576, backgroundColor: '#1b2920', pixelArt: true, roundPixels: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: 'game-panel' }, scene: [TrainingRoom] }); });
 // 全画面はブラウザーの標準機能を使い、利用者のクリックから切り替えます。
 ui('fullscreen').onclick = () => { if (!game) return; if (game.scale.isFullscreen) game.scale.stopFullscreen(); else game.scale.startFullscreen(); };
 

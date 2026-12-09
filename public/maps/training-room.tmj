@@ -58,10 +58,10 @@
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 7, 5, 5, 5, 6, 6, 5, 10, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 6, 6, 5, 5, 7, 5, 5, 5, 5, 6, 10, 5, 5, 0,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 20, 5, 7, 7, 5, 5, 5, 6, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 6, 5, 5, 5, 7, 5, 5, 5, 5, 6, 6, 5, 5, 0,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 5, 5, 7, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 6, 6, 5, 5, 5, 7, 5, 7, 5, 5, 5, 6, 6, 5, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 5, 5, 7, 5, 5, 5, 5, 7, 5, 5, 5, 6, 6, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 6, 6, 5, 5, 5, 7, 5, 7, 7, 5, 5, 5, 6, 6, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 5, 5, 5, 5, 5, 5, 5, 5, 7, 5, 5, 10, 6, 6, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 5, 5, 5, 5, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 5, 10, 10, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 7, 7, 5, 5, 5, 0,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 5, 5, 7, 5, 5, 5, 5, 7, 5, 5, 5, 6, 6, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 5, 5, 5, 5, 5, 5, 5, 5, 7, 5, 5, 10, 6, 6, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 5, 10, 10, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 0,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
          "height":60,
          "id":1,
@@ -72,7 +72,7 @@
          "width":80,
          "x":0,
          "y":0
-        },
+        }, 
         {
          "data":[14, 14, 14, 14, 13, 16, 13, 15, 15, 15, 13, 13, 14, 14, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 14, 14, 14, 14, 14, 13, 13, 13, 13, 16, 13, 13, 13, 13, 14, 14, 14,
             14, 17, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 14, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14,
@@ -143,7 +143,7 @@
          "width":80,
          "x":0,
          "y":0
-        },
+        }, 
         {
          "draworder":"topdown",
          "id":3,
@@ -181,1892 +181,2009 @@
  "tiledversion":"1.12.2",
  "tileheight":32,
  "tilesets":[
-        {
-         "columns":4,
-         "firstgid":1,
-         "image":"..\/assets\/world\/dungeon-tiles-v2.png",
-         "imageheight":704,
-         "imagewidth":128,
-         "margin":0,
-         "name":"training-tiles",
-         "spacing":0,
-         "tilecount":88,
-         "tileheight":32,
-         "tiles":[
-                {
-                 "id":0,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":1,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 2"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":2,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 3"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":3,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 4"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":4,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 5"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":5,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 6"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":6,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 7"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":7,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 8"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":8,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 9"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":9,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 10"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":10,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 11"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":11,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 12"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":12,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 13"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":13,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 14"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":14,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 15"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":15,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 16"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":16,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 17"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":17,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 18"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":18,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 19"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":19,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 20"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":20,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 21"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":21,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 22"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":22,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 23"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":23,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d1e\u7a9f\u30fb\u5171\u901a 24"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":24,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7384\u6b66\u5ca9\u306e\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":25,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6eb6\u5ca9\u306e\u7b4b\u304c\u3042\u308b\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":26,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7070\u306e\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":27,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8d64\u3044\u5c0f\u77f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":28,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9ed2\u66dc\u77f3\u306e\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":29,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u713c\u3051\u305f\u30ec\u30f3\u30ac\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":30,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8d64\u3044\u5ca9\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":31,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u77f3\u7247\u306e\u7070\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":32,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7384\u6b66\u5ca9\u306e\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":33,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6eb6\u5ca9\u306e\u7b4b\u304c\u3042\u308b\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":34,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u713c\u3051\u305f\u30ec\u30f3\u30ac\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":35,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6eb6\u5ca9\u306e\u6edd"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":36,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6eb6\u5ca9\u3060\u307e\u308a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":37,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u5c16\u3063\u305f\u9ed2\u5ca9"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":38,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8d64\u3044\u7d50\u6676"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":39,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u53e4\u4ee3\u306e\u7089"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":40,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9752\u3044\u77f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":41,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d77\u5e95\u306e\u7802"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":42,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9752\u7dd1\u306e\u30e2\u30b6\u30a4\u30af\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":43,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d77\u85fb\u306e\u77f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":44,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8c9d\u6bbb\u306e\u7802\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":45,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u3072\u3073\u5272\u308c\u305f\u9752\u77f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":46,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6697\u3044\u9752\u77f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":47,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u98a8\u5316\u3057\u305f\u30bf\u30a4\u30eb\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":48,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6c34\u6ca1\u3057\u305f\u77f3\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":49,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d77\u85fb\u306e\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":50,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u30b5\u30f3\u30b4\u306e\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":51,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d77\u306e\u907a\u8de1\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":52,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6843\u8272\u306e\u30b5\u30f3\u30b4"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":53,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9752\u3044\u30b5\u30f3\u30b4"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":54,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8c9d\u6bbb\u306e\u5927\u5ca9"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":55,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6d77\u4e2d\u306e\u5b9d\u7bb1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":56,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6fc3\u3044\u8349\u5730"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":57,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u660e\u308b\u3044\u8349\u5730"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":58,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u571f\u306e\u9053"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":59,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u5c0f\u77f3\u306e\u9053"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":60,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9ec4\u8272\u3044\u82b1\u306e\u8349\u5730"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":61,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9752\u3044\u82b1\u306e\u8349\u5730"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":62,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u82d4\u306e\u77f3\u9053"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":63,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u53e4\u3044\u30ec\u30f3\u30ac\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u53e4\u3044\u77f3\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":65,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u82d4\u306e\u77f3\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":66,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6728\u306e\u67f5"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":67,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u751f\u3051\u57a3"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":68,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6728"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":69,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8302\u307f"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":70,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u4e38\u3044\u5ca9"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":71,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8349\u539f\u306e\u5b9d\u7bb1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":72,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u6708\u77f3\u306e\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":73,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u8584\u7d2b\u306e\u77f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":74,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7d2b\u306e\u7384\u6b66\u5ca9\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":75,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u767d\u3044\u907a\u8de1\u306e\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":76,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u3072\u3073\u5272\u308c\u305f\u6708\u77f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":77,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7d2b\u306e\u30eb\u30fc\u30f3\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":78,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u661f\u7c92\u306e\u6697\u3044\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-                {
-                 "id":79,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u53e4\u4ee3\u306e\u5e7e\u4f55\u5b66\u5e8a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                },
-
-                {
-                 "id":80,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9ed2\u66dc\u77f3\u306e\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":81,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u767d\u3044\u907a\u8de1\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":82,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7d2b\u306e\u7d50\u6676\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":83,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u9ed2\u7d2b\u306e\u30ec\u30f3\u30ac\u58c1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":84,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7d2b\u306e\u7d50\u6676"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":85,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u58ca\u308c\u305f\u767d\u3044\u67f1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":86,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u5149\u308b\u9580\u306e\u98fe\u308a"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                },
-                {
-                 "id":87,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u7570\u754c\u306e\u5b9d\u7bb1"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Walls"
-                        }],
-                 "type":"wall"
-                }],
-         "tilewidth":32
-        },
-        {
-         "columns":1,
-         "firstgid":89,
-         "image":"..\/assets\/world\/common-stairs.png",
-         "imageheight":32,
-         "imagewidth":32,
-         "margin":0,
-         "name":"common-stairs",
-         "spacing":0,
-         "tilecount":1,
-         "tileheight":32,
-         "tiles":[
-                {
-                 "id":0,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"\u5171\u901a\u306e\u964d\u308a\u968e\u6bb5"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Ground"
-                        }],
-                 "type":"floor"
-                }],
-         "tilewidth":32
-        },
-        {
-         "columns":0,
-         "firstgid":90,
-         "grid":
-            {
-             "height":1,
-             "orientation":"orthogonal",
-             "width":1
-            },
-         "margin":0,
-         "name":"monsters",
-         "objectalignment":"bottomleft",
-         "spacing":0,
-         "tilecount":28,
-         "tileheight":64,
-         "tiles":[
-                {
-                 "id":0,
-                 "image":"..\/assets\/world\/goblin-melee-v2.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"goblin"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":1,
-                 "image":"..\/assets\/world\/lizardman.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"lizardman"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":2,
-                 "image":"..\/assets\/world\/orc.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"orc"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":3,
-                 "image":"..\/assets\/world\/wolf.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"wolf"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":4,
-                 "image":"..\/assets\/world\/demon.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"demon"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":5,
-                 "image":"..\/assets\/world\/slime-v3.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"slime"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":6,
-                 "image":"..\/assets\/world\/skeleton-v3.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"skeleton"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":7,
-                 "image":"..\/assets\/world\/dragon-v2.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"dragon"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":8,
-                 "image":"..\/assets\/world\/golem-v2.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"golem"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":9,
-                 "image":"..\/assets\/world\/minotaur.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"minotaur"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":10,
-                 "image":"..\/assets\/world\/kraken.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"kraken"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":11,
-                 "image":"..\/assets\/world\/lava-lizard.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"lava-lizard"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":12,
-                 "image":"..\/assets\/world\/voidwalker.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"voidwalker"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":13,
-                 "image":"..\/assets\/world\/metal-slime-flee.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"metal-slime"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":14,
-                 "image":"..\/assets\/world\/treant.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"treant"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":15,
-                 "image":"..\/assets\/world\/saber-tiger.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"saber-tiger"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":16,
-                 "image":"..\/assets\/world\/cerberus.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"cerberus"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":17,
-                 "image":"..\/assets\/world\/spider.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"spider"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":18,
-                 "image":"..\/assets\/world\/goblin-archer.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"goblin-archer"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":19,
-                 "image":"..\/assets\/world\/goblin-shaman.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"goblin-shaman"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":20,
-                 "image":"..\/assets\/world\/hobgoblin.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"hobgoblin"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":21,
-                 "image":"..\/assets\/world\/goblin-king.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"goblin-king"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":22,
-                 "image":"..\/assets\/world\/dark-elf.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"dark-elf"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":23,
-                 "image":"..\/assets\/world\/necromancer.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"necromancer"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":24,
-                 "image":"..\/assets\/world\/mimic.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"mimic"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":25,
-                 "image":"..\/assets\/world\/killer-machine.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"killer-machine"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":26,
-                 "image":"..\/assets\/world\/gargoyle.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"gargoyle"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                },
-                {
-                 "id":27,
-                 "image":"..\/assets\/world\/gargoyle-statue.png",
-                 "imageheight":64,
-                 "imagewidth":64,
-                 "properties":[
-                        {
-                         "name":"\u540d\u524d",
-                         "type":"string",
-                         "value":"gargoyle-statue"
-                        },
-                        {
-                         "name":"\u7f6e\u304f\u30ec\u30a4\u30e4\u30fc",
-                         "type":"string",
-                         "value":"Spawns\uff08\u753b\u50cf\u30aa\u30d6\u30b8\u30a7\u30af\u30c8\uff09"
-                        }],
-                 "type":"enemy"
-                }],
-         "tilewidth":64
-        }],
+  {
+    "columns": 4,
+    "firstgid": 1,
+    "image": "../assets/world/dungeon-tiles-v2.png",
+    "imageheight": 704,
+    "imagewidth": 128,
+    "margin": 0,
+    "name": "training-tiles",
+    "spacing": 0,
+    "tilecount": 88,
+    "tileheight": 32,
+    "tiles": [
+      {
+        "id": 0,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 1"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 1,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 2"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 2,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 3"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 3,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 4"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 4,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 5"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 5,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 6"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 6,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 7"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 7,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 8"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 8,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 9"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 9,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 10"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 10,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 11"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 11,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 12"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 12,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 13"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 13,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 14"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 14,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 15"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 15,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 16"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 16,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 17"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 17,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 18"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 18,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 19"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 19,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 20"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 20,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 21"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 21,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 22"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 22,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 23"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 23,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "洞窟・共通 24"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 24,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "玄武岩の床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 25,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "溶岩の筋がある床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 26,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "灰の床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 27,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "赤い小石床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 28,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "黒曜石の床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 29,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "焼けたレンガ床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 30,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "赤い岩床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 31,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "石片の灰床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 32,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "玄武岩の壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 33,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "溶岩の筋がある壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 34,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "焼けたレンガ壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 35,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "溶岩の滝"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 36,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "溶岩だまり"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 37,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "尖った黒岩"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 38,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "赤い結晶"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 39,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "古代の炉"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 40,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "青い石床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 41,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "海底の砂"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 42,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "青緑のモザイク床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 43,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "海藻の石床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 44,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "貝殻の砂床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 45,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "ひび割れた青石床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 46,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "暗い青石床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 47,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "風化したタイル床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 48,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "水没した石壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 49,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "海藻の壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 50,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "サンゴの壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 51,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "海の遺跡壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 52,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "桃色のサンゴ"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 53,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "青いサンゴ"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 54,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "貝殻の大岩"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 55,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "海中の宝箱"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 56,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "濃い草地"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 57,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "明るい草地"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 58,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "土の道"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 59,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "小石の道"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 60,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "黄色い花の草地"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 61,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "青い花の草地"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 62,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "苔の石道"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 63,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "古いレンガ床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "古い石壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 65,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "苔の石壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 66,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "木の柵"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 67,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "生け垣"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 68,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "木"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 69,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "茂み"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 70,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "丸い岩"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 71,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "草原の宝箱"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 72,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "月石の床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 73,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "薄紫の石床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 74,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "紫の玄武岩床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 75,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "白い遺跡の床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 76,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "ひび割れた月石床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 77,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "紫のルーン床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 78,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "星粒の暗い床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 79,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "古代の幾何学床"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      },
+      {
+        "id": 80,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "黒曜石の壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 81,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "白い遺跡壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 82,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "紫の結晶壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 83,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "黒紫のレンガ壁"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 84,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "紫の結晶"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 85,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "壊れた白い柱"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 86,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "光る門の飾り"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      },
+      {
+        "id": 87,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "異界の宝箱"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Walls"
+          }
+        ],
+        "type": "wall"
+      }
+    ],
+    "tilewidth": 32
+  },
+  {
+    "columns": 1,
+    "firstgid": 89,
+    "image": "../assets/world/common-stairs.png",
+    "imageheight": 32,
+    "imagewidth": 32,
+    "margin": 0,
+    "name": "common-stairs",
+    "spacing": 0,
+    "tilecount": 1,
+    "tileheight": 32,
+    "tiles": [
+      {
+        "id": 0,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "共通の降り階段"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Ground"
+          }
+        ],
+        "type": "floor"
+      }
+    ],
+    "tilewidth": 32
+  },
+  {
+    "firstgid": 90,
+    "name": "monsters",
+    "tilewidth": 64,
+    "tileheight": 64,
+    "tilecount": 28,
+    "columns": 0,
+    "objectalignment": "bottomleft",
+    "grid": {
+      "orientation": "orthogonal",
+      "width": 1,
+      "height": 1
+    },
+    "tiles": [
+      {
+        "id": 0,
+        "type": "enemy",
+        "image": "../assets/world/goblin-melee-v2.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "goblin"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "type": "enemy",
+        "image": "../assets/world/lizardman.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "lizardman"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "type": "enemy",
+        "image": "../assets/world/orc.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "orc"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "type": "enemy",
+        "image": "../assets/world/wolf.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "wolf"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "type": "enemy",
+        "image": "../assets/world/demon.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "demon"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "type": "enemy",
+        "image": "../assets/world/slime-v3.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "slime"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "type": "enemy",
+        "image": "../assets/world/skeleton-v3.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "skeleton"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "type": "enemy",
+        "image": "../assets/world/dragon-v2.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "dragon"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "type": "enemy",
+        "image": "../assets/world/golem-v2.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "golem"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "type": "enemy",
+        "image": "../assets/world/minotaur.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "minotaur"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "type": "enemy",
+        "image": "../assets/world/kraken.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "kraken"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "type": "enemy",
+        "image": "../assets/world/lava-lizard.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "lava-lizard"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "type": "enemy",
+        "image": "../assets/world/voidwalker.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "voidwalker"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "type": "enemy",
+        "image": "../assets/world/metal-slime-flee.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "metal-slime"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "type": "enemy",
+        "image": "../assets/world/treant.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "treant"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "type": "enemy",
+        "image": "../assets/world/saber-tiger.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "saber-tiger"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "type": "enemy",
+        "image": "../assets/world/cerberus.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "cerberus"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "type": "enemy",
+        "image": "../assets/world/spider.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "spider"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "type": "enemy",
+        "image": "../assets/world/goblin-archer.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "goblin-archer"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "type": "enemy",
+        "image": "../assets/world/goblin-shaman.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "goblin-shaman"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "type": "enemy",
+        "image": "../assets/world/hobgoblin.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "hobgoblin"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "type": "enemy",
+        "image": "../assets/world/goblin-king.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "goblin-king"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "type": "enemy",
+        "image": "../assets/world/dark-elf.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "dark-elf"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "type": "enemy",
+        "image": "../assets/world/necromancer.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "necromancer"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "type": "enemy",
+        "image": "../assets/world/mimic.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "mimic"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "type": "enemy",
+        "image": "../assets/world/killer-machine.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "killer-machine"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "type": "enemy",
+        "image": "../assets/world/gargoyle.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "gargoyle"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "type": "enemy",
+        "image": "../assets/world/gargoyle-statue.png",
+        "imagewidth": 64,
+        "imageheight": 64,
+        "properties": [
+          {
+            "name": "名前",
+            "type": "string",
+            "value": "gargoyle-statue"
+          },
+          {
+            "name": "置くレイヤー",
+            "type": "string",
+            "value": "Spawns（画像オブジェクト）"
+          }
+        ]
+      }
+    ]
+  }
+],
  "tilewidth":32,
  "type":"map",
  "version":"1.11",

@@ -1,3 +1,4 @@
+// ファイルの役割：職業と戦闘傾向からラスボスの攻撃傾向を選択します。詳しい場所の案内は FILE_GUIDE.md。
 // 職業の先入観だけで決めず、観測した距離と移動時間を別に保持します。
 import type {AllyJob} from './allies.ts';
 import type {Balance} from './balance.ts';

@@ -78,6 +78,8 @@ class TrainingRoom extends Phaser.Scene {
   // 敵画像とHP・予兆の描画先を保持します。
   private enemies = new Map<number, Phaser.GameObjects.Sprite>(); private effects!: Phaser.GameObjects.Graphics;
   // クリック・回避は一度だけ取り込む入力待ちフラグです。
+  // Uで攻撃した後は、最後の移動方向を照準に使い、マウスなしでも戦えるようにします。
+  private keyboardAim = false; private keyboardFacing = 0;
   private attackQueued = false; private dodgeQueued = false; private aim = { x: 340, y: 352 };
   // キーボードの状態と、表示中のコマを覚えます。
   private keys!: Record<string, Phaser.Input.Keyboard.Key>; private row = 0; private frame = 1; private animationMs = 0; private moved = false;
@@ -170,7 +172,7 @@ class TrainingRoom extends Phaser.Scene {
     // 前の階段選択や暗転の状態を、新しい画面へ残しません。
     this.stairsOpen = false; this.changingFloor = false; ui('stairs-dialog').hidden = true; ui('boss-hud').hidden = true; ui('descend').removeAttribute('disabled'); ui('stay').removeAttribute('disabled');
     // 再挑戦で残った表示状態を初期化します。
-    this.statueSprites=new Map();this.enemies = new Map(); this.ended = false; this.attackQueued = false; this.dodgeQueued = false; this.row = 0; this.frame = 1; this.animationMs = 0; this.battle = undefined;
+    this.statueSprites=new Map();this.enemies = new Map(); this.ended = false; this.keyboardAim = false; this.keyboardFacing = 0; this.attackQueued = false; this.dodgeQueued = false; this.row = 0; this.frame = 1; this.animationMs = 0; this.battle = undefined;
     // 前の部屋の拾い物や、押しかけのQ・Eを残しません。
     this.chestSprites = new Map(); this.dropSprites = new Map(); this.potionQueued = false; this.interactQueued = false;
     // 再挑戦で前の選択や装備変更メッセージを残しません。
@@ -228,13 +230,17 @@ class TrainingRoom extends Phaser.Scene {
       // 予兆・HP・斬撃をまとめて描く描画面です。
       this.effects = this.add.graphics().setDepth(10000);
       // マウスがゲーム画面上にあるときだけ攻撃を受け付けます。
-      this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => { if (pointer.leftButtonDown()) { ui('game').focus(); this.attackQueued = true; } });
+      this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => { if (pointer.leftButtonDown()) { this.keyboardAim = false; ui('game').focus(); this.attackQueued = true; } });
+      // マウスを動かすと、キーボードの向き照準から従来のマウス照準へ戻します。
+      this.input.on('pointermove', () => { this.keyboardAim = false; });
       // マウス位置で攻撃方向を決めます。
       // マウスを止めたまま画面が動く場合も、下のupdateで狙いを更新します。
       // キー入力が使えることを確認します。
       if (!this.input.keyboard) throw Error('キーボード入力を利用できません。');
       // WASDとSpaceを登録し、移動は押し続け、回避は押した瞬間だけ使います。
-      this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE,ESC,ONE,TWO,THREE,FOUR,Q,E') as Record<string, Phaser.Input.Keyboard.Key>;
+      this.keys = this.input.keyboard.addKeys('W,A,S,D,U,SPACE,ESC,ONE,TWO,THREE,FOUR,Q,E') as Record<string, Phaser.Input.Keyboard.Key>;
+      // Uは左クリックと同じ1回分の通常攻撃です。押しっぱなしの自動連打はせず、既存のCDを守ります。
+      this.input.keyboard.on('keydown-U', (event: KeyboardEvent) => { if (!event.repeat && !this.battle?.paused && this.battle?.result === 'playing') { this.keyboardAim = true; this.attackQueued = true; } });
       // キーの押しっぱなしでは連続使用せず、操作可能な間だけ受け付けます。
       this.input.keyboard.on('keydown-Q', (event: KeyboardEvent) => { if (!event.repeat && !this.battle?.paused && this.battle?.result === 'playing') this.potionQueued = true; }); this.input.keyboard.on('keydown-E', (event: KeyboardEvent) => { if (!event.repeat && !this.battle?.paused && this.battle?.result === 'playing') this.interactQueued = true; });
       // 右端の薬瓶もQキーと同じ処理へ渡します。
@@ -392,7 +398,10 @@ class TrainingRoom extends Phaser.Scene {
     // 位置の変化から、歩いているかを判断します。
     const beforeX = battle.player.x, beforeY = battle.player.y;
     // 画面上のマウス位置をマップ上の位置に直し、スクロール後も正しく狙います。
-    this.aim = this.cameras.main.getWorldPoint(this.input.activePointer.x, this.input.activePointer.y);
+    // 移動を止めても向きを保持します。U使用後はスキルもこの向きを使います。
+    if (!battle.paused && (x !== 0 || y !== 0)) this.keyboardFacing = Math.atan2(y, x);
+    // キーボード照準の目標点は10マス先です。マウス照準では従来の座標変換を維持します。
+    this.aim = this.keyboardAim ? { x: battle.player.x + Math.cos(this.keyboardFacing) * battle.room.tileSize * 10, y: battle.player.y + Math.sin(this.keyboardFacing) * battle.room.tileSize * 10 } : this.cameras.main.getWorldPoint(this.input.activePointer.x, this.input.activePointer.y);
     // キーと画面ボタンから記録した入力を、今回の更新で1回だけ使います。
     const skill = this.skillQueued;
     // 戦闘モデルへ今回の入力を渡します。
@@ -642,7 +651,7 @@ class TrainingRoom extends Phaser.Scene {
       const description = `${name}（${key}）：${locked ? `Lv.${level}で習得` : remaining > 0 ? `あと${state}秒` : '使用可能'}`; button.setAttribute('aria-label', description); button.title = description;
     };
     // 通常攻撃の短いCDも、スキルと同じ形式で表示します。
-    slot('attack', jobAttacks[battle.normalJob(p)].name, 'LMB', battle.attackReady, allyProfile(p.job,b).cooldown, false);
+    slot('attack', jobAttacks[battle.normalJob(p)].name, 'LMB/U', battle.attackReady, allyProfile(p.job,b).cooldown, false);
     // 通常攻撃のイラストを、選択職の剣・弓・魔力弾・杖・短剣へ切り替えます。
     const attackArt=ui('attack').querySelector('img')!,attack=jobAttacks[battle.normalJob(p)];attackArt.src=import.meta.env.BASE_URL+'assets/ui/'+attack.icon+'.svg';attackArt.alt=attack.name;
     // 3スキルはそれぞれのCD設定を使い、秒数が違っても同じ割合で表示します。

@@ -1,3 +1,4 @@
+// ファイルの役割：救出する仲間の選出と配置条件を管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 職業名・スキル名・解放レベル・CDを表示と操作で共通にします。
 import { allyJobs, allyProfile, type AllyJob } from './allies.ts';
 // 数値の正本は既存のbalance.jsonとし、選択画面へ重複コピーしません。

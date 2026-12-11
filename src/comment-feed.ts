@@ -1,3 +1,4 @@
+// ファイルの役割：戦闘中のイベント履歴を保持します。詳しい場所の案内は FILE_GUIDE.md。
 // イベントと将来の案内役のセリフを、戦闘の集計記録とは別に保持します。
 export type CommentKind='event'|'loot'|'growth'|'dialogue'|'treasure'|'friendly-fire';
 // 番号は同じ文章が続いても区別するため、時刻は冒険の経過時間です。

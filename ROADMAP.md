@@ -362,3 +362,7 @@ GitHub接続を確認し、公開リポジトリー `taiga-kikai/rule-based-acti
 ## 2026-12-11：公開前の整理
 
 現役素材・編集ツール・旧データを分離。次はCloudflare Pagesの設定と公開確認。公開そのものは未実施。
+
+## 公開先の変更（2026-12-11・確定）
+
+ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はDEPLOYMENT.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。

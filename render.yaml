@@ -1,0 +1,12 @@
+# RenderのBlueprintから作成する場合の公開設定です。手動入力の値はDEPLOYMENT.mdにもあります。
+services:
+  # 静的サイトを定義し、完成したゲームファイルを配信します。
+  - type: web
+    name: unscripted
+    runtime: static
+    # 公開元はGitHubのmainです。
+    branch: main
+    # Viteなどの開発用部品も導入してから、公開用データを作ります。
+    buildCommand: npm ci --include=dev && npm run build
+    # ソースや制作原本ではなく、このフォルダーだけを配信します。
+    staticPublishPath: ./dist

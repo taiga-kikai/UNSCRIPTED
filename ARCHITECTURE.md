@@ -152,11 +152,11 @@ flowchart LR
   C[publicの現役素材・データ] --> B
   B --> D[型チェック・起動用マップ検証・Vite変換]
   D --> E[dist：公開用HTML・CSS・JavaScript・素材]
-  E -. 今後の工程 .-> F[Cloudflare Pages]
+  E -. 今後の工程 .-> F[Render Static Site]
   F -. 配信 .-> G[利用者のブラウザーで実行]
 ~~~
 
-Cloudflare Pagesは公開先として決定済みですが、公開設定と実際の公開確認は次工程です。公開後も現在の構成では戦闘計算はブラウザーが担当します。
+Render Static Siteは2026-12-11に公開先として変更決定しましたが、公開設定と実際の公開確認は次工程です。公開後も現在の構成では戦闘計算はブラウザーが担当します。
 
 - [package.json](package.json)：起動・テスト・ビルドの命令と、使う部品を宣言。
 - [package-lock.json](package-lock.json)：依存部品のバージョンを固定し、同じ構成を導入するための記録。手編集は通常不要。

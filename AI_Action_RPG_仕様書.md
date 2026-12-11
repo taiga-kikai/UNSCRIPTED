@@ -1120,3 +1120,7 @@ Cloudflare PagesにはViteの静的成果物を配置する。ビルドコマン
 ## 資料と素材の配置（2026-12-11・確定）
 
 ゲーム仕様・バランスは変更せず、現役はsrc/public/tools、過去の試作と制作原本は「過去に使ってたデータ」へ整理。詳しい編集先はFILE_GUIDE.md。クラウド公開は次工程で未実施。
+
+## 公開先の変更（2026-12-11・確定）
+
+ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はDEPLOYMENT.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。

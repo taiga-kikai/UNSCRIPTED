@@ -61,3 +61,7 @@ Viteの配信素材はpublic。制作原本・旧素材は「過去に使って�
 ## Cloudflare Pagesの公開準備（2026-12-11）
 
 .node-versionでNode.js 22系を指定。Git連携するmainをnpm run buildでビルドし、distを配信する。本人の初回連携・デプロイ成功・公開URLの確認は未実施。入力値はDEPLOYMENT.md。
+
+## 公開先の変更（2026-12-11・確定）
+
+ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はDEPLOYMENT.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。

@@ -1,5 +1,12 @@
 # 変更履歴
 
+## 2026-12-11：公開先をRenderへ変更
+
+- ユーザーの希望でCloudflare PagesからRender Static Siteへ変更。
+- render.yamlにビルド・配信先を定義。DEPLOYMENT.mdをRenderの簡単な手順へ更新。
+- ゲームの処理と素材は変更なし。Render上の初回連携・公開確認はこれから。
+
+
 ## 2026-12-11：Cloudflare Pages公開の準備
 
 - .node-versionでビルド用Node.jsを22系へ指定。

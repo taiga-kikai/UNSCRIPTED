@@ -1,58 +1,60 @@
-# Cloudflare Pagesで公開する
+# RenderでUNSCRIPTEDを公開する
 
-ローカルの公開準備用設定を追加しました。CloudflareアカウントへのGitHub連携と初回デプロイは、本人による操作が必要です。公開成功とURLはまだ確認していません。
+2026-12-11、ユーザーの希望により公開先をCloudflare PagesからRenderへ変更しました。現在のゲームはStatic Siteで配信します。Dockerfile・起動コマンド・専用の常駐サーバーは不要です。Render上の公開成功とURLはまだ確認していません。
 
-## 初回だけ行うこと
+## 初回の操作
 
-1. [Cloudflareの管理画面](https://dash.cloudflare.com/)へログイン。
-2. Workers & Pages → Create application → 画面下のGet started／Continue to PagesでPagesへ進む。
-3. Import an existing Git repositoryからGitHubを連携。リポジトリーはtaiga-kikai/UNSCRIPTEDを選ぶ。GitHubのアクセス許可画面では、このリポジトリーだけ選択してよい。
-4. 次の設定を入力し、Save and Deployを押す。
+1. [Renderの管理画面](https://dashboard.render.com/)へログイン。
+2. New + → Static Siteを選択。
+3. GitHubを連携し、taiga-kikai/UNSCRIPTEDを選択。連携の許可はこのリポジトリーだけで構いません。
+4. 次の値を入力し、Deploy Static Siteを押す。
 
-| 項目 | 入れる内容 |
+| 項目 | 入力する値 |
 | --- | --- |
-| Project name | unscripted（使用済みならunscripted-rpgなど） |
-| Production branch | main |
-| Framework preset | None |
-| Build command | npm run build |
-| Build output directory | dist |
-| Root directory | 空欄（リポジトリーのルート） |
-| 環境変数・秘密情報 | 今回は不要 |
+| Name | unscripted（使用済みなら別の名前） |
+| Branch | main |
+| Root Directory | 空欄 |
+| Build Command | npm ci --include=dev && npm run build |
+| Publish Directory | dist |
+| 環境変数 | 追加不要。Node.jsは.node-versionの22系を使用 |
 
-.node-versionがNode.jsの22系を指定します。CloudflareでNODE_VERSIONが既に設定されている場合は、矛盾する古い値を解除するか22へ合わせます。
+Build Commandは、ゲームを作るための部品も導入してからビルドします。Start CommandやDockerの選択はありません。これらが表示された場合はStatic Siteの作成画面か確認してください。
 
-Pagesの静的サイトとして配信するため、Workers用のデプロイコマンドやwrangler設定は今回使いません。
+## render.yamlについて
 
-## 成功後
+[render.yaml](render.yaml)には同じ内容を設定ファイルとして保存しています。RenderのBlueprint機能から新規作成するときに使えます。上のNew + → Static Siteで手動作成する場合、設定ファイルが自動適用されるとは限らないため表の値を入力します。両方の方法で二重に作る必要はありません。
 
-画面に出る実際のhttps://〜.pages.devというURLを開きます。プロジェクト名が未確定なので、URLを事前に決めつけないでください。
+## 公開後の確認
+
+ビルド成功後に表示される実際のhttps://〜.onrender.comというURLを開きます。未作成のためURLは事前に確定しません。
 
 - 導入会話→神託・職業選択→探索まで進める。
-- 移動・攻撃・スキル・Escメニューが動くか確認する。
-- キャラ・地形・スキルアイコンが欠けていないか確認する。
-- 公開URLを共有して、別のブラウザーでも開けるか確認する。
+- 移動・攻撃・スキル・Escメニューを確認。
+- キャラ・マップ・アイコンが欠けていないか確認。
+- 別のブラウザーでも開けるか確認。
 
-現在はキーボードとマウスを使うPC向けです。クラウドへ公開しても、オンライン協力・端末間セーブ同期が追加されるわけではありません。ゲーム処理は各ブラウザー内で実行します。
+PCのキーボード・マウス向けです。ゲーム処理はブラウザー内で実行し、Renderは完成ファイルを配信します。公開してもオンライン協力や端末間セーブ同期は追加されません。
 
-## 次の更新
+## 更新と自動公開
 
-Git連携後はmainへのpushが自動ビルド・公開につながります。今後のGitHub更新は公開サイトも更新する操作として扱います。セリフやJSONの変更も含め、再ビルドしたdist一式が配信されます。
+mainへの変更を自動デプロイする設定なら、GitHubへのpush後にRenderが再ビルドして更新します。今後はpushが公開サイトも更新する操作として扱います。セリフや設定だけの変更も再ビルドして反映します。
 
-公開用はdistだけです。過去に使ってたデータ、ローカルのバックアップ、開発用CMDは配信しません。
+公開対象はdistです。過去に使ってたデータ・開発用CMD・ローカル記録は配信しません。
 
-## 失敗したとき
+## エラーが出たら
 
-| 状況 | まず見るところ |
+| 状況 | 確認する場所 |
 | --- | --- |
-| ビルドが失敗 | デプロイのBuild log。最初のエラー行とNode.jsのバージョン |
-| 画面が真っ白 | 出力ディレクトリーがdistか、npm run buildが成功したか |
-| UNSCRIPTEDが候補にない | GitHub連携でこのリポジトリーへのアクセスを許可したか |
-| Deploy commandの入力が必須 | PagesではなくWorkersの作成画面に入っていないか |
+| ビルド失敗 | Renderのログの最初のエラー。Node.jsとBuild Commandを確認 |
+| viteやtscが見つからない | Build Commandにnpm ci --include=devが含まれているか |
+| 真っ白・ページが見つからない | Publish Directoryがdistで、ビルドが成功したか |
+| リポジトリーが出ない | GitHub連携でUNSCRIPTEDへのアクセスを許可したか |
+| Node.jsの版が違う | Render側のNODE_VERSION環境変数が.node-versionを上書きしていないか |
 
-## 設定の場所と根拠
+## 設定と公式手順
 
-- [.node-version](.node-version)：Cloudflareのビルドに使うNode.jsの系統。
-- [package.json](package.json)：npm run buildが型チェック・マップ検証・Viteビルドを実行。
-- [vite.config.ts](vite.config.ts)：相対パスで公開素材を参照。
-- [Git連携の公式手順](https://developers.cloudflare.com/pages/get-started/git-integration/)
-- [Node.jsバージョン指定の公式説明](https://developers.cloudflare.com/pages/configuration/build-image/)
+- [.node-version](.node-version)：Node.jsの22系を指定。
+- [package.json](package.json)：型チェック・マップ検証・Viteビルド。
+- [Static Sitesの公式説明](https://render.com/docs/static-sites)
+- [Node.jsのバージョン指定](https://render.com/docs/node-version)
+- [render.yamlの公式仕様](https://render.com/docs/blueprint-spec)

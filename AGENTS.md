@@ -81,3 +81,7 @@
 
 - 初回設定はDEPLOYMENT.md。main／npm run build／dist、Node.jsは.node-versionの22系。Cloudflareの連携・公開成功はまだ未確認。
 - Git連携が完了した後はmainへのpushが自動公開につながるので、その影響を踏まえて作業する。公開確認前に公開済みと報告しない。
+
+## 公開先の変更（2026-12-11・確定）
+
+ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はDEPLOYMENT.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。

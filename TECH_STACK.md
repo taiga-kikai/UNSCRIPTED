@@ -53,3 +53,7 @@ GitHubへのpushと本番公開が連動する構成では、仕様文書のみ�
 
 Node.js 26.13.0、npm 11.20.0、TypeScript 5.9.3、Phaser 3.90.0、Vite 7.3.8、Tiled 1.12.2。依存はpackage-lock.jsonに固定。npm.cmd testは10件成功、buildは型チェックとマップ検証を含む。出力はdist。開発はゲームを起動.cmd、編集はTILED_EDITING.mdを参照。Cloudflare Pagesは未設定。
 
+
+## 配信素材と制作データの分離（2026-12-11）
+
+Viteの配信素材はpublic。制作原本・旧素材は「過去に使ってたデータ」へ保存しdistから分離。装備位置編集の元コードはtools/equipment-editor、単体HTMLはルート。FILE_GUIDE.mdで役割を案内。

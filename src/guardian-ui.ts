@@ -1,3 +1,4 @@
+// ファイルの役割：中ボス後の神による会話乗っ取りを表示します。詳しい場所の案内は FILE_GUIDE.md。
 // 神の通信はJSONの色・大きさ・一行指定を反映し、文字を画像へ埋め込みません。
 import {applyDialogueCue} from './dialogue-cues.ts';
 import {guardianStory} from './guardian.ts';

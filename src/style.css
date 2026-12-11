@@ -1,3 +1,4 @@
+/* ファイルの役割：戦闘画面・プロフィール・メニューの見た目を指定します。詳しい場所の案内は FILE_GUIDE.md。 */
 /* 一時停止メニューをゲームの上へ重ね、画面の大きさが変わっても中央に置きます。 */
 #pause-menu{position:absolute;inset:0;z-index:4;background:#0b1412ed;display:grid;place-items:center;text-align:center;padding:24px}#pause-menu[hidden]{display:none}#pause-menu h2{color:#e4d8ac}#pause-menu p{font-size:14px}
 /* 画面の基本色と余白を揃え、ゲームを中央に読みやすく配置します。 */

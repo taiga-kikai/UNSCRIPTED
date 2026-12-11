@@ -1,3 +1,4 @@
+// ファイルの役割：階層ごとの戦闘傾向を記録・集計します。詳しい場所の案内は FILE_GUIDE.md。
 // 戦闘の傾向は生成AIを使わず、記録された事実と閾値だけで判定します。
 import type {BattleEvent} from './analysis.ts';
 import type {Balance} from './balance.ts';

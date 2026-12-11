@@ -1,3 +1,4 @@
+// ファイルの役割：最終決戦前の会話と神の接近演出を表示します。詳しい場所の案内は FILE_GUIDE.md。
 // 接近する位置は編集画面と同じ計算を使います。
 import {applyPortraitStage,portraitStageAt} from './portrait-staging.ts';
 // 不穏な色・文字サイズ・待ち時間を、セリフごとのJSONから適用します。

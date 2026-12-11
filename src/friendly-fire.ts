@@ -1,3 +1,4 @@
+// ファイルの役割：味方への誤射と攻撃前の安全確認を判定します。詳しい場所の案内は FILE_GUIDE.md。
 // 発射前の巻き込み予測だけを担当します。実際のFFダメージ判定は変更しません。
 import { canStand, lineClear, type Point, type Room } from './map.ts';
 // 攻撃の形と広さを渡し、職業ごとの攻撃へ同じ安全確認を使います。

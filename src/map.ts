@@ -1,3 +1,4 @@
+// ファイルの役割：Tiledの床・壁・出現位置を読み込み検証します。詳しい場所の案内は FILE_GUIDE.md。
 // 属性敵の配置名を、自然出現と同じ一覧で検証します。
 import { enemyKinds, tiledEnemyKinds, enemyArtFile, type EnemySpawn, type EnemyKind } from './enemy-types.ts';
 // 仲間の点の名前を、戦闘と同じ職業一覧で検証します。

@@ -11,6 +11,7 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 | 遊ぶ | `ゲームを起動.cmd` |
 | マップを作る | `Tiledで部屋を編集.cmd` → `public/maps/` |
 | 強さ・出現率・CDを変える | `public/config/balance.json` と [設定の説明](public/config/設定の説明.md) |
+| ボス戦なしで両エンディングを見る | ローカルサーバーの `/tools/ending-preview.html`。手順は [会話編集ガイド](STORY_EDITING.md) |
 | セリフを変える | `public/story/` のJSONと [会話編集ガイド](STORY_EDITING.md) |
 | 神の接近演出を確認する | `会話演出を編集.html` |
 | 武器の持ち位置を変える | `装備位置編集.html` → JSONで保存 |

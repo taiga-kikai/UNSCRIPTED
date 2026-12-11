@@ -43,6 +43,7 @@ Phaser・Vite・Tiledは言語ではなく道具の名前です。詳しくは [
 | --- | --- | --- |
 | 神の接近演出を画面で調整する | [会話演出を編集.html](会話演出を編集.html)をダブルクリック | [手順](STORY_EDITING.md#神を確認しながら動かす) |
 | 奪取技の威力・CD・成長を変える | [stolen-skills.json](public/config/stolen-skills.json) | [モンスターと技の一覧](MONSTER_SKILL_LIST.md) |
+| 結末のセリフ・背景・冒険／パン屋の確率を変える | [ending.json](public/story/ending.json) | [両エンディングの確認方法](STORY_EDITING.md#神撃破後の二つの結末2026-12-12) |
 | 導入のセリフ・神の質問・職業決定を変える | [opening.json](public/story/opening.json) | [ストーリーの編集](STORY_EDITING.md) |
 | 床・壁・宝箱・階段を置く | [ステージ一覧](public/maps/)をTiledで開く | [Tiledの使い方](TILED_EDITING.md) |
 | 洞窟・草原などの編集ファイルを選ぶ | [下のステージ表](#ステージの場所) | [テーマとタイル一覧](THEME_MAPS.md) |

@@ -1,3 +1,4 @@
+// ファイルの役割：セリフの文字色・大きさ・表示間隔を制御します。詳しい場所の案内は FILE_GUIDE.md。
 // 会話の演出設定を共通化し、文章はJSONで安全に変更できるようにします。
 export type DialogueCue={red?:boolean;fontScale?:number;delayMs?:number;addressViewer?:boolean;singleLine?:boolean};
 // 文字を巨大にしすぎたり、異常に長い待ち時間を入れたりしないようにします。

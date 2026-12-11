@@ -1,3 +1,4 @@
+// ファイルの役割：職業スキルの説明とレベル別情報を作成します。詳しい場所の案内は FILE_GUIDE.md。
 // 職業スキルの説明は、実際の戦闘と同じbalance.jsonの値を使います。
 import type {Balance} from './balance.ts';
 import type {AllyJob} from './allies.ts';

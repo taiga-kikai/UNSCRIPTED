@@ -1,3 +1,4 @@
+// ファイルの役割：奪取スキルの選択と詳細画面を表示します。詳しい場所の案内は FILE_GUIDE.md。
 // スキル一覧の選択と装備を分け、詳細を読むだけで装備を変えないようにします。
 import {stolenSkills,stolenDefinition,stolenDetails,stolenThresholds,type StolenDefinition} from './stolen-skills.ts';
 import type {Battle} from './combat.ts';

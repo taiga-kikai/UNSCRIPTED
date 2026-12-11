@@ -1,3 +1,4 @@
+// ファイルの役割：武器の種類・装備条件・属性と抽選を管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 装備の種類・職業との対応・宝箱の候補を、戦闘と表示から共通利用します。
 import type { AllyJob } from './allies.ts';
 import { defaultBalance, type Balance } from './balance.ts';

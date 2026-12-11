@@ -1,3 +1,4 @@
+// ファイルの役割：会話演出の単体編集HTMLを生成する開発補助ツールです。
 // 会話の表示コードを本番と共有した、ダブルクリック用HTMLを生成します。
 const fs=require('node:fs'),path=require('node:path'),esbuild=require('esbuild');
 const root=path.resolve(__dirname,'..');

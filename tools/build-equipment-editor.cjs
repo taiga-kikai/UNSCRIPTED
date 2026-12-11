@@ -1,7 +1,8 @@
+// ファイルの役割：装備編集のコードと画像を単体HTMLへまとめる開発補助ツールです。
 // 画像と編集コードを1つのHTMLへまとめ、サーバーなしで開けるようにします。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 // このプロジェクトの確認画面を元にします。
-const root=path.resolve(__dirname,'..'),folder=path.join(root,'public/assets/characters/walk-preview');
+const root=path.resolve(__dirname,'..'),folder=path.join(root,'tools/equipment-editor');
 // 既存の職業データを読み込み、元ファイルを変更せずコピーを使います。
 const sandbox={};vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(folder,'data.js'),'utf8'),sandbox);
 // PNGの内容をHTMLへ埋め込み、画像への通信も不要にします。

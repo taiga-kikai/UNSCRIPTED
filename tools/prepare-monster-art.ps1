@@ -1,9 +1,9 @@
-# 画像生成の原画をゲーム用の64×64へ整えます。原画は変更しません。
+﻿# 画像生成の原画をゲーム用の64×64へ整えます。原画は変更しません。
 param([Parameter(Mandatory=$true)][string]$Name,[Parameter(Mandatory=$true)][string]$Source,[int]$BodyHeight=56)
 Add-Type -AssemblyName System.Drawing
 # 原画をプロジェクト内にも残し、将来同じ素材から整形できるようにします。
 $projectRoot=Split-Path $PSScriptRoot -Parent
-$sourceDir=Join-Path $projectRoot 'tools/assets/monster-art'
+$sourceDir=Join-Path $projectRoot '過去に使ってたデータ/イラスト/制作原本/monster-art'
 New-Item -ItemType Directory -Force -Path $sourceDir | Out-Null
 Copy-Item -LiteralPath $Source -Destination (Join-Path $sourceDir ($Name+'-source.png')) -Force
 $image=[System.Drawing.Bitmap]::new($Source)

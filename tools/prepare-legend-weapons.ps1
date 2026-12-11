@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Drawing
 $root=Split-Path $PSScriptRoot -Parent
 # 原画内の握る位置を目視で確認し、透明部分を除いた比率で保持します。
 $anchors=@{sword=@(.52,.86);dagger=@(.40,.84);staff=@(.475,.737);bow=@(.24,.50)}
-$out=Join-Path $root 'public/assets/weapons';$raw=Join-Path $root 'tools/assets/legend-weapons'
+$out=Join-Path $root 'public/assets/weapons';$raw=Join-Path $root '過去に使ってたデータ/イラスト/制作原本/legend-weapons'
 New-Item -ItemType Directory -Force -Path $out,$raw | Out-Null
 function Bounds($bitmap){$l=$bitmap.Width;$t=$bitmap.Height;$r=0;$b=0;for($y=0;$y -lt $bitmap.Height;$y++){for($x=0;$x -lt $bitmap.Width;$x++){if($bitmap.GetPixel($x,$y).A -gt 24){$l=[Math]::Min($l,$x);$t=[Math]::Min($t,$y);$r=[Math]::Max($r,$x);$b=[Math]::Max($b,$y)}}};return [System.Drawing.Rectangle]::new($l,$t,$r-$l+1,$b-$t+1)}
 function DrawAsset($image,$bounds,$path,$x,$y,$w,$h){$canvas=[System.Drawing.Bitmap]::new(64,64);$g=[System.Drawing.Graphics]::FromImage($canvas);try{$g.Clear([System.Drawing.Color]::Transparent);$g.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor;$g.PixelOffsetMode=[System.Drawing.Drawing2D.PixelOffsetMode]::Half;$g.DrawImage($image,[System.Drawing.Rectangle]::new($x,$y,$w,$h),$bounds,[System.Drawing.GraphicsUnit]::Pixel);$canvas.Save($path,[System.Drawing.Imaging.ImageFormat]::Png)}finally{$g.Dispose();$canvas.Dispose()}}

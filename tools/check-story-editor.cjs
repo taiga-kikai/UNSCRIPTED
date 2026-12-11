@@ -1,3 +1,4 @@
+// ファイルの役割：会話演出編集の保存・読み戻し・画像参照を検査する開発補助ツールです。
 // ブラウザー操作の代わりに、実際の単体HTMLの編集・保存処理を代用DOMで検査します。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'会話演出を編集.html'),'utf8');

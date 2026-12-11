@@ -1,9 +1,10 @@
+// ファイルの役割：装備編集の操作・JSON検証・画像埋め込みを検査する開発補助ツールです。
 // 編集操作とJSON検証を、ブラウザーの外でも繰り返し確認します。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 // 画面の欄と描画先を、小さな代用品で用意します。
 const elements=new Map(),element=id=>{if(!elements.has(id))elements.set(id,{value:'',checked:false,selectedIndex:0,textContent:'',before(){},getContext(){return {};},getBoundingClientRect(){return {left:0,top:0,width:384,height:384};},setPointerCapture(){}});return elements.get(id);};
 // コードの参照先をプロジェクト内へ固定します。
-const root=path.resolve(__dirname,'../public/assets/characters/walk-preview');
+const root=path.resolve(__dirname,'equipment-editor');
 // ブラウザー固有の部分だけを代用し、編集ロジックは実物を読みます。
 const sandbox={document:{createElement:()=>element('panel'),querySelector:id=>element(id),getElementById:element},console,setTimeout,Blob,URL};vm.createContext(sandbox);
 // 実際の職業データと編集処理を読み込みます。
@@ -25,6 +26,6 @@ for(const change of ['bad.version=99','bad.jobs[0].frames.pop()','bad.jobs[0].fr
 // 読込処理で失敗しても、編集中の設定が書き換わらないことを確認します。
 async function main(){const snapshot=run('JSON.stringify(WALK_JOBS)');await element('loadEdits').onchange({target:{files:[{size:10,text:async()=>'{broken'}],value:'test'}});assert.equal(run('JSON.stringify(WALK_JOBS)'),snapshot);
  // 単体HTMLには外部スクリプトや画像参照が残らないことを確認します。
- const html=fs.readFileSync(path.resolve(root,'../../../../装備位置編集.html'),'utf8');assert.equal((html.match(/const originals=/g)||[]).length,1);assert.ok(!/<script src=/.test(html));assert.ok(!/<img[^>]+src=/.test(html));console.log('ドラッグ、JSON往復、不正JSON時の保持、単体HTMLの埋め込みを確認しました');}
+ const html=fs.readFileSync(path.resolve(__dirname,'../装備位置編集.html'),'utf8');assert.equal((html.match(/const originals=/g)||[]).length,1);assert.ok(!/<script src=/.test(html));assert.ok(!/<img[^>]+src=/.test(html));console.log('ドラッグ、JSON往復、不正JSON時の保持、単体HTMLの埋め込みを確認しました');}
 // 検証失敗を隠さず報告します。
 main().catch(error=>{console.error(error);process.exitCode=1;});

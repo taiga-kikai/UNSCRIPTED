@@ -1,3 +1,4 @@
+// ファイルの役割：神の会話演出を調整する編集画面を制御する開発補助ツールです。
 // サーバーを立てずに神の接近演出を調整できる、ローカルHTML用の操作部分です。
 import {finalConfrontation,parseFinalConfrontation,type FinalConfrontationStory} from '../src/final-confrontation.ts';
 import {playFinalConfrontation} from '../src/final-confrontation-ui.ts';

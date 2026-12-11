@@ -1,8 +1,8 @@
-# 生成した原本の余白をそろえ、6列×5行・1枠128pxのゲーム用シートへ配置します。
+﻿# 生成した原本の余白をそろえ、6列×5行・1枠128pxのゲーム用シートへ配置します。
 Add-Type -AssemblyName System.Drawing
 # このスクリプトの場所からプロジェクトを解決し、起動場所に左右されないようにします。
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$source = [Drawing.Bitmap]::new((Join-Path $projectRoot 'public/assets/ui/stolen-skills-source-v1.png'))
+$source = [Drawing.Bitmap]::new((Join-Path $projectRoot '過去に使ってたデータ/イラスト/ui/stolen-skills-source-v1.png'))
 $atlas = [Drawing.Bitmap]::new(768,640)
 $drawing = [Drawing.Graphics]::FromImage($atlas)
 # ドットの輪郭を保つため、ぼかさず一番近い画素を選びます。

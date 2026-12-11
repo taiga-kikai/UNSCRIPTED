@@ -1,3 +1,4 @@
+// ファイルの役割：各Tiledマップへ敵画像の配置パレットを登録する開発補助ツールです。
 // 右下の画像パレットだけを登録し、作成済みの床・壁・出現位置は変更しません。
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 // ゲームの点名と同じ並びで画像を登録します。gid90～102はオブジェクト配置用です。

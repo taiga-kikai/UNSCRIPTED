@@ -9,3 +9,6 @@ dist/
 *.tmx.bak
 .tiled-session
 *.tiled-session
+
+# 端末内だけで保存する旧バックアップ・一時データ
+過去に使ってたデータ/ローカル作業記録/

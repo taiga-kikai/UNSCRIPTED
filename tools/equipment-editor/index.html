@@ -1,0 +1,9 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>キャラの歩行確認｜全6職</title>
+<style>
+body{margin:24px auto;padding:0 20px;max-width:1050px;background:#202735;color:#eef2fa;font:16px/1.7 sans-serif}h1{font-size:25px}h2{font-size:20px}select,button{background:#405576;color:white;border:1px solid #8aa0be;border-radius:6px;padding:9px;margin:4px}label{display:inline-block;margin:8px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article{padding:12px;background:#303e53;border-radius:12px}canvas{width:100%;image-rendering:pixelated;background:repeating-conic-gradient(#43516a 0 25%,#39465b 0 50%) 0/20px 20px}#sheet{width:100%;max-width:576px}.gallery{display:flex;flex-wrap:wrap;gap:14px}.gallery img{width:190px;image-rendering:pixelated}.gallery a{color:#b6d7ff}.note{color:#b7c7de}input{accent-color:#86d4c5}@media(max-width:650px){main{grid-template-columns:repeat(2,1fr)}h1{font-size:21px}}
+</style>
+<h1>キャラの歩行確認</h1><p>6職・初期完成版（2026-12-05、最終JSON反映）</p><p>全6職の最新試作。前後左右の歩行と、別パーツの装備を確認できます。</p>
+<label>職業<select id="job"><option value="0">戦士</option><option value="1">魔法使い（女の子）</option><option value="2">弓使い</option><option value="3">盗賊</option><option value="4">支援魔法使い（女の子）</option><option value="5">騎士</option></select></label><button id="play">一時停止</button><button id="step">1コマ進む</button><label>速さ<select id="speed"><option value="200">ゆっくり</option><option value="150" selected>標準</option><option value="100">速い</option></select></label><label><input type="checkbox" id="equipped" checked>装備を表示</label><label><input type="checkbox" id="guides">手・足元の目印</label>
+<p id="status" role="status">画像を読み込み中…</p><main id="cards"></main><h2>4方向×4コマ</h2><canvas id="sheet" width="384" height="384"></canvas>
+<script src="data.js"></script><script src="renderer.js"></script><script src="ui.js"></script><script src="editor.js"></script></html>

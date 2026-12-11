@@ -1,0 +1,989 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "before": "tools/add-common-stairs.cjs",
+      "after": "過去に使ってたデータ/コマンド/add-common-stairs.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "1ac1aab3abcdd334c88d9d4f94bd6af8fcad1158c0e72ea4135451efa422cb7c"
+    },
+    {
+      "before": "tools/build-class-walks.cjs",
+      "after": "過去に使ってたデータ/コマンド/build-class-walks.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "84125308dd800cb94897145b682d4f43e1be1fb64206d3497dbbe192ca51bce4"
+    },
+    {
+      "before": "tools/build-dungeon-tiles.cjs",
+      "after": "過去に使ってたデータ/コマンド/build-dungeon-tiles.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "52fb6397bedcb209bec7d68e8a818357e14b5f00444045d589306a5faf84d63c"
+    },
+    {
+      "before": "tools/build-sanctuary.cjs",
+      "after": "過去に使ってたデータ/コマンド/build-sanctuary.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "03ebc24e22ea5718bb69b780246f747cc75eb8dfb565bb54a9c65a2358bfb8d2"
+    },
+    {
+      "before": "tools/build-themed-worlds.cjs",
+      "after": "過去に使ってたデータ/コマンド/build-themed-worlds.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "ff2877949b8e0835a7c4d8981887e69789ec70d68a2ec36bc490e8701d2b1f7a"
+    },
+    {
+      "before": "tools/check-thief-revision.cjs",
+      "after": "過去に使ってたデータ/コマンド/check-thief-revision.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "16abd7469e28b0db55535cfaa5077bba2d2e709feca4c69898188287a761411a"
+    },
+    {
+      "before": "tools/check-warrior-walk.cjs",
+      "after": "過去に使ってたデータ/コマンド/check-warrior-walk.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "ea20810b560b42266266779da7cd3aca86d14d6d0f0d0704c2ab3b01905384d7"
+    },
+    {
+      "before": "tools/create-enemy-textures.cjs",
+      "after": "過去に使ってたデータ/コマンド/create-enemy-textures.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "d6339d03ec1094005bec7cbf9614dc7afb6f9aca408fe96bf9ecfd81722c130a"
+    },
+    {
+      "before": "tools/create-training-assets.cjs",
+      "after": "過去に使ってたデータ/コマンド/create-training-assets.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "8cdf5a39b8e69c80e47a7029fbe583bc011b134b7755844bd2984121b54fced1"
+    },
+    {
+      "before": "tools/preview-themed-worlds.cjs",
+      "after": "過去に使ってたデータ/コマンド/preview-themed-worlds.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "6a57c66daf89313d783fa9de9d148892b912436e4792363727373a9cef5dfa3b"
+    },
+    {
+      "before": "tools/serve-walk-preview.cjs",
+      "after": "過去に使ってたデータ/コマンド/serve-walk-preview.cjs",
+      "reason": "過去の素材生成・確認。現行素材を上書きするため通常は実行しない",
+      "sha256": "522df5d11c45e59311044b52eed778a1fd616512aeaadbf09c38d05fed4794fa"
+    },
+    {
+      "before": "tools/assets/angel/README.md",
+      "after": "過去に使ってたデータ/イラスト/制作原本/angel/README.md",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "4ab0b2e33e377fe23ce68a165eebd3d7673f338ce2e38eb99f64e88a39630bf8"
+    },
+    {
+      "before": "tools/assets/angel/angel-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/angel/angel-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "b1445142b0361099d4e23bb2b6ead79f5f80950434a1ab1dcbe62bf8dd89fd3c"
+    },
+    {
+      "before": "tools/assets/angel/prompt.txt",
+      "after": "過去に使ってたデータ/イラスト/制作原本/angel/prompt.txt",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "98b9b8bf875583afa973c8a4ab36efc3b85b7e3eacb5fb644361034dc5798f30"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/README.md",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/README.md",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "bbe69d887f58d53ae159145fe4673f03f01c436bfdc091909538a0c9034e8219"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/RestyledSheet.cs",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/RestyledSheet.cs",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "971ffee972a8fe9a4eb505165b92b6788c861ba00621d8fdb5339efb7e88eb83"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/archer-before.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/archer-before.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "ffdcd48b3e86dd3d07733a9f984abce044392c431b2bf4cfb47c7f93944cd6c6"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/archer-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/archer-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "32d3375e4eef957f82de4930a1ca8a88a021ef0d0a6981a9a2e526a82fbbb69d"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/knight-before.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/knight-before.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "5278dbcb4dc000d6ef0473150d12c1bbdcd0ee129976ce714cc9035ee78ad26d"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/knight-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/knight-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "05d22e58d030bee5adc0753006ec5a8a9b069593e995bc0a5f65829278bb5ba8"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/offensive-mage-before.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/offensive-mage-before.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "8a1cca44b62bf6e2b17d23c14ea742895c245d0ca22c9b771718f225716e12b3"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/offensive-mage-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/offensive-mage-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "4864ec121e66f6843256fc3fa06bed8506ee3d6f8ee78daef45d2b74f9d6146b"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/prepare.ps1",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/prepare.ps1",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "7fa866f117dfce7eaba3f3a0c8be1ab401a0caf2b6c2f0d373b1deb5b1362a24"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/prompts.json",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/prompts.json",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "fde93ca30352976fc9ea042af8307b8019cd5a64fc9f6a268ee65515c0b69362"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/support-mage-before.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/support-mage-before.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "55fdf231844f04c57d9006a839338dba404d07ee3384fa5a047e78a81e9718d2"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/support-mage-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/support-mage-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "7542e08db9ab11ac950ae18c74308683c2e1e0e64ec918c1363249e0e6ad807a"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/thief-before.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/thief-before.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "1105f41ef5d187ccb3ba21aff0a76e51233245bc3f44cd891b83b54a7b5558fe"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/thief-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/thief-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "8a4fade75e85dba72340c79ffca01d2ae1e6c648fcb9c034f63f0799b50310f4"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/warrior-before.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/warrior-before.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "ec65287c80c942f339141fba9691f89554e20b4ca4b0dfb717f9d271f6265d78"
+    },
+    {
+      "before": "tools/assets/character-restyle-v2/warrior-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/character-restyle-v2/warrior-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "49c4f939c17183d09e8772b86a9c7ce0812f740eb586db7d846c87149f2dd7d0"
+    },
+    {
+      "before": "tools/assets/common-stairs-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/common-stairs-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "a0823cc0deee0557d6cfe75fe9a7013c6c38d31fbcd4f92710562a8d4d1954ae"
+    },
+    {
+      "before": "tools/assets/dungeon-atlas-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/dungeon-atlas-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "95cec245898f25cf7cd9e0c6df2655720b3ff5a4cea6f77c06c25a5a0e715cf2"
+    },
+    {
+      "before": "tools/assets/final-boss/README.md",
+      "after": "過去に使ってたデータ/イラスト/制作原本/final-boss/README.md",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "cfc42c274bc4ffa90f7834b45ed4d05f93c46009e45550664a26fef403c97963"
+    },
+    {
+      "before": "tools/assets/final-boss/divine-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/final-boss/divine-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "5c7b52883a86037b00c6f28ab5e3613ab737ff72e7547f634616c30f3b790cd4"
+    },
+    {
+      "before": "tools/assets/final-boss/prompts.json",
+      "after": "過去に使ってたデータ/イラスト/制作原本/final-boss/prompts.json",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "a8ef2e786ba62733d723494ae0de7c989bb33737d4cbdcec5c887d5e55dcf113"
+    },
+    {
+      "before": "tools/assets/final-boss/shadow-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/final-boss/shadow-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "dd37c0b6ecc84e045af1b6c21d6ecad97a8e3a15fa331c6422043415ed413543"
+    },
+    {
+      "before": "tools/assets/grassland-atlas-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/grassland-atlas-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "8db2e41d4aa3d443d42458919b49811d78deb83b5b30ca7184c75042d70e1ef0"
+    },
+    {
+      "before": "tools/assets/legend-weapons/README.md",
+      "after": "過去に使ってたデータ/イラスト/制作原本/legend-weapons/README.md",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "0f8ac511ac50ff96bd81860da60187f7905d5501c2100af6d9afe6d5c0337fe1"
+    },
+    {
+      "before": "tools/assets/legend-weapons/bow-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/legend-weapons/bow-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "ea9b019ec9f38f9585f8d4985a95091eb0c90c07b80f854cc1d22df7a55609f7"
+    },
+    {
+      "before": "tools/assets/legend-weapons/dagger-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/legend-weapons/dagger-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "48fc0546319b6e980c845909fe6b03428db7a81f7789a49a2475580f95f10fae"
+    },
+    {
+      "before": "tools/assets/legend-weapons/prompts.json",
+      "after": "過去に使ってたデータ/イラスト/制作原本/legend-weapons/prompts.json",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "4fdea9ea54a0d95c89fed1a371649a2d3200d4413763553d88cc8b0e6afa77c2"
+    },
+    {
+      "before": "tools/assets/legend-weapons/staff-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/legend-weapons/staff-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "ab5edbe009490cfeb5cde7dd0c329001b85d068ceb33f3ed8103b970ee6777a8"
+    },
+    {
+      "before": "tools/assets/legend-weapons/sword-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/legend-weapons/sword-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "605f63f66eeb8d3c5d1cdd1193c8b7ef89197847beb093562944431171e241a2"
+    },
+    {
+      "before": "tools/assets/monster-art/README.md",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/README.md",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "fdd9eec0d7143b61065e5f3dc82e7d611ff9f7777fd958056a3adde4e9b3206f"
+    },
+    {
+      "before": "tools/assets/monster-art/batch14-prompts.json",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/batch14-prompts.json",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "4bb83b1e12a22ea5f9823ea0c17f4ef6013b88b9e0dda5418da68a6967f1d2bc"
+    },
+    {
+      "before": "tools/assets/monster-art/cerberus-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/cerberus-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "725529c27cfba114a12c55329ae3c7e49e14e49f0f25ecbd0981e4125ffee36d"
+    },
+    {
+      "before": "tools/assets/monster-art/dark-elf-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/dark-elf-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "708bd25359d9191f21fa7da37f810b60ad3a92dabb7218681e63ca05bec7c9b5"
+    },
+    {
+      "before": "tools/assets/monster-art/demon-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/demon-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "3954a82a046e59bc1d23eba31bb3b171c75bebdc538edcaebc143e923db79c50"
+    },
+    {
+      "before": "tools/assets/monster-art/dragon-v2-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/dragon-v2-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "0130d48e23d7690334a793c62366be7aaf3d72c3925875952d657a1945fdbf53"
+    },
+    {
+      "before": "tools/assets/monster-art/gargoyle-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/gargoyle-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "fc04572d972635f0437876bcf6f9e396bfcf51c749db491ff5630d8b1b639fb9"
+    },
+    {
+      "before": "tools/assets/monster-art/gargoyle-statue-glow-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/gargoyle-statue-glow-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "410aac6c1fba1a03db991b57a188e4c06908ece3af8e72e1e8b4cb7fa5aff794"
+    },
+    {
+      "before": "tools/assets/monster-art/gargoyle-statue-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/gargoyle-statue-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "c6ce94b8d0a4da7f47bca435bcb031b270b60b272f728ec5f871c99d117b9514"
+    },
+    {
+      "before": "tools/assets/monster-art/goblin-archer-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/goblin-archer-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "5eba5100304a6155cbc0ee6b4ffe217a9f4bc879c10d3de20ea2c6433d059c32"
+    },
+    {
+      "before": "tools/assets/monster-art/goblin-king-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/goblin-king-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "058f46ed6e7ed03132df9700d9ed91005afe0fbb67ca420732571fbce3a2a4cb"
+    },
+    {
+      "before": "tools/assets/monster-art/goblin-melee-v2-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/goblin-melee-v2-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "fa1e0ea3781b066b0941444b0057ffd57c627f8a23fa80be77191491aa4e8d6c"
+    },
+    {
+      "before": "tools/assets/monster-art/goblin-shaman-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/goblin-shaman-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "71bd8d803456a8be566ce48f24ed383112eae554c1f7c44ace42c2116954eea0"
+    },
+    {
+      "before": "tools/assets/monster-art/goblin-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/goblin-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "88d0c12e4c60a1b7d76e2f917d3c472f8da9a5d5c222c697087a6d6ee56ceddc"
+    },
+    {
+      "before": "tools/assets/monster-art/golem-v2-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/golem-v2-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "367f48a3f074ff4a3524ae20068ec4504f1d166db697cf1a62da2a383eb3e05d"
+    },
+    {
+      "before": "tools/assets/monster-art/hobgoblin-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/hobgoblin-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "14e785aaeceb0737ddf39360735549f7aef22e532f73d29cf81b265324621581"
+    },
+    {
+      "before": "tools/assets/monster-art/killer-machine-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/killer-machine-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "bb4b31edb342f8856d3276114274fdf38aa2d5d5a666e9f0b7ed51b88e294cca"
+    },
+    {
+      "before": "tools/assets/monster-art/kraken-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/kraken-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "26afa0dda1b6f50b857cfc9101592b591b3f2c7c1bf2464a6330a9e9e20d5dfb"
+    },
+    {
+      "before": "tools/assets/monster-art/lava-lizard-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/lava-lizard-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "471c0f9cb03dc6dc4394616474750d93030128f48be8c1a23da524ab29ab9d72"
+    },
+    {
+      "before": "tools/assets/monster-art/lizardman-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/lizardman-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "d847cc29b379e64ad906fd462dd3706afe7715c38aa316442fdcc59efb062a2c"
+    },
+    {
+      "before": "tools/assets/monster-art/metal-slime-flee-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/metal-slime-flee-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "5077945f51f63eb40826348b95a6e91d3c6a4b3de1abbacf8e08c92d9c1807dd"
+    },
+    {
+      "before": "tools/assets/monster-art/metal-slime-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/metal-slime-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "b27d8f5d0866eecd779b5837b897003843d6628a009abe6e2fdb106e8c7c8647"
+    },
+    {
+      "before": "tools/assets/monster-art/mimic-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/mimic-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "19fc9ef9e7acf754abe639966b417fbe0a44c94b22c4d2bdbea264fefc61cb20"
+    },
+    {
+      "before": "tools/assets/monster-art/minotaur-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/minotaur-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "1537c4b33f7e4635a406fe202093ff59a8cfa47728944b5f3ed98b4b2ebd8e0f"
+    },
+    {
+      "before": "tools/assets/monster-art/necromancer-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/necromancer-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "b1c08ec94059d30c4c81eeb4bfd564a026fe4c33be4acf320fd68ff35115ac50"
+    },
+    {
+      "before": "tools/assets/monster-art/orc-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/orc-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "c0cda5101dda4f5a23cd8d04797c0f06cd9e3694e58be55550ed9fb9859ba997"
+    },
+    {
+      "before": "tools/assets/monster-art/saber-tiger-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/saber-tiger-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "1bcf7d2f84c1a82eb9173ec3fba4867f171e012cf1242de4b0d1fd546f1647c3"
+    },
+    {
+      "before": "tools/assets/monster-art/skeleton-v3-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/skeleton-v3-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "087117cfddb650944ec8a8cb89e6da70bef9fa23f63f93c4da644f65cb087749"
+    },
+    {
+      "before": "tools/assets/monster-art/slime-v3-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/slime-v3-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "489cbc1d57de7744e7601d1645aa8d21f5d84499963c679eaf5b0a020eebb706"
+    },
+    {
+      "before": "tools/assets/monster-art/spider-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/spider-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "4cec536fcc7bc9af19dfa8ee31707f02f9b5b3a0adf06bca871d9e6e4b049c74"
+    },
+    {
+      "before": "tools/assets/monster-art/treant-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/treant-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "61b0ee72c45f9048c53d695f32e60bd3d00516cc7d364564caf5cd8e77ac015a"
+    },
+    {
+      "before": "tools/assets/monster-art/voidwalker-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/voidwalker-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "ae280dce1f01b83126e776e31e0396cacf26bc202127ef5f441961832e903b95"
+    },
+    {
+      "before": "tools/assets/monster-art/wolf-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/monster-art/wolf-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "23a2789ef28cf5cc9c8a93b051d9582d05aa6c8ce164c2028e5e997b1be437c4"
+    },
+    {
+      "before": "tools/assets/new-jobs/PROMPTS.md",
+      "after": "過去に使ってたデータ/イラスト/制作原本/new-jobs/PROMPTS.md",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "afddcab69f51cf4316fcd27d4263f02ad06f7140f6366dfa983540cd4bfaf402"
+    },
+    {
+      "before": "tools/assets/new-jobs/dancer-original.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/new-jobs/dancer-original.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "be7902b0615b869a3bb6babe91e81eef281d427f87117e89d12cc07a7dcbf588"
+    },
+    {
+      "before": "tools/assets/new-jobs/dancer-prompt.txt",
+      "after": "過去に使ってたデータ/イラスト/制作原本/new-jobs/dancer-prompt.txt",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "f83497e05cd6d33b8b47b02be60106ed915e1e6979194bee66f85d1bdd29b2a3"
+    },
+    {
+      "before": "tools/assets/new-jobs/gambler-original.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/new-jobs/gambler-original.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "19ac80c04941dab6b9a6ead6d566a8d32420166051a5d4d6a02215444b075909"
+    },
+    {
+      "before": "tools/assets/new-jobs/prepare.ps1",
+      "after": "過去に使ってたデータ/イラスト/制作原本/new-jobs/prepare.ps1",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "34947826ba1ae06c0619a8013c80c8abb6cf253dd866860a373c30f8a3aa3df2"
+    },
+    {
+      "before": "tools/assets/opening-story/README.md",
+      "after": "過去に使ってたデータ/イラスト/制作原本/opening-story/README.md",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "12bd65aa21829e3655a578ec2b754fc961dc1df697e2b68d3e0bb6ef88779088"
+    },
+    {
+      "before": "tools/assets/opening-story/prompts.json",
+      "after": "過去に使ってたデータ/イラスト/制作原本/opening-story/prompts.json",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "7fb5b39594af1e5b5080ced7c9a188ec595e501eedeea3efddbdc72268f6bf76"
+    },
+    {
+      "before": "tools/assets/undersea-atlas-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/undersea-atlas-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "04bbec5fc67019a25250fc0c22e369de15890c64e5cb2c5fff611650b733098c"
+    },
+    {
+      "before": "tools/assets/void-realm-atlas-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/void-realm-atlas-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "91ae1f7f7a0f4c514bbc31d3b56274fe1fcd4062c0d456936c714a3c2a303a84"
+    },
+    {
+      "before": "tools/assets/volcano-atlas-source.png",
+      "after": "過去に使ってたデータ/イラスト/制作原本/volcano-atlas-source.png",
+      "reason": "制作原本・指示・旧版。ゲーム配信には不要",
+      "sha256": "3684582e22074f1576c01db7db9d8532fb1fbf8fd416e5a55f3e9ac97ad795d9"
+    },
+    {
+      "before": "public/assets/characters/archer/walk-v1/body-walk-source.png",
+      "after": "過去に使ってたデータ/イラスト/characters/archer/walk-v1/body-walk-source.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "ea9e59ea570b9b76964c358123768e43894c801feac31f71d15fdac9313594c6"
+    },
+    {
+      "before": "public/assets/characters/archer/walk-v1/verification.json",
+      "after": "過去に使ってたデータ/イラスト/characters/archer/walk-v1/verification.json",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "05ee7f66da3a93a613da2fcbf7f99576bee795fb49748b51de6de8a26e616521"
+    },
+    {
+      "before": "public/assets/characters/archer/walk-v1/walk-contact-sheet.png",
+      "after": "過去に使ってたデータ/イラスト/characters/archer/walk-v1/walk-contact-sheet.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "6fa850191cf6043fb3a1de9ea08142c81d1fa1b74b0502ce763f27e2392cadc4"
+    },
+    {
+      "before": "public/assets/characters/archer/walk-v1/walk-preview.gif",
+      "after": "過去に使ってたデータ/イラスト/characters/archer/walk-v1/walk-preview.gif",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "543e98e61778813c3f2c6695f50e6fddc830360f312df8e4c3ca985a6bc274fb"
+    },
+    {
+      "before": "public/assets/characters/class-concepts-v1/archer-poses.png",
+      "after": "過去に使ってたデータ/イラスト/characters/class-concepts-v1/archer-poses.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "6b2843dbaeac287a3a05ba322e2fb14613541fdcafdfdf9cf6b9dc8a7624c3c8"
+    },
+    {
+      "before": "public/assets/characters/class-concepts-v1/knight-poses.png",
+      "after": "過去に使ってたデータ/イラスト/characters/class-concepts-v1/knight-poses.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "556e3cea79ae34823d2edcd29f34e0ba82cc0d903c61e29cb683435db416ba1b"
+    },
+    {
+      "before": "public/assets/characters/class-concepts-v1/offensive-mage-poses.png",
+      "after": "過去に使ってたデータ/イラスト/characters/class-concepts-v1/offensive-mage-poses.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "2563863d55358b1821dc492e80f095c59d45740f684e763ff11e346fc9640ebd"
+    },
+    {
+      "before": "public/assets/characters/class-concepts-v1/support-mage-poses-v2.png",
+      "after": "過去に使ってたデータ/イラスト/characters/class-concepts-v1/support-mage-poses-v2.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "a6406cfc39a04dd2c39d36d0b9b50a880786df9eb10a306dbce97ec9d2cb83ff"
+    },
+    {
+      "before": "public/assets/characters/class-concepts-v1/support-mage-poses.png",
+      "after": "過去に使ってたデータ/イラスト/characters/class-concepts-v1/support-mage-poses.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "232a8ccb85ff64cd1bb4ca87f6708d9dce15e3738775fbafb8102ddb56c51c68"
+    },
+    {
+      "before": "public/assets/characters/class-concepts-v1/thief-poses.png",
+      "after": "過去に使ってたデータ/イラスト/characters/class-concepts-v1/thief-poses.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "7ef78770d3f545403dd025b260e57353a349276a3a892b0ea9119d7e658f2759"
+    },
+    {
+      "before": "public/assets/characters/knight/walk-v1/README.md",
+      "after": "過去に使ってたデータ/イラスト/characters/knight/walk-v1/README.md",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "4d3243e0e9b5e51c50bcc7cba1c7e673f39de8b933743d59ddc92f69db5cddb4"
+    },
+    {
+      "before": "public/assets/characters/knight/walk-v1/body-walk-source.png",
+      "after": "過去に使ってたデータ/イラスト/characters/knight/walk-v1/body-walk-source.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "6d19d0584624b67dd623af1ead06609488565af285631717a17d522ac9bb4b02"
+    },
+    {
+      "before": "public/assets/characters/knight/walk-v1/verification.json",
+      "after": "過去に使ってたデータ/イラスト/characters/knight/walk-v1/verification.json",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "86795d39d63f7037d81980c591962b037acbf036d83a2796d9248a6cd5a7b820"
+    },
+    {
+      "before": "public/assets/characters/knight/walk-v1/walk-contact-sheet.png",
+      "after": "過去に使ってたデータ/イラスト/characters/knight/walk-v1/walk-contact-sheet.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "7a8c68637da04473d7f43706671aeaba43ff4446fb817f976d8ce7f84e41aa42"
+    },
+    {
+      "before": "public/assets/characters/knight/walk-v1/walk-preview.gif",
+      "after": "過去に使ってたデータ/イラスト/characters/knight/walk-v1/walk-preview.gif",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "f7a804034860cf1e5c96a1297196d4c5f4ba9f1c7449c9f0cfeb9ab6784400d8"
+    },
+    {
+      "before": "public/assets/characters/layer-prototype-v1/README.md",
+      "after": "過去に使ってたデータ/イラスト/characters/layer-prototype-v1/README.md",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "86f594575da6680ddcc8e43b0d0103a9cdf4e5cd62d217ba151630ea8b680036"
+    },
+    {
+      "before": "public/assets/characters/layer-prototype-v1/bodies.png",
+      "after": "過去に使ってたデータ/イラスト/characters/layer-prototype-v1/bodies.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "4bdab024bed66fa441b80ade63f9e93c0d1823af156d77bebf8cd72f7e95a7c0"
+    },
+    {
+      "before": "public/assets/characters/layer-prototype-v1/equipment.png",
+      "after": "過去に使ってたデータ/イラスト/characters/layer-prototype-v1/equipment.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "c305af81018bd1e3b3c399e11bad59f7e11fd75174ccd9436ca92d2c148c94d0"
+    },
+    {
+      "before": "public/assets/characters/layer-prototype-v1/offensive-mage-female.png",
+      "after": "過去に使ってたデータ/イラスト/characters/layer-prototype-v1/offensive-mage-female.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "dec2b324fd34393e9cede6ef46b11dbd8a7707bf42be483276e2dee8196e2ba8"
+    },
+    {
+      "before": "public/assets/characters/layer-prototype-v1/preview.html",
+      "after": "過去に使ってたデータ/イラスト/characters/layer-prototype-v1/preview.html",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "07460a98892c3dc13c2decc20572346640fc587ec3ead520d18afc4bf43a25cd"
+    },
+    {
+      "before": "public/assets/characters/layer-prototype-v1/support-mage-female.png",
+      "after": "過去に使ってたデータ/イラスト/characters/layer-prototype-v1/support-mage-female.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "779cd14dca156a92ef5dc284c9bfad9984a0a77be85fb8971b2d4f95e2605015"
+    },
+    {
+      "before": "public/assets/characters/offensive-mage/walk-v1/body-walk-source.png",
+      "after": "過去に使ってたデータ/イラスト/characters/offensive-mage/walk-v1/body-walk-source.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "d079c365207d11cf5ad57aed6844466a0412df8e3b63bef92acc085fb6a9170f"
+    },
+    {
+      "before": "public/assets/characters/offensive-mage/walk-v1/verification.json",
+      "after": "過去に使ってたデータ/イラスト/characters/offensive-mage/walk-v1/verification.json",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "1d9461c77796f7bbdd45b0c43212993004c20c4f53f1dd81d0ea4c728a0736c5"
+    },
+    {
+      "before": "public/assets/characters/offensive-mage/walk-v1/walk-contact-sheet.png",
+      "after": "過去に使ってたデータ/イラスト/characters/offensive-mage/walk-v1/walk-contact-sheet.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "2e2dcfa6d2fff7c03838452a2025791e9a72a0ef529473e12a18c6aa914ac8aa"
+    },
+    {
+      "before": "public/assets/characters/offensive-mage/walk-v1/walk-preview.gif",
+      "after": "過去に使ってたデータ/イラスト/characters/offensive-mage/walk-v1/walk-preview.gif",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "2e50891cd827ebcaa84e26f194c7b480ba699cf3dfd469f0bddf5a71889d4b21"
+    },
+    {
+      "before": "public/assets/characters/support-mage/walk-v1/README.md",
+      "after": "過去に使ってたデータ/イラスト/characters/support-mage/walk-v1/README.md",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "4d3243e0e9b5e51c50bcc7cba1c7e673f39de8b933743d59ddc92f69db5cddb4"
+    },
+    {
+      "before": "public/assets/characters/support-mage/walk-v1/body-walk-source.png",
+      "after": "過去に使ってたデータ/イラスト/characters/support-mage/walk-v1/body-walk-source.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "747032960aef2e43150e5f3acd5e717a707df2fd19e4ef4142c0b7243bd488c3"
+    },
+    {
+      "before": "public/assets/characters/support-mage/walk-v1/verification.json",
+      "after": "過去に使ってたデータ/イラスト/characters/support-mage/walk-v1/verification.json",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "6f50416e0e1fdd66fdb1813db3bc408d0ff9d725e95d2155eb914e90023ae95c"
+    },
+    {
+      "before": "public/assets/characters/support-mage/walk-v1/walk-contact-sheet.png",
+      "after": "過去に使ってたデータ/イラスト/characters/support-mage/walk-v1/walk-contact-sheet.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "ed7cfa256ec386e7c39575ade2b1e5343380cae2656b01ffc5a5cd3150d273a4"
+    },
+    {
+      "before": "public/assets/characters/support-mage/walk-v1/walk-preview.gif",
+      "after": "過去に使ってたデータ/イラスト/characters/support-mage/walk-v1/walk-preview.gif",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "5eb643147a0dd73266f603584b508055b2fcde12804b62163ad8fb1228a13396"
+    },
+    {
+      "before": "public/assets/characters/thief/walk-v1/README.md",
+      "after": "過去に使ってたデータ/イラスト/characters/thief/walk-v1/README.md",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "4d3243e0e9b5e51c50bcc7cba1c7e673f39de8b933743d59ddc92f69db5cddb4"
+    },
+    {
+      "before": "public/assets/characters/thief/walk-v1/body-walk-before-v2.png",
+      "after": "過去に使ってたデータ/イラスト/characters/thief/walk-v1/body-walk-before-v2.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "7eadea2c0186e50402749eb87948b595031497349f87513dd31b57704d943207"
+    },
+    {
+      "before": "public/assets/characters/thief/walk-v1/body-walk-source-v2.png",
+      "after": "過去に使ってたデータ/イラスト/characters/thief/walk-v1/body-walk-source-v2.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "26208112d829f6accc42b68acae1419b25d90ba20121bbf20a8182923fdb7190"
+    },
+    {
+      "before": "public/assets/characters/thief/walk-v1/body-walk-source.png",
+      "after": "過去に使ってたデータ/イラスト/characters/thief/walk-v1/body-walk-source.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "bc6642f96ddbce20f6ded929a5f614b29a681e290731f8b7118e69571aa7fc82"
+    },
+    {
+      "before": "public/assets/characters/thief/walk-v1/verification.json",
+      "after": "過去に使ってたデータ/イラスト/characters/thief/walk-v1/verification.json",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "3b68137dc74b0400916e47dfc5396a4e9c4621dfb0a29c22b6037da080f8ecd6"
+    },
+    {
+      "before": "public/assets/characters/thief/walk-v1/walk-contact-sheet.png",
+      "after": "過去に使ってたデータ/イラスト/characters/thief/walk-v1/walk-contact-sheet.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "b8cbe988fa2ce2d28829382fa4faa90e809f0a5fb1c1d2adf6a277b999c5a51b"
+    },
+    {
+      "before": "public/assets/characters/thief/walk-v1/walk-preview.gif",
+      "after": "過去に使ってたデータ/イラスト/characters/thief/walk-v1/walk-preview.gif",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "c27373e9b5c00e1c158859c18f742df5de1df8907796e77714bf3addfd0d46a9"
+    },
+    {
+      "before": "public/assets/characters/warrior/prototype-v1/warrior-idle-four-directions.png",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/prototype-v1/warrior-idle-four-directions.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "1ce25ef19e99acad513571f9349dfc1d8b39da4848a9703a792719a461a065fe"
+    },
+    {
+      "before": "public/assets/characters/warrior/prototype-v1/warrior-sword.png",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/prototype-v1/warrior-sword.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "fe86a20f58278c0fd96f3a89fc2e2925649e75fe635a065a78299d6061f03187"
+    },
+    {
+      "before": "public/assets/characters/warrior/prototype-v2/warrior-combat-movement-concept.png",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/prototype-v2/warrior-combat-movement-concept.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "b46da87c9c76716e0c808ed99f9cbf1c1ee372dd2af7e946b4ecd811f839c4a5"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/README.md",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/README.md",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "2768c302d72559a475ae1ca6cef12a98ee2a4e65fa9cde3aaa1d6cab84ea8bce"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/animation.js",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/animation.js",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "e8a81696e3b2d7e609c65c56fec35a09ca01cd81600b585f95a5f9985eec50db"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/body-walk-source.png",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/body-walk-source.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "c74a0d080880b9203dbba69d71869abe29e10da79cc8e6ffd26258eea8326bf6"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/index.html",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/index.html",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "aac9f9b9b598c99298f9a34bb07fd962dd972d37330e4caa67a7b52b309f3f00"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/sword-source.png",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/sword-source.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "fe86a20f58278c0fd96f3a89fc2e2925649e75fe635a065a78299d6061f03187"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/verification.json",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/verification.json",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "8dd67142d20398d69129990af990becfa3729c3b10c411022812ec99722c0fc7"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/walk-contact-sheet.png",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/walk-contact-sheet.png",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "d60a64b992af58e3ed100b1fee20069541b49eb06beb8160d56b5b32e2bd61d2"
+    },
+    {
+      "before": "public/assets/characters/warrior/walk-v1/walk-preview.gif",
+      "after": "過去に使ってたデータ/イラスト/characters/warrior/walk-v1/walk-preview.gif",
+      "reason": "過去の外見・歩行試作。現役の体・武器・顔・接続JSONは維持",
+      "sha256": "1633f9767c7635896cddb48eb5aab351888ecf45ced9f463658de2c19ce1b530"
+    },
+    {
+      "before": "public/assets/world/advanced-monsters-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/advanced-monsters-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "badb9018e3807c8fb23da9ace80b14a9bb4efffeab6a1c156addabf1f332069f"
+    },
+    {
+      "before": "public/assets/world/beasts-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/beasts-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "ae70c217e3a1072a8105ef5f564e8248643ac4c016167ade8483ba299a5a62ca"
+    },
+    {
+      "before": "public/assets/world/biome-monsters-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/biome-monsters-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "f3ad896c79c8e9a0a590cf975a8b9d24a6d398681343872021176db22ebe657f"
+    },
+    {
+      "before": "public/assets/world/boss-sanctuary-overview.png",
+      "after": "過去に使ってたデータ/イラスト/world/boss-sanctuary-overview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "626ddab945e2de78b747b7a90fa579c480c9d2ca3ac147edae5cc6db2144c40e"
+    },
+    {
+      "before": "public/assets/world/dragon.png",
+      "after": "過去に使ってたデータ/イラスト/world/dragon.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "8722d3fc9a563029a0fcf32acb025bc71f850ef42d7d5a590d3ecb495e61b694"
+    },
+    {
+      "before": "public/assets/world/dungeon-tiles-v1.png",
+      "after": "過去に使ってたデータ/イラスト/world/dungeon-tiles-v1.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "663cd3821b209d82b480a2257372f319a5e25f2e43a1c68787564f4ade796d48"
+    },
+    {
+      "before": "public/assets/world/enemy-textures-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/enemy-textures-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "22ece881085bfdc2822e41d3fdee3342ca119d3c3653351a90ae40958bf17f69"
+    },
+    {
+      "before": "public/assets/world/enemy-variants-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/enemy-variants-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "062922a16fc5fa93026af02b9646b8721262cc540d21097f3312f5201ba3e374"
+    },
+    {
+      "before": "public/assets/world/gargoyle-states-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/gargoyle-states-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "fdeb55b96fd0bba41390d3e7655a8c5a13793e1e85649d471aba909dc220b92f"
+    },
+    {
+      "before": "public/assets/world/golem.png",
+      "after": "過去に使ってたデータ/イラスト/world/golem.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "80d74e98c803fe9c2e7feb3c6f5295387ea1a4a95f72a4f06a268abebfd541a7"
+    },
+    {
+      "before": "public/assets/world/metal-slime.png",
+      "after": "過去に使ってたデータ/イラスト/world/metal-slime.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "a6f28763b3c6d076cebb68232af4776a44355f74bb60ad082db9792252f16b5c"
+    },
+    {
+      "before": "public/assets/world/monster-art-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/monster-art-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "5a9fd49fb12aa745c5b3a8900e305cd5277e1c273f67ee69dd73860be94f283d"
+    },
+    {
+      "before": "public/assets/world/new-monsters-preview.png",
+      "after": "過去に使ってたデータ/イラスト/world/new-monsters-preview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "210c1e9be94837465421610a70baa8df19d664f4003edbdd7788cd540947aa69"
+    },
+    {
+      "before": "public/assets/world/skeleton-fire.png",
+      "after": "過去に使ってたデータ/イラスト/world/skeleton-fire.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "81678e60f81cf2a943fb2612fe6c881e019dbff6a466f5acb9334955383118a1"
+    },
+    {
+      "before": "public/assets/world/skeleton-poison.png",
+      "after": "過去に使ってたデータ/イラスト/world/skeleton-poison.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "33dec849f66e7b1d29c5dbc5b38912aef2b6c6316a1614311e92c24fcec91555"
+    },
+    {
+      "before": "public/assets/world/skeleton-v2.png",
+      "after": "過去に使ってたデータ/イラスト/world/skeleton-v2.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "3e9399788b3b3b88de0d49a733199f3d6855aa63191a09fbf7569cff26ea3faa"
+    },
+    {
+      "before": "public/assets/world/skeleton.svg",
+      "after": "過去に使ってたデータ/イラスト/world/skeleton.svg",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "5717ee516b3d9815670810db79c515bcff82d81a9b9c60a668d505a6ff95c487"
+    },
+    {
+      "before": "public/assets/world/slime-fire.png",
+      "after": "過去に使ってたデータ/イラスト/world/slime-fire.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "0de60d21ab6cd92049ab4634114eb3408d47ea6469b056f741d9fcb46746c475"
+    },
+    {
+      "before": "public/assets/world/slime-heal.png",
+      "after": "過去に使ってたデータ/イラスト/world/slime-heal.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "9e6a22ce0070a5cf9cc7cb7529316ab2c60faf4316d47a914b24638c5f875bbf"
+    },
+    {
+      "before": "public/assets/world/slime-poison.png",
+      "after": "過去に使ってたデータ/イラスト/world/slime-poison.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "00f632b08fdfddcb65459c10879be18d7432bd791a32b28384ae35733cf38e89"
+    },
+    {
+      "before": "public/assets/world/slime-v2.png",
+      "after": "過去に使ってたデータ/イラスト/world/slime-v2.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "5102e7b1518ec4e10c84fc988bd20d4b48e6514e97ef710bb42024df5c4485e8"
+    },
+    {
+      "before": "public/assets/world/slime.png",
+      "after": "過去に使ってたデータ/イラスト/world/slime.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "a255627134f4cd2803d50204e55e4601049623579d1780c796c248b87cf10f29"
+    },
+    {
+      "before": "public/assets/world/theme-overview.png",
+      "after": "過去に使ってたデータ/イラスト/world/theme-overview.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "cb98dbb710fe4f0917aaf0dc49bb315696e7a75c0b411616c65e0c141e67f6af"
+    },
+    {
+      "before": "public/assets/world/training-tiles.png",
+      "after": "過去に使ってたデータ/イラスト/world/training-tiles.png",
+      "reason": "差し替え済み旧素材・一覧画像",
+      "sha256": "28b7b6e0a4bd890e48f9c08332e07a627890a6502c7ac7cec4ef912e37f1eb6b"
+    },
+    {
+      "before": "public/assets/weapons/legend-preview.png",
+      "after": "過去に使ってたデータ/イラスト/weapons/legend-preview.png",
+      "reason": "一覧画像または加工前の原本",
+      "sha256": "7c8db5ac7eabe16b9585ef8382b5326d7b8a4ff9ead4234b29a04a7fb17ec45a"
+    },
+    {
+      "before": "public/assets/ui/stolen-skills-source-v1.png",
+      "after": "過去に使ってたデータ/イラスト/ui/stolen-skills-source-v1.png",
+      "reason": "一覧画像または加工前の原本",
+      "sha256": "36a0c9ec8c15218c3ec6f6db2c06af2e41f4e8a4afcbaa1179faa91de6c7ee76"
+    },
+    {
+      "before": "tools/stolen-icons-prompt.txt",
+      "after": "過去に使ってたデータ/イラスト/stolen-icons-prompt.txt",
+      "reason": "アイコンの制作指示",
+      "sha256": "b4f3f372575384149911bfb34f2437e7e81ba6a2fb40c8c5b68082d22510235e"
+    },
+    {
+      "before": "装備位置編集_盗賊修正版2.html",
+      "after": "過去に使ってたデータ/確認画面/装備位置編集_盗賊修正版2.html",
+      "reason": "旧版。現在はルートの装備位置編集.htmlを使用",
+      "sha256": "c06279e3e3aa97e8d4b5df19b0a63d38ff9268c786cd540421228cb37f16962b"
+    },
+    {
+      "before": "public/monster-draft-gallery.html",
+      "after": "過去に使ってたデータ/確認画面/monster-draft-gallery.html",
+      "reason": "初期モンスター確認用。現行ゲームでは不使用",
+      "sha256": "54ae21152269d89c8f46aa806be931039eeaa57546afe1d4c0e52812d02467dc"
+    },
+    {
+      "before": "tools/build-void-prototype.ts",
+      "after": "過去に使ってたデータ/コマンド/build-void-prototype.ts",
+      "reason": "異界の初期地形を作った記録。手編集を上書きするため通常は実行しない",
+      "sha256": "893eda063cabd7e4dbcb251bde0398680864d895d1a46d68ae6512a2f5d9f2ee"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+// ファイルの役割：各Tiledマップへ共通階段の素材を登録する開発補助ツールです。
 // 保存済みマップの階段登録だけを補い、床・壁・点の配置は変更しません。
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 // マップの保存先を、このプロジェクト内に固定します。

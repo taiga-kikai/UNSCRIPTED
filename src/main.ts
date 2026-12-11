@@ -9,7 +9,7 @@ import {renderJobSkills} from './skill-details.ts';
 import {playFinalConfrontation} from './final-confrontation-ui.ts';
 // 結果画面では3層分の各回数と合計も表示します。
 import {formatFloorRecords} from './combat-insights.ts';
-// 最終ボス撃破後だけ仮エンディングを挟み、結果画面へ進みます。
+// 最終ボス撃破後だけ二つのハッピーエンドのいずれかを読み、結果画面へ進みます。
 import {playEnding} from './ending-ui.ts';
 // 神の割り込み中だけ、天使欄を専用の大きなメッセージへ切り替えます。
 import {renderGuardianTransmission} from './guardian-ui.ts';

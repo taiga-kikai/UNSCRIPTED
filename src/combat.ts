@@ -1,3 +1,4 @@
+// ファイルの役割：攻撃・移動・回復・敵味方の戦闘処理します。詳しい場所の案内は FILE_GUIDE.md。
 // 距離・移動の実測と職業から、ボスの対策技を説明可能な規則で選びます。
 import {emptyStyle,combineStyles,adaptiveBossTendency,nextAdaptivePattern,insideBossSanctuary,type CombatStyle} from './boss-adaptation.ts';
 // 奪取スキルの成長・弾・強化を共通部品で管理します。

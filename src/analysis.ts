@@ -1,3 +1,4 @@
+// ファイルの役割：戦闘記録を重複なく集計し助言を判定します。詳しい場所の案内は FILE_GUIDE.md。
 // 画面やPhaserに依存しない、戦闘の記録形式です。
 export type BattleEvent = { id: number; kind: 'attack' | 'hit' | 'hurt' | 'dodge' | 'heal' | 'dodge-success' | 'friendly-fire'; source?: 'enemy'|'friendly'|'status'|'reflection'; attackId?: number; amount?: number; critical?: boolean };
 // 同じ記録を重複受信しても、回数が増えない集計にします。

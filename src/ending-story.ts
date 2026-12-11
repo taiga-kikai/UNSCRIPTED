@@ -1,3 +1,4 @@
+// ファイルの役割：エンディング文章の形式を検証します。詳しい場所の案内は FILE_GUIDE.md。
 // エンディングの文章はJSONで編集し、勝利後だけ会話画面を開きます。
 export type EndingStory={title:string;lines:{speaker:string;text:string}[]};
 // 不正なデータでも勝利結果へ戻れるよう、参照前に文章の型を検証します。

@@ -55,7 +55,7 @@
 
 ## 画像と確認
 
-背景は [public/assets/story](public/assets/story/) の4枚。文字は入っていません。場面追加・画像変更では英小文字・数字・ハイフンのPNG名にし、このフォルダーへ置きます。生成指示は [prompts.json](tools/assets/opening-story/prompts.json)。組み込み画像生成を使用しました。
+背景は [public/assets/story](public/assets/story/) の4枚。文字は入っていません。場面追加・画像変更では英小文字・数字・ハイフンのPNG名にし、このフォルダーへ置きます。生成指示は [prompts.json](過去に使ってたデータ/イラスト/制作原本/opening-story/prompts.json)。組み込み画像生成を使用しました。
 
 ゲーム起動後に自動再生します。画面クリック・「次へ」・Enter・Spaceで進め、質問と職業はボタンで選びます。右上から明示的に導入を飛ばして、通常の6職選択へ進むこともできます。再読込すると物語の最初に戻ります。天使以外の人物の立ち絵・途中保存・音声・BGMは未実装です。
 

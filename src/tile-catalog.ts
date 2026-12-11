@@ -1,3 +1,4 @@
+// ファイルの役割：Tiledのタイル番号と通行判定を対応づけします。詳しい場所の案内は FILE_GUIDE.md。
 // 共通タイルの番号を、Tiledのマップと同じ1始まりで判定します。
 export function isFloorTile(gid: number): boolean {
   // 従来の床を維持し、新しい4テーマは各16枚の先頭8枚を床にします。

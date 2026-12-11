@@ -1,0 +1,18 @@
+{
+  "created": "2026-12-12",
+  "tool": "built-in image_gen",
+  "purpose": "神の間と洞窟の3職構図を、天使＋全8職へ統一。",
+  "reference": "public/assets/story/ending/angel-adventure.png",
+  "prompts": [
+    {
+      "key": "sanctuary",
+      "prompt": "Edit image 1 only. Image 1 is the target background; image 2 is only the character identity/style reference showing all eight classes. Preserve image 1's landscape 16:9 framing, pixel-art illustration style, background scenery, lighting, warm happy ending mood and angel's established peach-blonde hair, turquoise eyes, halo and white-blue-gold outfit. Change only the adventurer group: show exactly EIGHT different adventurers PLUS the one angel, nine people in total. Keep the original warrior, dancer and gambler and add the missing five classes. Make everyone distinct and naturally arranged, not pasted cutouts or a lineup. The eight are: brown spiky-haired teal-clad warrior with silver shoulder armor; silver armored knight with blue cloth; female purple-robed mage with a plum pointed hat; female white-haired cleric in white-blue hood/robe; dark-purple-haired thief with red scarf; blond olive-green hooded archer with bow; brown high-ponytail teal/purple/gold dancer; burgundy/maroon hat and waistcoat gambler. Match their appearances to image 2. No duplicated class or missing class. Heads and identifying props must be unobscured in upper 65% of composition; keep the bottom 25% mostly scenery for an in-game dialogue box. No text, UI, border or watermark. In the god's hall, the eight adventurers gather in a loose natural semicircle across the steps and landing, mostly seen from behind or three-quarter view, looking toward the relieved floating angel and sunrise. Preserve the sweeping celestial sanctuary and dissolving golden rings, wide quiet post-victory atmosphere. They can be slightly smaller to fit all eight without covering the environment.",
+      "target": "sanctuary-free.png"
+    },
+    {
+      "key": "cave",
+      "prompt": "Edit image 1 only. Image 1 is the target background; image 2 is only the character identity/style reference showing all eight classes. Preserve image 1's landscape 16:9 framing, pixel-art illustration style, background scenery, lighting, warm happy ending mood and angel's established peach-blonde hair, turquoise eyes, halo and white-blue-gold outfit. Change only the adventurer group: show exactly EIGHT different adventurers PLUS the one angel, nine people in total. Keep the original warrior, dancer and gambler and add the missing five classes. Make everyone distinct and naturally arranged, not pasted cutouts or a lineup. The eight are: brown spiky-haired teal-clad warrior with silver shoulder armor; silver armored knight with blue cloth; female purple-robed mage with a plum pointed hat; female white-haired cleric in white-blue hood/robe; dark-purple-haired thief with red scarf; blond olive-green hooded archer with bow; brown high-ponytail teal/purple/gold dancer; burgundy/maroon hat and waistcoat gambler. Match their appearances to image 2. No duplicated class or missing class. Heads and identifying props must be unobscured in upper 65% of composition; keep the bottom 25% mostly scenery for an in-game dialogue box. No text, UI, border or watermark. In the cave, all eight adventurers are walking home along the safe broad trail with the conversational angel. Arrange a natural staggered traveling group spread across the trail, with some slightly further along, everyone recognizable, friendly expressions and relaxed conversation. Preserve crystals, waterfalls and sunlit exit, but widen/recede the character grouping enough to fit all eight and the angel without crowding. No combat.",
+      "target": "cave-together.png"
+    }
+  ]
+}

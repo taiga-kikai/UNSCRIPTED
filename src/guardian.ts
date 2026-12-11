@@ -1,3 +1,4 @@
+// ファイルの役割：中ボス出現・強さ・討伐イベントを管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 文字の色・大きさ・表示前の間は、会話の共通設定で検証します。
 import {validDialogueCue,type DialogueCue} from './dialogue-cues.ts';
 // 中ボスの調整式と自動会話を表示から分離し、テストでも同じ規則を使います。

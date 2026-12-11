@@ -1,3 +1,4 @@
+// ファイルの役割：最終決戦前の会話データを検証します。詳しい場所の案内は FILE_GUIDE.md。
 // 神の位置・大きさも、セリフごとに安全な範囲で編集できます。
 import {validPortraitStage,type PortraitStage} from './portrait-staging.ts';
 // 編集できる演出は、導入会話と戦闘中の神の独白で同じ範囲に制限します。

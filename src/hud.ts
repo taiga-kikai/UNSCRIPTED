@@ -1,3 +1,4 @@
+// ファイルの役割：HPやレベルなど画面表示用の情報を組み立てします。詳しい場所の案内は FILE_GUIDE.md。
 // HPバーの状態名を、緑・黄・赤・灰の4種類に限定します。
 export type HealthState = 'healthy' | 'caution' | 'danger' | 'dead';
 // HPの割合から表示色を決めます。境界値はbalance.jsonで変更できます。

@@ -1,5 +1,7 @@
 # UNSCRIPTED
 
+[構成図・処理の流れ・拡張子の読み方](ARCHITECTURE.md)から、プログラム全体の関係を確認できます。
+
 **神の筋書きから外れたNPCたちが、仲間と運命に抗うブラウザー向けアクションRPG。**
 
 敵味方に攻撃が当たるFF、8職のスキル、仲間との共闘が特徴。TypeScript / Phaser 3 / Viteで開発中。ゲームに生成AIは使用しません。
@@ -100,13 +102,13 @@ npm.cmd run build
 | 過去の変更とコミット案内 | [CHANGELOG.md](CHANGELOG.md) |
 
 
-新種5体はTiledで配置した分だけ登場します。数値は仮設定、自然出現率と専用歩行アニメは今後の工程。[新素材一覧](public/assets/world/monster-art-preview.png)／[Tiledの入口と関連ファイル](TILED_EDITING.md#tiledを扱うコマンドとファイル)。
+新種5体はTiledで配置した分だけ登場します。数値は仮設定、自然出現率と専用歩行アニメは今後の工程。[新素材一覧](過去に使ってたデータ/イラスト/world/monster-art-preview.png)／[Tiledの入口と関連ファイル](TILED_EDITING.md#tiledを扱うコマンドとファイル)。
 
 
-追加4体（minotaur / kraken / lava-lizard / voidwalker）は、Tiledのmonsters末尾から配置できます。[4体の画像](public/assets/world/biome-monsters-preview.png)。固有の突進・触手・ワープは今後の工程、現状は仮の通常行動です。
+追加4体（minotaur / kraken / lava-lizard / voidwalker）は、Tiledのmonsters末尾から配置できます。[4体の画像](過去に使ってたデータ/イラスト/world/biome-monsters-preview.png)。固有の突進・触手・ワープは今後の工程、現状は仮の通常行動です。
 
 
-[特性付きモンスター14種の画像一覧](public/monster-draft-gallery.html)／[Tiled配置名と特性](TILED_EDITING.md#特性付きモンスター14種を配置する)。メタル・糸・回復・召喚・ミミック・3段攻撃を仮値で実装。配置と細かな能力は調整できます。
+[特性付きモンスター14種の画像一覧](過去に使ってたデータ/確認画面/monster-draft-gallery.html)／[Tiled配置名と特性](TILED_EDITING.md#特性付きモンスター14種を配置する)。メタル・糸・回復・召喚・ミミック・3段攻撃を仮値で実装。配置と細かな能力は調整できます。
 
 天使の紹介会話・サポート台詞は [STORY_EDITING.md](STORY_EDITING.md#天使のサポート実装済み) を参照。探索中の言葉は `public/story/angel.json`、FF注意の間隔は `public/config/balance.json` の `friendlyFireCommentCooldownMs` で編集できます。
 

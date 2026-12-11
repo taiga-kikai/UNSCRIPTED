@@ -5,6 +5,8 @@ import artFiles from '../public/config/monster-art.json' with {type:'json'};
 import type { Point } from './map.ts';
 import type { Balance } from './balance.ts';
 import type { AilmentKind } from './status.ts';
+// 出現時に決めた能力を、HP表示・回復・攻撃の共通参照に使います。
+import type { EnemySpawnStats } from './enemy-scaling.ts';
 // 既存の通常敵も残し、属性と回復役を追加します。
 // 新種の名前はTiledの点・画像配置とゲーム本体で共用します。
 export const biomeEnemyKinds=['minotaur','kraken','lava-lizard','voidwalker'] as const;
@@ -28,7 +30,7 @@ export function enemyProfile(kind:EnemyKind){return {species:(newEnemyKinds.incl
 // 大型の通常敵も、共通の敵一覧で管理します。移動の当たり判定は従来と同じです。
 export type BeastKind='dragon'|'golem';
 // HP参照を統一し、毒炎・回復・HPバーでも同じ最大値を使います。
-export function enemyMaxHp(enemy:{finalBoss?:{power:{maxHp:number}};guardian?:{maxHp:number};boss?:boolean;skeleton?:boolean;beast?:BeastKind;species?:NewEnemyKind},b:Balance):number{return enemy.finalBoss?enemy.finalBoss.power.maxHp:enemy.guardian?enemy.guardian.maxHp:enemy.species?newEnemyStats(enemy.species,b).hp:enemy.boss?b.bossHp:enemy.beast==='dragon'?b.dragonHp:enemy.beast==='golem'?b.golemHp:enemy.skeleton?b.skeletonHp:b.slimeHp;}
+export function enemyMaxHp(enemy:{spawnStats?:EnemySpawnStats;finalBoss?:{power:{maxHp:number}};guardian?:{maxHp:number};boss?:boolean;skeleton?:boolean;beast?:BeastKind;species?:NewEnemyKind},b:Balance):number{return enemy.finalBoss?enemy.finalBoss.power.maxHp:enemy.guardian?enemy.guardian.maxHp:enemy.boss?b.bossHp:enemy.spawnStats?enemy.spawnStats.hp:enemy.species?newEnemyStats(enemy.species,b).hp:enemy.beast==='dragon'?b.dragonHp:enemy.beast==='golem'?b.golemHp:enemy.skeleton?b.skeletonHp:b.slimeHp;}
 // 新種の抽選を先に行い、残りの枠では既存の属性割合を維持します。
 export function rollBeast(roll:number,b:Balance):BeastKind|undefined{return roll*100<b.dragonSpawnPercent?'dragon':roll*100<b.dragonSpawnPercent+b.golemSpawnPercent?'golem':undefined;}
 
@@ -36,4 +38,4 @@ export function rollBeast(roll:number,b:Balance):BeastKind|undefined{return roll
 // 表示名のハイフンと、JSONの検索しやすい名前を対応させます。
 type CamelName<S extends string>=S extends `${infer Head}-${infer Tail}`?`${Head}${Capitalize<CamelName<Tail>>}`:S;
 export function enemyConfigPrefix(kind:NewEnemyKind):CamelName<NewEnemyKind>{return kind.replace(/-([a-z])/g,(_,letter:string)=>letter.toUpperCase()) as CamelName<NewEnemyKind>;}
-export function newEnemyStats(kind:NewEnemyKind,b:Balance){const prefix=enemyConfigPrefix(kind),value=(suffix:string)=>(b as unknown as Record<string,number>)[prefix+suffix];return {hp:value('Hp'),damage:value('Damage'),defense:value('Defense'),speed:value('Speed'),experience:kind==='metal-slime'?b.slimeExperience*b.metalSlimeExperienceMultiplier:value('Experience'),meleeRange:value('MeleeRangeTiles')*32,rangedRange:value('RangedRangeTiles')*32,warning:value('WarningMs'),recovery:value('RecoveryMs'),projectileSpeed:value('ProjectileSpeed'),ranged:['lizardman','demon','kraken','lava-lizard','spider','goblin-archer','goblin-shaman','dark-elf','necromancer','killer-machine'].includes(kind)};}
+export function newEnemyStats(kind:NewEnemyKind,b:Balance,snapshot?:EnemySpawnStats){const prefix=enemyConfigPrefix(kind),value=(suffix:string)=>(b as unknown as Record<string,number>)[prefix+suffix];return {hp:value('Hp'),damage:value('Damage'),defense:value('Defense'),speed:value('Speed'),experience:kind==='metal-slime'?b.slimeExperience*b.metalSlimeExperienceMultiplier:value('Experience'),meleeRange:value('MeleeRangeTiles')*32,rangedRange:value('RangedRangeTiles')*32,warning:value('WarningMs'),recovery:value('RecoveryMs'),projectileSpeed:value('ProjectileSpeed'),ranged:['lizardman','demon','kraken','lava-lizard','spider','goblin-archer','goblin-shaman','dark-elf','necromancer','killer-machine'].includes(kind),...snapshot};}

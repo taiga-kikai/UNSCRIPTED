@@ -3,7 +3,7 @@ import { allyJobs, type AllyJob } from './allies.ts';
 // 職業の技と入力検証は戦闘と同じ定義を使います。
 import { validateParty, jobSkills, type PartySelection } from './party.ts';
 // 内部名を、初めて遊ぶ人にも読める日本語へ変えます。
-const names: Record<AllyJob,string>={dancer:'踊り子',gambler:'ギャンブラー',warrior:'戦士',knight:'騎士',thief:'盗賊','offensive-mage':'攻撃魔法使い','support-mage':'僧侶',archer:'弓使い'};
+const names: Record<AllyJob,string>={dancer:'踊り子',gambler:'ギャンブラー',warrior:'戦士',knight:'騎士',thief:'盗賊','offensive-mage':'魔法使い','support-mage':'僧侶',archer:'弓使い'};
 // 再選択でも冒険を最初から始め、仲間を最初から同行させません。
 export function chooseParty(onStart:(party:PartySelection)=>void,previous?:PartySelection):void {
   // 確定前の選択を画面内だけに保持します。

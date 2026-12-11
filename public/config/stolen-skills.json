@@ -1,0 +1,835 @@
+{
+  "_comment": "確定：技名・取得元・方式。仮値：全数値。Lv1/2/3は討伐1/3/6体、威力は100/125/150％。ヒールの割合とCDはbalance.jsonを使用。",
+  "version": 1,
+  "thresholds": [
+    1,
+    3,
+    6
+  ],
+  "growth": [
+    1,
+    1.25,
+    1.5
+  ],
+  "skills": [
+    {
+      "id": "sticky",
+      "name": "粘着弾",
+      "mode": "projectile",
+      "sources": [
+        "slime"
+      ],
+      "icon": 0,
+      "description": "粘着弾を飛ばし、当たった相手を数秒鈍足にする。根縛りより弱い減速。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 0.4,
+      "count": 1,
+      "interval": 180,
+      "duration": 3,
+      "slowPercent": 20,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#98df55",
+      "sourceNames": [
+        "スライム"
+      ]
+    },
+    {
+      "id": "poison-orb",
+      "name": "毒弾",
+      "mode": "projectile",
+      "sources": [
+        "poison-slime"
+      ],
+      "icon": 1,
+      "description": "毒弾を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": "poison",
+      "color": "#b879ef",
+      "sourceNames": [
+        "毒スライム"
+      ]
+    },
+    {
+      "id": "fireball",
+      "name": "火球",
+      "mode": "projectile",
+      "sources": [
+        "fire-slime",
+        "lava-lizard"
+      ],
+      "icon": 2,
+      "description": "火球を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": "burn",
+      "color": "#ff9138",
+      "sourceNames": [
+        "炎スライム",
+        "溶岩トカゲ"
+      ]
+    },
+    {
+      "id": "heal",
+      "name": "ヒール",
+      "mode": "heal",
+      "sources": [
+        "heal-slime",
+        "goblin-shaman"
+      ],
+      "icon": 3,
+      "description": "自分のHPが80％未満なら自分を優先。次に傷ついた仲間、全員80％以上ならランダムに回復。",
+      "cooldown": 8,
+      "range": 8,
+      "arc": 80,
+      "damage": 0,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#7de2a1",
+      "sourceNames": [
+        "ヒールスライム",
+        "ゴブリンシャーマン"
+      ]
+    },
+    {
+      "id": "harden",
+      "name": "硬化",
+      "mode": "defense",
+      "sources": [
+        "metal-slime"
+      ],
+      "icon": 4,
+      "description": "自分の防御力を一時的に上げる。石化の守りは防御力ではなく被ダメージを軽減する。",
+      "cooldown": 12,
+      "range": 8,
+      "arc": 80,
+      "damage": 0,
+      "count": 1,
+      "interval": 180,
+      "duration": 5,
+      "slowPercent": 0,
+      "boost": 50,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#d5e5eb",
+      "sourceNames": [
+        "メタルスライム"
+      ]
+    },
+    {
+      "id": "bone-arrow",
+      "name": "骨の矢",
+      "mode": "projectile",
+      "sources": [
+        "skeleton"
+      ],
+      "icon": 5,
+      "description": "骨の矢を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1.1,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#eadfb8",
+      "sourceNames": [
+        "スケルトン"
+      ]
+    },
+    {
+      "id": "poison-arrow",
+      "name": "毒矢",
+      "mode": "projectile",
+      "sources": [
+        "poison-skeleton"
+      ],
+      "icon": 6,
+      "description": "毒矢を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": "poison",
+      "color": "#b879ef",
+      "sourceNames": [
+        "毒スケルトン"
+      ]
+    },
+    {
+      "id": "fire-arrow",
+      "name": "炎矢",
+      "mode": "projectile",
+      "sources": [
+        "fire-skeleton"
+      ],
+      "icon": 7,
+      "description": "炎矢を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": "burn",
+      "color": "#ff9138",
+      "sourceNames": [
+        "炎スケルトン"
+      ]
+    },
+    {
+      "id": "fire-breath",
+      "name": "炎の息",
+      "mode": "fan",
+      "sources": [
+        "dragon"
+      ],
+      "icon": 8,
+      "description": "炎の息を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 4,
+      "arc": 75,
+      "damage": 1.4,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": "burn",
+      "color": "#ff9138",
+      "sourceNames": [
+        "ドラゴン"
+      ]
+    },
+    {
+      "id": "quake",
+      "name": "地響き",
+      "mode": "area",
+      "sources": [
+        "golem"
+      ],
+      "icon": 9,
+      "description": "地響きを発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 3,
+      "arc": 80,
+      "damage": 1.5,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#c6b58b",
+      "sourceNames": [
+        "ゴーレム"
+      ]
+    },
+    {
+      "id": "heavy-strike",
+      "name": "強打",
+      "mode": "fan",
+      "sources": [
+        "goblin"
+      ],
+      "icon": 10,
+      "description": "強打を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 2,
+      "arc": 65,
+      "damage": 1.7,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#eed28a",
+      "sourceNames": [
+        "ゴブリン"
+      ]
+    },
+    {
+      "id": "rapid-arrows",
+      "name": "連射",
+      "mode": "projectile",
+      "sources": [
+        "goblin-archer"
+      ],
+      "icon": 11,
+      "description": "連射を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 0.7,
+      "count": 3,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#e9d492",
+      "sourceNames": [
+        "ゴブリンアーチャー"
+      ]
+    },
+    {
+      "id": "roar",
+      "name": "雄叫び",
+      "mode": "attack",
+      "sources": [
+        "hobgoblin"
+      ],
+      "icon": 12,
+      "description": "雄叫びを発動する。攻撃技は味方にも当たる。",
+      "cooldown": 12,
+      "range": 8,
+      "arc": 80,
+      "damage": 0,
+      "count": 1,
+      "interval": 180,
+      "duration": 5,
+      "slowPercent": 0,
+      "boost": 25,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#f2936b",
+      "sourceNames": [
+        "ホブゴブリン"
+      ]
+    },
+    {
+      "id": "royal-order",
+      "name": "王の号令",
+      "mode": "party-attack",
+      "sources": [
+        "goblin-king"
+      ],
+      "icon": 13,
+      "description": "自分と生存している救出済みの仲間の攻撃力を上げる。",
+      "cooldown": 12,
+      "range": 8,
+      "arc": 80,
+      "damage": 0,
+      "count": 1,
+      "interval": 180,
+      "duration": 5,
+      "slowPercent": 0,
+      "boost": 20,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#ffda6d",
+      "sourceNames": [
+        "ゴブリンキング"
+      ]
+    },
+    {
+      "id": "piercing-spear",
+      "name": "貫通槍",
+      "mode": "projectile",
+      "sources": [
+        "lizardman"
+      ],
+      "icon": 14,
+      "description": "貫通槍を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1.4,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": true,
+      "ailment": null,
+      "color": "#e9e6cc",
+      "sourceNames": [
+        "リザードマン"
+      ]
+    },
+    {
+      "id": "slam",
+      "name": "叩きつけ",
+      "mode": "fan",
+      "sources": [
+        "orc"
+      ],
+      "icon": 15,
+      "description": "叩きつけを発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 3,
+      "arc": 100,
+      "damage": 1.8,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#bba991",
+      "sourceNames": [
+        "オーク"
+      ]
+    },
+    {
+      "id": "sprint",
+      "name": "疾走",
+      "mode": "speed",
+      "sources": [
+        "wolf"
+      ],
+      "icon": 16,
+      "description": "疾走を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 12,
+      "range": 8,
+      "arc": 80,
+      "damage": 0,
+      "count": 1,
+      "interval": 180,
+      "duration": 5,
+      "slowPercent": 0,
+      "boost": 35,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#83d3ff",
+      "sourceNames": [
+        "ウルフ"
+      ]
+    },
+    {
+      "id": "dark-orb",
+      "name": "闇弾",
+      "mode": "projectile",
+      "sources": [
+        "demon"
+      ],
+      "icon": 17,
+      "description": "闇弾を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 2,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#9c67eb",
+      "sourceNames": [
+        "デーモン"
+      ]
+    },
+    {
+      "id": "charge",
+      "name": "突進",
+      "mode": "dash",
+      "sources": [
+        "minotaur"
+      ],
+      "icon": 18,
+      "description": "突進を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 4,
+      "arc": 80,
+      "damage": 1.5,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#ed946b",
+      "sourceNames": [
+        "ミノタウロス"
+      ]
+    },
+    {
+      "id": "tentacle",
+      "name": "触手打ち",
+      "mode": "target-area",
+      "sources": [
+        "kraken"
+      ],
+      "icon": 19,
+      "description": "触手打ちを発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 2,
+      "arc": 80,
+      "damage": 1.4,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#6ed1cb",
+      "sourceNames": [
+        "クラーケン"
+      ]
+    },
+    {
+      "id": "blink",
+      "name": "瞬間移動",
+      "mode": "teleport",
+      "sources": [
+        "voidwalker"
+      ],
+      "icon": 20,
+      "description": "カーソル方向へ短距離移動。壁や障害物を越えない。",
+      "cooldown": 10,
+      "range": 4,
+      "arc": 80,
+      "damage": 0,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#bda1ff",
+      "sourceNames": [
+        "ヴォイドウォーカー"
+      ]
+    },
+    {
+      "id": "roots",
+      "name": "根縛り",
+      "mode": "target-area",
+      "sources": [
+        "treant"
+      ],
+      "icon": 21,
+      "description": "カーソル付近に根を広げ、範囲内の相手を鈍足にする。",
+      "cooldown": 6,
+      "range": 2.5,
+      "arc": 80,
+      "damage": 0.7,
+      "count": 1,
+      "interval": 180,
+      "duration": 4,
+      "slowPercent": 40,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#93c873",
+      "sourceNames": [
+        "トレント"
+      ]
+    },
+    {
+      "id": "pounce",
+      "name": "飛びかかり",
+      "mode": "dash",
+      "sources": [
+        "saber-tiger"
+      ],
+      "icon": 22,
+      "description": "飛びかかりを発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 3,
+      "arc": 80,
+      "damage": 1.8,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#f8cd65",
+      "sourceNames": [
+        "サーベルタイガー"
+      ]
+    },
+    {
+      "id": "triple-fang",
+      "name": "三連牙",
+      "mode": "fan",
+      "sources": [
+        "cerberus"
+      ],
+      "icon": 23,
+      "description": "三連牙を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 2,
+      "arc": 80,
+      "damage": 0.8,
+      "count": 3,
+      "interval": 200,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#f0e5d5",
+      "sourceNames": [
+        "ケルベロス"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "蜘蛛の糸",
+      "mode": "projectile",
+      "sources": [
+        "spider"
+      ],
+      "icon": 24,
+      "description": "蜘蛛の糸を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 0.5,
+      "count": 1,
+      "interval": 180,
+      "duration": 4,
+      "slowPercent": 35,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#dcebf5",
+      "sourceNames": [
+        "スパイダー"
+      ]
+    },
+    {
+      "id": "drain",
+      "name": "生命吸収",
+      "mode": "projectile",
+      "sources": [
+        "dark-elf"
+      ],
+      "icon": 25,
+      "description": "生命吸収を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1.2,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 30,
+      "pierce": false,
+      "ailment": null,
+      "color": "#ef718d",
+      "sourceNames": [
+        "ダークエルフ"
+      ]
+    },
+    {
+      "id": "soul-bolt",
+      "name": "死霊弾",
+      "mode": "projectile",
+      "sources": [
+        "necromancer"
+      ],
+      "icon": 26,
+      "description": "死霊弾を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 8,
+      "arc": 80,
+      "damage": 1.7,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": true,
+      "ailment": null,
+      "color": "#8bdbe8",
+      "sourceNames": [
+        "ネクロマンサー"
+      ]
+    },
+    {
+      "id": "devour",
+      "name": "捕食",
+      "mode": "fan",
+      "sources": [
+        "mimic"
+      ],
+      "icon": 27,
+      "description": "捕食を発動する。攻撃技は味方にも当たる。",
+      "cooldown": 6,
+      "range": 2,
+      "arc": 80,
+      "damage": 1.5,
+      "count": 1,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 40,
+      "pierce": false,
+      "ailment": null,
+      "color": "#dfb56e",
+      "sourceNames": [
+        "ミミック"
+      ]
+    },
+    {
+      "id": "triple-strike",
+      "name": "三段攻撃",
+      "mode": "combo",
+      "sources": [
+        "killer-machine"
+      ],
+      "icon": 28,
+      "description": "前方への近接攻撃2回と遠距離の矢1回。",
+      "cooldown": 6,
+      "range": 2,
+      "arc": 85,
+      "damage": 0.8,
+      "count": 3,
+      "interval": 180,
+      "duration": 0,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 0,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#bbd4ea",
+      "sourceNames": [
+        "キラーマシン"
+      ]
+    },
+    {
+      "id": "stone-guard",
+      "name": "石化の守り",
+      "mode": "defense",
+      "sources": [
+        "gargoyle"
+      ],
+      "icon": 29,
+      "description": "石化の守りを発動する。攻撃技は味方にも当たる。",
+      "cooldown": 12,
+      "range": 8,
+      "arc": 80,
+      "damage": 0,
+      "count": 1,
+      "interval": 180,
+      "duration": 3,
+      "slowPercent": 0,
+      "boost": 0,
+      "reduction": 40,
+      "lifesteal": 0,
+      "pierce": false,
+      "ailment": null,
+      "color": "#bebbc8",
+      "sourceNames": [
+        "ガーゴイル"
+      ]
+    }
+  ],
+  "durationGrowthPerLevel": 0.15,
+  "projectileSpeed": 400,
+  "dashSpeed": 420,
+  "projectileRadius": 7,
+  "targetRangeTiles": 8
+}

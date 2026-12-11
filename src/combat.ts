@@ -1,3 +1,9 @@
+// 距離・移動の実測と職業から、ボスの対策技を説明可能な規則で選びます。
+import {emptyStyle,combineStyles,adaptiveBossTendency,nextAdaptivePattern,insideBossSanctuary,type CombatStyle} from './boss-adaptation.ts';
+// 奪取スキルの成長・弾・強化を共通部品で管理します。
+import {StolenSystem,type StolenTarget} from './stolen-skills.ts';
+// 神の会話は、表示前の沈黙と表示時間を分けて進めます。
+import {cueDelay,cueTotalMs} from './dialogue-cues.ts';
 // 最終決戦前の対話と変身時の独白は、戦闘と独立した時計で進めます。
 import {finalConfrontation} from './final-confrontation.ts';
 // 階層の助言とラスボスの傾向は、戦闘記録とルールだけで決めます。
@@ -81,7 +87,7 @@ export class Battle {
   // 敵の矢も戦闘時刻で管理し、メニュー停止中は動かしません。
   arrows: EnemyArrow[] = [];
   // 仲間の矢と魔法弾は、発射した人・威力・飛距離を覚えて進めます。
-  allyShots: (Point & { ownerId: number; angle: number; damage: number; remaining: number; magic: boolean; dagger?: boolean; radius?: number; homing?: boolean; targetId?: number; ailment?: AilmentKind })[] = [];
+  allyShots: (Point & { ownerId: number; attackId?:number; charged?:boolean; angle: number; damage: number; remaining: number; magic: boolean; dagger?: boolean; radius?: number; homing?: boolean; targetId?: number; ailment?: AilmentKind })[] = [];
   // 範囲攻撃だけを短く予約し、通常攻撃・単発弾には待ち時間を追加しません。
   attackWarnings: AttackWarning[] = []; private warningId = 0;
   // 全員への攻撃強化と持続回復は重複加算せず、終了時刻と回復力を保持します。
@@ -115,7 +121,7 @@ export class Battle {
   // 部屋と設定を受け取り、出現位置へキャラを配置します。
   constructor(room: Room, balance: Balance, random: () => number = Math.random) {
     // 外から渡された部屋と設定を、この戦闘に結び付けます。
-    this.room = room; this.balance = balance; this.random = random; this.nextSpawn = balance.spawnIntervalSeconds * 1000;
+    this.room = room; this.balance = balance; this.stolen.port.balance=balance; this.stolen.random=()=>this.random(); this.random = random; this.nextSpawn = balance.spawnIntervalSeconds * 1000;
     // 新しい冒険だけ開始個数を配り、部屋の宝箱と薬を配置します。
     this.potionCount = balance.potionStartCount; this.prepareItems(room);this.prepareStatues(room);
     // レベル1・経験値0から開始します。回避や被弾の無敵は開始時にはありません。
@@ -152,12 +158,14 @@ export class Battle {
   danceBuffUntil=0;
   // 攻撃と防御の舞は同じ有効期限を共有します。
   private danceDefense():number{return this.elapsed<this.danceBuffUntil?this.balance.dancerBuffMultiplier:1;}
+  // 操作キャラの通常攻撃を、剣・短剣・矢・魔力弾で同じ攻撃番号へ結び付けます。
+  private playerAttackTrace?:number;
   private jobAttack(member: Knight): void {
-    const b=this.balance, profile=allyProfile(this.normalJob(member),b); if(this.elapsed<member.attackReady)return;
+    const b=this.balance, profile=allyProfile(this.normalJob(member),b); if(this.elapsed<member.attackReady)return;if(member===this.player){this.playerAttackTrace=++this.attackId;this.log({kind:'attack',attackId:this.playerAttackTrace});}
     member.attackReady=this.elapsed+(member.job==='thief'&&this.elapsed<member.hasteUntil?b.thiefHasteAttackCooldownMs:profile.cooldown);member.slashUntil=this.elapsed+220;
     if(member.job==='dancer')this.danceCircle(member,b.dancerRange,this.allyAttack(member)*b.dancerNormalMultiplier);else if(profile.mode==='ranged')this.fireAllyShot(member,member.angle,1,member.job==='archer'&&this.elapsed<member.homingUntil,this.weaponStatus);
     else { const damage=this.normalMeleeDamage(member);this.allyMelee(member,member.angle,damage,undefined,undefined,this.weaponStatus); }
-    this.queueNormalFollowups(member,member.angle);
+    this.queueNormalFollowups(member,member.angle);this.playerAttackTrace=undefined;
   }
   // 盗賊の2発目とレジェンドの追加セットを、現在の通常攻撃から予約します。
   private queueNormalFollowups(member:Knight,angle:number,warriorPower?:number,critical=false):void {
@@ -166,14 +174,15 @@ export class Battle {
     if((member===this.player?this.equippedWeapon:member.weapon)==='legend-healing-staff'){this.legendSupportHeal(member);return;}
     const weapon=member===this.player?this.equippedWeapon:member.weapon,legend=isLegendWeapon(weapon),thief=this.normalJob(member)==='thief',count=(thief?2:1)*(legend?2:1),ranged=allyProfile(this.normalJob(member),this.balance).mode==='ranged',damage=warriorPower??(ranged?this.allyAttack(member):this.normalMeleeDamage(member)),ailment=weaponDefinition(weapon)?.ailment,homing=member.job==='archer'&&this.elapsed<member.homingUntil,delay=thief?this.balance.thiefDoubleHitDelayMs:this.balance.legendRepeatDelayMs;
     // 独立した予約にすることで、高速行動中の連打でも前の追加攻撃を上書きしません。
-    for(let i=1;i<count;i++)this.normalFollowups.push({owner:member,at:this.elapsed+delay*i,execute:()=>{
+    const analysisId=this.playerAttackTrace;
+    for(let i=1;i<count;i++)this.normalFollowups.push({owner:member,at:this.elapsed+delay*i,execute:()=>{const previousTrace=this.playerAttackTrace;this.playerAttackTrace=analysisId;try{
       // 各発は現在位置から出し、接近・離脱・壁・FFの命中判定を毎回やり直します。
       member.slashUntil=this.elapsed+this.balance.attackVisualMs;
       if(member===this.player){this.slashUntil=member.slashUntil;this.slashAngle=angle;}
       if(ranged)this.fireAllyShot(member,angle,1,homing,ailment,damage);
       else if(member===this.player&&member.job==='warrior'){const id=++this.attackId;this.log({kind:'attack',attackId:id});this.hitFan(this.balance.attackRange,this.balance.attackArc,damage,id,critical,member,angle,ailment);}
       else if(member.job==='dancer')this.danceCircle(member,this.balance.dancerRange,damage*this.balance.dancerNormalMultiplier);else this.allyMelee(member,angle,damage,undefined,undefined,ailment);
-    }});
+    }finally{this.playerAttackTrace=previousTrace;}}});
   }
   // 停止中は呼ばれず、死亡や階層移動で破棄した攻撃は再生しません。
   private advanceNormalFollowups():void {
@@ -237,11 +246,11 @@ export class Battle {
   // チャージ中だけ、実際の発射計算と同じ時間・倍率・威力を画面へ返します。
   get playerSnipeCharge() {const p=this.player;return p.hp>0&&p.snipe?snipeCharge(p.snipe.started,this.elapsed,this.allyAttack(p),this.balance):undefined;}
   // スナイプは上限なしの溜め倍率を使い、溜め中に得た追尾を保持します。
-  private releaseSnipe(): void {const p=this.player,charge=p.snipe;if(!charge)return;this.fireAllyShot(p,p.angle,snipeCharge(charge.started,this.elapsed,this.allyAttack(p),this.balance).multiplier,charge.homing);p.snipe=undefined;p.skillReady[1]=this.elapsed+this.balance.archerSkill2CooldownSeconds*1000;}
+  private releaseSnipe(): void {const p=this.player,charge=p.snipe;if(!charge)return;this.fireAllyShot(p,p.angle,snipeCharge(charge.started,this.elapsed,this.allyAttack(p),this.balance).multiplier,charge.homing,undefined,undefined,true);p.snipe=undefined;p.skillReady[1]=this.elapsed+this.balance.archerSkill2CooldownSeconds*1000;}
   // 階層移動ではキャラの成長・HP・CD・自己強化・経過時間を引き継ぎます。
   enterRoom(room: Room): void {
     // 前の階層を確定してから、新しい階層の計測開始点を置きます。
-    this.completeFloor();this.floorStartEvent=this.events.length;this.floorStartTime=this.elapsed;this.floorRecorded=false;
+    this.completeFloor();this.floorStartEvent=this.events.length;this.floorStartTime=this.elapsed;this.floorRecorded=false;this.combatStyle=emptyStyle();
     // 移動先のTiledで決めたplayer点へ、足元だけを移します。
     this.ailments=this.ailments.filter(effect=>effect.target.kind!=='enemy'&&(effect.target.kind==='player'||effect.target.kind==='ally'&&(effect.target.id===-1||this.knights.some(member=>statusKey(effect.target)==='ally:'+member.id&&member.rescued))));
     this.normalFollowups=[]; this.room = room; this.prepareStatues(room); this.player.x = room.player.x; this.player.y = room.player.y; this.player.dance=undefined; this.player.dodgeUntil = this.elapsed; this.player.dodgeX = 0; this.player.dodgeY = 0;
@@ -254,7 +263,7 @@ export class Battle {
     // 次の自然出現は、到着から設定した間隔を待ちます。
     this.nextSpawn = this.elapsed + this.balance.spawnIntervalSeconds * 1000; this.paused = false;
     // 前の階層から飛んできた矢は持ち込みません。
-    this.arrows = []; this.allyShots = []; this.magicAreas = []; this.laserBeams = []; this.attackWarnings = [];
+    this.stolen.enterRoom(); this.arrows = []; this.allyShots = []; this.magicAreas = []; this.laserBeams = []; this.attackWarnings = [];
     // 薬の所持数は残したまま、到着先に置かれた物を準備します。
     this.prepareItems(room);
     // 救出済みの仲間だけを次の階層へ連れて行き、未救出の騎士は元の部屋へ残します。
@@ -270,49 +279,76 @@ export class Battle {
     // 階層を越えて途中の蘇生時間は持ち越しません。
     this.revivals = [];
   }
-  // 奪取スキルは冒険中の共通進行です。今回はヒールスライムだけを登録します。
-  stolenHealKills=0;stolenEquipped:'heal'|undefined;stolenHealReady=0;stolenSwapReady=0;
-  get stolenHealLevel():number{return this.stolenHealKills===0?0:this.stolenHealKills>=this.balance.stolenHealLevel2Kills?2:1;}
-  get stolenReady():number{return Math.max(this.stolenHealReady,this.stolenSwapReady);}
-  // 同じ技を選び直してもCDを消さず、変更したときだけ5秒の使用禁止を追加します。
-  equipStolenSkill(skill:'heal'|undefined):boolean {if(!this.paused||this.result!=='playing'||this.player.hp<=0||skill===this.stolenEquipped||skill!==undefined&&skill!=='heal'||skill==='heal'&&!this.stolenHealLevel)return false;this.stolenEquipped=skill;this.stolenSwapReady=this.elapsed+this.balance.stolenSwapLockMs;return true;}
-  // 回復先は80％未満の自分を優先し、次に傷ついた仲間、全員80％以上ならランダムです。
-  private useStolenHeal():void {if(this.stolenEquipped!=='heal'||!this.stolenHealLevel||this.elapsed<this.stolenReady||this.player.hp<=0)return;const party=this.livingParty(false),self=party.find(p=>p.point===this.player)!,threshold=this.balance.stolenHealPriorityPercent/100,others=party.filter(p=>p.point!==this.player&&p.point.hp/p.maxHp<threshold).sort((a,c)=>a.point.hp/a.maxHp-c.point.hp/c.maxHp);if(party.every(p=>p.point.hp>=p.maxHp))return;const target=this.player.hp/self.maxHp<threshold?self:others[0]??party[Math.min(party.length-1,Math.floor(this.random()*party.length))];this.healMember(target.point,target.maxHp,target.maxHp*(this.balance.stolenHealBasePercent+(this.stolenHealLevel-1)*this.balance.stolenHealLevel2BonusPercent)/100);this.stolenHealReady=this.elapsed+this.balance.stolenHealCooldownSeconds*1000;this.comments.add('奪取ヒール Lv.'+this.stolenHealLevel+'を使いました',this.elapsed);}
-  // 同じ実体を二重討伐として数えず、敵同士の攻撃や召喚された敵の水増しは除きます。
-  private recordStolenKill(enemy:Slime,source:string):void {if(enemy.variant!=='heal'||source==='enemy'||enemy.summonOwnerId!==undefined)return;const before=this.stolenHealLevel;this.stolenHealKills++;if(before!==this.stolenHealLevel)this.comments.add(before===0?'ヒールを奪取しました！ Esc→スキル変更で4キーに装備できます。':'奪取ヒールがLv.'+this.stolenHealLevel+'になりました！',this.elapsed,'dialogue','天使');}
+  // 既存戦闘のダメージ・反射・回復へ接続し、奪取だけ別ルールになるのを防ぎます。
+  readonly stolen=new StolenSystem({balance:undefined as unknown as Balance,now:()=>this.elapsed,self:()=>({key:'player',body:this.player,maxHp:this.stats.maxHp,radius:this.balance.playerRadius}),members:()=>this.livingParty(false).map(p=>({key:p.point===this.player?'player':'ally:'+p.point.id,body:p.point,maxHp:p.maxHp,radius:this.balance.playerRadius})),enemies:()=>this.slimes.filter(e=>e.hp>0).map(e=>({key:'enemy:'+e.id,body:e,maxHp:enemyMaxHp(e,this.balance),radius:this.enemyHitRadius(e)})),attack:()=>this.stats.attack,clear:(a,b)=>canStand(this.room,b.x,b.y,2)&&lineClear(this.room,a,b),move:(body,dx,dy)=>this.move(body,dx,dy,this.balance.playerRadius),hit:(target,power)=>{const before=target.body.hp;if(target.key.startsWith('enemy:'))this.hit(target.body as Slime,power,0,false);else this.hurtKnight(target.body as Knight,power,true,{kind:'player'});return before-target.body.hp;},heal:(target,amount)=>this.healMember(target.body as Knight,target.maxHp,amount),ailment:(target,kind)=>this.applyStatus(this.stolenTarget(target),kind,{kind:'player'}),slow:(target,percent,duration)=>this.applySlow(this.stolenTarget(target),{kind:'player'},percent,duration),warn:(origin,target,skill,execute)=>this.queueAreaAttack('player',origin,target,{kind:skill.mode==='fan'||skill.mode==='combo'?'melee':'area',range:skill.range*32,radius:skill.range*32,arc:skill.arc,friendRadius:this.balance.playerRadius,enemyRadius:this.balance.slimeRadius,margin:0},execute),notice:text=>this.comments.add(text,this.elapsed,'dialogue','天使')});
+  // 対象名を、既存の状態異常・カウンターの識別子へ変換します。
+  private stolenTarget(target:StolenTarget):AttackSource{return target.key==='player'?{kind:'player'}:{kind:target.key.startsWith('enemy:')?'enemy':'ally',id:Number(target.key.split(':')[1])};}
+  get stolenHealKills(){return this.stolen.kills.heal??0;} set stolenHealKills(value:number){this.stolen.kills.heal=value;}
+  get stolenHealLevel(){return this.stolen.level('heal');}
+  get stolenEquipped(){return this.stolen.equipped;} set stolenEquipped(value:string|undefined){this.stolen.equipped=value;}
+  get stolenHealReady(){return this.stolen.ready.heal??0;} set stolenHealReady(value:number){this.stolen.ready.heal=value;}
+  get stolenSwapReady(){return this.stolen.swapReady;} set stolenSwapReady(value:number){this.stolen.swapReady=value;}
+  get stolenReady(){return this.stolen.readyAt;}
+  // 装備変更は生存中の停止メニューだけで受け付け、元のCDを残します。
+  equipStolenSkill(skill:string|undefined):boolean {return this.paused&&this.result==='playing'&&this.player.hp>0?this.stolen.equip(skill):false;}
+  // 召喚敵・敵同士・イベントボスを除き、同じ技の討伐数を合算します。
+  private recordStolenKill(enemy:Slime,source:string):void {if(source==='enemy'||enemy.summonOwnerId!==undefined||enemy.boss||enemy.guardian||enemy.finalBoss)return;const kind=enemy.species??enemy.beast??(enemy.skeleton?(enemy.variant==='poison'?'poison-skeleton':enemy.variant==='fire'?'fire-skeleton':'skeleton'):enemy.variant==='heal'?'heal-slime':enemy.variant==='poison'?'poison-slime':enemy.variant==='fire'?'fire-slime':'slime');this.stolen.record(kind);}
   // 操作キャラの各階層の記録を保存し、同じ降りる操作で二重に数えません。
   readonly floorReports:FloorReport[]=[];private floorStartEvent=0;private floorStartTime=0;private floorRecorded=false;private successfulDodgeUntil=-1;
   get floorTotals(){return summarizeCombat(this.events.slice(this.floorStartEvent),this.elapsed-this.floorStartTime);}
   get explorationTotals(){return combineTotals(this.floorReports.filter(report=>report.floor>=1&&report.floor<=3));}
-  completeFloor():FloorReport|undefined {const floor=this.room.analysisFloor;if(!floor||floor>3||this.floorRecorded)return;const totals=this.floorTotals,report={floor,totals,advice:floorAdvice(totals,this.balance)};this.floorRecorded=true;this.floorReports.push(report);this.comments.add('第'+floor+'層を振り返ると……'+report.advice,this.elapsed,'dialogue','天使');return report;}
+  completeFloor():FloorReport|undefined {const floor=this.room.analysisFloor;if(!floor||floor>3||this.floorRecorded)return;this.floorStyles.push({...this.combatStyle});const totals=this.floorTotals,report={floor,totals,advice:floorAdvice(totals,this.balance)};this.floorRecorded=true;this.floorReports.push(report);this.comments.add('第'+floor+'層を振り返ると……'+report.advice,this.elapsed,'dialogue','天使');return report;}
+  // 階層別の距離記録は探索の終わりに一度だけ保存します。
+  readonly floorStyles:CombatStyle[]=[];combatStyle:CombatStyle=emptyStyle();
+  private recordCombatStyle(dt:number,before:Point):void {if(this.player.hp<=0||this.finished)return;const visible=this.slimes.filter(e=>e.hp>0&&lineClear(this.room,this.player,e)),distance=Math.min(Infinity,...visible.map(e=>Math.hypot(e.x-this.player.x,e.y-this.player.y)/32));if(distance>this.balance.finalBossObserveTiles)return;const style=this.combatStyle;style.observedMs+=dt;if(distance<=this.balance.finalBossNearTiles)style.nearMs+=dt;if(distance>=this.balance.finalBossFarTiles)style.farMs+=dt;if(Math.hypot(this.player.x-before.x,this.player.y-before.y)<.1)style.stillMs+=dt;}
   // 合計レベルと3層分の傾向を、ボス入場後に一度だけ取り込みます。
-  private prepareFinalBoss():void {if(!this.room.adaptiveBoss)return;const boss=this.slimes.find(enemy=>enemy.boss);if(!boss||boss.finalBoss)return;const total=this.player.level+this.knights.filter(k=>k.rescued).reduce((sum,k)=>sum+k.level,0),power=finalBossPower(total,this.balance),tendency=bossTendency(this.explorationTotals,this.balance);boss.hp=power.maxHp;boss.finalBoss={introComplete:this.finalIntroSeen,power,form:1,pattern:0,tendency,navigateAt:0};boss.renderScale=this.balance.finalBossRenderScale;}
+  private prepareFinalBoss():void {if(!this.room.adaptiveBoss)return;const boss=this.slimes.find(enemy=>enemy.boss);if(!boss||boss.finalBoss)return;const total=this.player.level+this.knights.filter(k=>k.rescued).reduce((sum,k)=>sum+k.level,0),power=finalBossPower(total,this.balance),tendency=adaptiveBossTendency(this.explorationTotals,this.balance,this.normalJob(this.player),combineStyles(this.floorStyles));boss.hp=power.maxHp;boss.finalBoss={introComplete:this.finalIntroSeen,power,form:1,pattern:nextAdaptivePattern(tendency.weights,this.random,undefined,0,this.balance),tendency,navigateAt:0,recordStart:this.events.length,repeatCount:0};boss.renderScale=this.balance.finalBossRenderScale;}
   // 冒険中に対話を完了した印を保持し、再訪で同じ対話を繰り返しません。
   private finalIntroSeen=false;private finalMonologue?:{line:number;elapsed:number};
   get finalIntroPending():boolean{return !!this.slimes.find(e=>e.finalBoss&&!e.finalBoss.introComplete);}
   completeFinalIntro():void {if(!this.finalIntroPending)return;this.finalIntroSeen=true;for(const enemy of this.slimes)if(enemy.finalBoss)enemy.finalBoss.introComplete=true;}
   get finalBossTalking():boolean{return !!this.finalMonologue&&!!this.room.adaptiveBoss;}
-  get finalBossLine(){return this.finalBossTalking?finalConfrontation.transform[this.finalMonologue!.line]:undefined;}
+  get finalBossLine(){return this.finalBossTalking?{...finalConfrontation.transform[this.finalMonologue!.line],pending:this.finalMonologue!.elapsed<cueDelay(finalConfrontation.transform[this.finalMonologue!.line])}:undefined;}
   // 一時停止や非表示中はstepの入口で止め、戦闘時計は進めず独白だけを自動再生します。
-  private advanceFinalMonologue(delta:number):void {const state=this.finalMonologue;if(!state)return;state.elapsed+=Math.min(50,Math.max(0,delta));if(state.elapsed<finalConfrontation.transform[state.line].durationMs)return;state.elapsed=0;state.line++;if(state.line>=finalConfrontation.transform.length)this.finalMonologue=undefined;}
+  private advanceFinalMonologue(delta:number):void {const state=this.finalMonologue;if(!state)return;state.elapsed+=Math.min(50,Math.max(0,delta));if(state.elapsed<cueTotalMs(finalConfrontation.transform[state.line]))return;state.elapsed=0;state.line++;if(state.line>=finalConfrontation.transform.length)this.finalMonologue=undefined;}
   // 黒い人影と神の姿は同じHPを使い、近接・遠距離・範囲を重み付き抽選します。
-  private advanceFinalBoss(enemy:Slime,target:Point,dt:number):void {const state=enemy.finalBoss!,b=this.balance,stats=finalBossStats(state,b),mode=state.pattern,range=(mode===0?b.finalBossMeleeRadiusTiles:mode===1?14:18)*32;
+  private advanceFinalBoss(enemy:Slime,target:Point,dt:number):void {
+    const state=enemy.finalBoss!,b=this.balance,stats=finalBossStats(state,b),mode=state.pattern,range=(mode===0?b.finalBossMeleeRadiusTiles:mode===3?b.finalBossCloseRadiusTiles:mode===4?Infinity:18)*32;
+    // 休憩を終えた時点で次の予兆へ進み、攻撃途中に方式を変えません。
     if(enemy.phase==='recover'){if(this.elapsed<enemy.until)return;enemy.phase='chase';}
-    // 狙いは予兆開始時に固定し、第二形態でも最低500msの回避時間を残します。
-    if(enemy.phase==='warning'){if(this.elapsed<enemy.until)return;if(mode===1){const count=b.finalBossProjectileCount+(state.form===2?b.finalBossPhase2ExtraShots:0);for(let i=0;i<count;i++)this.arrows.push({x:enemy.x,y:enemy.y,angle:(enemy.attackAngle??0)+(i-(count-1)/2)*.18,remaining:b.finalBossProjectileRangeTiles*32,ownerId:enemy.id,damage:stats.damage*b.finalBossShotMultiplier,speed:b.finalBossProjectileSpeed,magic:true});}else this.enemyArea(enemy,(mode===0?b.finalBossMeleeRadiusTiles:b.finalBossAreaRadiusTiles)*32,stats.damage*(mode===0?b.finalBossMeleeMultiplier:b.finalBossAreaMultiplier));enemy.attackVisualUntil=this.elapsed+300;enemy.phase='recover';enemy.until=this.elapsed+b.finalBossRecoveryMs/stats.tempo;state.pattern=chooseBossPattern(state.tendency.weights,this.random);return;}
-    const distance=Math.hypot(target.x-enemy.x,target.y-enemy.y);if(distance<=range&&lineClear(this.room,enemy,target)){enemy.phase='warning';enemy.blast=mode===2?{x:target.x,y:target.y}:{x:enemy.x,y:enemy.y};enemy.attackAngle=Math.atan2(target.y-enemy.y,target.x-enemy.x);enemy.until=this.elapsed+Math.max(500,b.finalBossWarningMs/stats.tempo);return;}
-    // 距離で追跡を止めず、道を探して接近します。
-    enemy.phase='chase';let goal:Point|undefined=target;if(!lineClear(this.room,enemy,target)){if(this.elapsed>=state.navigateAt||state.waypoint&&Math.hypot(enemy.x-state.waypoint.x,enemy.y-state.waypoint.y)<6){state.waypoint=waypoint(this.room,enemy,target,b.slimeRadius);state.navigateAt=this.elapsed+500;}goal=state.waypoint;}if(!goal)return;const dx=goal.x-enemy.x,dy=goal.y-enemy.y,d=Math.hypot(dx,dy);if(d>1){const travel=Math.min(d,stats.speed*dt/1000);this.move(enemy,dx/d*travel,dy/d*travel,b.slimeRadius);}
+    if(enemy.phase==='warning'){
+      if(this.elapsed<enemy.until)return;
+      // 弾幕は従来の扇。足元攻撃はボス中心へ固定して強く叩きます。
+      if(mode===1){const count=b.finalBossProjectileCount+(state.form===2?b.finalBossPhase2ExtraShots:0);for(let i=0;i<count;i++)this.arrows.push({x:enemy.x,y:enemy.y,angle:(enemy.attackAngle??0)+(i-(count-1)/2)*.18,remaining:b.finalBossProjectileRangeTiles*32,ownerId:enemy.id,damage:stats.damage*b.finalBossShotMultiplier,speed:b.finalBossProjectileSpeed,magic:true});}
+      // 全域攻撃は安全円の外側だけに一度命中。回避・防御・FFも共通入口を使います。
+      else if(mode===4){for(const member of this.livingParty())if(!insideBossSanctuary(enemy.blast,member.point,b))this.enemyContact(member.point===this.player?{kind:'player'}:{kind:'ally',id:member.point.id},stats.damage*b.finalBossSanctuaryMultiplier,enemy.id);}
+      else this.enemyArea(enemy,(mode===0?b.finalBossMeleeRadiusTiles:mode===3?b.finalBossCloseRadiusTiles:b.finalBossAreaRadiusTiles)*32,stats.damage*(mode===0?b.finalBossMeleeMultiplier:mode===3?b.finalBossCloseMultiplier:b.finalBossAreaMultiplier));
+      enemy.attackVisualUntil=this.elapsed+300;enemy.phase='recover';enemy.until=this.elapsed+b.finalBossRecoveryMs/stats.tempo;
+      // 三層の記録に今回の戦闘を足し、変えた戦い方にも次の攻撃から追従します。
+      const current=summarizeCombat(this.events.slice(state.recordStart),this.elapsed),totals=combineTotals([{floor:0,advice:'',totals:this.explorationTotals},{floor:0,advice:'',totals:current}]);state.tendency=adaptiveBossTendency(totals,b,this.normalJob(this.player),this.combatStyle.observedMs>=b.finalBossStyleMinSeconds*1000?this.combatStyle:combineStyles([...this.floorStyles,this.combatStyle]));
+      state.repeatCount=state.previousPattern===mode?state.repeatCount+1:1;state.previousPattern=mode;state.pattern=nextAdaptivePattern(state.tendency.weights,this.random,mode,state.repeatCount,b);return;
+    }
+    const distance=Math.hypot(target.x-enemy.x,target.y-enemy.y);
+    // 安全円へ移動する時間を、現在の全生存メンバーの速度から計算します。
+    if(mode===4){const radius=b.finalBossSafeRadiusTiles*32,travel=this.livingParty().map(({point})=>{const speed=jobSpeed(point.job,point.level,this.elapsed,point.hasteUntil,b)*this.partySpeedMultiplier*this.stolen.multiplier(point,'speed')*(this.elapsed<(point.slowUntil??0)?1-(point.slowPercent??b.spiderSlowPercent)/100:1),safe={x:enemy.x+(point.x-enemy.x)*Math.min(1,(radius-24)/Math.max(1,Math.hypot(point.x-enemy.x,point.y-enemy.y))),y:enemy.y+(point.y-enemy.y)*Math.min(1,(radius-24)/Math.max(1,Math.hypot(point.x-enemy.x,point.y-enemy.y)))};return !canStand(this.room,safe.x,safe.y,b.playerRadius)||!lineClear(this.room,point,safe)?Infinity:Math.max(0,Math.hypot(point.x-enemy.x,point.y-enemy.y)-radius+24)/Math.max(1,speed)*1000;});const warning=Math.max(b.finalBossWarningMs,...travel)+b.finalBossSafeReactionMs;
+      // 壁や極端な距離で円へ到達できない時は、避けられる弾幕へ切り替えます。
+      if(warning>b.finalBossSafeMaxWarningMs){state.pattern=1;return;}enemy.phase='warning';enemy.blast={x:enemy.x,y:enemy.y};enemy.until=this.elapsed+warning;return;
+    }
+    // 狙いと円の位置は予兆開始時に固定し、発動直前に追尾させません。
+    if(distance<=range&&lineClear(this.room,enemy,target)){enemy.phase='warning';enemy.blast=mode===2?{x:target.x,y:target.y}:{x:enemy.x,y:enemy.y};enemy.attackAngle=Math.atan2(target.y-enemy.y,target.x-enemy.x);enemy.until=this.elapsed+Math.max(600,(mode===3?b.finalBossCloseWarningMs:b.finalBossWarningMs)/stats.tempo);return;}
+    // 射程外では従来の経路探索で接近し、障害物をすり抜けません。
+    if(this.elapsed>=state.navigateAt){state.waypoint=waypoint(this.room,enemy,target,b.slimeRadius);state.navigateAt=this.elapsed+500;}const goal=lineClear(this.room,enemy,target)?target:state.waypoint;if(goal){const dx=goal.x-enemy.x,dy=goal.y-enemy.y,d=Math.hypot(dx,dy);if(d>1)this.move(enemy,dx/d*stats.speed*dt/1000,dy/d*stats.speed*dt/1000,b.slimeRadius);}
   }
+
   // 部屋ごとに守護者の実体と討伐状態を保存し、再訪・多重接近で増殖させません。
   private guardianEvents=new Map<string,GuardianEvent & {enemy:Slime}>();
   get guardianEvent(){return this.guardianEvents.get(this.room.roomId??'stair-guardian');}
   get guardianTalking():boolean{return this.guardianEvent?.phase==='talking';}
   // 中ボスが出る前から、天使の締めの言葉が終わるまで階段を封鎖します。
   get stairsUnlocked():boolean{return !this.room.stairGuardian||this.guardianEvent?.phase==='complete';}
-  get guardianLine(){const event=this.guardianEvent;return event?.phase==='talking'?guardianStory.lines[event.line]:undefined;}
+  get guardianLine(){const event=this.guardianEvent;return event?.phase==='talking'?{...guardianStory.lines[event.line],pending:event.lineElapsed<cueDelay(guardianStory.lines[event.line])}:undefined;}
   // 会話の時計だけを進め、戦闘時間・毒・敵の攻撃・スキルCDは止めます。
-  private advanceGuardianDialogue(delta:number):void {const event=this.guardianEvent;if(!event||event.phase!=='talking')return;event.lineElapsed+=Math.min(50,Math.max(0,delta));const line=guardianStory.lines[event.line];if(event.lineElapsed<line.durationMs)return;event.lineElapsed=0;event.line++;if(event.line>=guardianStory.lines.length){event.phase='complete';this.comments.add('階段を覆っていた力が消えました。先へ進めますよ。',this.elapsed,'dialogue','天使');return;}const next=guardianStory.lines[event.line];if(next.speaker==='angel')this.comments.add(next.text,this.elapsed,'dialogue','天使');}
+  private advanceGuardianDialogue(delta:number):void {const event=this.guardianEvent;if(!event||event.phase!=='talking')return;event.lineElapsed+=Math.min(50,Math.max(0,delta));const line=guardianStory.lines[event.line];if(line.speaker==='angel'&&event.announcedLine!==event.line&&event.lineElapsed>=cueDelay(line)){this.comments.add(line.text,this.elapsed,'dialogue','天使');event.announcedLine=event.line;}if(event.lineElapsed<cueTotalMs(line))return;event.lineElapsed=0;event.line++;if(event.line>=guardianStory.lines.length){event.phase='complete';this.comments.add('階段を覆っていた力が消えました。先へ進めますよ。',this.elapsed,'dialogue','天使');return;}event.announcedLine=undefined;}
   // 階段から10マスで一度だけ出現。3人の合計レベルは生死を問わず出現時に固定します。
   private triggerGuardian():void {if(!this.room.stairGuardian||this.guardianEvent||this.player.hp<=0)return;const stairs=this.room.stairs?.find(p=>Math.hypot(p.x-this.player.x,p.y-this.player.y)<=this.balance.guardianTriggerTiles*32);if(!stairs)return;
     // 主人公からつながった床を探索し、壁・宝箱・生物と重ならない場所を探します。
@@ -383,11 +419,11 @@ export class Battle {
   private nextFriendlyComment=0;
   private warnFriendlyFire():void {this.log({kind:'friendly-fire'});if(this.elapsed<this.nextFriendlyComment)return;this.nextFriendlyComment=this.elapsed+this.balance.friendlyFireCommentCooldownMs;this.comments.add('味方に攻撃が当たりました',this.elapsed,'friendly-fire');}
   // プレイヤーは回避・被弾直後の無敵と防御力で、敵味方どちらの攻撃も防ぎます。
-  private hurtPlayer(power: number, friendly = false, source?: AttackSource): void { const p = this.player; if (p.job !== 'warrior') { this.hurtKnight(p, power, friendly, source); return; } if (this.finished || p.hp <= 0 || this.elapsed < p.dodgeUntil || this.elapsed < p.hurtUntil) return; const damage = Math.min(p.hp, Math.max(1, Math.floor(power - this.stats.defense*this.danceDefense()))); p.hp -= damage; p.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.log({ kind: 'hurt', amount: damage,source:friendly?'friendly':'enemy' }); if(friendly)this.warnFriendlyFire(); if (friendly) this.combatTexts.push({ ...p, y: p.y - 65, id: ++this.textId, text: `FF -${damage}`, color: '#ffbc87', started: this.elapsed, until: this.elapsed + 800 }); this.checkTeamDefeat(); }
+  private hurtPlayer(power: number, friendly = false, source?: AttackSource): void { const p = this.player; if (p.job !== 'warrior') { this.hurtKnight(p, power, friendly, source); return; } if (this.finished || p.hp <= 0 || this.elapsed < p.dodgeUntil || this.elapsed < p.hurtUntil) return; const damage = Math.min(p.hp, Math.max(1, Math.floor(power - this.stats.defense*this.danceDefense()*this.stolen.multiplier(p,'armor')))*(1-this.stolen.reduction(p))); p.hp -= damage; p.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.log({ kind: 'hurt', amount: damage,source:friendly?'friendly':'enemy' }); if(friendly)this.warnFriendlyFire(); if (friendly) this.combatTexts.push({ ...p, y: p.y - 65, id: ++this.textId, text: `FF -${damage}`, color: '#ffbc87', started: this.elapsed, until: this.elapsed + 800 }); this.checkTeamDefeat(); }
   // 騎士は防御強化・突進中の軽減・カウンターを、敵味方どちらの攻撃にも適用します。
   private hurtKnight(knight: Knight, power: number, friendly: boolean, source?: AttackSource): void {
     // 死亡後の再命中を防ぎ、防御後に本来受けるダメージを計算します。
-    if (this.finished || knight.hp <= 0 || this.elapsed < knight.dodgeUntil) return; const defense = knightStats(knight.level, this.balance, knight.job).defense * this.danceDefense() * (this.elapsed < knight.guardUntil ? this.balance.knightGuardDefenseMultiplier : 1), damage = Math.max(1, Math.floor(power - defense)) * (knight.charge ? 1 - this.balance.knightChargeReductionPercent / 100 : 1);
+    if (this.finished || knight.hp <= 0 || this.elapsed < knight.dodgeUntil) return; const defense = knightStats(knight.level, this.balance, knight.job).defense * this.danceDefense()*this.stolen.multiplier(knight,'armor') * (this.elapsed < knight.guardUntil ? this.balance.knightGuardDefenseMultiplier : 1), damage = Math.max(1, Math.floor(power - defense)) * (knight.charge ? 1 - this.balance.knightChargeReductionPercent / 100 : 1)*(1-this.stolen.reduction(knight));
     // カウンター中はHPを減らさず、そのままの量を攻撃者へ1回だけ返します。
     if (this.elapsed < knight.counterUntil) { if(friendly)this.warnFriendlyFire(); if (source) this.reflectDamage(source, damage); this.combatTexts.push({ ...knight, y: knight.y - 65, id: ++this.textId, text: 'カウンター！', color: '#8cdbff', started: this.elapsed, until: this.elapsed + 800 }); return; }
     // 通常被弾は既存の短い無敵時間を守ります。
@@ -409,7 +445,7 @@ export class Battle {
     refreshAilment(this.ailments,recipient,kind,reflected?target:source,this.elapsed,this.balance);return true;
   }
   // 蜘蛛の糸は同じ効果を重ねず、時間だけを更新します。騎士は付与元へ一度反射します。
-  applySlow(target:AttackSource,source?:AttackSource):boolean {if(this.paused||this.finished)return false;const member=this.statusMember(this.resolveStatusRecipient(target,source));if(!member||member.hp<=0)return false;(member as Point&{slowUntil?:number}).slowUntil=this.elapsed+this.balance.spiderSlowDurationSeconds*1000;return true;}
+  applySlow(target:AttackSource,source?:AttackSource,percent=this.balance.spiderSlowPercent,duration=this.balance.spiderSlowDurationSeconds):boolean {if(this.paused||this.finished)return false;const member=this.statusMember(this.resolveStatusRecipient(target,source));if(!member||member.hp<=0)return false;(member as Point&{slowUntil?:number;slowPercent?:number}).slowUntil=this.elapsed+duration*1000;(member as Point&{slowPercent?:number}).slowPercent=percent;return true;}
   isSlowed(target:AttackSource):boolean {const member=this.statusMember(target);return !!member&&member.hp>0&&this.elapsed<((member as Point&{slowUntil?:number}).slowUntil??0);}
   // プロフィールへは有効な種類だけを返します。死亡したら色を残しません。
   statusKinds(target: StatusTarget): AilmentKind[] {return (this.statusMember(target)?.hp??0)>0?activeAilments(this.ailments,target,this.elapsed):[];}
@@ -445,7 +481,7 @@ export class Battle {
     const member = source.kind === 'player' ? this.player : (source.id === -1 ? this.player : this.knights.find(member => member.id === source.id)); if (!member || member.hp <= 0) return; const dealt = Math.min(member.hp, damage); member.hp -= dealt; this.combatTexts.push({ ...member, y: member.y - 65, id: ++this.textId, text: '反射 -' + Number(dealt.toFixed(1)), color: '#8cdbff', started: this.elapsed, until: this.elapsed + 900 }); if (source.kind === 'player' || member === this.player) this.log({ kind: 'hurt', amount: dealt,source:'reflection' }); else if (member.hp <= 0) this.clearAllyEffects(member as Knight); this.checkTeamDefeat();
   }
   // 死亡・階層移動で途中の突進や二段攻撃を持ち越しません。
-  private clearAllyEffects(member: Knight): void { this.normalFollowups=this.normalFollowups.filter(hit=>hit.owner!==member); this.ailments=this.ailments.filter(effect=>statusKey(effect.target)!==(member===this.player?'player':'ally:'+member.id)); member.slowUntil=0; member.warriorBuffUntil = 0; member.guardUntil = 0; member.counterUntil = 0; member.stealUntil=0; member.hasteUntil = 0; member.stealthUntil = 0; member.dance=undefined; member.charge = undefined; member.doubleHit = undefined; member.homingUntil = 0; member.snipe = undefined; member.dodgeUntil = 0; member.ffMove = undefined; member.safetyWaitUntil = 0; member.warningMove = undefined; member.escapingUntil = 0; this.attackWarnings = this.attackWarnings.filter(warning => warning.ownerId !== member.id); }
+  private clearAllyEffects(member: Knight): void { this.normalFollowups=this.normalFollowups.filter(hit=>hit.owner!==member); this.ailments=this.ailments.filter(effect=>statusKey(effect.target)!==(member===this.player?'player':'ally:'+member.id)); member.slowUntil=0; this.stolen.buffs=this.stolen.buffs.filter(buff=>buff.body!==member); member.warriorBuffUntil = 0; member.guardUntil = 0; member.counterUntil = 0; member.stealUntil=0; member.hasteUntil = 0; member.stealthUntil = 0; member.dance=undefined; member.charge = undefined; member.doubleHit = undefined; member.homingUntil = 0; member.snipe = undefined; member.dodgeUntil = 0; member.ffMove = undefined; member.safetyWaitUntil = 0; member.warningMove = undefined; member.escapingUntil = 0; this.attackWarnings = this.attackWarnings.filter(warning => warning.ownerId !== member.id); }
   // 同じ扇・同じ壁判定を、敵と味方の両方に使います。
   // これはボスが攻撃を受ける広さだけです。移動の壁判定や、ボスが与える攻撃範囲は変えません。
   private bossHitRadius(enemy:Point):number {const boss=enemy as Slime;return boss.guardian?this.balance.guardianHitRadius:boss.boss||boss.finalBoss?this.balance.finalBossHitRadius:0;}
@@ -491,7 +527,7 @@ export class Battle {
   // 実際の戦闘と仮装備の表示で同じ計算を使い、小数の切り捨て順も一致させます。
   private attackForWeapon(member:Knight,weapon:WeaponId,buffUntil:number):number {
     // 装備1本の補正を足してから、自己強化と全体強化を順番に掛けます。
-    return (knightStats(member.level,this.balance,member.job).attack+weaponBonus(weapon,this.balance))*(this.elapsed<buffUntil?this.balance.skill2AttackMultiplier:1)*Math.max(this.elapsed<this.partyAttackUntil?this.balance.mageAttackBuffMultiplier:1,this.danceDefense());
+    return (knightStats(member.level,this.balance,member.job).attack+weaponBonus(weapon,this.balance))*(this.elapsed<buffUntil?this.balance.skill2AttackMultiplier:1)*Math.max(this.elapsed<this.partyAttackUntil?this.balance.mageAttackBuffMultiplier:1,this.danceDefense())*this.stolen.multiplier(member,'attack');
   }
   // 盗賊の通常攻撃は、同レベル戦士の基礎攻撃力の半分を1発分にします。
   private normalMeleeDamage(member: Knight): number {
@@ -500,7 +536,7 @@ export class Battle {
     // 二段目にもこの威力を予約し、成長・覚醒後も戦士との比率を維持します。
     const base = playerStats(member.level, this.balance).attack * this.balance.thiefNormalWarriorMultiplier + (member.id===-1?this.weaponAttackBonus:weaponBonus(member.weapon??'starter',this.balance));
     // 全体攻撃強化は通常攻撃にも1回だけ掛けます。小数は命中時の共通処理で切り捨てます。
-    return base * Math.max(this.elapsed < this.partyAttackUntil ? this.balance.mageAttackBuffMultiplier : 1,this.danceDefense());
+    return base * Math.max(this.elapsed < this.partyAttackUntil ? this.balance.mageAttackBuffMultiplier : 1,this.danceDefense())*this.stolen.multiplier(member,'attack');
   }
   // 生存するパーティーを、最大HPとともにまとめます。単体回復ではステルスを除外できます。
   private livingParty(includeStealth = true) { return [...(this.player.hp > 0 && (includeStealth || this.elapsed >= this.player.stealthUntil) ? [{ point: this.player, maxHp: this.stats.maxHp }] : []), ...this.knights.filter(member => member.rescued && member.hp > 0 && (includeStealth || this.elapsed >= member.stealthUntil)).map(member => ({ point: member, maxHp: knightStats(member.level, this.balance, member.job).maxHp }))]; }
@@ -511,12 +547,12 @@ export class Battle {
   // 支援職の即蘇生は距離や壁を問わず、死亡者1人を全回復で起こします。
   private instantRevive(member: Knight): boolean { const b = this.balance; if (member.job !== 'support-mage' || member.level < b.secondSkillLevel || this.elapsed < member.skillReady[1]) return false; const target = this.deadMembers()[0]; if (!target) return false; if (target.knight) { target.knight.hp = knightStats(target.knight.level, b, target.knight.job).maxHp; target.knight.hurtUntil = this.elapsed + b.hurtInvincibleMs; } else { this.player.hp = this.stats.maxHp; this.player.hurtUntil = this.elapsed + b.hurtInvincibleMs; } member.skillReady[1] = this.elapsed + b.supportSkill2CooldownSeconds * 1000; this.revivals = this.revivals.filter(item => item.target !== target.key); this.skillMessage = this.memberDisplayName(target.key) + 'を即時蘇生！ HP全回復'; this.skillMessageUntil = this.elapsed + 2800; this.comments.add(this.skillMessage,this.elapsed); return true; }
   // 矢や魔法弾を発射し、ホーミングは発射時に確定して弾そのものへ記録します。
-  private fireAllyShot(member: Knight, angle: number, multiplier = 1, homing = false, ailment?: AilmentKind, snapshotDamage?:number): void { const b = this.balance, magic = this.normalJob(member)==='offensive-mage'||this.normalJob(member)==='support-mage'; this.allyShots.push({ x: member.x, y: member.y, ownerId: member.id, angle, damage: snapshotDamage ?? this.allyAttack(member) * multiplier, remaining: homing ? Infinity : magic ? allyProfile(this.normalJob(member), b).range : b.archerProjectileRangeTiles * 32, magic, radius: magic ? (member.job==='support-mage'?b.supportBoltRadius:b.mageBoltRadius) : b.archerArrowRadius, homing,ailment }); }
+  private fireAllyShot(member: Knight, angle: number, multiplier = 1, homing = false, ailment?: AilmentKind, snapshotDamage?:number,charged=false): void { const b = this.balance, magic = this.normalJob(member)==='offensive-mage'||this.normalJob(member)==='support-mage'; this.allyShots.push({ x: member.x, y: member.y, ownerId: member.id, charged, attackId:member===this.player?this.playerAttackTrace:undefined, angle, damage: snapshotDamage ?? this.allyAttack(member) * multiplier, remaining: homing ? Infinity : magic ? allyProfile(this.normalJob(member), b).range : b.archerProjectileRangeTiles * 32, magic, radius: magic ? (member.job==='support-mage'?b.supportBoltRadius:b.mageBoltRadius) : b.archerArrowRadius, homing,ailment }); }
   // 仲間の攻撃に、戦士の吸収効果を共通適用します。撃破後の余剰分は回復に含めません。
-  private allyHit(member: Knight | undefined, enemy: Slime, power: number, ailment?: AilmentKind): void {
+  private allyHit(member: Knight | undefined, enemy: Slime, power: number, ailment?: AilmentKind,analysisId=this.playerAttackTrace): void {
     // 仲間の戦士にも職業固有のクリティカル率を使い、操作キャラと同じ倍率にします。
     const before=enemy.hp,critical=member?.job==='warrior'&&this.random()<this.warriorCriticalChance/100;
-    this.hit(enemy,power*(critical?this.balance.criticalDamageMultiplier:1),0,critical,'knight');
+    this.hit(enemy,power*(critical?this.balance.criticalDamageMultiplier:1),member===this.player?analysisId??0:0,critical,member===this.player?'player':'knight');
     // 実際に減ったHPだけを回復の対象にし、死体への追撃では抽選しません。
     const dealt=before-enemy.hp;if(!member||member.hp<=0||dealt<=0)return;
     this.weaponContact({kind:'enemy',id:enemy.id},ailment,member.id===-1?{kind:'player'}:{kind:'ally',id:member.id});
@@ -538,7 +574,7 @@ export class Battle {
     // 魔法職の範囲攻撃とレーザーは、敵がいるときだけCDを消費します。
     if (member.job === 'offensive-mage' && target) { if (member.level >= b.firstSkillLevel && now >= member.skillReady[0]) { if (this.avoidFriendlyFire(member, target, 'area')) return true; member.skillReady[0] = now + b.mageSkill1CooldownSeconds * 1000; const center = { ...target }; this.queueAreaAttack(member.id, member, center, this.ffShape(member, 'area'), () => this.castMagicArea(member, center)); return true; } if (!this.finished && member.hp > 0 && target.hp > 0 && member.level >= b.thirdSkillLevel && now >= member.skillReady[2]) { if (this.avoidFriendlyFire(member, target, 'laser')) return true; member.skillReady[2] = now + b.mageSkill3CooldownSeconds * 1000; const center = { ...target }; this.queueAreaAttack(member.id, member, center, this.ffShape(member, 'laser'), () => this.castLaser(member, center)); return true; } }
     // 溜め中に一瞬でもホーミング効果があれば、発射が効果後でも保持します。
-    if (member.job !== 'archer') return false; if (member.snipe) { if (now < member.homingUntil) member.snipe.homing = true; if (target) member.angle = Math.atan2(target.y - member.y, target.x - member.x); if ((now - member.snipe.started) / 1000 >= b.archerAutoChargeSeconds) { if (this.avoidFriendlyFire(member, target ?? { x: member.x + Math.cos(member.angle) * 320, y: member.y + Math.sin(member.angle) * 320 }, 'shot')) return true; const charge = member.snipe; member.snipe = undefined; this.fireAllyShot(member, member.angle, snipeCharge(charge.started,now,this.allyAttack(member),b).multiplier, charge.homing); member.skillReady[1] = now + b.archerSkill2CooldownSeconds * 1000; } return true; }
+    if (member.job !== 'archer') return false; if (member.snipe) { if (now < member.homingUntil) member.snipe.homing = true; if (target) member.angle = Math.atan2(target.y - member.y, target.x - member.x); if ((now - member.snipe.started) / 1000 >= b.archerAutoChargeSeconds) { if (this.avoidFriendlyFire(member, target ?? { x: member.x + Math.cos(member.angle) * 320, y: member.y + Math.sin(member.angle) * 320 }, 'shot')) return true; const charge = member.snipe; member.snipe = undefined; this.fireAllyShot(member, member.angle, snipeCharge(charge.started,now,this.allyAttack(member),b).multiplier, charge.homing,undefined,undefined,true); member.skillReady[1] = now + b.archerSkill2CooldownSeconds * 1000; } return true; }
     // 扇の両端を含めて、指定本数を同時発射します。
     if (target && member.level >= b.firstSkillLevel && now >= member.skillReady[0]) { if (this.avoidFriendlyFire(member, target, 'multi')) return true; const angle = Math.atan2(target.y - member.y, target.x - member.x); const homing = now < member.homingUntil; this.queueAreaAttack(member.id, member, target, this.ffShape(member, 'multi'), () => { for (let i = 0; i < b.archerMultiCount; i++) this.fireAllyShot(member, angle + (b.archerMultiCount === 1 ? 0 : i / (b.archerMultiCount - 1) - 0.5) * b.archerMultiArcDegrees * Math.PI / 180, b.archerMultiMultiplier, homing); }); member.skillReady[0] = now + b.archerSkill1CooldownSeconds * 1000; return true; }
     // NPCは仮に設定秒数で放ちます。威力式は溜め時間に比例し、上限は設けません。
@@ -594,6 +630,11 @@ export class Battle {
     if (now >= member.dodgeUntil) return false; this.move(member, Math.cos(member.dodgeAngle) * b.dodgeSpeed * dt / 1000, Math.sin(member.dodgeAngle) * b.dodgeSpeed * dt / 1000, b.playerRadius); member.walking = true; return true;
   }
   // 救出と救出後の行動を、ゲーム内の時間で進めます。
+  // 新しいボス予兆では、仲間も安全円へ入る／足元から離れる動きを優先します。
+  private avoidFinalBossDanger(member:Knight,dt:number):boolean {const boss=this.slimes.find(e=>e.hp>0&&e.finalBoss&&e.phase==='warning'&&[3,4].includes(e.finalBoss.pattern));if(!boss)return false;const sanctuary=boss.finalBoss!.pattern===4,center=boss.blast,radius=(sanctuary?this.balance.finalBossSafeRadiusTiles:this.balance.finalBossCloseRadiusTiles)*32,distance=Math.hypot(member.x-center.x,member.y-center.y),safe=sanctuary?distance<radius-16:distance>radius+this.balance.playerRadius+16;if(safe)return true;
+    // 予告された範囲を基準に候補を作り、壁や他人と重なる位置を避けます。
+    const candidates:Point[]=[],angle=Math.atan2(member.y-center.y,member.x-center.x);for(const r of sanctuary?[Math.max(16,radius-32),radius/2,0]:[radius+this.balance.playerRadius+32,radius+64])for(let i=0;i<12;i++){const p={x:center.x+Math.cos(angle+i*Math.PI/6)*r,y:center.y+Math.sin(angle+i*Math.PI/6)*r};if(canStand(this.room,p.x,p.y,this.balance.playerRadius)&&lineClear(this.room,member,p))candidates.push(p);}const unoccupied=candidates.filter(p=>this.livingParty().every(other=>other.point===member||Math.hypot(other.point.x-p.x,other.point.y-p.y)>this.balance.playerRadius*2)),goal=(unoccupied.length?unoccupied:candidates).sort((a,b)=>Math.hypot(a.x-member.x,a.y-member.y)-Math.hypot(b.x-member.x,b.y-member.y))[0];if(goal)moveKnight(member,goal,this.room,this.balance,this.elapsed,dt,(point,dx,dy,r)=>this.move(point,dx*this.partySpeedMultiplier,dy*this.partySpeedMultiplier,r));return true;
+  }
   private advanceKnights(dt: number): void {
     // 敵だけを攻撃対象として選び、プレイヤーや騎士を狙うことはありません。
     for (const knight of this.knights) {
@@ -601,6 +642,8 @@ export class Battle {
       knight.walking = false; knight.targetId = undefined; knight.reviveTarget = undefined; if (this.finished) break; if (knight.hp <= 0) continue;
       // 最初に2マスへ近づいた一度だけ救出し、その後は距離が離れても仲間状態を維持します。
       const distance = Math.hypot(knight.x - this.player.x, knight.y - this.player.y), roam = this.balance.knightRoamTiles * 32; if (!knight.rescued && distance <= this.balance.knightRescueTiles * 32 && lineClear(this.room, knight, this.player)) { knight.rescued = true; this.skillMessage = allyProfile(knight.job, this.balance).name + 'を救出！ 仲間になりました（FFあり）'; this.skillMessageUntil = this.elapsed + 3000; this.comments.add(this.skillMessage,this.elapsed); } if (!knight.rescued) continue;
+      // ボスの対策技からは、攻撃中でも構えを解いて生存を優先します。
+      if(this.avoidFinalBossDanger(knight,dt)){this.advanceAllySkills(knight,false);this.instantRevive(knight);knight.charge=undefined;knight.dance=undefined;this.attackWarnings=this.attackWarnings.filter(w=>w.ownerId!==knight.id);continue;}
       // 途中の再生・二段目・自己強化を進め、突進中は通常移動へ重ねません。
       this.advanceAllySkills(knight); if (this.finished || knight.hp <= 0) continue; if(knight.dance){this.advanceDance(knight,dt);continue;} if (knight.charge) { this.advanceCharge(knight, dt); continue; }
       // 即蘇生は距離に関係しないため、退避中でも先に実行できます。
@@ -656,7 +699,7 @@ export class Battle {
       // 壁へ入った弾は、その場で消します。
       const before = { x: shot.x, y: shot.y }; shot.x += Math.cos(shot.angle) * travel / steps; shot.y += Math.sin(shot.angle) * travel / steps; shot.remaining -= travel / steps; if (!canStand(this.room, shot.x, shot.y, 2) || !lineClear(this.room, before, shot)) return false;
       // 撃った本人と棺桶を除外し、敵味方のうち最初に接触した相手へ当てます。
-      const targets = [...this.slimes.filter(enemy => enemy.hp > 0).map(enemy => ({ point: enemy, kind: 'enemy' })), ...this.knights.filter(member => member.hp > 0 && member.id !== shot.ownerId).map(member => ({ point: member, kind: 'ally' })), ...(shot.ownerId !== -1 && this.player.hp > 0 ? [{ point: this.player, kind: 'player' }] : [])].filter(item => Math.hypot(item.point.x - shot.x, item.point.y - shot.y) <= (item.kind === 'enemy' ? this.enemyHitRadius(item.point as Slime) : this.balance.playerRadius) + (shot.radius ?? 3) && lineClear(this.room,shot,item.point)).sort((a, b) => Math.hypot(a.point.x - shot.x, a.point.y - shot.y) - Math.hypot(b.point.x - shot.x, b.point.y - shot.y)); const hit = targets[0]; if (hit) { if (hit.kind === 'enemy') this.allyHit(shot.ownerId===-1?this.player:this.knights.find(member=>member.id===shot.ownerId),hit.point as Slime,shot.damage,shot.ailment); else if (hit.kind === 'ally') {this.weaponAllyHit(hit.point as Knight,shot.damage,shot.ailment,shot.ownerId===-1?{kind:'player'}:{kind:'ally',id:shot.ownerId});} else this.weaponAllyHit(this.player,shot.damage,shot.ailment,{kind:'ally',id:shot.ownerId}); return false; }
+      const targets = [...this.slimes.filter(enemy => enemy.hp > 0).map(enemy => ({ point: enemy, kind: 'enemy' })), ...this.knights.filter(member => member.hp > 0 && member.id !== shot.ownerId).map(member => ({ point: member, kind: 'ally' })), ...(shot.ownerId !== -1 && this.player.hp > 0 ? [{ point: this.player, kind: 'player' }] : [])].filter(item => Math.hypot(item.point.x - shot.x, item.point.y - shot.y) <= (item.kind === 'enemy' ? this.enemyHitRadius(item.point as Slime) : this.balance.playerRadius) + (shot.radius ?? 3) && lineClear(this.room,shot,item.point)).sort((a, b) => Math.hypot(a.point.x - shot.x, a.point.y - shot.y) - Math.hypot(b.point.x - shot.x, b.point.y - shot.y)); const hit = targets[0]; if (hit) { if (hit.kind === 'enemy') this.allyHit(shot.ownerId===-1?this.player:this.knights.find(member=>member.id===shot.ownerId),hit.point as Slime,shot.damage,shot.ailment,shot.attackId); else if (hit.kind === 'ally') {this.weaponAllyHit(hit.point as Knight,shot.damage,shot.ailment,shot.ownerId===-1?{kind:'player'}:{kind:'ally',id:shot.ownerId});} else this.weaponAllyHit(this.player,shot.damage,shot.ailment,{kind:'ally',id:shot.ownerId}); return false; }
     } return shot.remaining > 0; });
   }
   // マップの点を実行中の状態へコピーし、Tiledの保存データを変更しません。
@@ -673,7 +716,7 @@ export class Battle {
   // 全員の顔付き一覧と能力詳細は、実際の戦闘データから作ります。
   get partyMembers(){return [{key:'player',member:this.player},...this.knights.filter(member=>member.rescued).map(member=>({key:'ally:'+member.id,member}))];}
   // 表示する攻撃力には装備と現在の強化を含め、支援職の回復力も返します。
-  memberStats(key: string){const member=this.menuMember(key);if(!member)return undefined;const base=knightStats(member.level,this.balance,member.job);return {...base,healing:this.healingPower(member),attack:member===this.player?this.stats.attack:Math.floor(this.allyAttack(member)),defense:base.defense*this.danceDefense()*(this.elapsed<member.guardUntil?this.balance.knightGuardDefenseMultiplier:1)};}
+  memberStats(key: string){const member=this.menuMember(key);if(!member)return undefined;const base=knightStats(member.level,this.balance,member.job);return {...base,healing:this.healingPower(member),attack:member===this.player?this.stats.attack:Math.floor(this.allyAttack(member)),defense:base.defense*this.stolen.multiplier(member,'armor')*this.danceDefense()*(this.elapsed<member.guardUntil?this.balance.knightGuardDefenseMultiplier:1)};}
   // 同じ1本を複数人が同時装備しないよう、他メンバーの使用数を引きます。
   equipmentFor(key='player'){const member=this.menuMember(key);if(!member)return [];const equipped=member===this.player?this.equippedWeapon:member.weapon??'starter';return [{id:'starter' as WeaponId,name:starterWeapon(member.job,this.balance),attackBonus:0,healingBonus:0,count:1,available:1,equipped:equipped==='starter',compatible:true,ailment:undefined as AilmentKind|undefined},...lootWeapons.filter(weapon=>(this.weaponCounts[weapon.id]??0)>0).map(weapon=>{const used=this.partyMembers.filter(other=>other.member!==member&&(other.member===this.player?this.equippedWeapon:other.member.weapon)===weapon.id).length;return {id:weapon.id as WeaponId,name:weapon.name,attackBonus:weaponBonus(weapon.id,this.balance),healingBonus:weaponHealingBonus(weapon.id,this.balance),count:this.weaponCounts[weapon.id]!,available:(this.weaponCounts[weapon.id]??0)-used,equipped:equipped===weapon.id,compatible:weaponCompatible(weapon.id,member.job),ailment:weapon.ailment};})];}
   // 仮装備の攻撃力を、所持数や現在の装備を書き換えずに比較します。
@@ -1001,7 +1044,9 @@ export class Battle {
   // 移動を小分けにし、高速の回避でも壁を突き抜けないようにします。
   private move(entity: Point, dx: number, dy: number, radius: number): void {
     // 糸の効果中だけ移動量を減らし、全陣営の地上移動へ同じ倍率を適用します。
-    if(this.elapsed<((entity as Point&{slowUntil?:number}).slowUntil??0)){const ratio=1-this.balance.spiderSlowPercent/100;dx*=ratio;dy*=ratio;}
+    if(this.elapsed<((entity as Point&{slowUntil?:number}).slowUntil??0)){const ratio=1-((entity as Point&{slowPercent?:number}).slowPercent??this.balance.spiderSlowPercent)/100;dx*=ratio;dy*=ratio;}
+    // 奪取の疾走は全職共通で移動量へ掛けます。
+    const stolenSpeed=this.stolen.multiplier(entity as Knight,'speed');dx*=stolenSpeed;dy*=stolenSpeed;
     // 像の間だけ障害物とし、床データを書き換えず起動後に通れるようにします。
     const clearStatue=(x:number,y:number)=>this.statues.every(s=>s.phase==='awakened'||Math.hypot(s.x-x,s.y-y)>=radius+this.balance.gargoyleStatueRadius*(s.renderScale??1));
     // 一度に動かす距離は最大4ピクセルです。
@@ -1045,12 +1090,18 @@ export class Battle {
     // 回避中は高速移動と無敵になり、その間は通常攻撃を受け付けません。
     const dodging = p.hp > 0 && this.elapsed < p.dodgeUntil;
     // 足元の当たり判定を使って移動します。
+    const positionBeforeMove={x:p.x,y:p.y};
     const casting=p.job!=='warrior'&&this.attackWarnings.some(warning=>warning.ownerId==='player');
     if(p.dance)this.advanceDance(p,dt);else if (p.charge) this.advanceCharge(p,dt); else if(!casting) this.move(p, (dodging ? p.dodgeX * b.dodgeSpeed : mx * jobSpeed(p.job,p.level,this.elapsed,p.hasteUntil,b)*this.partySpeedMultiplier) * dt / 1000, (dodging ? p.dodgeY * b.dodgeSpeed : my * jobSpeed(p.job,p.level,this.elapsed,p.hasteUntil,b)*this.partySpeedMultiplier) * dt / 1000, b.playerRadius);
+    // 実際に移動したかと、生存敵との距離だけを戦闘スタイルへ記録します。
+    this.recordCombatStyle(dt,positionBeforeMove);
     // 消えたダメージ文字を片付け、長時間の戦闘でも増え続けないようにします。
     this.combatTexts = this.combatTexts.filter(text => text.until > this.elapsed);
     // 押した瞬間の操作だけを受け取り、停止中・死亡後・勝利後は冒頭の判定で何も使いません。
-    if (p.hp > 0) { if(input.stolenSkill)this.useStolenHeal(); if (input.potion) this.usePotion(); if (input.interact) this.openChest(); this.collectPotions(); }
+    if (p.hp > 0) { if(input.stolenSkill)this.stolen.use(input.aim); if (input.potion) this.usePotion(); if (input.interact) this.openChest(); this.collectPotions(); }
+    // 奪取の連射・突進は、停止可能な戦闘時計で進めます。
+    this.stolen.advance(dt);
+    if(this.finished)return;
     // スキルと通常攻撃が同時入力されたら、スキルを優先します。
     const usedSkill = p.hp>0&&!p.charge&&!casting ? this.useSkill(input.skill, dodging) : false;
     // 通常攻撃の倍率は基礎攻撃力へ掛け、1回の攻撃につき1回だけ抽選します。

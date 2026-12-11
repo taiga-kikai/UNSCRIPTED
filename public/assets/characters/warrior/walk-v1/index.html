@@ -3,7 +3,7 @@
 <style>
 body{font:16px/1.7 sans-serif;background:#202735;color:#edf2fc;margin:24px;max-width:1100px}h1{font-size:24px}button,select{padding:8px;margin:4px;background:#405370;color:white;border:1px solid #7a91af;border-radius:6px}label{display:inline-block;margin:8px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article{padding:12px;border-radius:12px;background:#303c50}canvas{width:100%;image-rendering:pixelated;background:repeating-conic-gradient(#43516a 0 25%,#39465b 0 50%) 0/20px 20px}#sheet{max-width:768px}.note{color:#bacce1}@media(max-width:650px){main{grid-template-columns:repeat(2,1fr)}}
 </style>
-<h1>戦士の持ち方・4方向歩行</h1><p><a style="color:#bce3ff" href="../../walk-preview/index.html">更新：戦士・攻撃魔法使い・弓使いを切り替えて見る</a></p><p>足を交互に出す歩行と、別画像の剣の接続を確認する試作です。</p>
+<h1>戦士の持ち方・4方向歩行</h1><p><a style="color:#bce3ff" href="../../walk-preview/index.html">更新：戦士・魔法使い・弓使いを切り替えて見る</a></p><p>足を交互に出す歩行と、別画像の剣の接続を確認する試作です。</p>
 <button id="play">一時停止</button><button id="step">1コマ進む</button><label><input id="equipped" type="checkbox" checked>剣を表示</label><label><input id="guides" type="checkbox">手と足元の目印</label><label>速さ<select id="speed"><option value="200">ゆっくり</option><option value="150" selected>標準</option><option value="100">速い</option></select></label>
 <p id="status">画像を読み込み中…</p><main id="directions"></main><h2>歩行4コマの一覧</h2><canvas id="sheet" width="384" height="384"></canvas>
 <p class="note">表示は96×96の仮枠です。上向きでは剣を体の奥へ置きます。斜めの剣のドットの乱れ・肩や布の細部の揺れは、実装前の仕上げ調整が残っています。</p>

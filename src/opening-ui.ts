@@ -54,7 +54,7 @@ export function startOpening(onComplete:(party:PartySelection)=>void):void {
       if(node.type==='vocation'){
         if(story.stage==='offer')choices.append(button(node.accept!,()=>{story.acceptOffer(true);draw();}),button(node.reject!,()=>{story.acceptOffer(false);draw();}));
         if(story.stage==='reject'){message=node.rejectionText!;canNext=true;}
-        if(story.stage==='choose'){message=node.choiceText!;for(const job of allyJobs){const option=button(allyProfile(job,defaultBalance).name,()=>{story.choose(job);draw();}),portrait=document.createElement('span');portrait.className='story-job-face';portrait.style.backgroundImage='url("'+import.meta.env.BASE_URL+'assets/characters/'+job+'/walk-v1/body-walk.png")';portrait.setAttribute('aria-hidden','true');option.prepend(portrait);choices.append(option);}}
+        if(story.stage==='choose'){message=node.choiceText!;for(const job of allyJobs){const option=button(allyProfile(job,defaultBalance).name,()=>{story.choose(job);draw();}),portrait=document.createElement('span');portrait.className='story-job-face';portrait.style.backgroundImage='url("'+import.meta.env.BASE_URL+'assets/characters/'+job+'/walk-v1/face-icon.png")';portrait.setAttribute('aria-hidden','true');option.prepend(portrait);choices.append(option);}}
         if(story.stage==='confirm'){message=node.confirmText!;choices.append(button(node.confirmYes!,()=>{story.confirm(true);draw();}),button(node.confirmNo!,()=>{story.confirm(false);draw();}));}
       }
       // 職業名を含むセリフも画像に焼かず、確定した日本語名を文字へ差し込みます。

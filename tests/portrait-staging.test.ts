@@ -1,0 +1,13 @@
+// 神の接近設定とスナイプ矢の区別を、画面とは独立して確認します。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validPortraitStage,portraitStageAt,defaultPortraitStage} from '../src/portrait-staging.ts';
+import {finalConfrontation,parseFinalConfrontation} from '../src/final-confrontation.ts';
+import {Battle} from '../src/combat.ts';
+import {defaultBalance} from '../src/balance.ts';
+test('接近は行を越えて引き継ぎ、最後の借り物の姿で大きく迫る',()=>{const lines=finalConfrontation.intro,first=portraitStageAt(lines,0),middle=portraitStageAt(lines,12),last=portraitStageAt(lines,lines.length-1);assert.ok(first.scale<middle.scale&&middle.scale<last.scale);assert.ok(last.scale>=2.5);assert.ok(last.x<0&&last.y>0);assert.ok(lines.at(-1)!.portrait!.includes('final-shadow'));assert.deepEqual(portraitStageAt(lines,-1),defaultPortraitStage);assert.deepEqual(portraitStageAt(lines,1),first);});
+test('不正な接近のJSONと主人公の姿指定を拒否し、元データを保持',()=>{for(const change of [{scale:20},{x:-100},{y:Infinity},{durationMs:-1},{scale:'2'}]){const d=structuredClone(finalConfrontation);d.intro[0].portraitStage={...defaultPortraitStage,...change} as any;assert.equal(validPortraitStage(d.intro[0].portraitStage),false);assert.throws(()=>parseFinalConfrontation(d));}const d=structuredClone(finalConfrontation);d.intro.find(l=>l.speaker==='主人公')!.portraitStage={...defaultPortraitStage};assert.throws(()=>parseFinalConfrontation(d));assert.equal(finalConfrontation.intro[0].portraitStage!.scale,1);});
+const room={width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};
+const idle={x:0,y:0,aim:{x:700,y:400},attack:false,dodge:false};
+test('手動スナイプだけ大型表示の印を付け、当たり判定と上限なしの威力を維持',()=>{const g=new Battle(room,defaultBalance,()=>0);g.configureParty({player:'archer',companions:[]});g.player.level=8;g.step(16,{...idle,attack:true});assert.equal(g.allyShots[0].charged,false);g.step(16,{...idle,skill:2,snipeHeld:true});for(let i=0;i<80;i++)g.step(50,{...idle,snipeHeld:true});const charge=g.playerSnipeCharge!;g.step(16,{...idle,snipeReleased:true});const shot=g.allyShots.find(s=>s.charged)!;assert.ok(shot);assert.equal(shot.radius,defaultBalance.archerArrowRadius);assert.ok(shot.damage>=charge.damage);assert.equal(defaultBalance.archerSnipeArrowVisualScale,4);});
+test('仲間の自動チャージも大型矢を放ち、通常矢の大きさを変えない',()=>{const g=new Battle(room,defaultBalance,()=>0);g.configureParty({player:'warrior',companions:['archer','knight']});const member=g.knights[0],enemy=(g as any).makeSlime({x:700,y:400,kind:'slime'});member.level=8;member.snipe={started:0,homing:false};g.elapsed=3000;(g as any).advanceRangedSkills(member,enemy);assert.equal(g.allyShots.length,1);assert.equal(g.allyShots[0].charged,true);assert.equal(g.allyShots[0].radius,defaultBalance.archerArrowRadius);});

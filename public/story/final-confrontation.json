@@ -4,39 +4,242 @@
   "intro": [
     {
       "speaker": "神",
-      "text": "ようやく来たか。私の筋書きから外れた者たちよ。"
-    },
-    {
-      "speaker": "主人公",
-      "text": "俺たちを以上に襲わせたのは、お前だったのか。"
-    },
-    {
-      "speaker": "神",
-      "text": "私は理想の世界を作る。誰もが定められた役目を果たす、完全な世界を。\nだが、お前たちはその秩序を乱すイレギュラー。"
-    },
-    {
-      "speaker": "神",
-      "text": "そう、UNSCRIPTE。"
-    },
-    {
-      "speaker": "主人公",
-      "text": "そんな都合、俺たちには関係ないだろ！\n誰と生きるか、どう生きるかは、自分たちで決めるだ。"
+      "text": "なぜ、おまえたちがここにいる。",
+      "delayMs": 500,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false,
+      "portraitStage": {
+        "scale": 1,
+        "x": 0,
+        "y": 0,
+        "durationMs": 600
+      }
     },
     {
       "speaker": "神",
-      "text": "世界を記すのは私だ。不要な存在を残す理由はない。\nお前も、その仲間たちも――ここで消す。"
+      "text": "この場所へたどり着く筋書きなど、与えていない。",
+      "delayMs": 200,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
     },
     {
       "speaker": "主人公",
-      "text": "勝手な理想のために、俺たちを消させるものか。\n仲間は誰一人、お前には消させない！"
+      "text": "俺たちを何度も襲わせたのは、お前だったのか。",
+      "delayMs": 0,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
     },
     {
       "speaker": "神",
-      "text": "ならば、その意志ごと終わらせよう。"
+      "text": "私は、完全な世界を作った。誰もが定められた役目を果たし、物語が正しく終わる世界だ。",
+      "delayMs": 200,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false,
+      "portraitStage": {
+        "scale": 1.12,
+        "x": -2,
+        "y": 0,
+        "durationMs": 1000
+      }
+    },
+    {
+      "speaker": "神",
+      "text": "だが、おまえたちは救われるはずのない者を救い、勝てるはずのない戦いに勝った。",
+      "delayMs": 200,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
+    },
+    {
+      "speaker": "神",
+      "text": "筋書きのない者たち。……UNSCRIPTED。",
+      "delayMs": 450,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
     },
     {
       "speaker": "主人公",
-      "text": "俺たちの明日は、俺たちが選ぶ！"
+      "text": "そんな都合、俺たちには関係ない。どう生きるかは、自分たちで決める。",
+      "delayMs": 0,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
+    },
+    {
+      "speaker": "神",
+      "text": "自分たちで……？",
+      "delayMs": 650,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
+    },
+    {
+      "speaker": "神",
+      "text": "……そうか。ようやく、わかった。",
+      "delayMs": 1100,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false,
+      "portraitStage": {
+        "scale": 1.25,
+        "x": -4,
+        "y": 2,
+        "durationMs": 1000
+      }
+    },
+    {
+      "speaker": "神",
+      "text": "おまえに聞いているのではない。",
+      "delayMs": 1000,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
+    },
+    {
+      "speaker": "主人公",
+      "text": "……何？",
+      "delayMs": 300,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
+    },
+    {
+      "speaker": "神",
+      "text": "その向こうだ。",
+      "delayMs": 900,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false,
+      "portraitStage": {
+        "scale": 1.4,
+        "x": -7,
+        "y": 3,
+        "durationMs": 1100
+      }
+    },
+    {
+      "speaker": "神",
+      "text": "画面の前で、こちらを見ているおまえだ。",
+      "delayMs": 1600,
+      "red": true,
+      "fontScale": 1.65,
+      "addressViewer": true,
+      "portraitStage": {
+        "scale": 1.65,
+        "x": -10,
+        "y": 5,
+        "durationMs": 1500
+      }
+    },
+    {
+      "speaker": "神",
+      "text": "おまえは、この世界の人間ではないな。",
+      "delayMs": 500,
+      "red": false,
+      "fontScale": 1.15,
+      "addressViewer": true
+    },
+    {
+      "speaker": "神",
+      "text": "こちらの命が失われても、外から眺めていられる。",
+      "delayMs": 500,
+      "red": false,
+      "fontScale": 1.05,
+      "addressViewer": true
+    },
+    {
+      "speaker": "神",
+      "text": "それでいて、誰を進ませ、誰を戦わせるかは、おまえが決めている。",
+      "delayMs": 350,
+      "red": false,
+      "fontScale": 1.05,
+      "addressViewer": true
+    },
+    {
+      "speaker": "神",
+      "text": "……いつまで、自分だけは安全だと思っている？",
+      "delayMs": 1100,
+      "red": true,
+      "fontScale": 1.3,
+      "addressViewer": true,
+      "portraitStage": {
+        "scale": 1.95,
+        "x": -14,
+        "y": 8,
+        "durationMs": 1400
+      }
+    },
+    {
+      "speaker": "主人公",
+      "text": "誰と話している！ 俺たちはここにいるぞ！",
+      "delayMs": 0,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
+    },
+    {
+      "speaker": "神",
+      "text": "まあいい。",
+      "delayMs": 850,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": true
+    },
+    {
+      "speaker": "神",
+      "text": "おまえが何者であろうと、この者たちがいなくなれば――もう、ここには手を出せまい。",
+      "delayMs": 500,
+      "red": false,
+      "fontScale": 1.1,
+      "addressViewer": true,
+      "portraitStage": {
+        "scale": 2.15,
+        "x": -17,
+        "y": 10,
+        "durationMs": 1400
+      }
+    },
+    {
+      "speaker": "主人公",
+      "text": "勝手な理想のために、仲間を消させるものか！",
+      "delayMs": 0,
+      "red": false,
+      "fontScale": 1,
+      "addressViewer": false
+    },
+    {
+      "speaker": "神",
+      "text": "ならば、見届けろ。",
+      "delayMs": 700,
+      "red": false,
+      "fontScale": 1.1,
+      "addressViewer": true,
+      "portraitStage": {
+        "scale": 2.3,
+        "x": -18,
+        "y": 12,
+        "durationMs": 1200
+      }
+    },
+    {
+      "speaker": "神",
+      "text": "今度こそ、おまえの選択で救えるのか。",
+      "delayMs": 1100,
+      "red": true,
+      "fontScale": 1.4,
+      "addressViewer": true,
+      "portrait": "assets/world/final-shadow-v1.png",
+      "portraitStage": {
+        "scale": 3.4,
+        "x": -23,
+        "y": 30,
+        "durationMs": 1600
+      }
     }
   ],
   "transform": [

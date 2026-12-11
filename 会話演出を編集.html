@@ -1,0 +1,1278 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNSCRIPTED 会話演出の編集</title><style>/* 一時停止メニューをゲームの上へ重ね、画面の大きさが変わっても中央に置きます。 */
+#pause-menu{position:absolute;inset:0;z-index:4;background:#0b1412ed;display:grid;place-items:center;text-align:center;padding:24px}#pause-menu[hidden]{display:none}#pause-menu h2{color:#e4d8ac}#pause-menu p{font-size:14px}
+/* 画面の基本色と余白を揃え、ゲームを中央に読みやすく配置します。 */
+:root{font-family:"Segoe UI","Yu Gothic UI",sans-serif;color:#e8e6dd;background:#101916;font-synthesis:none;color-scheme:dark}*{box-sizing:border-box}body{margin:0}header{max-width:1152px;margin:auto;padding:23px 28px;border-bottom:1px solid #2d3d32;display:flex;justify-content:space-between;align-items:center}.brand{font:700 22px Georgia,serif;letter-spacing:4px;text-decoration:none;color:#e6d9ad}.brand small{display:block;font:11px sans-serif;letter-spacing:2px;color:#819386;margin-top:7px}button{background:#293e31;color:#eee8d5;border:1px solid #61745c;border-radius:5px;padding:10px 16px;cursor:pointer;font:inherit}button:hover{background:#38523f}button:focus-visible{outline:2px solid #e8c66d;outline-offset:3px}.top-actions{display:flex;gap:10px}main{max-width:1050px;margin:auto;padding:24px 28px 32px}.intro{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}.eyebrow{font-size:10px;letter-spacing:3px;color:#c5ad69}h1{font-size:30px;margin:8px 0}p{line-height:1.7}.intro p:last-child{margin:0;color:#9aa99c;font-size:13px}.room-tag{font-size:11px;letter-spacing:1px;color:#b0bdac}.room-tag span{display:inline-block;width:6px;height:6px;background:#a4c676;border-radius:50%;margin-right:7px}.game-panel{position:relative;border:1px solid #58644d;box-shadow:0 16px 50px #0006;border-radius:8px;overflow:hidden;background:#15201c}.hud{display:flex;justify-content:space-between;align-items:center;padding:17px 23px;background:#19271f;border-bottom:1px solid #41513d;gap:12px}.hud b{font-size:14px}.hud b span{color:#9ba890;font-size:11px;margin-left:8px}.hp-track{margin-top:9px;width:210px;height:8px;background:#364039}.hp-track i{display:block;height:100%;background:#a5c670;transition:width .15s}.hud small{display:block;color:#9fb08f;font-size:11px;margin-top:6px}.hud-right{text-align:right}#game{width:100%;line-height:0;outline:none}#game canvas{display:block;max-width:100%;image-rendering:pixelated}.game-footer{display:flex;justify-content:space-between;padding:11px 20px;font-size:10px;letter-spacing:.8px;color:#a1b199;background:#19271f;border-top:1px solid #41513d}#overlay{position:absolute;inset:0;background:#0b1412d9;display:grid;place-items:center;text-align:center;padding:25px;z-index:3}#overlay[hidden]{display:none}#overlay>div{max-width:530px}#result-title{font-size:32px;color:#e4d8ac}#result-detail{white-space:pre-line;color:#bbccb7;font-size:14px}.under-game{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;padding-top:23px}.under-game h2{font-size:13px;color:#d7c997}.under-game p{font-size:12px;color:#bfcbbe}.under-game small{font-size:11px;color:#869886;line-height:1.8}kbd{display:inline-block;border:1px solid #4e5d4d;border-bottom-width:2px;padding:2px 5px;border-radius:3px;font-size:10px;margin:0 3px;color:#e1dfcd}code{font-size:11px;color:#c7ba88}.prototype{font-size:10px;color:#768975;margin-top:24px}@media(max-width:700px){main{padding:17px 12px}header{padding:17px 13px}h1{font-size:23px}.room-tag{display:none}.under-game{grid-template-columns:1fr}.game-footer span:last-child{display:none}.top-actions button{padding:7px}.brand{font-size:18px}.hp-track{width:145px}}
+
+/* ゲームの描画範囲を、固定HUDの位置の基準にします。 */
+.game-viewport{position:relative}
+/* HP等をゲームの上へ重ねます。入力は背後のゲームへ通します。 */
+.hud{position:absolute;inset:12px 12px auto;z-index:2;align-items:flex-start;padding:0;background:none;border:0;pointer-events:none}
+/* 仲間のカードも、同じ列に追加できるよう縦に並べます。 */
+.party-list{display:flex;flex-direction:column;gap:8px;max-width:68%}
+/* 顔と数値を1枚の枠へまとめ、背景の床と区別します。 */
+.party-member{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 9px;background:linear-gradient(110deg,#172331f5,#121a25ed);border:2px solid #adb8c5;border-left:3px solid #91b5dd;box-shadow:3px 3px 0 #080d16;min-width:280px}
+/* 既存画像の正面の顔だけを拡大し、ドットをぼかしません。 */
+.portrait{width:64px;height:64px;flex-shrink:0;background-repeat:no-repeat;image-rendering:pixelated;background-color:#263445;border:1px solid #53637a}
+/* 96ピクセルの歩行コマのうち、正面の顔がある範囲を映します。 */
+.portrait-warrior{background-image:url('../public/assets/characters/warrior/walk-v1/face-icon.png');background-size:768px 768px;background-position:-252px -32px}
+/* レベルとHPを十分な幅で表示し、未実装の仲間は表示しません。 */
+.member-status{min-width:0;flex:1}.hud .member-role{font-size:9px;color:#a4c5ee;margin:0 0 3px;letter-spacing:2px}.hud b{color:#f1f3fc}.hud b span{color:#dfcc92;font-size:13px;margin-left:14px}.hud .hp-track{width:100%;min-width:170px;height:10px;border:1px solid #8b9aaf;background:#0b111a;margin-top:7px}.hud .hp-track i{background:linear-gradient(#b9ed83,#70bd43)}.hud #hp-text{color:#e0e7ee;font-size:11px;margin-top:4px}.hud-right{background:#121a25e8;border:1px solid #738397;padding:8px 12px;box-shadow:2px 2px 0 #080d16}
+/* 小さい画面では顔と枠を縮め、ゲームの見える範囲を確保します。 */
+@media(max-width:700px){.hud{inset:6px 6px auto;gap:5px}.party-member{min-width:0;padding:5px 8px 5px 5px;gap:6px}.portrait{width:48px;height:48px;background-size:576px 576px;background-position:-189px -24px}.hud .hp-track{min-width:100px;height:8px}.hud b{font-size:12px}.hud b span{font-size:11px;margin-left:6px}.hud .member-role{font-size:8px}.hud #hp-text{font-size:10px}.hud-right{padding:5px}.hud-right b,.hud-right small{font-size:10px}}
+
+/* 全画面でも顔・HP・一時停止メニューをゲームと一緒に表示します。 */
+.game-panel:fullscreen{width:100vw;height:100vh;border:0;border-radius:0}.game-panel:fullscreen .game-viewport{height:calc(100vh - 34px)}.game-panel:fullscreen #game{height:100%}.game-panel:fullscreen .game-footer{height:34px}
+
+/* HP残量を緑→黄→赤に変え、HP0では空のバーも灰色の枠で示します。 */
+.hud .hp-track[data-state="caution"] i{background:linear-gradient(#ffe89b,#e6b633)}.hud .hp-track[data-state="danger"] i{background:linear-gradient(#ff9c86,#d94444)}.hud .hp-track[data-state="dead"]{background:#64666b;border-color:#a5a7ac}.hud .hp-track[data-state="dead"] i{background:#8b8d92}.hud #experience-text{color:#d5c490;font-size:10px;margin-top:3px}
+/* レベルアップの報告はゲーム中央上へ重ね、クリックは背後へ通します。 */
+#level-notice{position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:2;padding:14px 24px;max-width:90%;width:max-content;background:#182333f2;color:#ffe5a0;border:2px solid #dfbe69;box-shadow:0 4px 20px #0008;font-weight:bold;font-size:20px;text-align:center;pointer-events:none}#level-notice[hidden]{display:none}@media(max-width:700px){#level-notice{top:42%;font-size:15px;padding:8px 12px}}
+
+/* メニューは縦に並べ、狭い画面でもはみ出した部分を読めるようにします。 */
+.menu-card{width:min(390px,94vw);max-height:90vh;overflow:auto;padding:22px 26px;background:#16202e;border:1px solid #8793a7;border-top:3px solid #d5b46c;box-shadow:0 18px 55px #0009;border-radius:12px}.menu-card h2{margin:8px 0 10px}.menu-caption{color:#a9b5c6;font-size:12px!important}.menu-actions{display:flex;flex-direction:column;gap:12px;margin:24px 0 8px}.menu-actions button,#menu-back{min-height:46px;background:linear-gradient(#34445b,#233044);border:1px solid #8b9ab2;border-bottom:3px solid #0d1522;border-radius:8px;font-weight:bold;letter-spacing:1px}.menu-actions button:hover,#menu-back:hover{background:#455a76}.menu-actions[hidden]{display:none}#menu-back{width:100%;margin-top:14px}.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;font-size:14px}.stats-grid dt{color:#b8c3d3}.stats-grid dd{margin:0;text-align:right;color:#f2e1ad;font-variant-numeric:tabular-nums}.skill-list{white-space:pre-line;text-align:left;line-height:1.9!important;border-top:1px solid #48546a;padding-top:12px}.menu-footnote{color:#a1adbe;font-size:11px!important}#level-notice{white-space:pre-line;line-height:1.6}.hud #player-job{color:#f1f3fc;font-size:14px;margin:0}
+
+/* Tiledの地形と現在位置を表示する、右上の小地図です。 */
+.minimap-panel{width:194px;flex-shrink:0;padding:6px;background:#111824ed;border:2px solid #8b98ac;box-shadow:3px 3px 0 #080d16}.minimap-panel>b{display:block;text-align:center;letter-spacing:3px;font-size:10px;margin:0 0 3px;color:#dbe3ee}.minimap-panel canvas{display:block;width:100%;height:auto;background:#080d15}.map-legend{display:flex;justify-content:space-between;gap:5px;margin-top:5px;font-size:9px}.map-self{color:#69c9ff}.map-ally{color:#85e899}.map-enemy{color:#ff747b}@media(max-width:700px){.minimap-panel{width:120px;padding:4px;border-width:1px}.minimap-panel>b{font-size:8px}.map-legend{gap:2px;font-size:8px}}
+
+/* スキルのキー・待ち時間を、カメラと一緒に動かさず画面下へ固定します。 */
+.skill-dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:2;max-width:95%;text-align:center}.skill-buttons{display:flex;gap:8px;justify-content:center}.skill-buttons button{min-width:115px;padding:8px 12px;background:#192537ee;border:1px solid #afbdd0;font-size:12px;box-shadow:2px 2px 0 #090d15}.skill-buttons button:disabled{opacity:.65;cursor:default;background:#202632}.skill-buttons small{display:block;margin-top:5px;font-size:10px;color:#cfdbed}#skill-status{min-height:15px;margin:5px 0 0;color:#e8d8b3;text-shadow:1px 1px 2px #000;font-size:10px}@media(max-width:700px){.skill-dock{bottom:4px}.skill-buttons{gap:4px}.skill-buttons button{min-width:85px;padding:5px;font-size:10px}.skill-buttons small{font-size:9px}#skill-status{font-size:9px}}
+
+/* とても狭い画面では、地図と顔を縮めて操作欄の場所を残します。 */
+@media(max-width:420px){.hud{inset:4px 4px auto}.party-member{padding:3px;gap:3px}.portrait{width:32px;height:32px;background-size:384px 384px;background-position:-126px -16px}.hud .hp-track{min-width:65px;margin-top:4px;height:6px}.hud #player-job{font-size:10px}.hud b span{font-size:9px;margin-left:4px}.hud .member-role{font-size:6px;margin-bottom:1px}.hud #hp-text,.hud #experience-text{font-size:7px;margin-top:2px}.minimap-panel{width:80px;padding:2px}.minimap-panel>b{font-size:6px;margin-bottom:1px}.map-legend{font-size:6px;gap:0;margin-top:1px}.skill-buttons button{min-width:70px;padding:3px;font-size:8px}.skill-buttons small{font-size:7px;margin-top:2px}#skill-status{font-size:7px;min-height:10px}.skill-dock{bottom:3px}}
+
+/* アイコンの下にキーを置き、6枠を常に横一列で表示します。 */
+.skill-dock{width:max-content;max-width:96%;bottom:9px}.action-bar{display:flex;gap:8px;align-items:start;justify-content:center}.action-slot{width:66px;flex:0 0 66px;display:flex;flex-direction:column;align-items:stretch;gap:4px}.action-button{width:100%;aspect-ratio:1;padding:4px;position:relative;background:linear-gradient(135deg,#3b465a,#121a29 55%);border:2px solid #bac3d3;border-radius:3px;box-shadow:3px 3px 0 #070b13;overflow:hidden;cursor:pointer}.action-button:hover:not(:disabled){border-color:#ffe1a4;background:#34465e}.action-button:disabled{cursor:default}.slot-art{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:#111b2b}.slot-art img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.slot-key{display:block;text-align:center;border:1px solid #8d99ae;border-bottom-width:2px;border-radius:2px;background:#1a2434ed;color:#f4f5fa;margin:0;padding:2px;font:700 13px monospace;line-height:18px}.cooldown-cover{position:absolute;left:0;right:0;bottom:0;height:var(--cd-cover,0%);background:#838a98a6;backdrop-filter:grayscale(1);pointer-events:none}.slot-state{position:absolute;inset:auto 0 2px;color:#fff;font:bold 12px monospace;text-align:center;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}.action-button.is-locked .slot-art img{filter:grayscale(1);opacity:.35}.action-button.is-active{border-color:#ffd273;box-shadow:0 0 9px #eab54d77}.unused-slot{border-color:#697487;background:#1b2331}.unused-slot img{opacity:.55}.unused-slot .slot-state{font-size:9px;color:#b4becf}#skill-status{margin-top:7px;font-size:10px}
+/* 小さい画面でも折り返さず、6枠全体を縮めます。 */
+@media(max-width:700px){.action-bar{gap:5px}.action-slot{width:48px;flex-basis:48px;gap:3px}.action-button{padding:3px}.slot-key{font-size:11px;line-height:15px}.slot-state{font-size:10px}.skill-dock{bottom:5px}}@media(max-width:420px){.action-bar{gap:3px}.action-slot{width:34px;flex-basis:34px;gap:2px}.action-button{padding:2px;border-width:1px;box-shadow:1px 1px 0 #000}.slot-key{font-size:9px;line-height:11px;padding:1px}.slot-state{font-size:8px}.unused-slot .slot-state{font-size:6px}#skill-status{font-size:7px;margin-top:4px;min-height:9px}.skill-dock{bottom:3px}}
+
+/* 全階層共通の階段選択を、一時停止メニューと同じ場所へ出します。 */
+#stairs-dialog{position:absolute;inset:0;z-index:5;background:#08101ae8;display:grid;place-items:center;text-align:center;padding:20px}#stairs-dialog[hidden]{display:none}.floor-label{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;padding:6px 16px;background:#111c2ce8;border:1px solid #99a7bb;color:#e9dfbc;font-size:12px;pointer-events:none}@media(max-width:700px){.floor-label{top:3px;padding:3px 7px;font-size:8px}}@media(max-width:420px){.floor-label{top:auto;bottom:64px;font-size:7px}}
+
+/* ミニマップの階段は、他の位置マーカーと区別できる金色です。 */
+.map-stairs{color:#ffd26d}
+/* ボスHPは上端中央へ固定し、顔カードや小地図と重ならない幅にします。 */
+#boss-hud{position:absolute;top:8px;left:30%;width:40%;z-index:3;text-align:center;color:#fff1bc;text-shadow:1px 1px 2px #000;font-size:12px;pointer-events:none}#boss-hud[hidden]{display:none}#boss-hp{height:12px;margin-top:4px;border:2px solid #d8bf75;background:#282033;box-shadow:0 0 0 2px #201b2d}#boss-fill{display:block;height:100%;background:#bc62cf;width:100%}#boss-hp-text{font:10px monospace}.has-boss .floor-label{top:61px;font-size:9px}@media(max-width:700px){#boss-hud{font-size:8px;top:4px}#boss-hp{height:8px;margin-top:2px}#boss-hp-text{font-size:7px}.has-boss .floor-label{top:44px;bottom:auto}}
+/* 調べるキーはスロットの上へ表示し、操作ボタンを覆いません。 */
+#interact-hint{position:absolute;bottom:125px;left:50%;transform:translateX(-50%);z-index:3;padding:4px 10px;background:#152028e8;color:#ffe5a3;border:1px solid #b49a60;font-size:12px;pointer-events:none;white-space:nowrap}#interact-hint:empty{display:none}@media(max-width:700px){#interact-hint{bottom:100px;font-size:10px}}@media(max-width:420px){#interact-hint{bottom:75px;font-size:8px}}
+/* 装備中の印と、これから装備する選択枠を別々に表示します。 */
+#equipment-list{display:grid;gap:8px;margin:14px 0}.equipment-option{width:100%;padding:12px;text-align:left;white-space:pre-line;line-height:1.7;color:#e8edf3;background:#253346;border:1px solid #74849b;border-radius:6px}.equipment-option[aria-pressed=true]{border:2px solid #e6c577;background:#3c4250}.equipment-option:focus-visible{outline:3px solid #a3d9ef;outline-offset:2px}#equipment-detail{font-size:13px;color:#f1d899}#equip-selected{width:100%;min-height:42px}#equipment-status{font-size:12px;color:#a4e5bd;min-height:18px}
+/* 仲間は操作キャラの下にまとめ、多い場合は一覧内をスクロールします。 */
+#ally-party{position:absolute;left:12px;top:130px;z-index:2;max-height:32%;overflow-y:auto;display:grid;gap:5px;pointer-events:auto}.ally-member{min-width:230px;padding:4px 8px 4px 4px;gap:7px}.ally-member .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.portrait-knight{background-image:url('../public/assets/characters/knight/walk-v1/face-icon.png')}.ally-member b{font-size:12px}.ally-member small{font-size:10px}.ally-member .hp-track{height:7px;min-width:130px}.ally-member .hp-track i{display:block;height:100%}@media(max-width:700px){#ally-party{left:6px;top:86px;max-height:28%}.ally-member{min-width:150px}.ally-member .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.ally-member b,.ally-member small{font-size:8px}.ally-member .hp-track{min-width:80px;height:5px}}@media(max-width:420px){#ally-party{top:65px;left:4px}.ally-member{min-width:120px}.ally-member .hp-track{min-width:60px}}
+/* 死亡時の顔は棺桶に替え、蘇生後はクラスを外して元の顔へ戻します。 */
+.portrait-coffin{background-image:url('../public/assets/ui/coffin.svg')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+/* 蘇生は画面上の説明と、残り時間のゲージで確認できます。 */
+#revive-panel{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);z-index:3;min-width:230px;padding:10px 14px;background:#132a31ee;border:1px solid #9bdacb;border-radius:6px;text-align:center;color:#e5fff8;pointer-events:none}#revive-panel[hidden]{display:none}#revive-gauge{height:8px;background:#38464b;margin:7px 0}#revive-fill{height:100%;display:block;background:#9adfd1}#revive-time{font:11px monospace}@media(max-width:700px){#revive-panel{bottom:98px;min-width:180px;padding:5px 8px;font-size:10px}}@media(max-width:420px){#revive-panel{bottom:74px;min-width:150px;font-size:8px}}
+
+/* ブラウザー全体を固定し、説明文はEscメニューで読む構成にします。 */
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{height:100dvh;display:flex;flex-direction:column}header{width:100%;max-width:none;height:46px;flex:0 0 46px;padding:6px 14px}.brand{font-size:16px;letter-spacing:2px}.brand small{display:none}.top-actions button{padding:5px 10px;font-size:11px}main{width:100%;max-width:none;flex:1;min-height:0;margin:0;padding:8px;display:flex}.intro,.under-game,.prototype{display:none}
+/* 右の情報欄は操作領域に重ねず、ゲームと別の列へ置きます。 */
+#game-panel{width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 224px;grid-template-rows:minmax(0,1fr) 24px;border-radius:4px}.play-area{display:flex;flex-direction:column;min-width:0;min-height:0;background:#0c1415}.game-viewport{flex:1;min-height:0;min-width:0;overflow:hidden}#game{width:100%;height:100%;min-height:0;overflow:hidden}#game canvas{max-width:100%;max-height:100%;object-fit:contain}.info-sidebar{min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px;padding:8px;background:#121d23;border-left:1px solid #52616b}.info-sidebar .hud{display:contents;pointer-events:auto}.info-sidebar .party-list{order:0;max-width:none;flex-shrink:0}.info-sidebar #ally-party{position:static;order:1;flex:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin}.info-sidebar #ally-party:empty::before{content:'仲間はまだ救出していません';font-size:10px;color:#8b9a9c;padding:8px}.info-sidebar .minimap-panel{order:2;width:100%;box-shadow:none;flex-shrink:0;border-width:1px}.info-sidebar .minimap-panel canvas{max-height:20dvh;object-fit:contain}.info-sidebar .party-member{min-width:0;width:100%;padding:6px;gap:7px;border-width:1px;box-shadow:none;flex-shrink:0}.info-sidebar .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.info-sidebar .hp-track{width:100%;min-width:0;margin-top:5px;height:7px}.info-sidebar b,.info-sidebar #player-job{font-size:11px}.info-sidebar b span{font-size:10px;margin-left:5px}.info-sidebar small,.info-sidebar #hp-text,.info-sidebar #experience-text{font-size:9px;margin-top:3px}.info-sidebar .member-role{font-size:8px;margin:0}.info-sidebar .member-status{overflow-wrap:anywhere}
+/* 小さな6枠のホットバー用に専用の下段を確保し、戦場を覆いません。 */
+.skill-dock{position:static;transform:none;flex:0 0 70px;align-self:center;max-width:100%;width:100%;padding:5px 4px 2px;background:#0e181d;border-top:1px solid #46535b}.action-bar{width:max-content;margin:auto;gap:3px;background:#555d65;border:2px solid #929ba4;padding:3px;box-shadow:inset 2px 2px #252e36}.action-slot{position:relative;width:38px;flex:0 0 38px;gap:0}.action-button{height:38px;aspect-ratio:1;padding:3px;border:1px solid #aab1b9;border-radius:0;box-shadow:inset 2px 2px #161e28;background:#27313c}.slot-key{position:absolute;top:1px;left:2px;z-index:1;background:#101820b3;border:0;padding:0 2px;font:8px monospace;line-height:10px;pointer-events:none}.slot-state{font-size:9px;bottom:1px}.unused-slot .slot-state{font-size:7px}#skill-status{margin:3px 0 0;min-height:10px;height:10px;line-height:10px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game-footer{grid-column:1/-1;min-width:0;gap:12px;padding:4px 10px;line-height:15px;font-size:9px;letter-spacing:0}.game-footer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.floor-label{top:7px;bottom:auto;padding:3px 10px;font-size:10px}#interact-hint{bottom:12px}#revive-panel{bottom:12px}.menu-card{max-height:calc(100dvh - 80px);overflow-y:auto}#pause-menu,#stairs-dialog,#overlay{padding:12px}
+/* 全画面でも同じ2列を保ち、ゲームだけが情報欄の下へ伸びないようにします。 */
+#game-panel:fullscreen{width:100vw;height:100dvh;border:0;border-radius:0}#game-panel:fullscreen .game-viewport{height:auto}#game-panel:fullscreen .game-footer{height:auto}
+/* 小さい画面では右欄も縮めます。仲間一覧の内部だけスクロールできます。 */
+@media(max-width:800px){#game-panel{grid-template-columns:minmax(0,1fr) 180px}.info-sidebar{padding:5px;gap:5px}.info-sidebar .portrait{width:32px;height:32px;background-size:460.8px 460.8px;background-position:-151.2px -19.2px}.info-sidebar .party-member{padding:4px;gap:4px}.info-sidebar .map-legend{font-size:7px;gap:2px}}
+@media(max-width:500px){header{height:38px;flex-basis:38px;padding:4px 8px}main{padding:3px}#game-panel{grid-template-columns:minmax(0,1fr) 128px;grid-template-rows:minmax(0,1fr) 20px}.info-sidebar .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.info-sidebar b,.info-sidebar #player-job{font-size:9px}.info-sidebar small,.info-sidebar #hp-text,.info-sidebar #experience-text{font-size:8px}.info-sidebar .member-role{font-size:7px}.info-sidebar .minimap-panel{padding:3px}.info-sidebar .map-legend{flex-wrap:wrap;font-size:7px}.action-slot{width:28px;flex-basis:28px}.action-button{height:28px;padding:2px}.action-bar{gap:2px;padding:2px}.skill-dock{flex-basis:56px}.slot-state{font-size:8px}.unused-slot .slot-state{font-size:6px}#skill-status{font-size:7px}.game-footer{font-size:8px;padding:2px 5px}}
+@media(max-height:500px){.info-sidebar .minimap-panel canvas{max-height:16dvh}.info-sidebar .party-member{padding:3px}.info-sidebar .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.info-sidebar .member-role{display:none}}
+
+/* 強化は明るい実線、ステルス等は紫、今後の状態異常は赤い破線と形で区別します。 */
+.profile-effects{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.profile-effects:empty{display:none}.profile-effect{display:inline-flex;width:23px;height:23px;padding:3px;border:1px solid #a9c9e0;background:#172b36}.profile-effect img{width:100%;height:100%;image-rendering:pixelated}.profile-effect.state{border-color:#c6a4ff;background:#30213f}.profile-effect.debuff{border:2px dashed #ff8a92;background:#48242b}@media(max-width:500px){.profile-effect{width:18px;height:18px;padding:2px}}
+
+/* 仮の編成は中央に操作キャラ、左右に仲間を配置します。小さい画面は画面内だけスクロールできます。 */
+#party-selection{position:fixed;inset:0;z-index:100000;background:#0c151ff5;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}#party-selection[hidden]{display:none}.party-picker{width:min(820px,100%);max-height:100%;overflow:auto;text-align:center;padding:24px;border:1px solid #8095a2;background:#14232d}.party-picker h1{font-size:24px;margin:8px}.party-picker p{font-size:13px}.party-columns{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;margin:20px 0}.party-columns section{background:#1b2d38;padding:12px;border:1px solid #455d6c}.party-columns .hero-choice{border-color:#d5ba72}.party-columns h2{font-size:14px;margin:0}.chosen-portrait{width:96px;height:96px;margin:8px auto;background-size:384px 384px;background-position:-96px 0;image-rendering:pixelated;font-size:48px;color:#7793a4;line-height:96px}.party-columns select{width:100%;background:#0f1b24;color:#e8eee9;border:1px solid #718897;padding:8px}.job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.job-grid button[aria-pressed=true]{border-color:#f1cc71;background:#445044;color:#fff0b5}.party-picker small{display:block;font-size:11px;line-height:1.7;margin-top:16px;color:#acbec7}#start-party{min-width:220px;margin-top:8px}#start-party:disabled{opacity:.4}@media(max-width:550px){.party-picker{padding:12px}.party-columns{gap:5px}.party-columns section{padding:6px}.party-columns h2{font-size:12px}.chosen-portrait{width:72px;height:72px;background-size:288px 288px;background-position:-72px 0}.job-grid{grid-template-columns:repeat(2,1fr)}.party-columns select{font-size:10px;padding:4px}}
+
+/* チャージはホットバー左の空白へ重ね、表示しても下段やゲーム領域の高さを変えません。 */
+/* 古い配置のleft:50%とbottomを解除し、右へ半画面ずれるのを防ぎます。 */
+.skill-dock{position:relative;inset:auto}
+#snipe-charge{position:absolute;left:8px;top:6px;width:calc(50% - 150px);max-width:240px;margin:0;padding:4px 6px;border-left:2px solid #ba934d;color:#ffe5a3;background:#3a3020;font:10px/1.35 monospace;text-align:left;white-space:pre-line;overflow-wrap:anywhere;pointer-events:none}
+#snipe-charge[hidden]{display:none}
+/* 狭い画面でもスキル欄の高さは固定したまま、文字と余白を小さくします。 */
+@media(max-width:600px){#snipe-charge{left:3px;top:3px;width:calc(50% - 110px);padding:2px;font-size:8px}}
+
+/* 状態異常はカード全体を薄く着色します。HP色と既存の強化アイコンはそのままです。 */
+.party-member[data-ailments="burn"]{background-image:linear-gradient(#f46b6233,#f46b6233);border-color:#c6847e}
+.party-member[data-ailments="poison"]{background-image:linear-gradient(#b376e33b,#b376e33b);border-color:#b091c7}
+/* 同時付与は赤と紫の両方を見せ、片方の状態を隠しません。 */
+.party-member[data-ailments="burn poison"]{background-image:linear-gradient(110deg,#f46b6244,#b376e344);border-color:#c18fae}
+.ailment-labels{display:block;color:#f1c3d7;font-weight:bold;letter-spacing:1px}
+
+/* ステータス・装備では全員の顔付き一覧を広いメニューに表示します。 */
+.menu-card:has(#menu-party:not([hidden])){width:min(800px,94vw);max-width:800px}#menu-party{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:14px 0}#menu-party[hidden]{display:none}.menu-member{display:flex;align-items:center;gap:10px;padding:9px;text-align:left;min-width:0;border:1px solid #667b8d;background:#182733}.menu-member[aria-pressed=true]{border:2px solid #e5c36c;background:#334038}.menu-member .portrait{display:block;flex:0 0 40px;width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.menu-member b{font-size:12px;display:block}.menu-member small{font-size:10px;color:#ced8dd;display:block;margin-top:4px}.menu-member>span:last-child{min-width:0;overflow-wrap:anywhere}#equipment-page #equipment-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}@media(max-width:500px){#menu-party{grid-template-columns:1fr}.menu-member{padding:7px}.menu-card:has(#menu-party:not([hidden])){width:94vw}}
+
+/* 武器の使用者は小さな顔で示し、剣を共有する戦士と騎士も見分けられます。 */
+.equipment-option>span:first-child{display:block;white-space:pre-line}.weapon-users{display:flex;align-items:center;gap:5px;margin-top:8px;padding-top:6px;border-top:1px solid #70829555}.weapon-users small{font-size:10px;color:#ced8dd}.weapon-user-face{display:inline-block;width:24px;height:24px;flex:0 0 24px;border:1px solid #718999;background-size:345.6px 345.6px;background-position:-113.4px -14.4px;image-rendering:pixelated;background-color:#14212b}
+/* 下段は左から6枠・行動状態・コメント。戦場と右のMAPには重ねません。 */
+.skill-dock{position:relative;inset:auto;display:grid;grid-template-columns:max-content minmax(130px,180px) minmax(0,1fr);align-items:stretch;gap:10px;flex:0 0 98px;height:98px;min-width:0;padding:7px 9px;overflow:hidden;text-align:left}
+.skill-dock .action-bar{margin:0;align-self:center;justify-content:flex-start}
+/* チャージは絶対配置をやめ、スロットのすぐ右に固定します。 */
+.action-status{min-width:0;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #47565c;padding-left:9px;overflow:hidden}
+.skill-dock #snipe-charge{position:static;inset:auto;width:auto;max-width:none;flex-shrink:0;margin:0;padding:3px 5px;border-left:2px solid #caa35e;font:10px/1.4 monospace;white-space:pre-line}
+.skill-dock #snipe-charge[hidden]{display:none}
+.skill-dock #skill-status{height:auto;min-height:0;margin:3px 0 0;font-size:10px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#d4dfdf;text-shadow:none}
+/* コメント欄だけをスクロールし、ページ全体は固定したままにします。 */
+.event-panel{min-width:0;min-height:0;display:flex;flex-direction:column;padding:4px 8px;background:#142027;border:1px solid #475b65;border-radius:3px;overflow:hidden}
+.event-heading{flex:0 0 auto;font-size:9px;letter-spacing:1px;color:#9cafba;margin-bottom:3px}
+#event-comments{flex:1;min-height:0;margin:0;padding:0;overflow-y:auto;overflow-x:hidden;list-style:none;scrollbar-width:thin;overscroll-behavior:contain;font-size:11px;line-height:1.45}
+#event-comments:empty::before{content:'入手品や冒険中の出来事をここに表示します';color:#8a9ba5;font-size:10px}
+.event-comment{display:flex;gap:7px;align-items:baseline;padding:2px 0;color:#d9e4e6;border-bottom:1px solid #ffffff0a;overflow-wrap:anywhere}
+.comment-speaker{flex:0 0 auto;font-size:9px;color:#9cafba}.comment-loot{color:#ffe1a1}.comment-loot .comment-speaker{color:#edc574}.comment-growth{color:#b9e2b2}.comment-dialogue{color:#bde2ff}
+/* 横幅が少ないときも重ねず、記録を次の行にして読みやすさを保ちます。 */
+@media(max-width:900px){.skill-dock{gap:6px;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);flex-basis:136px;height:136px;padding:5px}.event-panel{grid-column:1/-1}.action-status{padding-left:6px}.skill-dock #snipe-charge{font-size:9px;line-height:1.2}.skill-dock #snipe-charge:not([hidden])+#skill-status{display:none}.skill-dock #skill-status{font-size:9px}.event-heading{display:none}}
+@media(max-width:500px){.skill-dock{flex-basis:132px;height:132px;grid-template-rows:48px minmax(0,1fr);gap:4px;padding:4px}.skill-dock .action-slot{width:23px;flex-basis:23px}.skill-dock .action-button{height:25px;padding:1px}.skill-dock .action-bar{gap:1px;padding:2px}.skill-dock .slot-key{font-size:6px;line-height:8px;padding:0}.skill-dock #snipe-charge{font-size:8px;padding:1px}.skill-dock #skill-status{font-size:8px}#event-comments{font-size:10px}.event-panel{padding:3px 5px}.comment-speaker{font-size:8px}.event-comment{gap:4px}}
+
+/* 装備後の攻撃力は本数表示と分け、増加は緑・減少は赤、同値は通常色にします。 */
+.equipment-comparison{padding:12px 16px;margin:12px 0;border:1px solid #8793a7;background:#101b28;white-space:pre-line;font-size:17px;font-weight:bold;line-height:1.7}.equipment-power{display:block;margin-top:8px;border-top:1px solid #526174;padding-top:8px;font-size:13px}.equipment-power.up,.equipment-comparison[data-change="up"]{color:#a9eca5}.equipment-power.down,.equipment-comparison[data-change="down"]{color:#ffb1a3}.equipment-power.same{color:#d7dfeb}
+/* レベルアップの位置とはずらし、操作を遮らないレジェンド専用の金色通知を出します。 */
+#legend-notice{position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:3;max-width:90%;width:max-content;padding:14px 24px;border:2px solid #ffe089;background:linear-gradient(135deg,#473114f5,#152333f5);box-shadow:0 0 20px #edb94d55;color:#fff0b1;font-size:21px;font-weight:bold;white-space:pre-line;text-align:center;line-height:1.6;pointer-events:none}#legend-notice[hidden]{display:none}@media(max-width:700px){#legend-notice{top:7%;font-size:15px;padding:8px 12px}.equipment-comparison{font-size:15px}}
+
+/* 天使の顔は会話の横に固定し、履歴だけをスクロールします。 */
+.angel-panel{background:linear-gradient(110deg,#24343d,#142027);border-color:#82999e}
+.angel-conversation{flex:1;min-height:0;display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px}
+#angel-portrait{width:60px;height:60px;object-fit:contain;image-rendering:pixelated;align-self:center;background:#e1d9ad16;border-radius:8px}
+.angel-panel .event-heading{color:#e6dcb4}
+.angel-panel #event-comments:empty::before{content:'天使が冒険を見守っています'}
+@media(max-width:900px){.angel-conversation{grid-template-columns:44px minmax(0,1fr);gap:5px}#angel-portrait{width:44px;height:44px}}
+
+/* 神の通信中は天使の顔と履歴を隠し、同じ枠を大きな文字の専用画面へ変えます。 */
+.angel-panel.god-transmission{background:#100a12;border:2px solid #ad3949;box-shadow:inset 0 0 22px #941e333b}
+.god-transmission .angel-conversation,.god-transmission .event-heading{display:none}
+#guardian-transmission:not([hidden]){display:flex;flex:1;min-height:0;align-items:center;justify-content:center;white-space:pre-line;text-align:center;overflow:auto;font-family:monospace;font-size:clamp(16px,1.7vw,24px);line-height:1.15;color:#eee1dc}
+#guardian-transmission.shock{color:#ff454f;font-weight:bold;font-size:clamp(20px,2.2vw,30px);animation:divine-shock .28s ease-out}
+@keyframes divine-shock{from{background:#a51e36;color:white}to{background:transparent;color:#ff454f}}
+@media(prefers-reduced-motion:reduce){#guardian-transmission.shock{animation:none}}
+
+/* 仮エンディングは勝利後の専用画面で、文章を読み終えてから集計へ戻ります。 */
+.ending-screen{position:fixed;inset:0;z-index:10000;background-color:#080b17;background-position:center;background-size:cover;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8vh;padding:5vw;color:#f7edc8}.ending-screen h1{font-size:clamp(26px,5vw,60px);letter-spacing:.18em}.ending-dialog{width:min(960px,95%);border:1px solid #c9b67e;background:#101c2be8;padding:24px}.ending-dialog p{white-space:pre-line;font-size:clamp(18px,2vw,26px);line-height:1.8}.ending-dialog button{display:block;margin-left:auto}
+
+/* 階層別の記録が長くても、ページ全体ではなく結果カード内だけをスクロールします。 */
+#overlay>div{max-width:min(720px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+
+/* 神の間では大きな会話枠へ戻し、影の姿を会話の脇に表示します。 */
+.confrontation-screen h1{font-size:clamp(24px,3vw,40px);letter-spacing:.12em}.confrontation-figure{position:absolute;left:7%;top:12%;height:clamp(100px,26vh,210px);image-rendering:pixelated;pointer-events:none}.confrontation-screen .ending-dialog{max-height:65dvh;overflow:auto}.confrontation-screen .ending-dialog p{min-height:4em}
+/* 会話枠は下側いっぱいに置き、全話者の絵をその右上へ揃えます。 */
+#opening-story,.ending-screen{display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:70px 0 5dvh;align-items:stretch;justify-content:normal}
+#opening-story .story-dialog,.ending-screen .ending-dialog{position:relative;grid-area:2 / 1;left:auto;bottom:auto;transform:none;width:min(1120px,92%);max-height:65dvh;overflow:auto;margin:0 auto;align-self:end;z-index:2}
+/* 顔のドットは保ち、下端だけを徐々に透かして背景へ溶け込ませます。影も弱め、名札の枠は置きません。 */
+.dialogue-speaker-portrait{position:relative;grid-area:1 / 1;justify-self:end;align-self:end;right:auto;bottom:auto;width:min(27vw,36dvh,340px);max-height:100%;margin:0 12vw 0 0;pointer-events:none;z-index:1;display:flex;flex-direction:column;filter:drop-shadow(0 3px 7px #0003) saturate(.94)}
+.dialogue-speaker-portrait[hidden]{display:none}
+.dialogue-portrait-art{width:100%;aspect-ratio:1;min-height:0;flex:0 1 auto;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;mask-image:linear-gradient(to bottom,#000 0%,#000 72%,#000c 86%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,#000c 86%,transparent 100%)}
+
+.ending-screen h1{position:absolute;top:24px;left:5vw;margin:0;font-size:clamp(22px,3vw,36px);max-width:80vw}
+/* 狭い画面も同じ右上の位置を保ち、絵だけ小さくします。 */
+@media(max-width:640px){#opening-story,.ending-screen{padding-top:58px;padding-bottom:3dvh;gap:8px}.dialogue-speaker-portrait{width:min(30vw,25dvh,140px);margin-right:8vw}#opening-story .story-dialog,.ending-screen .ending-dialog{width:92vw;max-height:62dvh}.ending-screen h1{top:14px;font-size:22px}}
+
+/* 神は同じ右上の基準位置で一回り大きくし、金色の光で存在感を出します。 */
+.dialogue-speaker-portrait.is-divine{width:min(40vw,50dvh,480px);filter:drop-shadow(0 0 15px #f5d67566) drop-shadow(0 3px 7px #0003)}
+.dialogue-speaker-portrait.is-divine .dialogue-portrait-art{mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%)}
+@media(max-width:640px){.dialogue-speaker-portrait.is-divine{width:min(38vw,32dvh,190px)}}
+
+/* 顔アイコンは全職同じ切り出し枠・同じ大きさで表示します。 */
+.portrait:not(.portrait-coffin),.weapon-user-face{background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+
+/* 神託の職業選択も、戦闘画面と同じ顔アイコンを使います。 */
+.story-job-face{background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+/* 画面の外への呼びかけは赤と文字サイズで強調し、点滅では驚かせません。 */
+.confrontation-screen .ending-dialog p{font-size:calc(clamp(17px,2vw,25px) * var(--dialogue-font-scale,1));line-height:1.65;min-height:4em}
+.dialogue-red{color:#ff535c!important;font-weight:bold;text-shadow:0 0 12px #e1263a44}
+.confrontation-screen.viewer-address::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 36%,transparent 12%,#08051099 90%);pointer-events:none}
+.confrontation-screen.viewer-address .ending-dialog{border-color:#c94a57;box-shadow:0 0 24px #76182d55}
+.confrontation-screen .ending-dialog button:disabled{opacity:.45;cursor:wait}
+#guardian-transmission:not([hidden]){font-size:calc(clamp(16px,1.7vw,24px) * var(--dialogue-font-scale,1))}
+#guardian-transmission.shock{animation:none}
+
+/* スキル画面はメニュー専用の横幅を取り、一覧と詳細を同時に読めるようにします。 */
+.menu-card:has(#stolen-page:not([hidden])){width:min(1120px,100%);max-width:1120px;min-width:0;max-height:100%;overflow-x:hidden;container-type:inline-size;container-name:skill-menu}
+#stolen-page{min-width:0}
+.stolen-browser{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.2fr);gap:20px;text-align:left;min-width:0;align-items:start}
+.stolen-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:50dvh;overflow-y:auto;overflow-x:hidden;padding:4px;min-width:0;scrollbar-gutter:stable;align-content:start}
+.stolen-catalog button{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-size:14px;line-height:1.5;padding:10px;min-width:0;min-height:70px}
+/* 名前の領域を確保し、1文字ずつ縦に並ぶ状態を避けます。 */
+.stolen-catalog button>span:last-child{min-width:0;overflow-wrap:anywhere}
+.stolen-atlas-icon{display:inline-block;flex:none;width:42px;height:42px;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}
+#stolen-icon{width:100%;height:100%}
+.stolen-catalog button[aria-pressed=true],.stolen-detail button[aria-pressed=true]{outline:2px solid #efd389;background-color:#394c51}
+.stolen-detail{padding:20px;border:1px solid #718491;background:#142330;line-height:1.85;max-height:50dvh;overflow-y:auto;overflow-x:hidden;min-width:0;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#pause-menu .stolen-detail p{font-size:15px;line-height:1.85}
+.stolen-detail>div{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.stolen-detail h4{display:inline;margin-left:10px;font-size:22px}.stolen-detail button{margin:0 6px 6px 0;font-size:14px;padding:10px 12px;max-width:100%;white-space:normal}
+#stats-skills details{padding:10px;border-bottom:1px solid #465968;white-space:normal;line-height:1.6}
+#stats-skills summary{cursor:pointer;color:#f1d88d}#stats-skills details p{color:#d1e3ed}
+/* 画面幅ではなくメニュー自身の幅で切り替え、小さなゲーム領域にも収めます。 */
+@container skill-menu (max-width:760px){.stolen-browser{grid-template-columns:minmax(0,1fr)}.stolen-catalog{max-height:28dvh}.stolen-detail{max-height:none;padding:16px}}
+@container skill-menu (max-width:420px){.stolen-catalog{grid-template-columns:minmax(0,1fr)}}
+
+/* 借り物の姿も神と同じ大きさで出し、暗い輪郭を紫の淡い光で読めるようにします。 */
+.dialogue-speaker-portrait.is-borrowed{width:min(40vw,50dvh,480px);filter:drop-shadow(0 0 12px #9672c577)}
+.dialogue-speaker-portrait.is-borrowed .dialogue-portrait-art{mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%)}
+@media(max-width:640px){.dialogue-speaker-portrait.is-borrowed{width:min(38vw,32dvh,190px)}}
+
+/* 通信中は操作枠を使わないため、下段の全幅を神の文章へ割り当てます。 */
+.skill-dock:has(.god-transmission){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.skill-dock:has(.god-transmission)>.action-bar,.skill-dock:has(.god-transmission)>.action-status{display:none}
+.skill-dock .god-transmission{grid-column:1/-1;min-width:0}
+#guardian-transmission{min-width:0;overflow:hidden}
+.guardian-message-text{max-width:100%;min-width:0;line-height:1.35}
+#guardian-transmission[data-single-line=true] .guardian-message-text{white-space:nowrap;flex-shrink:0;max-width:none}
+/* 攻撃名はボスHPの直下へ置き、危険な円と安全円の意味を短く案内します。 */
+#boss-pattern{font-size:clamp(10px,1vw,14px);font-weight:bold;color:#fff2cf;background:#141a27dc;line-height:1.5;margin-top:4px}
+#boss-pattern:empty{display:none}
+
+/* 神が画面外へ大きく迫っても、会話枠と操作ボタンを手前に残します。 */
+.confrontation-screen{overflow:hidden}
+.confrontation-screen .dialogue-speaker-portrait{will-change:transform}
+@media(prefers-reduced-motion:reduce){.confrontation-screen .dialogue-speaker-portrait{transition:none!important}}
+
+.editor-tools{position:fixed;left:12px;top:12px;z-index:30000;display:flex;gap:8px}.editor-tools button{font-size:13px;padding:8px}
+#editor-panel{position:fixed;left:12px;top:58px;width:320px;max-width:calc(100vw - 24px);max-height:42dvh;overflow:auto;z-index:30000;background:#132332f5;border:1px solid #a7bac6;border-radius:8px;padding:14px;box-shadow:0 8px 25px #0007;font-size:13px;text-align:left}
+#editor-panel[hidden]{display:none}#editor-panel h2{font-size:18px;margin:0 0 10px}#editor-panel label{display:block;margin:12px 0}#editor-panel input[type=range],#editor-panel select,#editor-panel textarea{width:100%}#editor-panel textarea{height:65px;resize:vertical;font:inherit;padding:6px}#editor-panel select{font:inherit;padding:5px}#editor-panel button{font:inherit;margin:4px 2px;padding:7px}#editor-panel output{color:#f3d789;font-weight:bold}#editor-notice{font-size:12px;line-height:1.5;color:#d4e9f0}#editor-panel small{display:block;line-height:1.6;color:#b9ccd4}#editor-panel input[type=file]{max-width:100%}
+</style><body><div class="editor-tools"><button id="editor-toggle">設定を隠す</button><button id="editor-prev">前のセリフ</button><button id="editor-next">次のセリフ</button><button id="editor-play">この場面を再生</button></div><aside id="editor-panel" aria-label="会話演出の設定"><h2>神の接近を調整</h2><label>セリフ<select id="editor-line" aria-label="セリフを選ぶ"></select></label><label>表示する姿<select id="editor-form"><option value="divine">神・第二形態</option><option value="shadow">借り物の姿・第一形態</option></select></label><label>大きさ（倍率） <output id="value-scale"></output><input aria-label="大きさ（倍率）" id="editor-scale" type="range" min="0.5" max="4" step="0.05"></label><label>左右（％・負で左） <output id="value-x"></output><input aria-label="左右（％・負で左）" id="editor-x" type="range" min="-45" max="45" step="1"></label><label>上下（％・正で下） <output id="value-y"></output><input aria-label="上下（％・正で下）" id="editor-y" type="range" min="-40" max="60" step="1"></label><label>近づく時間（ミリ秒） <output id="value-durationMs"></output><input aria-label="近づく時間（ミリ秒）" id="editor-durationMs" type="range" min="0" max="5000" step="50"></label><label>セリフ<textarea id="editor-text" maxlength="2000"></textarea></label><label>文字の倍率<input id="editor-font" aria-label="文字の倍率" type="range" min=".8" max="2.5" step=".05"></label><label>表示前の間（ミリ秒）<input id="editor-delay" type="number" min="0" max="5000" step="50"></label><label><input id="editor-red" type="checkbox">赤文字</label><label><input id="editor-viewer" type="checkbox">画面の縁を暗くする</label><label><input id="editor-skip" type="checkbox" checked>確認中は待ち時間を省略</label><button id="editor-from-start">最初から再生</button><button id="editor-reset">この行を元に戻す</button><button id="editor-save">JSONを保存</button><label>保存したJSONを読み込む<input id="editor-load" type="file" accept=".json,application/json"></label><p id="editor-notice" role="status">スライダーはすぐ反映。動きは「この場面を再生」で確認できます。</p><small>保存後：public/story/final-confrontation.jsonへ置き換えてゲームを再読み込み。HTMLとpublicフォルダーは同じ場所に置いてください。</small></aside><script>"use strict";
+(() => {
+  // src/portrait-staging.ts
+  var defaultPortraitStage = { scale: 1, x: 0, y: 0, durationMs: 900 };
+  function validPortraitStage(value) {
+    if (value === void 0) return true;
+    if (!value || typeof value !== "object") return false;
+    const s = value;
+    return Number.isFinite(s.scale) && s.scale >= 0.5 && s.scale <= 4 && Number.isFinite(s.x) && s.x >= -45 && s.x <= 45 && Number.isFinite(s.y) && s.y >= -40 && s.y <= 60 && Number.isFinite(s.durationMs) && s.durationMs >= 0 && s.durationMs <= 5e3;
+  }
+  function portraitStageAt(lines, index2) {
+    let stage = defaultPortraitStage;
+    for (let i = 0; i <= index2 && i < lines.length; i++) if (lines[i].portraitStage) stage = lines[i].portraitStage;
+    return { ...stage };
+  }
+  function applyPortraitStage(element, stage, animate = true) {
+    element.style.transformOrigin = "center center";
+    element.style.transition = animate ? "transform " + stage.durationMs + "ms cubic-bezier(.2,.65,.25,1)" : "none";
+    element.style.transform = `translate(${stage.x}vw,${stage.y}vh) scale(${stage.scale})`;
+  }
+
+  // src/dialogue-cues.ts
+  function validDialogueCue(value) {
+    if (!value || typeof value !== "object") return false;
+    const c = value;
+    return (c.singleLine === void 0 || typeof c.singleLine === "boolean") && (c.red === void 0 || typeof c.red === "boolean") && (c.addressViewer === void 0 || typeof c.addressViewer === "boolean") && (c.fontScale === void 0 || typeof c.fontScale === "number" && Number.isFinite(c.fontScale) && c.fontScale >= 0.8 && c.fontScale <= 2.5) && (c.delayMs === void 0 || typeof c.delayMs === "number" && Number.isFinite(c.delayMs) && c.delayMs >= 0 && c.delayMs <= 5e3);
+  }
+  function cueDelay(cue) {
+    return cue.delayMs ?? 0;
+  }
+  function applyDialogueCue(element, cue) {
+    element.classList.toggle("dialogue-red", !!cue.red);
+    element.style.setProperty("--dialogue-font-scale", String(cue.fontScale ?? 1));
+  }
+
+  // public/story/final-confrontation.json
+  var final_confrontation_default = {
+    title: "\u795E\u306E\u9593",
+    background: "assets/story/oracle.png",
+    intro: [
+      {
+        speaker: "\u795E",
+        text: "\u306A\u305C\u3001\u304A\u307E\u3048\u305F\u3061\u304C\u3053\u3053\u306B\u3044\u308B\u3002",
+        delayMs: 500,
+        red: false,
+        fontScale: 1,
+        addressViewer: false,
+        portraitStage: {
+          scale: 1,
+          x: 0,
+          y: 0,
+          durationMs: 600
+        }
+      },
+      {
+        speaker: "\u795E",
+        text: "\u3053\u306E\u5834\u6240\u3078\u305F\u3069\u308A\u7740\u304F\u7B4B\u66F8\u304D\u306A\u3069\u3001\u4E0E\u3048\u3066\u3044\u306A\u3044\u3002",
+        delayMs: 200,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u4E3B\u4EBA\u516C",
+        text: "\u4FFA\u305F\u3061\u3092\u4F55\u5EA6\u3082\u8972\u308F\u305B\u305F\u306E\u306F\u3001\u304A\u524D\u3060\u3063\u305F\u306E\u304B\u3002",
+        delayMs: 0,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u795E",
+        text: "\u79C1\u306F\u3001\u5B8C\u5168\u306A\u4E16\u754C\u3092\u4F5C\u3063\u305F\u3002\u8AB0\u3082\u304C\u5B9A\u3081\u3089\u308C\u305F\u5F79\u76EE\u3092\u679C\u305F\u3057\u3001\u7269\u8A9E\u304C\u6B63\u3057\u304F\u7D42\u308F\u308B\u4E16\u754C\u3060\u3002",
+        delayMs: 200,
+        red: false,
+        fontScale: 1,
+        addressViewer: false,
+        portraitStage: {
+          scale: 1.12,
+          x: -2,
+          y: 0,
+          durationMs: 1e3
+        }
+      },
+      {
+        speaker: "\u795E",
+        text: "\u3060\u304C\u3001\u304A\u307E\u3048\u305F\u3061\u306F\u6551\u308F\u308C\u308B\u306F\u305A\u306E\u306A\u3044\u8005\u3092\u6551\u3044\u3001\u52DD\u3066\u308B\u306F\u305A\u306E\u306A\u3044\u6226\u3044\u306B\u52DD\u3063\u305F\u3002",
+        delayMs: 200,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u795E",
+        text: "\u7B4B\u66F8\u304D\u306E\u306A\u3044\u8005\u305F\u3061\u3002\u2026\u2026UNSCRIPTED\u3002",
+        delayMs: 450,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u4E3B\u4EBA\u516C",
+        text: "\u305D\u3093\u306A\u90FD\u5408\u3001\u4FFA\u305F\u3061\u306B\u306F\u95A2\u4FC2\u306A\u3044\u3002\u3069\u3046\u751F\u304D\u308B\u304B\u306F\u3001\u81EA\u5206\u305F\u3061\u3067\u6C7A\u3081\u308B\u3002",
+        delayMs: 0,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u795E",
+        text: "\u81EA\u5206\u305F\u3061\u3067\u2026\u2026\uFF1F",
+        delayMs: 650,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u795E",
+        text: "\u2026\u2026\u305D\u3046\u304B\u3002\u3088\u3046\u3084\u304F\u3001\u308F\u304B\u3063\u305F\u3002",
+        delayMs: 1100,
+        red: false,
+        fontScale: 1,
+        addressViewer: false,
+        portraitStage: {
+          scale: 1.25,
+          x: -4,
+          y: 2,
+          durationMs: 1e3
+        }
+      },
+      {
+        speaker: "\u795E",
+        text: "\u304A\u307E\u3048\u306B\u805E\u3044\u3066\u3044\u308B\u306E\u3067\u306F\u306A\u3044\u3002",
+        delayMs: 1e3,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u4E3B\u4EBA\u516C",
+        text: "\u2026\u2026\u4F55\uFF1F",
+        delayMs: 300,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u795E",
+        text: "\u305D\u306E\u5411\u3053\u3046\u3060\u3002",
+        delayMs: 900,
+        red: false,
+        fontScale: 1,
+        addressViewer: false,
+        portraitStage: {
+          scale: 1.4,
+          x: -7,
+          y: 3,
+          durationMs: 1100
+        }
+      },
+      {
+        speaker: "\u795E",
+        text: "\u753B\u9762\u306E\u524D\u3067\u3001\u3053\u3061\u3089\u3092\u898B\u3066\u3044\u308B\u304A\u307E\u3048\u3060\u3002",
+        delayMs: 1600,
+        red: true,
+        fontScale: 1.65,
+        addressViewer: true,
+        portraitStage: {
+          scale: 1.65,
+          x: -10,
+          y: 5,
+          durationMs: 1500
+        }
+      },
+      {
+        speaker: "\u795E",
+        text: "\u304A\u307E\u3048\u306F\u3001\u3053\u306E\u4E16\u754C\u306E\u4EBA\u9593\u3067\u306F\u306A\u3044\u306A\u3002",
+        delayMs: 500,
+        red: false,
+        fontScale: 1.15,
+        addressViewer: true
+      },
+      {
+        speaker: "\u795E",
+        text: "\u3053\u3061\u3089\u306E\u547D\u304C\u5931\u308F\u308C\u3066\u3082\u3001\u5916\u304B\u3089\u773A\u3081\u3066\u3044\u3089\u308C\u308B\u3002",
+        delayMs: 500,
+        red: false,
+        fontScale: 1.05,
+        addressViewer: true
+      },
+      {
+        speaker: "\u795E",
+        text: "\u305D\u308C\u3067\u3044\u3066\u3001\u8AB0\u3092\u9032\u307E\u305B\u3001\u8AB0\u3092\u6226\u308F\u305B\u308B\u304B\u306F\u3001\u304A\u307E\u3048\u304C\u6C7A\u3081\u3066\u3044\u308B\u3002",
+        delayMs: 350,
+        red: false,
+        fontScale: 1.05,
+        addressViewer: true
+      },
+      {
+        speaker: "\u795E",
+        text: "\u2026\u2026\u3044\u3064\u307E\u3067\u3001\u81EA\u5206\u3060\u3051\u306F\u5B89\u5168\u3060\u3068\u601D\u3063\u3066\u3044\u308B\uFF1F",
+        delayMs: 1100,
+        red: true,
+        fontScale: 1.3,
+        addressViewer: true,
+        portraitStage: {
+          scale: 1.95,
+          x: -14,
+          y: 8,
+          durationMs: 1400
+        }
+      },
+      {
+        speaker: "\u4E3B\u4EBA\u516C",
+        text: "\u8AB0\u3068\u8A71\u3057\u3066\u3044\u308B\uFF01 \u4FFA\u305F\u3061\u306F\u3053\u3053\u306B\u3044\u308B\u305E\uFF01",
+        delayMs: 0,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u795E",
+        text: "\u307E\u3042\u3044\u3044\u3002",
+        delayMs: 850,
+        red: false,
+        fontScale: 1,
+        addressViewer: true
+      },
+      {
+        speaker: "\u795E",
+        text: "\u304A\u307E\u3048\u304C\u4F55\u8005\u3067\u3042\u308D\u3046\u3068\u3001\u3053\u306E\u8005\u305F\u3061\u304C\u3044\u306A\u304F\u306A\u308C\u3070\u2015\u2015\u3082\u3046\u3001\u3053\u3053\u306B\u306F\u624B\u3092\u51FA\u305B\u307E\u3044\u3002",
+        delayMs: 500,
+        red: false,
+        fontScale: 1.1,
+        addressViewer: true,
+        portraitStage: {
+          scale: 2.15,
+          x: -17,
+          y: 10,
+          durationMs: 1400
+        }
+      },
+      {
+        speaker: "\u4E3B\u4EBA\u516C",
+        text: "\u52DD\u624B\u306A\u7406\u60F3\u306E\u305F\u3081\u306B\u3001\u4EF2\u9593\u3092\u6D88\u3055\u305B\u308B\u3082\u306E\u304B\uFF01",
+        delayMs: 0,
+        red: false,
+        fontScale: 1,
+        addressViewer: false
+      },
+      {
+        speaker: "\u795E",
+        text: "\u306A\u3089\u3070\u3001\u898B\u5C4A\u3051\u308D\u3002",
+        delayMs: 700,
+        red: false,
+        fontScale: 1.1,
+        addressViewer: true,
+        portraitStage: {
+          scale: 2.3,
+          x: -18,
+          y: 12,
+          durationMs: 1200
+        }
+      },
+      {
+        speaker: "\u795E",
+        text: "\u4ECA\u5EA6\u3053\u305D\u3001\u304A\u307E\u3048\u306E\u9078\u629E\u3067\u6551\u3048\u308B\u306E\u304B\u3002",
+        delayMs: 1100,
+        red: true,
+        fontScale: 1.4,
+        addressViewer: true,
+        portrait: "assets/world/final-shadow-v1.png",
+        portraitStage: {
+          scale: 3.4,
+          x: -23,
+          y: 30,
+          durationMs: 1600
+        }
+      }
+    ],
+    transform: [
+      {
+        speaker: "god",
+        text: "\u2026\u2026\u306A\u308B\u307B\u3069\u3002\u501F\u308A\u7269\u306E\u59FF\u3067\u306F\u3001\u6291\u3048\u304D\u308C\u306C\u304B\u3002",
+        red: true,
+        durationMs: 3e3
+      },
+      {
+        speaker: "god",
+        text: "\u79C1\u306F\u3053\u306E\u4E16\u754C\u306E\u79E9\u5E8F\u3060\u3002\n\u304A\u524D\u305F\u3061\u306E\u81EA\u7531\u306A\u3069\u3001\u521D\u3081\u304B\u3089\u8A8D\u3081\u3066\u3044\u306A\u3044\u3002",
+        red: false,
+        durationMs: 4200
+      },
+      {
+        speaker: "god",
+        text: "\u305D\u306E\u610F\u5FD7\u3082\u3001\u4EF2\u9593\u3068\u306E\u7D46\u3082\u2015\u2015\u79C1\u306E\u7406\u60F3\u306B\u306F\u4E0D\u8981\u3060\u3002",
+        red: false,
+        durationMs: 3600
+      },
+      {
+        speaker: "god",
+        text: "\u898B\u305B\u3066\u3084\u308D\u3046\u3002\u4E16\u754C\u3092\u8A18\u3059\u795E\u306E\u3001\u672C\u5F53\u306E\u529B\u3092\uFF01",
+        red: false,
+        durationMs: 3600
+      }
+    ]
+  };
+
+  // src/final-confrontation.ts
+  function parseFinalConfrontation(input) {
+    const d = input;
+    if (!d || typeof d.title !== "string" || !d.title.trim() || typeof d.background !== "string" || !/^assets\/story\/[a-z0-9-]+\.png$/.test(d.background) || !Array.isArray(d.intro) || !d.intro.length || d.intro.length > 50 || d.intro.some((l) => !validPortraitStage(l?.portraitStage) || l?.portraitStage !== void 0 && l.speaker !== "\u795E" || l?.portrait !== void 0 && (l.speaker !== "\u795E" || typeof l.portrait !== "string" || !/^assets\/(story|world)\/[a-z0-9-]+\.png$/.test(l.portrait)) || !validDialogueCue(l) || !l || !["\u795E", "\u4E3B\u4EBA\u516C"].includes(l.speaker) || typeof l.text !== "string" || !l.text.trim() || l.text.length > 2e3) || !Array.isArray(d.transform) || !d.transform.length || d.transform.length > 20 || d.transform.some((l) => !validDialogueCue(l) || !l || l.speaker !== "god" || typeof l.text !== "string" || !l.text.trim() || l.text.length > 1e3 || typeof l.red !== "boolean" || !Number.isFinite(l.durationMs) || l.durationMs < 500 || l.durationMs > 3e4)) throw Error("\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+    return d;
+  }
+  var finalConfrontation = parseFinalConfrontation(final_confrontation_default);
+
+  // public/story/opening.json
+  var opening_default = {
+    version: "opening-1",
+    title: "\u306F\u3058\u307E\u308A\u306E\u795E\u8A17",
+    scenes: {
+      town: {
+        image: "assets/story/town.png",
+        alt: "\u671D\u306E\u7570\u4E16\u754C\u306E\u8857\u4E26\u307F"
+      },
+      church: {
+        image: "assets/story/church.png",
+        alt: "\u8077\u696D\u3092\u6388\u304B\u308B\u796D\u5178\u304C\u958B\u304B\u308C\u308B\u6559\u4F1A"
+      },
+      oracle: {
+        image: "assets/story/oracle.png",
+        alt: "\u91D1\u8272\u306E\u5149\u304C\u5DEE\u3059\u795E\u8A17\u306E\u7A7A\u9593"
+      },
+      entrance: {
+        image: "assets/story/entrance.png",
+        alt: "\u7FCC\u671D\u3001\u753A\u306E\u5916\u306B\u3042\u308B\u30C0\u30F3\u30B8\u30E7\u30F3\u306E\u5165\u53E3"
+      }
+    },
+    speakers: {
+      hero: {
+        name: "\u4E3B\u4EBA\u516C"
+      },
+      thought: {
+        name: "\u4E3B\u4EBA\u516C\u30FB\u5FC3\u306E\u58F0"
+      },
+      friend: {
+        name: "\u5E7C\u99B4\u67D3",
+        portrait: "assets/story/dialogue-cast-v1.png",
+        portraitFrame: 1
+      },
+      priest: {
+        name: "\u795E\u5B98",
+        portrait: "assets/story/dialogue-cast-v1.png",
+        portraitFrame: 2
+      },
+      god: {
+        name: "\u795E",
+        portrait: "assets/story/god-divine-v1.png"
+      },
+      narrator: {
+        name: "\u7269\u8A9E"
+      },
+      angel: {
+        name: "\u5929\u4F7F",
+        portrait: "assets/story/angel.png"
+      }
+    },
+    controls: {
+      next: "\u6B21\u3078",
+      start: "\u63A2\u7D22\u3092\u59CB\u3081\u308B",
+      skip: "\u5C0E\u5165\u3092\u98DB\u3070\u3057\u3066\u8077\u696D\u3092\u9078\u3076",
+      retry: "\u8AAD\u307F\u8FBC\u307F\u76F4\u3059",
+      hint: "\u753B\u9762\u30AF\u30EA\u30C3\u30AF\u30FBEnter\u30FBSpace\u3067\u6B21\u3078",
+      choiceHint: "\u9078\u629E\u80A2\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044"
+    },
+    nodes: [
+      {
+        id: "wake",
+        type: "line",
+        scene: "town",
+        speaker: "thought",
+        text: "\u2026\u2026\u307E\u3076\u3057\u3044\u3002\n\u3053\u3053\u306F\u3001\u3069\u3053\u3060\u2026\u2026\uFF1F"
+      },
+      {
+        id: "unknown-town",
+        type: "line",
+        scene: "town",
+        speaker: "thought",
+        text: "\u77F3\u7573\u306B\u3001\u898B\u305F\u3053\u3068\u306E\u306A\u3044\u5EFA\u7269\u3002\n\u3069\u3046\u3057\u3066\u3053\u3053\u306B\u3044\u308B\u306E\u304B\u3001\u4F55\u3082\u601D\u3044\u51FA\u305B\u306A\u3044\u3002"
+      },
+      {
+        id: "friend-call",
+        type: "line",
+        scene: "town",
+        speaker: "friend",
+        text: "\u304A\u30FC\u3044\uFF01 \u4F55\u307C\u30FC\u3063\u3068\u3057\u3066\u308B\u3093\u3060\uFF01\n\u884C\u304F\u305E\u3001\u9593\u306B\u5408\u308F\u306A\u304F\u306A\u308B\uFF01"
+      },
+      {
+        id: "hero-follow",
+        type: "line",
+        scene: "town",
+        speaker: "hero",
+        text: "\u2026\u2026\u308F\u304B\u3063\u305F\u3001\u4ECA\u884C\u304F\u3088\uFF01"
+      },
+      {
+        id: "who-is-he",
+        type: "line",
+        scene: "town",
+        speaker: "thought",
+        text: "\u8AB0\u3060\u3001\u3053\u306E\u4EBA\u2026\u2026\u3002\n\u3067\u3082\u3001\u4FFA\u306E\u3053\u3068\u3092\u77E5\u3063\u3066\u308B\u307F\u305F\u3044\u3060\u3002\u3068\u308A\u3042\u3048\u305A\u3001\u3064\u3044\u3066\u3044\u3053\u3046\u3002"
+      },
+      {
+        id: "church-arrival",
+        type: "line",
+        scene: "church",
+        speaker: "friend",
+        text: "\u3044\u3088\u3044\u3088\u4ECA\u65E5\u304B\u3089\u3001\u4FFA\u305F\u3061\u3082\u8077\u696D\u6301\u3061\u304B\u30FC\uFF01"
+      },
+      {
+        id: "what-job",
+        type: "line",
+        scene: "church",
+        speaker: "hero",
+        text: "\u8077\u696D\u2026\u2026\uFF1F \u4F55\u306E\u8A71\uFF1F"
+      },
+      {
+        id: "festival",
+        type: "line",
+        scene: "church",
+        speaker: "friend",
+        text: "\u304A\u3044\u304A\u3044\u3001\u5BDD\u307C\u3051\u3066\u308B\u306E\u304B\uFF1F\n\u4ECA\u65E5\u306F\u8056\u5178\u306E\u65E5\u3060\u305E\u3002\u795E\u69D8\u304B\u3089\u8077\u696D\u3092\u6388\u304B\u308B\u3001\u4E00\u751F\u306B\u4E00\u5EA6\u306E\u65E5\uFF01"
+      },
+      {
+        id: "uninterested",
+        type: "line",
+        scene: "church",
+        speaker: "hero",
+        text: "\u3078\u3047\u30FC\u2026\u2026\u3002"
+      },
+      {
+        id: "friend-dream",
+        type: "line",
+        scene: "church",
+        speaker: "friend",
+        text: "\u3082\u3063\u3068\u5B09\u3057\u305D\u3046\u306B\u3057\u308D\u3088\uFF01\n\u4FFA\u306F\u304B\u3063\u3053\u3044\u3044\u8077\u696D\u304C\u3044\u3044\u306A\u3041\u3002\u6BCE\u65E5\u3001\u5BB6\u306E\u624B\u4F1D\u3044\u3060\u3051\u3063\u3066\u306E\u3082\u98FD\u304D\u305F\u3057\u3055\uFF01"
+      },
+      {
+        id: "hero-confused",
+        type: "line",
+        scene: "church",
+        speaker: "thought",
+        text: "\u795E\u69D8\u304C\u8077\u696D\u3092\u6C7A\u3081\u308B\u2026\u2026\uFF1F\n\u4F55\u3082\u308F\u304B\u3089\u306A\u3044\u307E\u307E\u3001\u8A71\u3060\u3051\u304C\u9032\u3093\u3067\u3044\u304F\u3002"
+      },
+      {
+        id: "line-up",
+        type: "line",
+        scene: "church",
+        speaker: "friend",
+        text: "\u304A\u3001\u59CB\u307E\u308B\u307F\u305F\u3044\u3060\u3002\u4E26\u307C\u3046\u305C\uFF01"
+      },
+      {
+        id: "your-turn",
+        type: "line",
+        scene: "church",
+        speaker: "priest",
+        text: "\u3067\u306F\u3001\u6B21\u306E\u65B9\u3002\u3069\u3046\u305E\u524D\u3078\u3002"
+      },
+      {
+        id: "prayer",
+        type: "line",
+        scene: "church",
+        speaker: "priest",
+        text: "\u796D\u58C7\u306E\u524D\u306B\u819D\u3092\u3064\u3044\u3066\u3001\u9759\u304B\u306B\u7948\u3063\u3066\u304F\u3060\u3055\u3044\u3002\n\u795E\u69D8\u304C\u304A\u5C0E\u304D\u304F\u3060\u3055\u3044\u307E\u3059\u3002"
+      },
+      {
+        id: "kneel",
+        type: "line",
+        scene: "church",
+        speaker: "thought",
+        text: "\u2026\u2026\u3053\u308C\u3067\u3044\u3044\u306E\u304B\uFF1F"
+      },
+      {
+        id: "a-voice",
+        type: "line",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u3075\u3080\u3002\u3088\u3046\u6765\u305F\u306E\u3049\u3002"
+      },
+      {
+        id: "surprise",
+        type: "line",
+        scene: "oracle",
+        speaker: "hero",
+        text: "\u3048\u3063\u2026\u2026\uFF01\uFF1F"
+      },
+      {
+        id: "inside-head",
+        type: "line",
+        scene: "oracle",
+        speaker: "thought",
+        text: "\u982D\u306E\u4E2D\u306B\u3001\u58F0\u304C\u2026\u2026\u3002\n\u672C\u5F53\u306B\u3001\u795E\u69D8\u2026\u2026\uFF1F"
+      },
+      {
+        id: "god-questions",
+        type: "line",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u305D\u3046\u9A5A\u304F\u3067\u306A\u3044\u3002\u304A\u306C\u3057\u306B\u3001\u3044\u304F\u3064\u304B\u805E\u304D\u305F\u3044\u3053\u3068\u304C\u3042\u308B\u3002\n\u601D\u3046\u307E\u307E\u306B\u7B54\u3048\u3066\u304F\u308C\u308C\u3070\u3088\u3044\u3002"
+      },
+      {
+        id: "q1",
+        type: "question",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u4EF2\u9593\u304C\u9B54\u7269\u306B\u8972\u308F\u308C\u3066\u304A\u308B\u3002\n\u304A\u306C\u3057\u306A\u3089\u3001\u307E\u305A\u3069\u3046\u3059\u308B\uFF1F",
+        choices: [
+          {
+            id: "charge",
+            text: "\u6B63\u9762\u304B\u3089\u5207\u308A\u8FBC\u307F\u3001\u9053\u3092\u958B\u304F",
+            jobs: [
+              "warrior"
+            ]
+          },
+          {
+            id: "protect",
+            text: "\u76FE\u3068\u306A\u3063\u3066\u4EF2\u9593\u3092\u5B88\u308B",
+            jobs: [
+              "knight"
+            ]
+          },
+          {
+            id: "magic",
+            text: "\u5F37\u3044\u9B54\u6CD5\u3067\u9B54\u7269\u3092\u9000\u3051\u308B",
+            jobs: [
+              "offensive-mage"
+            ]
+          },
+          {
+            id: "heal",
+            text: "\u50B7\u3064\u3044\u305F\u4EF2\u9593\u3092\u52A9\u3051\u308B",
+            jobs: [
+              "support-mage"
+            ]
+          },
+          {
+            id: "flank",
+            text: "\u7D20\u65E9\u304F\u56DE\u308A\u8FBC\u307F\u3001\u9699\u3092\u7A81\u304F",
+            jobs: [
+              "thief"
+            ]
+          },
+          {
+            id: "shoot",
+            text: "\u96E2\u308C\u305F\u5834\u6240\u304B\u3089\u72D9\u3044\u6483\u3064",
+            jobs: [
+              "archer"
+            ]
+          },
+          {
+            id: "q1-dance",
+            text: "\u4EF2\u9593\u3092\u52B1\u307E\u3059\u821E\u3067\u3001\u6050\u6016\u3092\u632F\u308A\u6255\u3044\u8DB3\u4E26\u307F\u3092\u63C3\u3048\u308B",
+            jobs: [
+              "dancer"
+            ]
+          },
+          {
+            id: "q1-gamble",
+            text: "\u5371\u967A\u3092\u627F\u77E5\u3067\u52DD\u8CA0\u306B\u51FA\u3066\u3001\u4E00\u6C17\u306B\u5F62\u52E2\u3092\u3072\u3063\u304F\u308A\u8FD4\u3059",
+            jobs: [
+              "gambler"
+            ]
+          }
+        ]
+      },
+      {
+        id: "q2",
+        type: "question",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u3075\u3080\u3002\u3067\u306F\u3001\u3072\u3068\u3064\u529B\u3092\u6388\u3051\u308B\u306A\u3089\u3070\u3001\n\u3069\u306E\u3088\u3046\u306A\u529B\u3092\u671B\u3080\uFF1F",
+        choices: [
+          {
+            id: "blade",
+            text: "\u8FF7\u3044\u3092\u65AD\u3061\u5207\u308B\u5263\u306E\u529B",
+            jobs: [
+              "warrior"
+            ]
+          },
+          {
+            id: "shield",
+            text: "\u63FA\u308B\u304C\u306C\u5B88\u308A\u306E\u529B",
+            jobs: [
+              "knight"
+            ]
+          },
+          {
+            id: "arcane",
+            text: "\u5E38\u8B58\u3092\u8D85\u3048\u308B\u9B54\u6CD5\u306E\u529B",
+            jobs: [
+              "offensive-mage"
+            ]
+          },
+          {
+            id: "life",
+            text: "\u547D\u3092\u7652\u3084\u3059\u529B",
+            jobs: [
+              "support-mage"
+            ]
+          },
+          {
+            id: "speed",
+            text: "\u8AB0\u306B\u3082\u8FFD\u3044\u3064\u3051\u306A\u3044\u901F\u3055",
+            jobs: [
+              "thief"
+            ]
+          },
+          {
+            id: "aim",
+            text: "\u9060\u304F\u3092\u5C04\u629C\u304F\u6B63\u78BA\u3055",
+            jobs: [
+              "archer"
+            ]
+          },
+          {
+            id: "q2-dance",
+            text: "\u4EF2\u9593\u306E\u529B\u3092\u5F15\u304D\u51FA\u3057\u3001\u8EFD\u3084\u304B\u306B\u52D5\u3051\u308B\u3088\u3046\u306B\u3059\u308B\u529B",
+            jobs: [
+              "dancer"
+            ]
+          },
+          {
+            id: "q2-gamble",
+            text: "\u4E0D\u5229\u306A\u78BA\u7387\u3055\u3048\u3001\u5E78\u904B\u3078\u5909\u3048\u3066\u3057\u307E\u3046\u529B",
+            jobs: [
+              "gambler"
+            ]
+          }
+        ]
+      },
+      {
+        id: "q3",
+        type: "question",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u6700\u5F8C\u3058\u3083\u3002\u305D\u306E\u529B\u3092\u624B\u306B\u3057\u305F\u304A\u306C\u3057\u306F\u3001\n\u3069\u306E\u3088\u3046\u306B\u9053\u3092\u9032\u307F\u305F\u3044\uFF1F",
+        choices: [
+          {
+            id: "front",
+            text: "\u5148\u982D\u306B\u7ACB\u3063\u3066\u9053\u3092\u5207\u308A\u958B\u304F",
+            jobs: [
+              "warrior"
+            ]
+          },
+          {
+            id: "vow",
+            text: "\u5927\u5207\u306A\u3082\u306E\u3092\u5B88\u308A\u629C\u304F",
+            jobs: [
+              "knight"
+            ]
+          },
+          {
+            id: "learn",
+            text: "\u672A\u77E5\u306E\u529B\u3092\u89E3\u304D\u660E\u304B\u3059",
+            jobs: [
+              "offensive-mage"
+            ]
+          },
+          {
+            id: "save",
+            text: "\u5012\u308C\u305F\u8005\u3092\u898B\u6368\u3066\u305A\u6551\u3046",
+            jobs: [
+              "support-mage"
+            ]
+          },
+          {
+            id: "free",
+            text: "\u4F55\u306B\u3082\u7E1B\u3089\u308C\u305A\u81EA\u7531\u306B\u9032\u3080",
+            jobs: [
+              "thief"
+            ]
+          },
+          {
+            id: "watch",
+            text: "\u9060\u304F\u3092\u898B\u901A\u3057\u3001\u597D\u6A5F\u3092\u9003\u3055\u306A\u3044",
+            jobs: [
+              "archer"
+            ]
+          },
+          {
+            id: "q3-dance",
+            text: "\u81EA\u5206\u3060\u3051\u3067\u306A\u304F\u3001\u4EF2\u9593\u5168\u54E1\u304C\u8F1D\u3051\u308B\u9053\u3092\u6B69\u3080",
+            jobs: [
+              "dancer"
+            ]
+          },
+          {
+            id: "q3-gamble",
+            text: "\u6C7A\u3081\u3089\u308C\u305F\u904B\u547D\u306B\u8CED\u3051\u3092\u6311\u307F\u3001\u53EF\u80FD\u6027\u3092\u3064\u304B\u3080",
+            jobs: [
+              "gambler"
+            ]
+          }
+        ]
+      },
+      {
+        id: "vocation",
+        type: "vocation",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u3088\u304B\u308D\u3046\u3002\u304A\u306C\u3057\u306B\u6388\u3051\u308B\u8077\u696D\u306F\u2015\u2015\n\u300C{job}\u300D\u3058\u3083\u3002",
+        accept: "\u305D\u308C\u3067\u304A\u9858\u3044\u3057\u307E\u3059\uFF01",
+        reject: "\u3048\u3063\uFF08\u5ACC\u3060\u306A\u3041\u2026\u2026\uFF09",
+        rejectionText: "\u2026\u2026\u306F\u3041\u3002\u4ED5\u65B9\u306E\u306A\u3044\u3084\u3064\u3058\u3083\u306E\u3049\u3002\n\u304A\u306C\u3057\u306F\u7279\u5225\u306B\u3001\u3053\u306E\u4E2D\u304B\u3089\u9078\u3093\u3067\u3088\u3044\u305E\u3002",
+        choiceText: "\u5FC3\u304C\u6C7A\u307E\u3063\u305F\u3089\u3001\u671B\u3080\u8077\u696D\u3092\u9078\u3076\u306E\u3058\u3083\u3002",
+        confirmText: "\u300C{job}\u300D\u3067\u3088\u3044\u306E\u3058\u3083\u306A\uFF1F",
+        confirmYes: "\u306F\u3044\u3001\u3053\u306E\u8077\u696D\u306B\u3057\u307E\u3059",
+        confirmNo: "\u3082\u3046\u4E00\u5EA6\u9078\u3076"
+      },
+      {
+        id: "blessing",
+        type: "line",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u3053\u308C\u3088\u308A\u3001\u304A\u306C\u3057\u306F\u300C{job}\u300D\u3058\u3083\u3002\n\u6388\u3051\u305F\u529B\u3001\u3057\u3063\u304B\u308A\u5F79\u7ACB\u3066\u308B\u306E\u3058\u3083\u305E\u3002"
+      },
+      {
+        id: "angel-introduction",
+        type: "line",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u305D\u3046\u3058\u3083\u3002\u3088\u304B\u3063\u305F\u3089\u3001\u3053\u3044\u3064\u3082\u9023\u308C\u3066\u3044\u304F\u3068\u3088\u3044\u3002\n\u304A\u306C\u3057\u306E\u5192\u967A\u3092\u898B\u5B88\u308B\u3001\u6848\u5185\u5F79\u306E\u5929\u4F7F\u3058\u3083\u3002"
+      },
+      {
+        id: "angel-greeting",
+        type: "line",
+        scene: "oracle",
+        speaker: "angel",
+        text: "\u306F\u3058\u3081\u307E\u3057\u3066\uFF01 \u3088\u308D\u3057\u304F\u304A\u9858\u3044\u3057\u307E\u3059\uFF01\n\u308F\u305F\u3057\u304C\u5192\u967A\u3092\u30B5\u30DD\u30FC\u30C8\u3057\u307E\u3059\u306D\u266A"
+      },
+      {
+        id: "angel-role",
+        type: "line",
+        scene: "oracle",
+        speaker: "angel",
+        text: "\u6226\u3046\u3053\u3068\u306F\u3067\u304D\u307E\u305B\u3093\u304C\u3001\u6210\u9577\u3057\u305F\u3053\u3068\u3084\u898B\u3064\u3051\u305F\u304A\u5B9D\u306F\u3001\n\u3061\u3083\u3093\u3068\u304A\u77E5\u3089\u305B\u3057\u307E\u3059\u3002\u305D\u3070\u3067\u5FDC\u63F4\u3055\u305B\u3066\u304F\u3060\u3055\u3044\u306D\uFF01"
+      },
+      {
+        id: "accept-angel",
+        type: "line",
+        scene: "oracle",
+        speaker: "hero",
+        text: "\u2026\u2026\u3042\u308A\u304C\u3068\u3046\u3002\n\u4F55\u3082\u308F\u304B\u3089\u306A\u3044\u304B\u3089\u3001\u3044\u3066\u304F\u308C\u308B\u3068\u5FC3\u5F37\u3044\u3088\u3002"
+      },
+      {
+        id: "request",
+        type: "line",
+        scene: "oracle",
+        speaker: "god",
+        text: "\u305D\u3046\u3058\u3083\u3002\u660E\u65E5\u306F\u753A\u306E\u5916\u306E\u8FF7\u5BAE\u3078\u884C\u3063\u3066\u307F\u308B\u3068\u3088\u3044\u3002\n\u304A\u306C\u3057\u306E\u529B\u3092\u3001\u5C11\u3057\u898B\u305B\u3066\u3082\u3089\u304A\u3046\u304B\u306E\u3002"
+      },
+      {
+        id: "back-to-church",
+        type: "line",
+        scene: "church",
+        speaker: "priest",
+        text: "\u2026\u2026\u304A\u75B2\u308C\u3055\u307E\u3067\u3057\u305F\u3002\u795E\u8A17\u306F\u7121\u4E8B\u306B\u7D42\u308F\u3063\u305F\u3088\u3046\u3067\u3059\u306D\u3002"
+      },
+      {
+        id: "priest-dismiss",
+        type: "line",
+        scene: "church",
+        speaker: "priest",
+        text: "\u4ECA\u65E5\u306F\u5E30\u3063\u3066\u3001\u3086\u3063\u304F\u308A\u304A\u4F11\u307F\u304F\u3060\u3055\u3044\u3002\n\u660E\u65E5\u304B\u3089\u306F\u3001\u305D\u306E\u8077\u696D\u3067\u306E\u65B0\u3057\u3044\u66AE\u3089\u3057\u304C\u59CB\u307E\u308A\u307E\u3059\u3088\u3002"
+      },
+      {
+        id: "friend-after",
+        type: "line",
+        scene: "church",
+        speaker: "friend",
+        text: "\u7D42\u308F\u3063\u305F\u304B\uFF01 \u3069\u3046\u3060\u3063\u305F\uFF1F\n\u2026\u2026\u307E\u3001\u305D\u306E\u9854\u306A\u3089\u5927\u4E08\u592B\u305D\u3046\u3060\u306A\u3002\u4ECA\u65E5\u306F\u5E30\u308D\u3046\u305C\uFF01"
+      },
+      {
+        id: "next-morning",
+        type: "line",
+        scene: "entrance",
+        speaker: "narrator",
+        text: "\u7FCC\u671D\u3002\n\u4E3B\u4EBA\u516C\u306F\u3072\u3068\u308A\u3001\u753A\u306E\u5916\u306B\u3042\u308B\u8FF7\u5BAE\u306E\u5165\u53E3\u3078\u3084\u3063\u3066\u6765\u305F\u3002"
+      },
+      {
+        id: "resolve",
+        type: "line",
+        scene: "entrance",
+        speaker: "thought",
+        text: "\u4F55\u3082\u601D\u3044\u51FA\u305B\u306A\u3044\u307E\u307E\u3060\u3051\u3069\u2026\u2026\n\u3053\u3053\u306B\u6765\u308C\u3070\u3001\u4F55\u304B\u308F\u304B\u308B\u304B\u3082\u3057\u308C\u306A\u3044\u3002"
+      },
+      {
+        id: "title-line",
+        type: "line",
+        scene: "entrance",
+        speaker: "narrator",
+        text: "\u795E\u306E\u7B4B\u66F8\u304D\u306B\u306A\u3044\u3001\u5C0F\u3055\u306A\u4E00\u6B69\u3002\n\u307E\u3060\u8AB0\u3082\u3001\u3053\u306E\u5148\u306B\u8D77\u304D\u308B\u3053\u3068\u3092\u77E5\u3089\u306A\u3044\u3002"
+      },
+      {
+        id: "explore",
+        type: "launch",
+        scene: "entrance",
+        speaker: "hero",
+        text: "\u2026\u2026\u3088\u3057\u3001\u884C\u3053\u3046\u3002"
+      }
+    ]
+  };
+
+  // src/story-portrait.ts
+  function portraitForSpeaker(name, people = opening_default.speakers) {
+    if (!name || ["hero", "thought", "narrator"].some((key) => people[key]?.name === name)) return void 0;
+    return Object.entries(people).find(([key, person]) => !["hero", "thought", "narrator"].includes(key) && person.name === name && person.portrait)?.[1];
+  }
+  function createSpeakerPortrait() {
+    const element = document.createElement("figure"), art = document.createElement("div");
+    element.className = "dialogue-speaker-portrait";
+    element.hidden = true;
+    art.className = "dialogue-portrait-art";
+    art.setAttribute("role", "img");
+    element.append(art);
+    const show = (person) => {
+      const visible = !!person?.portrait;
+      element.classList.toggle("is-divine", !!person?.portrait?.includes("god-divine"));
+      element.classList.toggle("is-borrowed", !!person?.portrait?.includes("final-shadow"));
+      element.hidden = !visible;
+      if (!visible) {
+        art.style.backgroundImage = "none";
+        art.removeAttribute("aria-label");
+        return false;
+      }
+      art.style.backgroundImage = 'url("public/' + person.portrait + '")';
+      art.style.backgroundSize = person.portraitFrame === void 0 ? "contain" : "300% 100%";
+      art.style.backgroundPosition = person.portraitFrame === void 0 ? "center" : person.portraitFrame * 50 + "% center";
+      art.setAttribute("aria-label", person.name + "\u306E\u4F1A\u8A71\u30A4\u30E9\u30B9\u30C8");
+      return true;
+    };
+    return { element, show };
+  }
+
+  // src/final-confrontation-ui.ts
+  function playFinalConfrontation(onComplete, options = {}) {
+    const story2 = options.story ?? finalConfrontation;
+    const root = document.createElement("section"), background = options.editor ? [] : Array.from(document.querySelectorAll("body > main,body > header"));
+    root.className = "ending-screen confrontation-screen";
+    root.style.backgroundImage = 'linear-gradient(#080b1780,#111e2bd9),url("public/' + story2.background + '")';
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", String(!options.editor));
+    root.setAttribute("aria-label", "\u795E\u306E\u9593\u306E\u5BFE\u8A71");
+    for (const e of background) e.inert = true;
+    document.body.append(root);
+    let index2 = Math.max(0, Math.min(story2.intro.length - 1, options.startIndex ?? 0)), closed = false, waiting = false, timer;
+    const cleanup2 = () => {
+      if (closed) return;
+      closed = true;
+      if (timer !== void 0) clearTimeout(timer);
+      root.remove();
+      for (const e of background) e.inert = false;
+    };
+    const title = document.createElement("h1"), panel = document.createElement("div"), speaker = document.createElement("strong"), words = document.createElement("p"), next = document.createElement("button");
+    title.textContent = story2.title;
+    const portrait = createSpeakerPortrait();
+    panel.className = "ending-dialog";
+    words.setAttribute("aria-live", "polite");
+    next.type = "button";
+    panel.append(speaker, words, next);
+    root.append(title, portrait.element, panel);
+    applyPortraitStage(portrait.element, portraitStageAt(story2.intro, index2 - 1), false);
+    const draw = () => {
+      if (timer !== void 0) clearTimeout(timer);
+      const line = story2.intro[index2];
+      root.classList.toggle("has-speaker-portrait", portrait.show(line.portrait ? { name: line.speaker, portrait: line.portrait } : portraitForSpeaker(line.speaker)));
+      portrait.element.getBoundingClientRect();
+      applyPortraitStage(portrait.element, portraitStageAt(story2.intro, index2));
+      options.onLineChange?.(index2);
+      root.classList.remove("viewer-address");
+      speaker.textContent = line.speaker;
+      words.textContent = "";
+      words.setAttribute("aria-busy", "true");
+      next.disabled = true;
+      next.textContent = "\u2026\u2026";
+      waiting = true;
+      const reveal = () => {
+        if (closed) return;
+        waiting = false;
+        applyDialogueCue(words, line);
+        root.classList.toggle("viewer-address", !!line.addressViewer);
+        words.textContent = line.text;
+        words.setAttribute("aria-busy", "false");
+        next.disabled = false;
+        next.textContent = index2 === story2.intro.length - 1 ? "\u6700\u7D42\u6C7A\u6226\u3078" : "\u6B21\u3078";
+        if (!options.editor) next.focus({ preventScroll: true });
+      };
+      if (!options.skipDelay && cueDelay(line) > 0) timer = setTimeout(reveal, cueDelay(line));
+      else reveal();
+    };
+    const advance = () => {
+      if (closed || waiting) return;
+      if (index2 === story2.intro.length - 1) {
+        cleanup2();
+        onComplete();
+      } else {
+        index2++;
+        draw();
+      }
+    };
+    next.onclick = (event) => {
+      event.stopPropagation();
+      advance();
+    };
+    root.onclick = (event) => {
+      if (event.target instanceof Element && event.target.closest("button")) return;
+      advance();
+    };
+    draw();
+    if (!options.editor) next.focus({ preventScroll: true });
+    return cleanup2;
+  }
+
+  // tools/story-editor.ts
+  var story = structuredClone(finalConfrontation);
+  var original = structuredClone(story);
+  var index = 0;
+  var cleanup;
+  var get = (id) => document.getElementById(id);
+  var picker = get("editor-line");
+  var notice = get("editor-notice");
+  var stageKeys = ["scale", "x", "y", "durationMs"];
+  function updateControls() {
+    const line = story.intro[index], stage = portraitStageAt(story.intro, index);
+    picker.value = String(index);
+    for (const key of stageKeys) {
+      get("editor-" + key).value = String(stage[key]);
+      get("value-" + key).textContent = String(stage[key]);
+      get("editor-" + key).disabled = line.speaker !== "\u795E";
+    }
+    get("editor-text").value = line.text;
+    get("editor-red").checked = !!line.red;
+    get("editor-viewer").checked = !!line.addressViewer;
+    get("editor-delay").value = String(line.delayMs ?? 0);
+    get("editor-font").value = String(line.fontScale ?? 1);
+    get("editor-form").value = line.portrait?.includes("final-shadow") ? "shadow" : "divine";
+    get("editor-form").disabled = line.speaker !== "\u795E";
+  }
+  function play(at = index) {
+    cleanup?.();
+    index = Math.max(0, Math.min(story.intro.length - 1, at));
+    cleanup = playFinalConfrontation(() => {
+      notice.textContent = "\u6700\u5F8C\u307E\u3067\u518D\u751F\u3057\u307E\u3057\u305F\u3002\u300C\u3053\u306E\u5834\u9762\u3092\u518D\u751F\u300D\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002";
+    }, { story, startIndex: index, skipDelay: get("editor-skip").checked, editor: true, onLineChange: (next) => {
+      index = next;
+      updateControls();
+    } });
+  }
+  function populate() {
+    picker.replaceChildren();
+    story.intro.forEach((line, i) => {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = i + 1 + " " + line.speaker + "\uFF1A" + line.text.slice(0, 38);
+      picker.append(option);
+    });
+  }
+  for (const key of stageKeys) get("editor-" + key).oninput = () => {
+    const line = story.intro[index];
+    if (line.speaker !== "\u795E") return;
+    const stage = { ...portraitStageAt(story.intro, index), [key]: Number(get("editor-" + key).value) };
+    line.portraitStage = stage;
+    get("value-" + key).textContent = String(stage[key]);
+    const figure = document.querySelector(".confrontation-screen .dialogue-speaker-portrait");
+    if (figure) applyPortraitStage(figure, stage, false);
+    notice.textContent = "\u753B\u9762\u3078\u53CD\u6620\u3057\u307E\u3057\u305F\u3002\u52D5\u304D\u306F\u300C\u3053\u306E\u5834\u9762\u3092\u518D\u751F\u300D\u3067\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002";
+  };
+  get("editor-text").oninput = () => {
+    story.intro[index].text = get("editor-text").value;
+    const words = document.querySelector(".confrontation-screen .ending-dialog p");
+    if (words) words.textContent = story.intro[index].text;
+  };
+  for (const key of ["red", "viewer"]) get("editor-" + key).onchange = () => {
+    const line = story.intro[index];
+    if (key === "red") line.red = get("editor-red").checked;
+    else line.addressViewer = get("editor-viewer").checked;
+    const root = document.querySelector(".confrontation-screen"), words = root?.querySelector(".ending-dialog p");
+    if (root && words) {
+      applyDialogueCue(words, line);
+      root.classList.toggle("viewer-address", !!line.addressViewer);
+    }
+  };
+  get("editor-font").oninput = () => {
+    story.intro[index].fontScale = Number(get("editor-font").value);
+    const words = document.querySelector(".confrontation-screen .ending-dialog p");
+    if (words) applyDialogueCue(words, story.intro[index]);
+  };
+  get("editor-delay").onchange = () => story.intro[index].delayMs = Number(get("editor-delay").value);
+  get("editor-form").onchange = () => {
+    if (get("editor-form").value === "shadow") story.intro[index].portrait = "assets/world/final-shadow-v1.png";
+    else delete story.intro[index].portrait;
+    play();
+  };
+  picker.onchange = () => play(Number(picker.value));
+  get("editor-prev").onclick = () => play(index - 1);
+  get("editor-next").onclick = () => play(index + 1);
+  get("editor-play").onclick = () => play();
+  get("editor-from-start").onclick = () => play(0);
+  get("editor-save").onclick = () => {
+    try {
+      parseFinalConfrontation(story);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(story, null, 2) + "\n"], { type: "application/json" })), a = document.createElement("a");
+      a.href = url;
+      a.download = "final-confrontation.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+      notice.textContent = "\u4FDD\u5B58\u3057\u305FJSON\u3092public/story/final-confrontation.json\u3078\u7F6E\u304D\u63DB\u3048\u3001\u30B2\u30FC\u30E0\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+    } catch (error) {
+      notice.textContent = "\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\uFF1A" + error.message;
+    }
+  };
+  get("editor-load").onchange = async () => {
+    const file = get("editor-load").files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 5e5) throw Error("JSON\u306F500KB\u4EE5\u4E0B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      const next = parseFinalConfrontation(JSON.parse(await file.text()));
+      story = structuredClone(next);
+      original = structuredClone(next);
+      populate();
+      play(0);
+      notice.textContent = "JSON\u3092\u8AAD\u307F\u8FBC\u307F\u307E\u3057\u305F\u3002";
+    } catch (error) {
+      notice.textContent = "\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002\u73FE\u5728\u306E\u7DE8\u96C6\u306F\u6B8B\u3057\u3066\u3044\u307E\u3059\uFF1A" + error.message;
+    }
+    get("editor-load").value = "";
+  };
+  get("editor-reset").onclick = () => {
+    story.intro[index] = structuredClone(original.intro[index]);
+    populate();
+    play();
+  };
+  get("editor-toggle").onclick = () => {
+    const panel = get("editor-panel");
+    panel.hidden = !panel.hidden;
+    get("editor-toggle").textContent = panel.hidden ? "\u8A2D\u5B9A\u3092\u8868\u793A" : "\u8A2D\u5B9A\u3092\u96A0\u3059";
+  };
+  populate();
+  play();
+})();
+</script></body></html>

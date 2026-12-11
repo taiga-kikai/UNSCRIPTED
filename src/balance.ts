@@ -69,6 +69,10 @@ export function parseBalance(input: unknown): Balance {
   if(['insightDodgeSuccessRate','insightHitRate'].some(key=>(data[key] as number)>1)||['finalBossProjectileCount','finalBossPhase2ExtraShots'].some(key=>!Number.isInteger(data[key])||(data[key] as number)>12)||['finalBossPhase2DamageMultiplier','finalBossPhase2DefenseMultiplier','finalBossPhase2SpeedMultiplier','finalBossPhase2TempoMultiplier'].some(key=>(data[key] as number)<1||(data[key] as number)>3)||(data.finalBossRenderScale as number)>3||(data.finalBossWeaknessWeight as number)>10)throw Error('分析の率は1以下、弾数は整数12以下、形態倍率は1〜3、傾向重みは10以下です。');
   // 奪取ヒールの成長・割合が不正な値にならないようにします。
   if(!Number.isInteger(data.stolenHealLevel2Kills)||(data.stolenHealLevel2Kills as number)<2||(data.stolenHealPriorityPercent as number)>100||(data.stolenHealBasePercent as number)+(data.stolenHealLevel2BonusPercent as number)>100)throw Error('奪取ヒールはLv2討伐数を整数2以上、HP基準と回復割合を100％以下にしてください。');
+  // 距離閾値・安全地帯・回避時間の不整合を拒否します。
+  if((data.finalBossNearTiles as number)>=(data.finalBossFarTiles as number)||(data.finalBossFarTiles as number)>(data.finalBossObserveTiles as number)||['finalBossStyleRatio','finalBossStillRatio'].some(k=>(data[k] as number)>1)||(data.finalBossSafeRadiusTiles as number)<2||(data.finalBossCloseRadiusTiles as number)<2||(data.finalBossSafeMaxWarningMs as number)<(data.finalBossWarningMs as number)+(data.finalBossSafeReactionMs as number)||!Number.isInteger(data.finalBossMaxRepeat)||(data.finalBossMaxRepeat as number)>5)throw Error('ラスボスの対策技：距離・安全円・予兆・連続回数を確認してください。');
+  // スナイプの見た目だけを変更する倍率は、最大8倍までに制限します。
+  if((data.archerSnipeArrowVisualScale as number)>8)throw Error('スナイプ矢の表示倍率は8以下にしてください。');
   // 検証できた設定だけを取り出します。
   return Object.fromEntries(Object.keys(defaultBalance).map(key => [key, data[key]])) as Balance;
 }

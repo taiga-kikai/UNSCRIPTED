@@ -1,3 +1,9 @@
+// ボスの予告名と判断に使った距離記録を、戦闘と共通の定義から表示します。
+import {bossPatternNames,combineStyles,formatCombatStyle} from './boss-adaptation.ts';
+// 奪取の図柄と詳細、職業の効果説明を共通部品で表示します。
+import {paintStolenIcon,renderStolenList} from './stolen-ui.ts';
+import {stolenDefinition,stolenPower} from './stolen-skills.ts';
+import {renderJobSkills} from './skill-details.ts';
 // 最終会場では戦闘前に、神と主人公の対話を読みます。
 import {playFinalConfrontation} from './final-confrontation-ui.ts';
 // 結果画面では3層分の各回数と合計も表示します。
@@ -304,7 +310,7 @@ class TrainingRoom extends Phaser.Scene {
   }
   // 戦闘を進めずに、メニュー内の表示だけを切り替えます。
   // 覚えた奪取スキルだけを表示し、装備変更の操作は停止中のモデルへ渡します。
-  private renderStolenSkills():void {const b=this.battle;if(!b)return;const list=ui('stolen-list');list.replaceChildren();if(!b.stolenHealLevel){list.textContent='まだ奪取スキルを覚えていません。ヒールスライムを倒すとヒールを習得します。';return;}const detail=document.createElement('p'),equip=document.createElement('button'),remove=document.createElement('button');detail.textContent='ヒール Lv.'+b.stolenHealLevel+'／ヒールスライム討伐 '+b.stolenHealKills+'体'+(b.stolenHealLevel===1?'（合計'+b.balance.stolenHealLevel2Kills+'体でLv.2）':'')+(b.stolenEquipped==='heal'?'【装備中：4】':'');equip.textContent='4キーに装備';equip.disabled=b.stolenEquipped==='heal';equip.onclick=()=>{if(b.equipStolenSkill('heal')){ui('stolen-menu-status').textContent='ヒールを装備しました。再開後5秒間は使用できません。';this.renderStolenSkills();}};remove.textContent='装備を外す';remove.disabled=!b.stolenEquipped;remove.onclick=()=>{if(b.equipStolenSkill(undefined)){ui('stolen-menu-status').textContent='奪取スキルを外しました。';this.renderStolenSkills();}};list.append(detail,equip,remove);}
+  private renderStolenSkills():void {if(this.battle)renderStolenList(ui('stolen-list'),this.battle);}
   private menuPage(page: 'main' | 'stats' | 'controls' | 'equipment' | 'stolen'): void {
     // 選んだページだけを表示します。
     ui('stolen-page').hidden=page!=='stolen';if(page==='stolen')this.renderStolenSkills();
@@ -320,7 +326,7 @@ class TrainingRoom extends Phaser.Scene {
     const battle=this.battle;if(!battle)return;if(!battle.menuMember(this.menuMemberKey))this.menuMemberKey='player';
     // 停止中は一覧を作り直さず、カードを押したときのフォーカスを保ちます。
     const signature=JSON.stringify([this.menuMemberKey,battle.partyMembers.map(({key,member})=>[key,member.level,member.hp,battle.equipmentFor(key).find(item=>item.equipped)?.id])]);if(signature===this.menuPartySignature)return;this.menuPartySignature=signature;ui('menu-party').replaceChildren();
-    for(const {key,member}of battle.partyMembers){const button=document.createElement('button'),face=document.createElement('span'),text=document.createElement('span'),name=document.createElement('b'),hp=document.createElement('small'),gear=document.createElement('small'),stats=battle.memberStats(key)!;button.type='button';button.className='menu-member';button.setAttribute('aria-pressed',String(key===this.menuMemberKey));button.setAttribute('aria-label',allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level+'のステータス・装備');face.className='portrait'+(member.hp<=0?' portrait-coffin':'');face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'assets/characters/'+member.job+"/walk-v1/body-walk.png')";face.setAttribute('aria-hidden','true');name.textContent=(key==='player'?'操作中：':'仲間：')+allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level;hp.textContent=Number(member.hp.toFixed(1))+' / '+stats.maxHp+' HP'+(member.hp<=0?'（戦闘不能）':'');gear.textContent=battle.equipmentFor(key).find(item=>item.equipped)?.name??'';text.append(name,hp,gear);button.append(face,text);
+    for(const {key,member}of battle.partyMembers){const button=document.createElement('button'),face=document.createElement('span'),text=document.createElement('span'),name=document.createElement('b'),hp=document.createElement('small'),gear=document.createElement('small'),stats=battle.memberStats(key)!;button.type='button';button.className='menu-member';button.setAttribute('aria-pressed',String(key===this.menuMemberKey));button.setAttribute('aria-label',allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level+'のステータス・装備');face.className='portrait'+(member.hp<=0?' portrait-coffin':'');face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'assets/characters/'+member.job+"/walk-v1/face-icon.png')";face.setAttribute('aria-hidden','true');name.textContent=(key==='player'?'操作中：':'仲間：')+allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level;hp.textContent=Number(member.hp.toFixed(1))+' / '+stats.maxHp+' HP'+(member.hp<=0?'（戦闘不能）':'');gear.textContent=battle.equipmentFor(key).find(item=>item.equipped)?.name??'';text.append(name,hp,gear);button.append(face,text);
       // 顔を選ぶと能力詳細と装備先を同時に切り替え、他の人へ誤装備させません。
       button.onclick=()=>{this.menuMemberKey=key;this.selectedWeapon=battle.equipmentFor(key).find(item=>item.equipped)?.id??'starter';this.equipmentSignature='';ui('equipment-status').textContent='';this.renderMenuMembers();this.renderMemberDetails();this.renderEquipment();};ui('menu-party').append(button);
     }
@@ -333,7 +339,7 @@ class TrainingRoom extends Phaser.Scene {
     // CDは選択した人の操作・NPC設定を参照し、盗賊の高速化も考慮します。
     ui('stats-cooldown').textContent=((member.job==='thief'&&battle.elapsed<member.hasteUntil?b.thiefHasteAttackCooldownMs:this.menuMemberKey==='player'?allyProfile(member.job,b).cooldown:allyNormalCooldown(member.job,b))/1000)+'秒';ui('stats-weapon').textContent=weapon.name+(weapon.healingBonus?'（回復力＋'+weapon.healingBonus+'）':'（攻撃＋'+weapon.attackBonus+'）')+(weapon.ailment==='burn'?'／炎付与':weapon.ailment==='poison'?'／毒付与':'');ui('stats-experience').textContent=member.level>=b.maxLevel?'最大レベル':Number((experienceRequired(member.level,b)-member.experience).toFixed(2))+' EXP';
     // スキルと覚醒名も本人の職業・レベルから求めます。
-    ui('stats-skills').textContent=jobMilestones(member.job,b).map((level,i)=>(i+1)+'：'+jobSkills[member.job][i]+' — '+(member.level>=level?'習得済み':'Lv.'+level+'で習得')).join('\n');ui('stats-awakening').textContent=stats.awakened?'覚醒済み：'+name:'Lv.'+b.awakeningLevel+'で覚醒';
+    renderJobSkills(ui('stats-skills'),member.job,member.level,b);ui('stats-awakening').textContent=stats.awakened?'覚醒済み：'+name:'Lv.'+b.awakeningLevel+'で覚醒';
   }
 
   // 所持装備を一覧にし、選択状態が変わったときだけボタンを作り直します。
@@ -351,7 +357,7 @@ class TrainingRoom extends Phaser.Scene {
         // 各武器に装備後の攻撃力と増減を添え、選ぶ前から強さを比較できます。
         const comparison=battle.equipmentComparison(this.menuMemberKey,item.id);if(comparison){const power=document.createElement('span');power.className='equipment-power '+(comparison.difference>0?'up':comparison.difference<0?'down':'same');power.textContent='攻撃力 '+comparison.next+'（'+(comparison.difference>0?'+':'')+comparison.difference+'）'+(battle.menuMember(this.menuMemberKey)?.job==='support-mage'?'／回復力 '+comparison.nextHealing+'（'+(comparison.healingDifference>0?'+':'')+comparison.healingDifference+'）':'')+'／通常'+comparison.hits+'回'+(comparison.heals?'＋回復':'');button.append(power);}
         // アイコンの説明にも職業と操作中／仲間を含め、顔だけに頼らず確認できます。
-        if(item.users.length){const users=document.createElement('span');users.className='weapon-users';const caption=document.createElement('small');caption.textContent='装備中：';users.append(caption);for(const person of item.users){const face=document.createElement('span'),label=(person.key==='player'?'操作中の':'仲間の')+allyDisplayName(person.member.job,person.member.level,battle.balance);face.className='weapon-user-face';face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'assets/characters/'+person.member.job+"/walk-v1/body-walk.png')";face.title=label;face.setAttribute('role','img');face.setAttribute('aria-label',label);users.append(face);}button.append(users);}
+        if(item.users.length){const users=document.createElement('span');users.className='weapon-users';const caption=document.createElement('small');caption.textContent='装備中：';users.append(caption);for(const person of item.users){const face=document.createElement('span'),label=(person.key==='player'?'操作中の':'仲間の')+allyDisplayName(person.member.job,person.member.level,battle.balance);face.className='weapon-user-face';face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'assets/characters/'+person.member.job+"/walk-v1/face-icon.png')";face.title=label;face.setAttribute('role','img');face.setAttribute('aria-label',label);users.append(face);}button.append(users);}
         // 一覧で選ぶだけでは装備を変えず、確認ボタンで付け替えます。
         button.onclick=()=>{this.selectedWeapon=item.id;ui('equipment-status').textContent='';this.renderEquipment();ui('equipment-list').querySelectorAll<HTMLButtonElement>('button')[items.findIndex(choice=>choice.id===item.id)]?.focus();};ui('equipment-list').append(button);
       }
@@ -389,7 +395,7 @@ class TrainingRoom extends Phaser.Scene {
     // キーと画面ボタンから記録した入力を、今回の更新で1回だけ使います。
     const skill = this.skillQueued;
     // 戦闘モデルへ今回の入力を渡します。
-    battle.step(delta, { stolenSkill:this.stolenQueued||Phaser.Input.Keyboard.JustDown(this.keys.FOUR),snipeHeld: this.keys.TWO.isDown, snipeReleased:this.snipeReleaseQueued, x, y, aim: this.aim, attack: this.attackQueued, dodge: this.dodgeQueued, skill, potion: this.potionQueued, interact: this.interactQueued }); this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.potionQueued = false; this.interactQueued = false; this.snipeReleaseQueued=false;
+    battle.step(delta, { stolenSkill:this.stolenQueued||Phaser.Input.Keyboard.JustDown(this.keys.FOUR),snipeHeld: this.keys.TWO.isDown, snipeReleased:this.snipeReleaseQueued, x, y, aim: this.aim, attack: this.attackQueued, dodge: this.dodgeQueued, skill, potion: this.potionQueued, interact: this.interactQueued }); this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.potionQueued = false; this.interactQueued = false; this.snipeReleaseQueued=false; this.stolenQueued=false;
     // 壁へ向かって押しているだけでは歩行コマを進めません。
     this.moved = Math.hypot(battle.player.x - beforeX, battle.player.y - beforeY) > 0.05;
     // 攻撃中はカーソル方向、歩行中は移動方向、停止中はカーソル方向を向きます。
@@ -463,16 +469,20 @@ class TrainingRoom extends Phaser.Scene {
       if (attacking && knight.hp > 0 && profile.mode === 'melee') { this.effects.lineStyle(4, 0xb9d8ef, 0.9).beginPath(); this.effects.arc(knight.x, knight.y - 12, profile.range, knight.angle - b.knightAttackArc * Math.PI / 360, knight.angle + b.knightAttackArc * Math.PI / 360); this.effects.strokePath(); }
     }
     // 救出済みの全員を顔・レベル・HPとともに左上へ追加します。
-    const rescued = battle.knights.filter(knight => knight.rescued), partySignature = rescued.map(knight => knight.id).join(','); if (partySignature !== this.partySignature) { this.partySignature = partySignature; ui('ally-party').replaceChildren(); for (const knight of rescued) { const card = document.createElement('div'); card.className = 'party-member ally-member'; card.setAttribute('aria-label', `仲間の${allyProfile(knight.job, b).name}${knight.id + 1}の状態`); const portrait = document.createElement('div'); portrait.className = 'portrait'; portrait.style.backgroundImage = `url('${import.meta.env.BASE_URL}assets/characters/${knight.job}/walk-v1/body-walk.png')`; portrait.setAttribute('role', 'img'); portrait.setAttribute('aria-label', allyProfile(knight.job, b).name + 'の顔'); const status = document.createElement('div'); status.className = 'member-status'; const title = document.createElement('b'); title.id = `knight-title-${knight.id}`; const hp = document.createElement('div'); hp.className = 'hp-track'; hp.id = `knight-hp-${knight.id}`; hp.setAttribute('role', 'progressbar'); hp.setAttribute('aria-label', `${allyProfile(knight.job, b).name}${knight.id + 1}のHP`); const fill = document.createElement('i'); fill.id = `knight-fill-${knight.id}`; hp.append(fill); const text = document.createElement('small'); text.id = `knight-text-${knight.id}`; const effects = document.createElement('div'); effects.id = 'ally-effects-' + knight.id; effects.className = 'profile-effects'; effects.setAttribute('aria-label', '仲間の一時効果'); status.append(title, hp, text, effects); card.append(portrait, status); ui('ally-party').append(card); } }
+    const rescued = battle.knights.filter(knight => knight.rescued), partySignature = rescued.map(knight => knight.id).join(','); if (partySignature !== this.partySignature) { this.partySignature = partySignature; ui('ally-party').replaceChildren(); for (const knight of rescued) { const card = document.createElement('div'); card.className = 'party-member ally-member'; card.setAttribute('aria-label', `仲間の${allyProfile(knight.job, b).name}${knight.id + 1}の状態`); const portrait = document.createElement('div'); portrait.className = 'portrait'; portrait.style.backgroundImage = `url('${import.meta.env.BASE_URL}assets/characters/${knight.job}/walk-v1/face-icon.png')`; portrait.setAttribute('role', 'img'); portrait.setAttribute('aria-label', allyProfile(knight.job, b).name + 'の顔'); const status = document.createElement('div'); status.className = 'member-status'; const title = document.createElement('b'); title.id = `knight-title-${knight.id}`; const hp = document.createElement('div'); hp.className = 'hp-track'; hp.id = `knight-hp-${knight.id}`; hp.setAttribute('role', 'progressbar'); hp.setAttribute('aria-label', `${allyProfile(knight.job, b).name}${knight.id + 1}のHP`); const fill = document.createElement('i'); fill.id = `knight-fill-${knight.id}`; hp.append(fill); const text = document.createElement('small'); text.id = `knight-text-${knight.id}`; const effects = document.createElement('div'); effects.id = 'ally-effects-' + knight.id; effects.className = 'profile-effects'; effects.setAttribute('aria-label', '仲間の一時効果'); status.append(title, hp, text, effects); card.append(portrait, status); ui('ally-party').append(card); } }
     // HP残量による緑・黄・赤・死亡時の灰色は、プレイヤーと同じ閾値にします。
     for (const knight of rescued) { ui(`knight-title-${knight.id}`).textContent = `${allyDisplayName(knight.job, knight.level, b)} Lv.${knight.level}${knight.hp <= 0 ? '　戦闘不能' : ''}`; const maxHp = knightStats(knight.level, b, knight.job).maxHp, state = healthState(knight.hp, maxHp, b.hpYellowPercent, b.hpRedPercent), fill = ui(`knight-fill-${knight.id}`); fill.style.width = `${knight.hp / maxHp * 100}%`; fill.style.background = { healthy: '#94d866', caution: '#edcf67', danger: '#e27667', dead: '#85898e' }[state]; ui(`knight-hp-${knight.id}`).setAttribute('aria-valuenow', String(knight.hp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemax', String(maxHp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemin', '0'); ui(`knight-text-${knight.id}`).textContent = `${Number(knight.hp.toFixed(1))} / ${maxHp} HP${knight.job === 'support-mage' ? ' · 回復力' + Number(battle.healingPower(knight).toFixed(1)) : ''} · ${knight.level >= b.maxLevel ? '最大レベル' : `EXP ${Number(knight.experience.toFixed(2))} / ${experienceRequired(knight.level, b)}`}`; }
     // 仲間の防御・再生・速度・ステルスも、同じプロフィール表示へまとめます。
-    for (const member of rescued) renderEffects(ui('ally-effects-' + member.id), allyEffects(member, now, b, battle.partyAttackUntil, battle.partyRegen?.until ?? 0,battle.partySpeedMultiplier,battle.danceBuffUntil), now);
+    for (const member of rescued) renderEffects(ui('ally-effects-' + member.id), [...allyEffects(member, now, b, battle.partyAttackUntil, battle.partyRegen?.until ?? 0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(member)], now);
     // 開けた箱の画像は消します。開封済みの記録は残すため、同じ箱を再び開けることはできません。
     // 棺桶画像の中央（足元より32px上）を中心に薄緑サークルを描き、蘇生できる半径2マスの範囲を示します。
     if (battle.result === 'playing') for (const member of [{ ...p, eligible: true }, ...battle.knights.map(knight => ({ ...knight, eligible: knight.rescued }))]) if (member.eligible && member.hp <= 0) { this.effects.fillStyle(0x9be8ad, 0.16).fillCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); this.effects.lineStyle(2, 0x9be8ad, 0.6).strokeCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); }
     // 矢は細い線、魔法弾は紫の光として、実際の弾の位置を表示します。
-    for (const shot of battle.allyShots) { if (shot.dagger) this.effects.lineStyle(4, 0xe7f3ff, 1).lineBetween(shot.x - Math.cos(shot.angle) * 9, shot.y - 24 - Math.sin(shot.angle) * 9, shot.x, shot.y - 24); else if (shot.magic) this.effects.fillStyle(magicBoltColor(shot.ailment), 0.95).fillCircle(shot.x, shot.y - 24, b.mageBoltVisualRadius); else this.effects.lineStyle(b.archerArrowVisualWidth, shot.homing ? 0x8ee9d9 : 0xf5d88f, 1).lineBetween(shot.x - Math.cos(shot.angle) * b.archerArrowVisualLength, shot.y - 24 - Math.sin(shot.angle) * b.archerArrowVisualLength, shot.x, shot.y - 24); }
+    // スナイプだけ長さ・太さを大きくし、通常矢や当たり判定は変えません。
+    for(const shot of battle.allyShots){if(shot.dagger)this.effects.lineStyle(4,0xe7f3ff,1).lineBetween(shot.x-Math.cos(shot.angle)*9,shot.y-24-Math.sin(shot.angle)*9,shot.x,shot.y-24);else if(shot.magic)this.effects.fillStyle(magicBoltColor(shot.ailment),.95).fillCircle(shot.x,shot.y-24,b.mageBoltVisualRadius);else{const scale=shot.charged?b.archerSnipeArrowVisualScale:1,length=b.archerArrowVisualLength*scale,width=b.archerArrowVisualWidth*scale,color=shot.homing?0x8ee9d9:shot.charged?0xffe5a0:0xf5d88f;this.effects.lineStyle(width,color,1).lineBetween(shot.x-Math.cos(shot.angle)*length,shot.y-24-Math.sin(shot.angle)*length,shot.x,shot.y-24);
+      // 大きな矢尻を添え、光の棒ではなく矢として判別できるようにします。
+      if(shot.charged)for(const turn of [-.55,.55])this.effects.lineBetween(shot.x,shot.y-24,shot.x-Math.cos(shot.angle+turn)*length*.35,shot.y-24-Math.sin(shot.angle+turn)*length*.35);}}
+
     // 味方と戦士の範囲スキルの予兆は黄色に統一し、敵の赤色と区別します。
     for (const warning of battle.attackWarnings) { const s = warning.shape, progress = Math.max(0, Math.min(1, (now - warning.started) / (warning.until - warning.started))), color = 0xffd064; this.effects.fillStyle(color, 0.08 + progress * 0.12); this.effects.lineStyle(2, color, 0.8);
       // 円は予告位置、レーザーと突進は壁までの固定された線を表示します。
@@ -482,6 +492,9 @@ class TrainingRoom extends Phaser.Scene {
       else { const angle = Math.atan2(warning.target.y - warning.origin.y, warning.target.x - warning.origin.x), points = [{ x: warning.origin.x, y: warning.origin.y - 24 }]; for (let i = 0; i <= 24; i++) { const direction = angle + (i / 24 - 0.5) * s.arc * Math.PI / 180; points.push({ x: warning.origin.x + Math.cos(direction) * s.range, y: warning.origin.y - 24 + Math.sin(direction) * s.range }); } this.effects.fillPoints(points, true).strokePoints(points, true); }
     }
     // 円形魔法は紫の円、貫通レーザーは明るい太線で、実際の攻撃範囲を示します。
+    // 奪取の弾は属性色、範囲技は円で見えるようにします。
+    for(const shot of battle.stolen.shots)this.effects.fillStyle(Phaser.Display.Color.HexStringToColor(shot.skill.color).color,1).fillCircle(shot.x,shot.y-24,7);
+    for(const effect of battle.stolen.visuals){const color=Phaser.Display.Color.HexStringToColor(effect.color).color;this.effects.fillStyle(color,.2).fillCircle(effect.x,effect.y-24,effect.radius);this.effects.lineStyle(2,color,.8).strokeCircle(effect.x,effect.y-24,effect.radius);}
     for (const area of battle.magicAreas) { this.effects.fillStyle(0x9763df, 0.25).fillCircle(area.x, area.y - 24, area.radius); this.effects.lineStyle(3, 0xd9a3ff, 0.85).strokeCircle(area.x, area.y - 24, area.radius); }
     // レーザーの終点は戦闘側で決めた壁の直前の位置を使います。
     for (const beam of battle.laserBeams) { this.effects.lineStyle(b.mageLaserRadius * 2, 0x9f72ed, 0.6).lineBetween(beam.from.x, beam.from.y - 24, beam.to.x, beam.to.y - 24); this.effects.lineStyle(3, 0xf5e8ff, 1).lineBetween(beam.from.x, beam.from.y - 24, beam.to.x, beam.to.y - 24); }
@@ -505,7 +518,7 @@ class TrainingRoom extends Phaser.Scene {
     // 自己強化中は足元へ金色の輪を表示します。
     // 戦士の自己強化は足元へ描かず、プロフィールの剣とハートで知らせます。
     // 生存中のオーラと攻防の舞を、操作職に関係なくプロフィールへ表示します。
-    renderEffects(ui('player-effects'),[...allyEffects(p,now,b,battle.partyAttackUntil,battle.partyRegen?.until??0,battle.partySpeedMultiplier,battle.danceBuffUntil),...(p.hp>0&&p.job==='warrior'&&now<battle.buffUntil?[{icon:'attack',label:'攻撃力アップ',until:battle.buffUntil},{icon:'heal',label:'与ダメージ回復',until:battle.buffUntil}]:[])],now);
+    renderEffects(ui('player-effects'),[...allyEffects(p,now,b,battle.partyAttackUntil,battle.partyRegen?.until??0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(p),...(p.hp>0&&p.job==='warrior'&&now<battle.buffUntil?[{icon:'attack',label:'攻撃力アップ',until:battle.buffUntil},{icon:'heal',label:'与ダメージ回復',until:battle.buffUntil}]:[])],now);
     // 飛ぶ斬撃を、画像生成なしの青い光の弧で描きます。
     for (const shot of battle.projectiles) { this.effects.lineStyle(7, 0x4fafff, 0.3); this.effects.beginPath(); this.effects.arc(shot.x, shot.y - 12, 17, shot.angle - Math.PI / 2, shot.angle + Math.PI / 2); this.effects.strokePath(); this.effects.lineStyle(3, 0xc6f2ff, 1); this.effects.strokePath(); }
     // 必殺斬りの金色の扇を、判定と同じ角度・距離・発動位置で描きます。
@@ -548,7 +561,12 @@ class TrainingRoom extends Phaser.Scene {
       if(battle.isSlowed({kind:'enemy',id:slime.id}))this.effects.lineStyle(2,0x8ecce8,.8).strokeCircle(slime.x,slime.y,14);
       // 守護者の攻撃範囲は実際の噛みつき・裁きと同じ位置と半径で表示します。
       // 近接は足元、範囲魔法は固定した標的地点、遠隔弾は発射方向を予告します。
-      if(slime.finalBoss){if(slime.phase==='warning'){const mode=slime.finalBoss.pattern,color=slime.finalBoss.form===1?0x9c6bce:0xffcf66;if(mode===1){const count=b.finalBossProjectileCount+(slime.finalBoss.form===2?b.finalBossPhase2ExtraShots:0);for(let i=0;i<count;i++){const angle=(slime.attackAngle??0)+(i-(count-1)/2)*.18;this.effects.lineStyle(2,color,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*300,slime.y+Math.sin(angle)*300);}}else{const radius=(mode===0?b.finalBossMeleeRadiusTiles:b.finalBossAreaRadiusTiles)*32;this.effects.fillStyle(color,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,color,.9).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
+      if(slime.finalBoss){if(slime.phase==='warning'){const mode=slime.finalBoss.pattern,color=slime.finalBoss.form===1?0x9c6bce:0xffcf66;
+        // 全域攻撃は赤い床と緑の安全円を同時に表示します。円の中心は実際の命中判定と同じです。
+        if(mode===4){const center=slime.blast,radius=b.finalBossSafeRadiusTiles*32,view=this.cameras.main.worldView;this.effects.fillStyle(0xf04d65,.2).fillRect(view.x,view.y,view.width,view.height);this.effects.fillStyle(0x1f9d73,.85).fillCircle(center.x,center.y,radius).lineStyle(4,0x9dffb9,1).strokeCircle(center.x,center.y,radius);}
+        else if(mode===1){const count=b.finalBossProjectileCount+(slime.finalBoss.form===2?b.finalBossPhase2ExtraShots:0);for(let i=0;i<count;i++){const angle=(slime.attackAngle??0)+(i-(count-1)/2)*.18;this.effects.lineStyle(2,color,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*300,slime.y+Math.sin(angle)*300);}}
+        else{const radius=(mode===0?b.finalBossMeleeRadiusTiles:mode===3?b.finalBossCloseRadiusTiles:b.finalBossAreaRadiusTiles)*32;this.effects.fillStyle(mode===3?0xf45665:color,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,mode===3?0xff7373:color,.9).strokeCircle(slime.blast.x,slime.blast.y,radius);}}
+        return;}
       if(slime.guardian){if(slime.phase==='warning'){const mode=(slime.guardianAttack??0)%3;if(mode===2){for(const spread of [-.28,0,.28]){const angle=(slime.attackAngle??0)+spread;this.effects.lineStyle(3,0xff775b,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*240,slime.y+Math.sin(angle)*240);}}else{const radius=(mode===0?b.guardianBiteRadiusTiles:b.guardianHowlRadiusTiles)*32;this.effects.fillStyle(0xe74747,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,0xff715c,.95).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
       if(slime.species){const healing=battle.slimes.find(e=>e.id===slime.healTargetId);if(healing&&now<(slime.healVisualUntil??0))this.effects.lineStyle(3,0x92e8b9,.8).lineBetween(slime.x,slime.y-20,healing.x,healing.y-20);sprite.setFlipX(slime.species==='metal-slime'?battle.player.x>slime.x:battle.player.x<slime.x);if(slime.phase==='warning'||!slime.rangedAttack&&now<(slime.attackVisualUntil??0)){const stats=newEnemyStats(slime.species,b);if(slime.rangedAttack){const angle=slime.attackAngle??0;this.effects.lineStyle(2,slime.species==='demon'?0xb17aeb:0xe4b06c,.7).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*stats.rangedRange,slime.y+Math.sin(angle)*stats.rangedRange);}else this.effects.fillStyle(0xf0a46e,.15).fillCircle(slime.blast.x,slime.blast.y,stats.meleeRange).lineStyle(2,0xf0a46e,.8).strokeCircle(slime.blast.x,slime.blast.y,stats.meleeRange);}return;}
       // 新種の予兆と実際の攻撃は同じ範囲を使い、炎ブレスは前方の扇形にします。
@@ -562,10 +580,12 @@ class TrainingRoom extends Phaser.Scene {
     });
     // ボスが画面外でも確認できる、上部固定のHPと数値を更新します。
     const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?guardianStory.bossName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
+    // 名前と避け方をHPバー下へ表示し、初見でも安全地帯を理解できるようにします。
+    const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=state&&boss?.phase==='warning'?bossPatternNames[state.pattern]+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=state?.tendency.reasons.join('／')??'';
     // 画面上のHPと残り敵数を更新します。
     ui('hp-fill').style.width = `${100 * p.hp / stats.maxHp}%`; ui('hp-text').textContent = `${Number(p.hp.toFixed(1))} / ${stats.maxHp} HP`;
     // 選んだ職業の顔と、現在のスキル名を反映します。
-    ui('player-portrait').style.backgroundImage=`url('${import.meta.env.BASE_URL}assets/characters/${p.job}/walk-v1/body-walk.png')`;ui('player-portrait').className='portrait portrait-'+p.job+(p.hp<=0?' portrait-coffin':'');ui('player-portrait').setAttribute('aria-label',battle.memberDisplayName('player')+'の顔');
+    ui('player-portrait').style.backgroundImage=`url('${import.meta.env.BASE_URL}assets/characters/${p.job}/walk-v1/face-icon.png')`;ui('player-portrait').className='portrait portrait-'+p.job+(p.hp<=0?' portrait-coffin':'');ui('player-portrait').setAttribute('aria-label',battle.memberDisplayName('player')+'の顔');
     // 撃破で上がったレベルを、顔の隣へ反映します。
     ui('player-level').textContent = `Lv.${p.level}`;
     // 覚醒後は職業名を切り替えます。顔画像は現在の戦士のままです。
@@ -606,7 +626,7 @@ class TrainingRoom extends Phaser.Scene {
     // 上限では次のレベルまでの経験値を要求しません。
     ui('stats-experience').textContent = p.level >= b.maxLevel ? '最大レベル' : `${battle.experienceToNextLevel - p.experience} EXP`;
     // スキル枠の解放と、技の未実装を区別します。
-    ui('stats-skills').textContent = jobMilestones(p.job,b).map((level, index) => `${index + 1}：${jobSkills[p.job][index]} — ${p.level >= level ? '習得済み' : `Lv.${level}で習得`}`).join('\n'); ui('stats-awakening').textContent = stats.awakened ? '覚醒：'+battle.memberDisplayName('player') : `Lv.${b.awakeningLevel}で職業ごとの覚醒`;
+    /* 選択メンバーのスキル説明はrenderMemberDetailsで更新します。 */ ui('stats-awakening').textContent = stats.awakened ? '覚醒：'+battle.memberDisplayName('player') : `Lv.${b.awakeningLevel}で職業ごとの覚醒`;
     // 残りCDを割合へ直し、灰色の覆いを下から減らしてアイコンを見せます。
     const slot = (id: string, name: string, key: string, readyAt: number, duration: number, locked: boolean, level = 1) => {
       // 0〜100%に収め、設定変更や初期状態でも枠の外へはみ出しません。
@@ -637,7 +657,10 @@ class TrainingRoom extends Phaser.Scene {
 
     // 強化の残り時間や失敗理由を、画面下の案内へ表示します。
     // 職業スキルと独立した4枠は、付け替え禁止時間と通常CDの長い方を表示します。
-    const stolenRemaining=Math.max(0,battle.stolenReady-now),stolen=ui<HTMLButtonElement>('stolen-skill');stolen.disabled=!battle.stolenEquipped||stolenRemaining>0||battle.paused||p.hp<=0||battle.result!=='playing';ui<HTMLImageElement>('stolen-icon').src=import.meta.env.BASE_URL+'assets/ui/'+(battle.stolenEquipped?'stolen-heal.svg':'skill-locked.svg');ui('stolen-state').textContent=!battle.stolenEquipped?'未装備':stolenRemaining>0?(stolenRemaining/1000).toFixed(1):'Lv.'+battle.stolenHealLevel;ui('stolen-cover').style.height=(battle.stolenEquipped?Math.min(100,stolenRemaining/(battle.stolenSwapReady>=battle.stolenHealReady?b.stolenSwapLockMs:b.stolenHealCooldownSeconds*1000)*100):0)+'%';stolen.setAttribute('aria-label',battle.stolenEquipped?'奪取ヒール（4） Lv.'+battle.stolenHealLevel:'奪取スキル未装備（4）');
+    // 現在装備している技の絵・Lv・固有CDをホットバーへ反映します。
+    const stolenRemaining=Math.max(0,battle.stolenReady-now),stolen=ui<HTMLButtonElement>('stolen-skill'),definition=stolenDefinition(battle.stolenEquipped),skillLevel=definition?battle.stolen.level(definition.id):0;
+    stolen.disabled=!definition||stolenRemaining>0||battle.paused||p.hp<=0||battle.result!=='playing';paintStolenIcon(ui('stolen-icon'),definition);ui('stolen-state').textContent=!definition?'未装備':stolenRemaining>0?(stolenRemaining/1000).toFixed(1):'Lv.'+skillLevel;
+    const cooldown=definition?stolenPower(definition,skillLevel,b).cooldown*1000:1;ui('stolen-cover').style.height=(definition?Math.min(100,stolenRemaining/(battle.stolenSwapReady>=(battle.stolen.ready[definition.id]??0)?b.stolenSwapLockMs:cooldown)*100):0)+'%';stolen.setAttribute('aria-label',definition?definition.name+'（4） Lv.'+skillLevel:'奪取スキル未装備（4）');
     ui('skill-status').textContent = p.hp <= 0 ? '仲間の蘇生を待っています' : charge ? 'スナイプ：チャージ時間に比例して威力上昇（上限なし）' : now < battle.skillMessageUntil && !/宝箱|入手|装備|拾った|ポーションで|蘇生！|救出！/.test(battle.skillMessage) ? battle.skillMessage : now < battle.buffUntil ? `自己強化：残り${((battle.buffUntil - now) / 1000).toFixed(1)}秒` : '1・2・3：職業／4：奪取スキル';
     // 入手品や蘇生は最新スキルの文章で上書きせず、右隣の履歴へ残します。
     renderComments(ui('event-comments'),{items:angelComments(battle.comments.items,this.angelLines)},true);
@@ -658,7 +681,7 @@ class TrainingRoom extends Phaser.Scene {
     // 攻撃0回の命中率を、数値として断定しません。
     ui('result-detail').textContent = `戦闘時間 ${(battle.elapsed / 1000).toFixed(1)}秒 ／ 攻撃 ${stats.attacks}回\n命中率 ${stats.hitRate === null ? 'データなし' : Math.round(stats.hitRate * 100) + '%'} ／ 被弾 ${stats.hurt}回 ／ 回避 ${stats.dodges}回\n\n${stats.advice}`;
     // 3層分の回数と率の分子・分母を、勝利後にも読み返せます。
-    if(battle.floorReports.length)ui('result-detail').textContent+='\n\n'+formatFloorRecords(battle.floorReports);
+    if(battle.floorReports.length)ui('result-detail').textContent+='\n\n'+formatFloorRecords(battle.floorReports)+'\n'+formatCombatStyle(combineStyles(battle.floorStyles));
     // 再挑戦ボタンへすぐ移れる結果画面です。
     ui('pause-menu').hidden = true; ui('overlay').hidden = false; ui('retry').focus(); ui('battle-status').textContent = '戦闘終了 — 再挑戦できます';
   }

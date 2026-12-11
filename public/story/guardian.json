@@ -3,45 +3,77 @@
   "lines": [
     {
       "speaker": "god",
-      "text": "おまえ、今何をした？",
+      "text": "……おまえ、何をした？",
       "red": true,
-      "durationMs": 3000
+      "durationMs": 2300,
+      "delayMs": 450,
+      "fontScale": 1.4
     },
     {
       "speaker": "god",
-      "text": "{boss}に勝ったのか……？",
+      "text": "この世界で、あの守護者を倒せるのは――私が選んだ者だけのはずだ。",
       "red": false,
-      "durationMs": 3200
+      "durationMs": 3900,
+      "delayMs": 0,
+      "fontScale": 1.05,
+      "singleLine": true
     },
     {
       "speaker": "god",
-      "text": "あいつでも勝てなかったのに、何でお前が……",
+      "text": "おまえたちに、その役目は与えていない。",
       "red": false,
-      "durationMs": 3800
+      "durationMs": 2400,
+      "delayMs": 0,
+      "fontScale": 1.1
     },
     {
       "speaker": "god",
-      "text": "まあいい。どうせお前も、いつかは負けるだろう。",
+      "text": "……妙だな。",
       "red": false,
-      "durationMs": 3800
+      "durationMs": 1400,
+      "delayMs": 250,
+      "fontScale": 1.1
     },
     {
       "speaker": "god",
-      "text": "Ctrl Cっと",
+      "text": "おまえたちの意志とは別に、何かが動いている。",
+      "red": true,
+      "durationMs": 3000,
+      "delayMs": 250,
+      "fontScale": 1.15
+    },
+    {
+      "speaker": "god",
+      "text": "まあいい。進めるところまで進んでみろ。",
       "red": false,
-      "durationMs": 2500
+      "durationMs": 2600,
+      "delayMs": 0,
+      "fontScale": 1
+    },
+    {
+      "speaker": "god",
+      "text": "その先に何があるかも知らずにな。",
+      "red": false,
+      "durationMs": 2400,
+      "delayMs": 0,
+      "fontScale": 1.1
+    },
+
+    {
+      "speaker": "angel",
+      "text": "……今、神様は誰に話しかけていたんでしょう？",
+      "red": false,
+      "durationMs": 2800,
+      "delayMs": 0,
+      "fontScale": 1
     },
     {
       "speaker": "angel",
-      "text": "神様、何を言っていたんだろう……。",
+      "text": "あなたのことを見ていたはずなのに……少し、違う気がしました。",
       "red": false,
-      "durationMs": 3200
-    },
-    {
-      "speaker": "angel",
-      "text": "この先は、いっそう気を付けて進みましょうね。わたしも見守っています。",
-      "red": false,
-      "durationMs": 3800
+      "durationMs": 3200,
+      "delayMs": 0,
+      "fontScale": 1
     }
   ]
 }

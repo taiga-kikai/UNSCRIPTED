@@ -7,7 +7,7 @@
 body{margin:24px;background:#202634;color:#edf0f7;font:16px/1.7 sans-serif}h1{font-size:24px}main{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:16px}article{background:#30394b;padding:16px;border-radius:12px}canvas{width:100%;image-rendering:pixelated;background:repeating-conic-gradient(#3c475b 0 25%,#354054 0 50%) 0/24px 24px}label{display:block}input{width:130px}small{color:#bdc9dc}@media(max-width:800px){main{grid-template-columns:1fr}}
 </style>
 <h1>6職の体・装備の分離試作</h1>
-<section style="padding:16px;background:#334b65;border-radius:12px"><strong>更新：戦士・攻撃魔法使い・弓使いの歩行</strong><p><a style="color:#bce3ff" href="../walk-preview/index.html">最新の歩行確認画面を開く</a></p><div style="display:flex;flex-wrap:wrap;gap:8px"><img width="180" src="../warrior/walk-v1/walk-preview.gif" alt="戦士の歩行"><img width="180" src="../offensive-mage/walk-v1/walk-preview.gif" alt="攻撃魔法使いの歩行"><img width="180" src="../archer/walk-v1/walk-preview.gif" alt="弓使いの歩行"></div></section>
+<section style="padding:16px;background:#334b65;border-radius:12px"><strong>更新：戦士・魔法使い・弓使いの歩行</strong><p><a style="color:#bce3ff" href="../walk-preview/index.html">最新の歩行確認画面を開く</a></p><div style="display:flex;flex-wrap:wrap;gap:8px"><img width="180" src="../warrior/walk-v1/walk-preview.gif" alt="戦士の歩行"><img width="180" src="../offensive-mage/walk-v1/walk-preview.gif" alt="魔法使いの歩行"><img width="180" src="../archer/walk-v1/walk-preview.gif" alt="弓使いの歩行"></div></section>
 <p>魔法使い2職は女の子に変更。右向きの構え1ポーズで、体・装備・手の前後関係を確認します。</p>
 <p><label><input id="equipped" type="checkbox" checked> 装備を表示</label><label><input id="guides" type="checkbox" checked> 足元と持ち手の目印を表示</label></p>
 <small>画像原案からの試作です。4方向・歩行・攻撃の完成素材ではありません。数値はこの画面だけで調整できます。</small>
@@ -17,7 +17,7 @@ body{margin:24px;background:#202634;color:#edf0f7;font:16px/1.7 sans-serif}h1{fo
 const jobs=[
  {name:'戦士',body:[130,75,320,420],hand:[414,315],gear:[35,20,255,550],grip:[168,485],angle:40},
  {name:'騎士',body:[570,75,350,420],hand:[881,311],gear:[360,85,165,480],grip:[445,488],angle:25,extra:{rect:[545,205,275,345],grip:[680,380],hand:[716,330],scale:0.15,angle:0}},
- {name:'攻撃魔法使い（女の子）',body:[1070,60,340,435],hand:[1349,322],gear:[910,15,250,560],grip:[1025,438],angle:25},
+ {name:'魔法使い（女の子）',body:[1070,60,340,435],hand:[1349,322],gear:[910,15,250,560],grip:[1025,438],angle:25},
  {name:'支援魔法使い（女の子）',body:[120,545,310,430],hand:[390,790],gear:[25,635,240,605],grip:[158,1060],angle:25},
  {name:'盗賊',body:[560,550,355,425],hand:[882,784],gear:[350,765,155,350],grip:[425,1040],angle:55,extra:{rect:[520,765,155,350],grip:[595,1040],hand:[713,800],scale:0.10,angle:-35}},
  {name:'弓使い',body:[1060,550,350,425],hand:[1370,787],gear:[795,630,260,605],grip:[930,930],angle:0,extra:{rect:[1060,715,135,430],grip:[1120,1080],hand:[1370,787],scale:0.14,angle:90}}

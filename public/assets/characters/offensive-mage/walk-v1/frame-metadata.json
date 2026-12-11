@@ -1,7 +1,7 @@
 {
   "status": "prototype",
   "id": "offensive-mage",
-  "name": "攻撃魔法使い",
+  "name": "魔法使い",
   "bodyFile": "body-walk.png",
   "gearFile": "equipment-layer.png",
   "frameSize": 96,

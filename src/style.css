@@ -14,7 +14,7 @@
 /* 既存画像の正面の顔だけを拡大し、ドットをぼかしません。 */
 .portrait{width:64px;height:64px;flex-shrink:0;background-repeat:no-repeat;image-rendering:pixelated;background-color:#263445;border:1px solid #53637a}
 /* 96ピクセルの歩行コマのうち、正面の顔がある範囲を映します。 */
-.portrait-warrior{background-image:url('../public/assets/characters/warrior/walk-v1/body-walk.png');background-size:768px 768px;background-position:-252px -32px}
+.portrait-warrior{background-image:url('../public/assets/characters/warrior/walk-v1/face-icon.png');background-size:768px 768px;background-position:-252px -32px}
 /* レベルとHPを十分な幅で表示し、未実装の仲間は表示しません。 */
 .member-status{min-width:0;flex:1}.hud .member-role{font-size:9px;color:#a4c5ee;margin:0 0 3px;letter-spacing:2px}.hud b{color:#f1f3fc}.hud b span{color:#dfcc92;font-size:13px;margin-left:14px}.hud .hp-track{width:100%;min-width:170px;height:10px;border:1px solid #8b9aaf;background:#0b111a;margin-top:7px}.hud .hp-track i{background:linear-gradient(#b9ed83,#70bd43)}.hud #hp-text{color:#e0e7ee;font-size:11px;margin-top:4px}.hud-right{background:#121a25e8;border:1px solid #738397;padding:8px 12px;box-shadow:2px 2px 0 #080d16}
 /* 小さい画面では顔と枠を縮め、ゲームの見える範囲を確保します。 */
@@ -57,7 +57,7 @@
 /* 装備中の印と、これから装備する選択枠を別々に表示します。 */
 #equipment-list{display:grid;gap:8px;margin:14px 0}.equipment-option{width:100%;padding:12px;text-align:left;white-space:pre-line;line-height:1.7;color:#e8edf3;background:#253346;border:1px solid #74849b;border-radius:6px}.equipment-option[aria-pressed=true]{border:2px solid #e6c577;background:#3c4250}.equipment-option:focus-visible{outline:3px solid #a3d9ef;outline-offset:2px}#equipment-detail{font-size:13px;color:#f1d899}#equip-selected{width:100%;min-height:42px}#equipment-status{font-size:12px;color:#a4e5bd;min-height:18px}
 /* 仲間は操作キャラの下にまとめ、多い場合は一覧内をスクロールします。 */
-#ally-party{position:absolute;left:12px;top:130px;z-index:2;max-height:32%;overflow-y:auto;display:grid;gap:5px;pointer-events:auto}.ally-member{min-width:230px;padding:4px 8px 4px 4px;gap:7px}.ally-member .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.portrait-knight{background-image:url('../public/assets/characters/knight/walk-v1/body-walk.png')}.ally-member b{font-size:12px}.ally-member small{font-size:10px}.ally-member .hp-track{height:7px;min-width:130px}.ally-member .hp-track i{display:block;height:100%}@media(max-width:700px){#ally-party{left:6px;top:86px;max-height:28%}.ally-member{min-width:150px}.ally-member .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.ally-member b,.ally-member small{font-size:8px}.ally-member .hp-track{min-width:80px;height:5px}}@media(max-width:420px){#ally-party{top:65px;left:4px}.ally-member{min-width:120px}.ally-member .hp-track{min-width:60px}}
+#ally-party{position:absolute;left:12px;top:130px;z-index:2;max-height:32%;overflow-y:auto;display:grid;gap:5px;pointer-events:auto}.ally-member{min-width:230px;padding:4px 8px 4px 4px;gap:7px}.ally-member .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.portrait-knight{background-image:url('../public/assets/characters/knight/walk-v1/face-icon.png')}.ally-member b{font-size:12px}.ally-member small{font-size:10px}.ally-member .hp-track{height:7px;min-width:130px}.ally-member .hp-track i{display:block;height:100%}@media(max-width:700px){#ally-party{left:6px;top:86px;max-height:28%}.ally-member{min-width:150px}.ally-member .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.ally-member b,.ally-member small{font-size:8px}.ally-member .hp-track{min-width:80px;height:5px}}@media(max-width:420px){#ally-party{top:65px;left:4px}.ally-member{min-width:120px}.ally-member .hp-track{min-width:60px}}
 /* 死亡時の顔は棺桶に替え、蘇生後はクラスを外して元の顔へ戻します。 */
 .portrait-coffin{background-image:url('../public/assets/ui/coffin.svg')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
 /* 蘇生は画面上の説明と、残り時間のゲージで確認できます。 */
@@ -150,14 +150,75 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
 
 /* 神の間では大きな会話枠へ戻し、影の姿を会話の脇に表示します。 */
 .confrontation-screen h1{font-size:clamp(24px,3vw,40px);letter-spacing:.12em}.confrontation-figure{position:absolute;left:7%;top:12%;height:clamp(100px,26vh,210px);image-rendering:pixelated;pointer-events:none}.confrontation-screen .ending-dialog{max-height:65dvh;overflow:auto}.confrontation-screen .ending-dialog p{min-height:4em}
-/* 会話枠は下側いっぱいに置き、全話者の絵と名札をその右上へ揃えます。 */
+/* 会話枠は下側いっぱいに置き、全話者の絵をその右上へ揃えます。 */
 #opening-story,.ending-screen{display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:70px 0 5dvh;align-items:stretch;justify-content:normal}
 #opening-story .story-dialog,.ending-screen .ending-dialog{position:relative;grid-area:2 / 1;left:auto;bottom:auto;transform:none;width:min(1120px,92%);max-height:65dvh;overflow:auto;margin:0 auto;align-self:end;z-index:2}
-/* 絵は会話枠と別の行に置くため、長い文章や選択肢にも重なりません。 */
-.dialogue-speaker-portrait{position:relative;grid-area:1 / 1;justify-self:end;align-self:end;right:auto;bottom:auto;width:min(27vw,36dvh,340px);max-height:100%;margin:0 12vw 0 0;pointer-events:none;z-index:1;display:flex;flex-direction:column;filter:drop-shadow(0 8px 14px #0009)}
+/* 顔のドットは保ち、下端だけを徐々に透かして背景へ溶け込ませます。影も弱め、名札の枠は置きません。 */
+.dialogue-speaker-portrait{position:relative;grid-area:1 / 1;justify-self:end;align-self:end;right:auto;bottom:auto;width:min(27vw,36dvh,340px);max-height:100%;margin:0 12vw 0 0;pointer-events:none;z-index:1;display:flex;flex-direction:column;filter:drop-shadow(0 3px 7px #0003) saturate(.94)}
 .dialogue-speaker-portrait[hidden]{display:none}
-.dialogue-portrait-art{width:100%;aspect-ratio:1;min-height:0;flex:0 1 auto;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
-.dialogue-speaker-portrait figcaption{flex:0 0 auto;margin:6px auto 0;width:max-content;max-width:100%;padding:6px 22px;background:#152334eb;border:1px solid #dac38b;color:#ffe8ac;font-weight:bold;font-size:clamp(14px,1.5vw,21px);letter-spacing:.08em;text-align:center}
+.dialogue-portrait-art{width:100%;aspect-ratio:1;min-height:0;flex:0 1 auto;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;mask-image:linear-gradient(to bottom,#000 0%,#000 72%,#000c 86%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,#000c 86%,transparent 100%)}
+
 .ending-screen h1{position:absolute;top:24px;left:5vw;margin:0;font-size:clamp(22px,3vw,36px);max-width:80vw}
 /* 狭い画面も同じ右上の位置を保ち、絵だけ小さくします。 */
-@media(max-width:640px){#opening-story,.ending-screen{padding-top:58px;padding-bottom:3dvh;gap:8px}.dialogue-speaker-portrait{width:min(30vw,25dvh,140px);margin-right:8vw}.dialogue-speaker-portrait figcaption{padding:3px 10px;font-size:12px;margin-top:3px}#opening-story .story-dialog,.ending-screen .ending-dialog{width:92vw;max-height:62dvh}.ending-screen h1{top:14px;font-size:22px}}
+@media(max-width:640px){#opening-story,.ending-screen{padding-top:58px;padding-bottom:3dvh;gap:8px}.dialogue-speaker-portrait{width:min(30vw,25dvh,140px);margin-right:8vw}#opening-story .story-dialog,.ending-screen .ending-dialog{width:92vw;max-height:62dvh}.ending-screen h1{top:14px;font-size:22px}}
+
+/* 神は同じ右上の基準位置で一回り大きくし、金色の光で存在感を出します。 */
+.dialogue-speaker-portrait.is-divine{width:min(40vw,50dvh,480px);filter:drop-shadow(0 0 15px #f5d67566) drop-shadow(0 3px 7px #0003)}
+.dialogue-speaker-portrait.is-divine .dialogue-portrait-art{mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%)}
+@media(max-width:640px){.dialogue-speaker-portrait.is-divine{width:min(38vw,32dvh,190px)}}
+
+/* 顔アイコンは全職同じ切り出し枠・同じ大きさで表示します。 */
+.portrait:not(.portrait-coffin),.weapon-user-face{background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+
+/* 神託の職業選択も、戦闘画面と同じ顔アイコンを使います。 */
+.story-job-face{background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+/* 画面の外への呼びかけは赤と文字サイズで強調し、点滅では驚かせません。 */
+.confrontation-screen .ending-dialog p{font-size:calc(clamp(17px,2vw,25px) * var(--dialogue-font-scale,1));line-height:1.65;min-height:4em}
+.dialogue-red{color:#ff535c!important;font-weight:bold;text-shadow:0 0 12px #e1263a44}
+.confrontation-screen.viewer-address::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 36%,transparent 12%,#08051099 90%);pointer-events:none}
+.confrontation-screen.viewer-address .ending-dialog{border-color:#c94a57;box-shadow:0 0 24px #76182d55}
+.confrontation-screen .ending-dialog button:disabled{opacity:.45;cursor:wait}
+#guardian-transmission:not([hidden]){font-size:calc(clamp(16px,1.7vw,24px) * var(--dialogue-font-scale,1))}
+#guardian-transmission.shock{animation:none}
+
+/* スキル画面はメニュー専用の横幅を取り、一覧と詳細を同時に読めるようにします。 */
+.menu-card:has(#stolen-page:not([hidden])){width:min(1120px,100%);max-width:1120px;min-width:0;max-height:100%;overflow-x:hidden;container-type:inline-size;container-name:skill-menu}
+#stolen-page{min-width:0}
+.stolen-browser{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.2fr);gap:20px;text-align:left;min-width:0;align-items:start}
+.stolen-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:50dvh;overflow-y:auto;overflow-x:hidden;padding:4px;min-width:0;scrollbar-gutter:stable;align-content:start}
+.stolen-catalog button{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-size:14px;line-height:1.5;padding:10px;min-width:0;min-height:70px}
+/* 名前の領域を確保し、1文字ずつ縦に並ぶ状態を避けます。 */
+.stolen-catalog button>span:last-child{min-width:0;overflow-wrap:anywhere}
+.stolen-atlas-icon{display:inline-block;flex:none;width:42px;height:42px;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}
+#stolen-icon{width:100%;height:100%}
+.stolen-catalog button[aria-pressed=true],.stolen-detail button[aria-pressed=true]{outline:2px solid #efd389;background-color:#394c51}
+.stolen-detail{padding:20px;border:1px solid #718491;background:#142330;line-height:1.85;max-height:50dvh;overflow-y:auto;overflow-x:hidden;min-width:0;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#pause-menu .stolen-detail p{font-size:15px;line-height:1.85}
+.stolen-detail>div{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.stolen-detail h4{display:inline;margin-left:10px;font-size:22px}.stolen-detail button{margin:0 6px 6px 0;font-size:14px;padding:10px 12px;max-width:100%;white-space:normal}
+#stats-skills details{padding:10px;border-bottom:1px solid #465968;white-space:normal;line-height:1.6}
+#stats-skills summary{cursor:pointer;color:#f1d88d}#stats-skills details p{color:#d1e3ed}
+/* 画面幅ではなくメニュー自身の幅で切り替え、小さなゲーム領域にも収めます。 */
+@container skill-menu (max-width:760px){.stolen-browser{grid-template-columns:minmax(0,1fr)}.stolen-catalog{max-height:28dvh}.stolen-detail{max-height:none;padding:16px}}
+@container skill-menu (max-width:420px){.stolen-catalog{grid-template-columns:minmax(0,1fr)}}
+
+/* 借り物の姿も神と同じ大きさで出し、暗い輪郭を紫の淡い光で読めるようにします。 */
+.dialogue-speaker-portrait.is-borrowed{width:min(40vw,50dvh,480px);filter:drop-shadow(0 0 12px #9672c577)}
+.dialogue-speaker-portrait.is-borrowed .dialogue-portrait-art{mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%)}
+@media(max-width:640px){.dialogue-speaker-portrait.is-borrowed{width:min(38vw,32dvh,190px)}}
+
+/* 通信中は操作枠を使わないため、下段の全幅を神の文章へ割り当てます。 */
+.skill-dock:has(.god-transmission){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.skill-dock:has(.god-transmission)>.action-bar,.skill-dock:has(.god-transmission)>.action-status{display:none}
+.skill-dock .god-transmission{grid-column:1/-1;min-width:0}
+#guardian-transmission{min-width:0;overflow:hidden}
+.guardian-message-text{max-width:100%;min-width:0;line-height:1.35}
+#guardian-transmission[data-single-line=true] .guardian-message-text{white-space:nowrap;flex-shrink:0;max-width:none}
+/* 攻撃名はボスHPの直下へ置き、危険な円と安全円の意味を短く案内します。 */
+#boss-pattern{font-size:clamp(10px,1vw,14px);font-weight:bold;color:#fff2cf;background:#141a27dc;line-height:1.5;margin-top:4px}
+#boss-pattern:empty{display:none}
+
+/* 神が画面外へ大きく迫っても、会話枠と操作ボタンを手前に残します。 */
+.confrontation-screen{overflow:hidden}
+.confrontation-screen .dialogue-speaker-portrait{will-change:transform}
+@media(prefers-reduced-motion:reduce){.confrontation-screen .dialogue-speaker-portrait{transition:none!important}}

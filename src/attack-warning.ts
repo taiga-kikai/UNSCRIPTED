@@ -1,3 +1,4 @@
+// ファイルの役割：範囲攻撃の予兆と発動待ちを管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 範囲スキルの予兆を、描画と仲間の退避で共通に使います。
 import { canStand, lineClear, type Point, type Room } from './map.ts';
 // 攻撃の形を、発射前の安全判定と揃えます。

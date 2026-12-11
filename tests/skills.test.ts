@@ -1,3 +1,4 @@
+// バランス変更から挙動の検査を独立させるため、戦士の比較用能力はHP100・攻撃16へ固定します。
 // スキルの命中・倍率・解放・CD・吸収を、描画とは独立して検査します。
 import { test } from 'node:test';
 // 計算結果と期待した値を比較します。
@@ -11,7 +12,7 @@ import type { Point } from '../src/map.ts';
 // 敵は動かさず、スキルの結果だけを確認できる部屋を用意します。
 function create(points: Point[] = [{ x: 300, y: 300 }], changes: Partial<Balance> = {}, random = () => 0.99) {
   // テスト中は自然出現を遅らせ、意図した敵だけを調べます。
-  return new Battle({ width: 40, height: 30, tileSize: 32, walls: new Set(), player: { x: 240, y: 300 }, slimes: points }, { ...defaultBalance, spawnIntervalSeconds: 3600, criticalChancePercent: 0, slimeHp: 1000, slimeSpeed: 0, slimeTriggerRange: 1, ...changes }, random);
+  return new Battle({ width: 40, height: 30, tileSize: 32, walls: new Set(), player: { x: 240, y: 300 }, slimes: points }, { ...defaultBalance,playerHp:100,attackDamage:16,playerDefense:2, spawnIntervalSeconds: 3600, criticalChancePercent:0,warriorCriticalBonusPercent:0, slimeHp: 1000, slimeSpeed: 0, slimeTriggerRange: 1, ...changes }, random);
 }
 // 右側を狙う、何も押していない入力です。
 const idle: Input = { x: 0, y: 0, aim: { x: 1000, y: 300 }, attack: false, dodge: false };
@@ -67,5 +68,5 @@ test('解放・CD・一時停止・回避を守り、再挑戦で初期化する
 // 吸収・確率・範囲などの設定値を、読み込み時に検証します。
 test('不正な倍率・確率・CD・範囲を拒否する', () => {
   // 編集ミスがあっても、ゲームへ異常な数値を渡しません。
-  for (const change of [{ criticalChancePercent: 101 }, { skill2LifestealPercent: 101 }, { skill3ArcDegrees: 181 }, { skill1CooldownSeconds: 0 }, { skill1DamageMultiplier: -1 }, { skill1SpeedTilesPerSecond: Infinity }]) assert.throws(() => parseBalance({ ...defaultBalance, ...change }));
+  for (const change of [{ criticalChancePercent: 101 }, { skill2LifestealPercent: 101 }, { skill3ArcDegrees: 181 }, { skill1CooldownSeconds: 0 }, { skill1DamageMultiplier: -1 }, { skill1SpeedTilesPerSecond: Infinity }]) assert.throws(() => parseBalance({ ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2, ...change }));
 });

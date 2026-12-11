@@ -1,3 +1,5 @@
+// 右側の話者イラストを、すべての会話シーンで共通に切り替えます。
+import {createSpeakerPortrait,portraitForSpeaker} from './story-portrait.ts';
 // 導入の文章と進行はJSON・状態モデルに任せ、ここでは画像とボタンを表示します。
 import {OpeningStory,parseOpening,type OpeningData} from './opening-story.ts';
 // スキップ時と神託で、探索と同じ職業一覧を使います。
@@ -36,7 +38,7 @@ export function startOpening(onComplete:(party:PartySelection)=>void):void {
   const render=(data:OpeningData)=>{
     if(!model)return;const story=model;root.replaceChildren();root.className='opening-story';
     // 背景は画像、セリフは実際の文字として描き、後から自由に編集できるようにします。
-    const character=document.createElement('img');character.className='story-character';character.hidden=true;
+    const portrait=createSpeakerPortrait(),character=portrait.element;
     const art=document.createElement('img'),shade=document.createElement('div'),top=document.createElement('div'),title=document.createElement('span'),dialog=document.createElement('div'),speaker=document.createElement('strong'),words=document.createElement('p'),choices=document.createElement('div'),footer=document.createElement('div'),hint=document.createElement('small');
     art.className='story-background';shade.className='story-shade';top.className='story-top';title.textContent='UNSCRIPTED / '+data.title;top.append(title,button(data.controls.skip,skip));dialog.className='story-dialog';speaker.className='story-speaker';words.className='story-words';words.id='story-line';words.setAttribute('aria-live','polite');words.setAttribute('aria-atomic','true');choices.className='story-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label','物語の選択肢');footer.className='story-footer';hint.textContent=data.controls.hint??'クリック・Enter・Spaceで次へ';dialog.append(speaker,words,choices,footer);root.append(art,shade,character,top,dialog);
     // 暗闇の上下のまぶたを開き、最初の街並みが見えるようにします。
@@ -44,7 +46,7 @@ export function startOpening(onComplete:(party:PartySelection)=>void):void {
     // 場面の画像は切り替わる時だけ更新し、同じ場面の会話でちらつかせません。
     let scene='';const draw=()=>{
       const node=story.node;if(node.scene!==scene){scene=node.scene;art.src=import.meta.env.BASE_URL+data.scenes[scene].image;art.alt=data.scenes[scene].alt;}// 顔の指定がある話者だけを会話枠のそばへ表示します。
-      const person=data.speakers[node.speaker];character.hidden=!person.portrait;if(person.portrait){character.src=import.meta.env.BASE_URL+person.portrait;character.alt=person.name;}speaker.textContent=person.name;root.dataset.speaker=node.speaker;root.dataset.scene=scene;choices.replaceChildren();footer.replaceChildren();
+      const person=data.speakers[node.speaker];root.classList.toggle('has-speaker-portrait',portrait.show(portraitForSpeaker(person.name,data.speakers)));speaker.textContent=person.name;root.dataset.speaker=node.speaker;root.dataset.scene=scene;choices.replaceChildren();footer.replaceChildren();
       // 選択待ちの間は文章クリックで先へ進めず、選んだ答えだけを確定します。
       let message=node.text,canNext=node.type==='line'||node.type==='launch';hint.textContent=canNext?(data.controls.hint??''):data.controls.choiceHint??'';
       if(node.type==='question')for(const choice of node.choices!)choices.append(button(choice.text,()=>{story.answer(choice.id);draw();}));

@@ -11,7 +11,7 @@ import { parseRoom, canStand, type Room } from '../src/map.ts';
 // タイルセットだけを検査用コピーへ受け継ぎます。
 import fs from 'node:fs';
 // 敵の攻撃を遅らせ、騎士のルールを独立して確かめます。
-const balance = { ...defaultBalance, allyFFAllowedTargets: 0, knightRescueTiles: 2, knightRoamTiles: 10, knightHp: 160, knightAttack: 18, knightDefense: 4, knightSpeed: 165, slimeWarningMs: 10000, slimeSpeed: 1, criticalChancePercent: 0, potionDropPercent: 0 };
+const balance = { ...defaultBalance, allyFFAllowedTargets: 0, knightRescueTiles: 2, knightRoamTiles: 10, knightHp: 160, knightAttack: 18, knightDefense: 4, knightSpeed: 165, slimeWarningMs: 10000, slimeSpeed: 1, criticalChancePercent:0,warriorCriticalBonusPercent:0, potionDropPercent: 0 };
 // 壁のない検査用マップに騎士を1体だけ置きます。
 const room = (): Room => ({ width: 40, height: 24, tileSize: 32, walls: new Set(), player: { x: 400, y: 304 }, slimes: [], knights: [{ x: 500, y: 304 }], randomSpawns: false });
 // プレイヤーは移動・攻撃せず、仲間の行動だけを観察します。

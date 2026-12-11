@@ -7,7 +7,7 @@ export type PartySelection = { player: AllyJob; companions: [] | [AllyJob, AllyJ
 // 不正な職業・人数・重複を拒否してから、戦闘データを変更します。
 export function validateParty(value: PartySelection): void { if (!value || !allyJobs.includes(value.player) || !Array.isArray(value.companions) || ![0,2].includes(value.companions.length) || value.companions.some(job => !allyJobs.includes(job)) || new Set([value.player, ...value.companions]).size !== 1 + value.companions.length) throw Error('操作職を選んでください。試験編成の仲間は異なる2職にしてください。'); }
 // 職業ごとの技名を選択画面・ホットバー・レベルアップ通知で共有します。
-export const jobSkills: Record<AllyJob, [string,string,string]> = { dancer:['ヒール','勇気の舞','旋回の舞'],gambler:['運命の賽','宝箱召喚','大勝負'], warrior: ['飛ぶ斬撃','自己強化','必殺斬り'], knight: ['突進','防御・再生・挑発','カウンター'], thief: ['高速行動','ステルス','ダガースロー'], 'offensive-mage': ['範囲魔法','全体攻撃強化','マジックレーザー'], 'support-mage': ['ヒール','即時蘇生','全体持続回復'], archer: ['マルチショット','スナイプ（2長押し）','ホーミングアロー'] };
+export const jobSkills: Record<AllyJob, [string,string,string]> = { dancer:['ヒール','勇気の舞','旋回の舞'],gambler:['運命の賽','宝箱召喚','大勝負'], warrior: ['飛ぶ斬撃','自己強化','必殺斬り'], knight: ['突進','防御・再生・挑発','カウンター'], thief: ['高速行動','ステルス','窃盗'], 'offensive-mage': ['範囲魔法','全体攻撃強化','マジックレーザー'], 'support-mage': ['ヒール','即時蘇生','全体持続回復'], archer: ['マルチショット','スナイプ（2長押し）','ホーミングアロー'] };
 // 支援職のヒールだけLv.2、それ以外は既存の4・8・13を使います。
 export function jobMilestones(job: AllyJob,b: Balance): number[] { return [job==='support-mage'?b.supportHealLevel:b.firstSkillLevel,b.secondSkillLevel,b.thirdSkillLevel]; }
 // 職業に応じた待ち時間を、同じ設定から取り出します。

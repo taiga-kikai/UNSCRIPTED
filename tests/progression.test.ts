@@ -1,3 +1,4 @@
+// バランス変更から挙動の検査を独立させるため、戦士の比較用能力はHP100・攻撃16へ固定します。
 // レベルアップとHP色の境界を、画面表示とは独立して確かめます。
 import { test } from 'node:test';
 // 期待値と実際の結果を比較します。
@@ -7,7 +8,7 @@ import { Battle } from '../src/combat.ts';
 // 検証に使う初期設定を読み込みます。
 import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
 // 経験値の境界検査は10EXPで固定し、ユーザーが調整した実プレイの値は変更しません。
-const defaultBalance = { ...initialBalance, playerDefense: 0, criticalChancePercent: 0, slimeExperience: 10 };
+const defaultBalance = { ...initialBalance,playerHp:100,attackDamage:16, playerDefense: 0, criticalChancePercent:0,warriorCriticalBonusPercent:0, slimeExperience: 10 };
 // 残量の色を判定する共通処理です。
 import { healthState } from '../src/hud.ts';
 // 能力計算と、スキルの到達レベルも同じ設定から確かめます。
@@ -15,7 +16,7 @@ import { playerStats, skillMilestones } from '../src/progression.ts';
 // 一撃で倒せる近くの敵を用意し、経験値処理を再現します。
 function battle(count = 1, overrides = {}) {
   // ユーザーの編集マップを使わず、壁のない小部屋を作ります。
-  return new Battle({ width: 30, height: 18, tileSize: 32, walls: new Set(), player: { x: 240, y: 300 }, slimes: Array.from({ length: count }, (_, i) => ({ x: 270 + i * 10, y: 300 })) }, { ...defaultBalance, attackDamage: 100, ...overrides });
+  return new Battle({ width: 30, height: 18, tileSize: 32, walls: new Set(), player: { x: 240, y: 300 }, slimes: Array.from({ length: count }, (_, i) => ({ x: 270 + i * 10, y: 300 })) }, { ...defaultBalance,playerHp:100,warriorCriticalBonusPercent:0,playerDefense:0, attackDamage: 100, ...overrides });
 }
 // 右側へ剣を振る入力です。
 const attack = { x: 0, y: 0, aim: { x: 400, y: 300 }, attack: true, dodge: false };
@@ -67,7 +68,7 @@ test('成長後の攻撃を使い、防御しても最低1ダメージを受け�
   // 1回分の最低ダメージがHPへ反映されます。
   assert.equal(guarded.player.hp, 99); assert.equal(guarded.events.filter(event => event.kind === 'hurt').length, 1);
   // 解放順序・覚醒倍率・負の防御は、設定読み込み時に止めます。
-  for (const invalid of [{ secondSkillLevel: 4 }, { awakeningMultiplier: 0 }, { playerDefense: -1 }]) assert.throws(() => parseBalance({ ...defaultBalance, ...invalid }));
+  for (const invalid of [{ secondSkillLevel: 4 }, { awakeningMultiplier: 0 }, { playerDefense: -1 }]) assert.throws(() => parseBalance({ ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:0, ...invalid }));
 });
 // 大きな経験値でも、持ち越しと上限を正しく処理します。
 test('経験値の持ち越し・複数レベル上昇・最大レベル・再挑戦', () => {
@@ -85,5 +86,5 @@ test('HPの50%・25%・0で色が変わり、設定の逆転を拒否する', ()
   // 数値ではなく割合で変わることも確認します。
   assert.equal(healthState(50, 200, 50, 25), 'danger');
   // 色の順序や経験値の小数は、設定の読み込み時に拒否します。
-  for (const invalid of [{ hpRedPercent: 60 }, { hpYellowPercent: 100 }, { slimeExperience: 0.5 }, { maxLevel: 1000 }]) assert.throws(() => parseBalance({ ...defaultBalance, ...invalid }));
+  for (const invalid of [{ hpRedPercent: 60 }, { hpYellowPercent: 100 }, { slimeExperience: 0.5 }, { maxLevel: 1000 }]) assert.throws(() => parseBalance({ ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:0, ...invalid }));
 });

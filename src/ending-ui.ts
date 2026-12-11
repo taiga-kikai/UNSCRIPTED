@@ -1,3 +1,5 @@
+// 右側の話者イラストを、すべての会話シーンで共通に切り替えます。
+import {createSpeakerPortrait,portraitForSpeaker} from './story-portrait.ts';
 // 勝利した戦闘を止めたまま、短い仮エンディングを読んでから結果画面へ戻ります。
 import {parseEnding} from './ending-story.ts';
 export async function playEnding(onComplete:()=>void):Promise<void>{
@@ -8,8 +10,8 @@ export async function playEnding(onComplete:()=>void):Promise<void>{
   try{
     const response=await fetch(import.meta.env.BASE_URL+'story/ending.json',{cache:'no-store'});if(!response.ok)throw Error('文章を読み込めませんでした。');const story=parseEnding(await response.json());let index=0;
     // 文字は画像に焼き込まず、話者・文章・次へボタンを分けて表示します。
-    const title=document.createElement('h1'),panel=document.createElement('div'),speaker=document.createElement('strong'),words=document.createElement('p'),next=document.createElement('button');title.textContent='UNSCRIPTED';panel.className='ending-dialog';words.setAttribute('aria-live','polite');next.type='button';panel.append(speaker,words,next);root.append(title,panel);
-    const draw=()=>{speaker.textContent=story.lines[index].speaker;words.textContent=story.lines[index].text;next.textContent=index===story.lines.length-1?'冒険の記録を見る':'次へ';};
+    const title=document.createElement('h1'),panel=document.createElement('div'),speaker=document.createElement('strong'),words=document.createElement('p'),next=document.createElement('button');title.textContent='UNSCRIPTED';const portrait=createSpeakerPortrait();panel.className='ending-dialog';words.setAttribute('aria-live','polite');next.type='button';panel.append(speaker,words,next);root.append(title,portrait.element,panel);
+    const draw=()=>{root.classList.toggle('has-speaker-portrait',portrait.show(portraitForSpeaker(story.lines[index].speaker)));speaker.textContent=story.lines[index].speaker;words.textContent=story.lines[index].text;next.textContent=index===story.lines.length-1?'冒険の記録を見る':'次へ';};
     // クリック・Enter・Spaceのボタン操作で一文ずつ進めます。
     next.onclick=()=>{if(index===story.lines.length-1)finish();else{index++;draw();}};draw();next.focus({preventScroll:true});
   }catch(error){

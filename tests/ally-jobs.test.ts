@@ -13,7 +13,7 @@ import { defaultBalance } from '../src/balance.ts';
 // 素材と初期能力の対応を調べます。
 import { allyJobs, allyProfile } from '../src/allies.ts';
 // 仲間の移動を止め、攻撃対象の動きに左右されない検査値です。
-const balance = { ...defaultBalance, allyFFAllowedTargets: 0, knightSpeed: 0, slimeSpeed: 0, slimeHp: 1000, slimeWarningMs: 10000, skeletonSpawnPercent: 0 };
+const balance = { ...defaultBalance,archerArrowRadius:3,warriorCriticalBonusPercent:0, allyFFAllowedTargets: 0, knightSpeed: 0, slimeSpeed: 0, slimeHp: 1000, slimeWarningMs: 10000, skeletonSpawnPercent: 0 };
 // 主人公の右側に仲間、その先に敵がいる検査用の部屋です。
 const room = (): Room => ({ width: 40, height: 24, tileSize: 32, walls: new Set(), player: { x: 400, y: 304 }, slimes: [{ x: 640, y: 304 }], randomSpawns: false });
 // 主人公は戦わず、仲間の行動だけを確認します。

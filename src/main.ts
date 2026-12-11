@@ -472,7 +472,7 @@ class TrainingRoom extends Phaser.Scene {
     // 棺桶画像の中央（足元より32px上）を中心に薄緑サークルを描き、蘇生できる半径2マスの範囲を示します。
     if (battle.result === 'playing') for (const member of [{ ...p, eligible: true }, ...battle.knights.map(knight => ({ ...knight, eligible: knight.rescued }))]) if (member.eligible && member.hp <= 0) { this.effects.fillStyle(0x9be8ad, 0.16).fillCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); this.effects.lineStyle(2, 0x9be8ad, 0.6).strokeCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); }
     // 矢は細い線、魔法弾は紫の光として、実際の弾の位置を表示します。
-    for (const shot of battle.allyShots) { if (shot.dagger) this.effects.lineStyle(4, 0xe7f3ff, 1).lineBetween(shot.x - Math.cos(shot.angle) * 9, shot.y - 24 - Math.sin(shot.angle) * 9, shot.x, shot.y - 24); else if (shot.magic) this.effects.fillStyle(magicBoltColor(shot.ailment), 0.95).fillCircle(shot.x, shot.y - 24, b.mageBoltVisualRadius); else this.effects.lineStyle(2, shot.homing ? 0x8ee9d9 : 0xf5d88f, 1).lineBetween(shot.x - Math.cos(shot.angle) * 12, shot.y - 24 - Math.sin(shot.angle) * 12, shot.x, shot.y - 24); }
+    for (const shot of battle.allyShots) { if (shot.dagger) this.effects.lineStyle(4, 0xe7f3ff, 1).lineBetween(shot.x - Math.cos(shot.angle) * 9, shot.y - 24 - Math.sin(shot.angle) * 9, shot.x, shot.y - 24); else if (shot.magic) this.effects.fillStyle(magicBoltColor(shot.ailment), 0.95).fillCircle(shot.x, shot.y - 24, b.mageBoltVisualRadius); else this.effects.lineStyle(b.archerArrowVisualWidth, shot.homing ? 0x8ee9d9 : 0xf5d88f, 1).lineBetween(shot.x - Math.cos(shot.angle) * b.archerArrowVisualLength, shot.y - 24 - Math.sin(shot.angle) * b.archerArrowVisualLength, shot.x, shot.y - 24); }
     // 味方と戦士の範囲スキルの予兆は黄色に統一し、敵の赤色と区別します。
     for (const warning of battle.attackWarnings) { const s = warning.shape, progress = Math.max(0, Math.min(1, (now - warning.started) / (warning.until - warning.started))), color = 0xffd064; this.effects.fillStyle(color, 0.08 + progress * 0.12); this.effects.lineStyle(2, color, 0.8);
       // 円は予告位置、レーザーと突進は壁までの固定された線を表示します。
@@ -627,7 +627,7 @@ class TrainingRoom extends Phaser.Scene {
     // 3スキルはそれぞれのCD設定を使い、秒数が違っても同じ割合で表示します。
     jobMilestones(p.job,b).forEach((level, index) => slot(`skill-${index + 1}`, jobSkills[p.job][index], String(index + 1), battle.skillReady[index], jobCooldowns(p.job,b)[index], p.level < level, level));
     // 仮アイコンは技名の説明付きにし、今後の専用素材へ差し替えられます。
-    const icons: Record<typeof p.job,string[]>={dancer:['buff','buff','finisher'],gambler:['buff','chest','finisher'],warrior:['slash','buff','finisher'],knight:['slash','buff','finisher'],thief:['buff','locked','slash'],'offensive-mage':['slash','buff','finisher'],'support-mage':['buff','buff','buff'],archer:['slash','finisher','buff']};
+    const icons: Record<typeof p.job,string[]>={dancer:['buff','buff','finisher'],gambler:['buff','chest','finisher'],warrior:['slash','buff','finisher'],knight:['slash','buff','finisher'],thief:['buff','locked','buff'],'offensive-mage':['slash','buff','finisher'],'support-mage':['buff','buff','buff'],archer:['slash','finisher','buff']};
     for(const index of [0,1,2]){const image=ui('skill-'+(index+1)).querySelector('img')!;image.src=import.meta.env.BASE_URL+'assets/ui/skill-'+icons[p.job][index]+'.svg';image.alt=jobSkills[p.job][index];}
     // 自己強化の効果中は枠を金色にし、CDの灰色とは別に示します。
     ui('skill-2').classList.toggle('is-active', now < battle.buffUntil || !!p.snipe);

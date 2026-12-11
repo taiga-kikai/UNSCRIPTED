@@ -6,7 +6,7 @@ import {defaultBalance,parseBalance} from '../src/balance.ts';
 import {allyJobs,type AllyJob} from '../src/allies.ts';
 import {rollChestWeapon,weaponDefinition,weaponFamily,weaponBonus,type LootWeaponId} from '../src/weapons.ts';
 // 敵の反撃と味方のスキルを止め、通常攻撃の回数だけを測ります。
-const b={...defaultBalance,slimeHp:10000,slimeSpeed:0,slimeTriggerRange:0,criticalChancePercent:0,mageSpeed:0,knightSpeed:0,thiefSpeed:0,supportSpeed:0,archerSpeed:0,playerDefense:0};
+const b={...defaultBalance,slimeHp:10000,slimeSpeed:0,slimeTriggerRange:0,criticalChancePercent:0,warriorCriticalBonusPercent:0,mageSpeed:0,knightSpeed:0,thiefSpeed:0,supportSpeed:0,archerSpeed:0,playerDefense:0};
 const idle={x:0,y:0,aim:{x:440,y:400},attack:false,dodge:false};
 // 一人の攻撃役と、すぐ右の高HPの敵を用意します。
 function game(job:AllyJob,npc=false){const g=new Battle({width:40,height:30,tileSize:32,walls:new Set(),player:npc?{x:112,y:400}:{x:400,y:400},slimes:[{x:440,y:400}],knights:npc?[{x:400,y:400,job}]:[],randomSpawns:false},b,()=>.5);if(!npc)g.configureParty({player:job,companions:[]});else {g.knights[0].rescued=true;g.knights[0].skillReady=[Infinity,Infinity,Infinity];}const id=((job==='support-mage'||job==='dancer')?'legend-healing-staff':'legend-'+weaponFamily(job)) as LootWeaponId;g.weaponCounts[id]=1;g.paused=true;assert.equal(g.equipWeapon(id,npc?'ally:0':'player'),true);g.paused=false;return g;}

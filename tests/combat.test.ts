@@ -1,3 +1,4 @@
+// バランス変更から挙動の検査を独立させるため、戦士の比較用能力はHP100・攻撃16へ固定します。
 // Node標準のテストを使い、ゲームへ追加のテスト用依存を持ち込みません。
 import test from 'node:test';
 // 期待した値と違えば失敗させる確認機能です。
@@ -7,7 +8,7 @@ import { Battle, type Input } from '../src/combat.ts';
 // 設定の初期値と検証関数です。
 import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
 // 既存のダメージ検査では抽選を止め、クリティカルは専用テストで調べます。
-const defaultBalance = { ...initialBalance, playerDefense: 0, criticalChancePercent: 0 };
+const defaultBalance = { ...initialBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0, playerDefense: 0, criticalChancePercent: 0 };
 // 地形の読み込みに本番と同じ検証を使います。
 import { parseRoom, type Room } from '../src/map.ts';
 // ルール分析を境界条件で確認します。
@@ -56,16 +57,16 @@ test('一時停止では戦闘時間・移動・予兆を止める', () => {
 // 敵の攻撃は予兆を経て一度だけ発生し、回避中なら無効です。
 test('敵の予兆は固定位置で一度だけ攻撃し、回避は無敵', () => {
   // 警告の中にプレイヤーを置きます。
-  const battle = new Battle(room(), { ...defaultBalance, slimeWarningMs: 60 }); battle.slimes[0].x = 265; battle.step(10, input()); const blast = { ...battle.slimes[0].blast };
+  const battle = new Battle(room(), { ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:0, slimeWarningMs: 60 }); battle.slimes[0].x = 265; battle.step(10, input()); const blast = { ...battle.slimes[0].blast };
   // 予兆終了時に一度HPが減ります。
   battle.step(50, input()); battle.step(10, input()); assert.equal(battle.player.hp, 88); assert.deepEqual(battle.slimes[0].blast, blast); battle.step(20, input()); assert.equal(battle.player.hp, 88);
   // 別の戦闘では、回避中の攻撃を無効にします。
-  const dodge = new Battle(room(), { ...defaultBalance, slimeWarningMs: 60 }); dodge.slimes[0].x = 265; dodge.step(10, input()); dodge.step(50, input({ dodge: true })); dodge.step(10, input()); assert.equal(dodge.player.hp, 100);
+  const dodge = new Battle(room(), { ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:0, slimeWarningMs: 60 }); dodge.slimes[0].x = 265; dodge.step(10, input()); dodge.step(50, input({ dodge: true })); dodge.step(10, input()); assert.equal(dodge.player.hp, 100);
 });
 // 倒した敵は予兆中でも攻撃せず、撃破後も探索を続けます。
 test('全滅後も探索し、HP0で敗北し、再挑戦は初期状態', () => {
   // 1撃で敵を倒す検証設定です。
-  const won = new Battle(room(), { ...defaultBalance, attackDamage: 100 }); won.step(16, input({ attack: true })); assert.equal(won.result, 'playing'); const time = won.elapsed; won.step(50, input({ attack: true })); assert.equal(won.elapsed, time + 50); assert.equal(analyze(won.events, won.elapsed).damage, 32);
+  const won = new Battle(room(), { ...defaultBalance,playerHp:100,warriorCriticalBonusPercent:0,playerDefense:0, attackDamage: 100 }); won.step(16, input({ attack: true })); assert.equal(won.result, 'playing'); const time = won.elapsed; won.step(50, input({ attack: true })); assert.equal(won.elapsed, time + 50); assert.equal(analyze(won.events, won.elapsed).damage, 32);
   // HP0なら敗北です。
   const lost = new Battle(room(), defaultBalance); lost.player.hp = 0; lost.step(16, input()); assert.equal(lost.result, 'lost');
   // 新規戦闘には残HPやログが残りません。
@@ -90,4 +91,4 @@ test('付属マップは読め、不正タイル・開始位置の重複・壁�
   const wall = structuredClone(original); wall.layers.find((layer: {name:string})=>layer.name==='Spawns').objects.push({id:99999,name:'slime',point:true,x:16,y:16}); assert.throws(() => parseRoom(wall));
 });
 // 手で設定を編集した場合も、負数や不正な回避時間を拒否します。
-test('戦闘設定は有限の範囲を検証する', () => { assert.deepEqual(parseBalance(defaultBalance), defaultBalance); assert.throws(() => parseBalance({ ...defaultBalance, playerSpeed: -1 })); assert.throws(() => parseBalance({ ...defaultBalance, dodgeDurationMs: 2000 })); });
+test('戦闘設定は有限の範囲を検証する', () => { assert.deepEqual(parseBalance(defaultBalance), defaultBalance); assert.throws(() => parseBalance({ ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:0, playerSpeed: -1 })); assert.throws(() => parseBalance({ ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:0, dodgeDurationMs: 2000 })); });

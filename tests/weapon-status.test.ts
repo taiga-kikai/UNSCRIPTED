@@ -6,7 +6,7 @@ import {defaultBalance,parseBalance} from '../src/balance.ts';
 import {chestWeaponPool,weaponDefinition,weaponFamily,rollChestWeapon,type LootWeaponId} from '../src/weapons.ts';
 import {allyJobs,type AllyJob} from '../src/allies.ts';
 // 敵は反撃させず、属性ダメージや攻撃だけを検査します。
-const b={...defaultBalance,mimicChestPercent:0,slimeHp:10000,slimeSpeed:0,slimeTriggerRange:1,knightSpeed:0,mageSpeed:0,supportSpeed:0,thiefSpeed:0,archerSpeed:0,criticalChancePercent:0,potionDropPercent:0};
+const b={...defaultBalance,mimicChestPercent:0,slimeHp:10000,slimeSpeed:0,slimeTriggerRange:1,knightSpeed:0,mageSpeed:0,supportSpeed:0,thiefSpeed:0,archerSpeed:0,criticalChancePercent:0,warriorCriticalBonusPercent:0,potionDropPercent:0};
 const idle={x:0,y:0,aim:{x:500,y:400},attack:false,dodge:false};
 function game(job:AllyJob='warrior',roll=0){const battle=new Battle({width:40,height:30,tileSize:32,walls:new Set(),player:{x:400,y:400},slimes:[{x:440,y:400}],chests:[{x:420,y:400}],randomSpawns:false},b,()=>roll);battle.player.job=job;battle.player.hp=battle.stats.maxHp;return battle;}
 // 所持した武器は必ず停止中の正式な装備入口を通します。

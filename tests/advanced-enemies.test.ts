@@ -1,3 +1,4 @@
+// バランス変更から挙動の検査を独立させるため、戦士の比較用能力はHP100・攻撃16へ固定します。
 // 特性付きの敵は本番の戦闘時計と配置読込で検査します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import {defaultBalance,parseBalance} from '../src/balance.ts';
 import {advancedEnemyKinds,newEnemyStats,enemyArtFile,type EnemyKind} from '../src/enemy-types.ts';
 import {parseRoom,type Room} from '../src/map.ts';
 // 自然出現と薬を止め、予兆・能力だけを固定した場で確認します。
-const b={...defaultBalance,potionDropPercent:0,hobgoblinSpawnPercent:0,mimicChestPercent:0,levelExperienceBase:10000};
+const b={...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,potionDropPercent:0,hobgoblinSpawnPercent:0,mimicChestPercent:0,levelExperienceBase:10000};
 const idle={x:0,y:0,aim:{x:440,y:320},attack:false,dodge:false};
 const room=(kind:EnemyKind,distance=40):Room=>({width:40,height:24,tileSize:32,walls:new Set(),player:{x:400,y:320},slimes:[{x:400+distance,y:320,kind}],randomSpawns:false});
 const advance=(g:Battle,ms:number,input=idle)=>{for(let i=0;i<ms;i+=50)g.step(50,input);};
@@ -30,7 +31,7 @@ test('ミミックは開封で低確率出現し、通常装備と二重にな�
 // 3段は各段を1回だけ実行し、次のセットは休憩後に始まります。
 test('キラーマシンは予兆後に近接2回と射撃1回、停止と死亡で連撃を止める',()=>{const g=new Battle(room('killer-machine'),{...b,killerMachineWarningMs:100,killerMachineHitIntervalMs:700,killerMachineRecoveryMs:10000,killerMachineDamage:10,playerDefense:0});advance(g,150);assert.equal(g.player.hp,95);advance(g,700);assert.equal(g.player.hp,90);advance(g,850);assert.ok(g.player.hp<90);assert.equal(g.slimes[0].machineCombo,undefined);const dead=new Battle(room('killer-machine'),{...b,killerMachineWarningMs:100});advance(dead,150);dead.slimes[0].hp=0;const hp=dead.player.hp;advance(dead,2000);assert.equal(dead.player.hp,hp);});
 // ホブだけの100％設定を使い、自然出現の入口と0％を検証します。
-test('ホブゴブリンの低確率自然出現を調整でき、特性設定の範囲を検証する',()=>{const g=new Battle({...room('goblin'),slimes:[],randomSpawns:true},{...b,hobgoblinSpawnPercent:100,maxMonsters:1,spawnIntervalSeconds:.1,spawnMinDistanceTiles:2},()=>.5);advance(g,100);assert.equal(g.slimes[0].species,'hobgoblin');assert.doesNotThrow(()=>parseBalance({...defaultBalance,mimicChestPercent:0,hobgoblinSpawnPercent:0}));for(const bad of [{spiderSlowPercent:100},{mimicChestPercent:101},{goblinKingSummonLimit:1.5}])assert.throws(()=>parseBalance({...defaultBalance,...bad}));});
+test('ホブゴブリンの低確率自然出現を調整でき、特性設定の範囲を検証する',()=>{const g=new Battle({...room('goblin'),slimes:[],randomSpawns:true},{...b,hobgoblinSpawnPercent:100,maxMonsters:1,spawnIntervalSeconds:.1,spawnMinDistanceTiles:2},()=>.5);advance(g,100);assert.equal(g.slimes[0].species,'hobgoblin');assert.doesNotThrow(()=>parseBalance({...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,mimicChestPercent:0,hobgoblinSpawnPercent:0}));for(const bad of [{spiderSlowPercent:100},{mimicChestPercent:101},{goblinKingSummonLimit:1.5}])assert.throws(()=>parseBalance({...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,...bad}));});
 // 全体上限に空きがあっても、召喚主自身の上限以上には増やしません。
 test('王は4体・ネクロは6体で召喚が止まり、死亡後もCDを待つ',()=>{for(const kind of ['goblin-king','necromancer'] as const){const king=kind==='goblin-king',g=new Battle(room(kind,300),{...b,maxMonsters:50,playerHp:10000,goblinKingSpeed:0,necromancerSpeed:0,goblinKingSummonCooldownSeconds:1,necromancerSummonCooldownSeconds:1,necromancerDamage:1},()=>.5),owner=g.slimes[0],limit=king?b.goblinKingSummonLimit:b.necromancerSummonLimit;advance(g,3500);assert.equal(g.slimes.filter(e=>e.hp>0&&e.summonOwnerId===owner.id).length,limit);const corpse=g.slimes.find(e=>e.summonOwnerId===owner.id)!;corpse.hp=0;advance(g,50);assert.equal(g.slimes.filter(e=>e.hp>0&&e.summonOwnerId===owner.id).length,limit-1);}});
 // すでに敵上限ならミミックを重ねず、通常の宝箱報酬を保持します。

@@ -27,13 +27,18 @@
       "name": "主人公・心の声"
     },
     "friend": {
-      "name": "幼馴染"
+      "name": "幼馴染",
+      "portrait": "assets/story/dialogue-cast-v1.png",
+      "portraitFrame": 1
     },
     "priest": {
-      "name": "神官"
+      "name": "神官",
+      "portrait": "assets/story/dialogue-cast-v1.png",
+      "portraitFrame": 2
     },
     "god": {
-      "name": "神"
+      "name": "神",
+      "portrait": "assets/story/god-divine-v1.png"
     },
     "narrator": {
       "name": "物語"

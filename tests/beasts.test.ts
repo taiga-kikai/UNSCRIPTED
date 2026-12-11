@@ -1,3 +1,4 @@
+// バランス変更から挙動の検査を独立させるため、戦士の比較用能力はHP100・攻撃16へ固定します。
 // 新種は実際の戦闘を進め、予兆・範囲・属性・回復・抽選を検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import {defaultBalance,parseBalance} from '../src/balance.ts';
 import {enemyMaxHp,rollBeast,type EnemyKind} from '../src/enemy-types.ts';
 import type {Room} from '../src/map.ts';
 // 壁のない広場と固定位置を作り、素材ではなく実際の命中を確認します。
-const b={...defaultBalance,dragonSpeed:0,golemSpeed:0,dragonDamage:10,golemDamage:10,dragonWarningMs:200,golemWarningMs:200,potionDropPercent:0};
+const b={...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,dragonSpeed:0,golemSpeed:0,dragonDamage:10,golemDamage:10,dragonWarningMs:200,golemWarningMs:200,potionDropPercent:0};
 const idle={x:0,y:0,aim:{x:700,y:400},attack:false,dodge:false};
 const room=(kind:EnemyKind):Room=>({width:40,height:30,tileSize:32,walls:new Set(),player:{x:500,y:400},slimes:[{x:400,y:400,kind}],randomSpawns:false});
 const advance=(game:Battle,ms:number)=>{for(let i=0;i<ms;i+=50)game.step(50,idle);};
@@ -21,4 +22,4 @@ test('新種の壁判定・回避・一時停止・攻撃前死亡',()=>{for(con
 // 敵の回復役も新種固有の最大HPを使い、スライムのHPへ切り詰めません。
 test('ヒールスライムはゴーレムの最大HPの割合を回復する',()=>{const config={...b,slimeSpeed:0},game=new Battle({...room('golem'),player:{x:80,y:80},slimes:[{x:400,y:400,kind:'heal-slime'},{x:440,y:400,kind:'golem'}]},config);game.slimes[1].hp=100;advance(game,50);assert.equal(game.slimes[1].hp,100+b.golemHp*b.healSlimeHealPercent/100);assert.equal(enemyMaxHp(game.slimes[1],b),b.golemHp);});
 // 抽選の境界を固定し、自然出現でも両種と出現上限を確認します。
-test('新種の自然出現と出現率の0・100％、設定の不正値',()=>{assert.equal(rollBeast(0,b),'dragon');assert.equal(rollBeast(.05,b),'golem');assert.equal(rollBeast(.1,b),undefined);for(const kind of ['dragon','golem'] as const){const game=new Battle({...room(kind),slimes:[],randomSpawns:true},{...b,dragonSpawnPercent:kind==='dragon'?100:0,golemSpawnPercent:kind==='golem'?100:0,spawnIntervalSeconds:.1,maxMonsters:1,spawnMinDistanceTiles:2},()=>.2);advance(game,500);assert.equal(game.slimes.length,1);assert.equal(game.slimes[0].beast,kind);}assert.doesNotThrow(()=>parseBalance({...defaultBalance,dragonSpawnPercent:0,golemSpawnPercent:0}));for(const invalid of [{dragonSpawnPercent:90,golemSpawnPercent:20},{dragonArcDegrees:181},{golemRangeTiles:31},{dragonWarningMs:0}])assert.throws(()=>parseBalance({...defaultBalance,...invalid}));});
+test('新種の自然出現と出現率の0・100％、設定の不正値',()=>{assert.equal(rollBeast(0,b),'dragon');assert.equal(rollBeast(.05,b),'golem');assert.equal(rollBeast(.1,b),undefined);for(const kind of ['dragon','golem'] as const){const game=new Battle({...room(kind),slimes:[],randomSpawns:true},{...b,dragonSpawnPercent:kind==='dragon'?100:0,golemSpawnPercent:kind==='golem'?100:0,spawnIntervalSeconds:.1,maxMonsters:1,spawnMinDistanceTiles:2},()=>.2);advance(game,500);assert.equal(game.slimes.length,1);assert.equal(game.slimes[0].beast,kind);}assert.doesNotThrow(()=>parseBalance({...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,dragonSpawnPercent:0,golemSpawnPercent:0}));for(const invalid of [{dragonSpawnPercent:90,golemSpawnPercent:20},{dragonArcDegrees:181},{golemRangeTiles:31},{dragonWarningMs:0}])assert.throws(()=>parseBalance({...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,...invalid}));});

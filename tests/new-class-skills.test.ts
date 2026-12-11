@@ -11,7 +11,7 @@ import type { Knight } from '../src/knights.ts';
 // 各職の覚醒能力も同じ式で検査します。
 import { knightStats } from '../src/progression.ts';
 // 検査中の敵の動き・反撃・ランダムドロップを止めます。
-const balance = { ...defaultBalance, slimeHp: 10000, slimeSpeed: 0, slimeTriggerRange: 1, slimeWarningMs: 10000, knightSpeed: 0, mageSpeed: 0, supportSpeed: 0, archerSpeed: 0, criticalChancePercent: 0, potionDropPercent: 0 };
+const balance = { ...defaultBalance, slimeHp: 10000, slimeSpeed: 0, slimeTriggerRange: 1, slimeWarningMs: 10000, knightSpeed: 0, mageSpeed: 0, supportSpeed: 0, archerSpeed: 0, criticalChancePercent:0,warriorCriticalBonusPercent:0, potionDropPercent: 0 };
 // 壁のない小部屋に指定職を1人置きます。
 function game(job: Knight['job'], level = 1) { const result = new Battle({ width: 40, height: 24, tileSize: 32, walls: new Set(), player: { x: 100, y: 304 }, knights: [{ x: 300, y: 304, job }], slimes: [], randomSpawns: false }, balance); result.knights[0].rescued = true; result.knights[0].level = level; return result; }
 // 純粋な命中検査では発動入口を直接呼び、移動・通常攻撃の重なりを避けます。

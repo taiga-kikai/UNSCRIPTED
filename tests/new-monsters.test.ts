@@ -1,3 +1,4 @@
+// バランス変更から挙動の検査を独立させるため、戦士の比較用能力はHP100・攻撃16へ固定します。
 // 新しい敵の距離判断・固有能力・Tiled画像配置を本番処理で検査します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +9,7 @@ import {newEnemyKinds,advancedEnemyKinds,newEnemyStats,enemyConfigPrefix,enemyMa
 import {parseRoom,type Room} from '../src/map.ts';
 // 予兆だけ短くし、連続攻撃や自然出現で検査結果が変わらないようにします。
 const legacyKinds=newEnemyKinds.filter(kind=>!advancedEnemyKinds.includes(kind as typeof advancedEnemyKinds[number]));
-const b={...defaultBalance};for(const kind of legacyKinds){b[`${enemyConfigPrefix(kind)}WarningMs`]=100;b[`${enemyConfigPrefix(kind)}RecoveryMs`]=10000;}
+const b={...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2};for(const kind of legacyKinds){b[`${enemyConfigPrefix(kind)}WarningMs`]=100;b[`${enemyConfigPrefix(kind)}RecoveryMs`]=10000;}
 const room=(kind:NewEnemyKind,distance=40):Room=>({width:40,height:20,tileSize:32,walls:new Set(),player:{x:400+distance,y:320},slimes:[{x:400,y:320,kind}],randomSpawns:false});
 const idle={x:0,y:0,aim:{x:400,y:320},attack:false,dodge:false};
 const advance=(g:Battle,ms:number)=>{for(let i=0;i<ms;i+=50)g.step(50,idle);};
@@ -27,7 +28,7 @@ test('新種は一時停止・死亡・認知距離を守る',()=>{const paused=
 // 透明PNGと登録を確認し、素材がないままTiledを開く事故を防ぎます。
 test('追加素材5種が64×64のPNGで、全ステージにmonstersパレットを登録している',()=>{for(const kind of legacyKinds){const data=fs.readFileSync(new URL('../public/assets/world/'+kind+'.png',import.meta.url));assert.equal(data.readUInt32BE(16),64);assert.equal(data.readUInt32BE(20),64);}for(const name of fs.readdirSync(new URL('../public/maps/',import.meta.url)).filter(n=>n.endsWith('.tmj'))){const map=JSON.parse(fs.readFileSync(new URL('../public/maps/'+name,import.meta.url),'utf8'));assert.equal(map.tilesets.find((s:any)=>s.name==='monsters').firstgid,90);}});
 // 手入力の負数を拒否し、防御0は正当な調整として認めます。
-test('追加敵の防御0を許可し、不正なHP・速度を拒否する',()=>{assert.doesNotThrow(()=>parseBalance({...defaultBalance,goblinDefense:0}));assert.throws(()=>parseBalance({...defaultBalance,wolfSpeed:-1}));assert.throws(()=>parseBalance({...defaultBalance,orcHp:0}));});
+test('追加敵の防御0を許可し、不正なHP・速度を拒否する',()=>{assert.doesNotThrow(()=>parseBalance({...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,goblinDefense:0}));assert.throws(()=>parseBalance({...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,wolfSpeed:-1}));assert.throws(()=>parseBalance({...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,orcHp:0}));});
 // Tiledのサイズは画像だけに適用し、足元と戦闘能力を保ちます。
 test('Tiled画像の正方形サイズを引き継ぎ、足元中心・壁判定を維持する',()=>{const base=JSON.parse(fs.readFileSync(new URL('../public/maps/monster-showcase.tmj',import.meta.url),'utf8'));for(const size of [16,32,48,64,96,128]){const map=structuredClone(base),object=map.layers[2].objects[1];object.width=size;object.height=size;const parsed=parseRoom(map),spawn=parsed.slimes[0],game=new Battle(parsed,b);assert.equal(spawn.x,object.x+size/2);assert.equal(spawn.y,object.y);assert.equal(spawn.renderScale??1,size/64);assert.equal(game.slimes[0].renderScale??1,size/64);assert.equal(game.slimes[0].hp,b.goblinHp);}for(const size of [0,8,129,NaN]){const map=structuredClone(base);map.layers[2].objects[1].width=size;map.layers[2].objects[1].height=size;assert.throws(()=>parseRoom(map));}});
 // 誤って置いた図形を特定でき、24体以上でも配置を捨てずに読めるようにします。

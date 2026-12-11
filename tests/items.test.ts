@@ -1,3 +1,4 @@
+// バランス変更から挙動の検査を独立させるため、戦士の比較用能力はHP100・攻撃16へ固定します。
 // 薬と宝箱は描画に頼らず、実際の戦闘処理で検査します。
 import { test } from 'node:test';
 // 期待する個数・HP・エラーを比較します。
@@ -15,7 +16,7 @@ const idle = { x: 0, y: 0, aim: { x: 250, y: 240 }, attack: false, dodge: false 
 // 敵のいない小部屋へ、近くの宝箱を1個置きます。
 const room = (): Room => ({ width: 20, height: 12, tileSize: 32, walls: new Set(), player: { x: 240, y: 240 }, slimes: [], randomSpawns: false, chests: [{ x: 272, y: 240 }] });
 // 仮案の値で固定し、ユーザーが今後設定を調整しても検査の意味を保ちます。
-const balance = { ...defaultBalance,mimicChestPercent:0, potionStartCount: 1, potionMaxCount: 3, potionHealPercent: 30, potionDropCount: 1, chestInteractRange: 64, potionPickupRange: 32 };
+const balance = { ...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,mimicChestPercent:0, potionStartCount: 1, potionMaxCount: 3, potionHealPercent: 30, potionDropCount: 1, chestInteractRange: 64, potionPickupRange: 32 };
 // 初期数・消費・満タン・停止・死亡を検査します。
 test('Qは現在の最大HPの30%回復し、満タンや0個なら消費せず、停止と死亡後は使えない', () => {
   // 最大HP108なら回復量32.4で、余分に回復しません。

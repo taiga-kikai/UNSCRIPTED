@@ -9,7 +9,7 @@ import { defaultBalance } from '../src/balance.ts';
 // 敵の撃破から仲間の表示用データまで、同じ戦闘処理で確認します。
 import { Battle } from '../src/combat.ts';
 // 必要経験値はLv.1が30、以後20ずつ増加する設定です。
-const balance = { ...defaultBalance, maxLevel: 15, levelExperienceBase: 30, levelExperienceIncrease: 20, criticalChancePercent: 0, attackDamage: 100, slimeHp: 1, slimeExperience: 60 };
+const balance = { ...defaultBalance, maxLevel: 15, levelExperienceBase: 30, levelExperienceIncrease: 20, criticalChancePercent:0,warriorCriticalBonusPercent:0, attackDamage: 100, slimeHp: 1, slimeExperience: 60 };
 // 端数を捨てず、2人で均等分配します。
 test('2人で経験値を半分ずつ受け取る', () => { const members = [{ level: 1, experience: 0 }, { level: 1, experience: 0 }]; distributeExperience(members, 11, balance); assert.deepEqual(members.map(member => member.experience), [5.5, 5.5]); });
 // 既に最大レベルの人には配らず、残りの2人へ回します。

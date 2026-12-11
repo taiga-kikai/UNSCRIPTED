@@ -121,3 +121,11 @@ npm.cmd run build
 - **ギャンブラー**：全職の武器を装備。宝箱・回復か毒・一撃必殺の運試し。
 - 数値は [balance.json](public/config/balance.json) の dancer／gambler、ドット絵は [キャラ素材](public/assets/characters/)。TiledのSpawns点名は dancer／gambler。
 - 確定事項と仮値は [詳細仕様書](AI_Action_RPG_仕様書.md) の2026-12-11項目へ記載。GitHubは今回未更新。
+
+### 直近のバランス調整（ローカル・未push）
+
+戦士の攻防HP・クリティカル率、騎士のカウンター、盗賊の「窃盗」、弓の矢、踊り子の速度、ボスへの命中判定を調整しました。数値は [balance.json](public/config/balance.json) の職業別見出しで変更できます。詳細な確定事項と仮値は仕様書の「職業・ボスのバランス調整」を参照してください。
+
+会話シーンは話している人物の絵を右側に表示します。主人公・心の声は外見を固定せず非表示です。画像の設定は [ストーリー編集ガイド](STORY_EDITING.md) を参照してください（ローカルのみ・未push）。
+
+2026-12-11：上記のバランス調整・会話イラストの位置統一までGitHubへまとめて反映。各項目の「未push」は作業当時の記録です。

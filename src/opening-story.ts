@@ -6,7 +6,7 @@ import {defaultBalance} from './balance.ts';
 // 質問の答えには対応する職業を記録し、最多の職業を神の提案にします。
 export type OpeningChoice={id:string;text:string;jobs:AllyJob[]};
 export type OpeningLine={id:string;type:'line'|'question'|'vocation'|'launch';scene:string;speaker:string;text:string;choices?:OpeningChoice[];accept?:string;reject?:string;rejectionText?:string;choiceText?:string;confirmText?:string;confirmYes?:string;confirmNo?:string};
-export type OpeningData={version:string;title:string;scenes:Record<string,{image:string;alt:string}>;speakers:Record<string,{name:string;portrait?:string}>;controls:{next:string;start:string;skip:string;retry:string;hint?:string;choiceHint?:string};nodes:OpeningLine[]};
+export type OpeningData={version:string;title:string;scenes:Record<string,{image:string;alt:string}>;speakers:Record<string,{name:string;portrait?:string;portraitFrame?:number}>;controls:{next:string;start:string;skip:string;retry:string;hint?:string;choiceHint?:string};nodes:OpeningLine[]};
 // JSONを手で編集したときも、壊れた内容や外部画像をそのまま使いません。
 const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
 const text=(value:unknown,max=2000):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
@@ -18,6 +18,8 @@ export function parseOpening(input:unknown):OpeningData {
   for(const scene of Object.values(input.scenes))if(!record(scene)||!text(scene.image,180)||!/^assets\/story\/[a-z0-9-]+\.png$/.test(scene.image)||!text(scene.alt,200))throw Error('場面の画像名と説明を確認してください。');
   // 表示する名前とボタン文言もJSON側で管理します。
   for(const speaker of Object.values(input.speakers))if(!record(speaker)||!text(speaker.name,60)||(speaker.portrait!==undefined&&(typeof speaker.portrait!=='string'||!/^assets\/story\/[a-z0-9-]+\.png$/.test(speaker.portrait))))throw Error('話者の名前を確認してください。');
+  // まとめ画像の位置は0〜2だけを認め、人物の切り出し位置を壊さないようにします。
+  for(const person of Object.values(input.speakers))if(record(person)&&person.portraitFrame!==undefined&&(!person.portrait||!Number.isInteger(person.portraitFrame)||(person.portraitFrame as number)<0||(person.portraitFrame as number)>2))throw Error('会話イラストの位置は0〜2で指定してください。');
   for(const key of ['next','start','skip','retry'])if(!text(input.controls[key],100))throw Error('導入のボタン文言を確認してください。');
   // 補助説明を追加する場合も、画面へ安全に表示できる文章だけを認めます。
   for(const key of ['hint','choiceHint'])if(input.controls[key]!==undefined&&!text(input.controls[key],160))throw Error('操作案内の文章を確認してください。');

@@ -1,3 +1,4 @@
+// ファイルの役割：会話人物の拡大率・位置・接近時間を調整します。詳しい場所の案内は FILE_GUIDE.md。
 // 神の接近は画像を作り直さず、大きさ・位置・移動時間をJSONから変更します。
 export type PortraitStage={scale:number;x:number;y:number;durationMs:number};
 // xは画面横幅、yは画面高さに対する％です。負なら左／上へ移動します。

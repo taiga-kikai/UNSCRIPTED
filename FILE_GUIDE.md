@@ -55,6 +55,7 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 | [effects-ui.ts](src/effects-ui.ts) | 強化・状態異常をプロフィールに表示 |
 | [ending-story.ts](src/ending-story.ts) | エンディング文章の形式を検証 |
 | [ending-ui.ts](src/ending-ui.ts) | エンディングの会話画面を表示 |
+| [enemy-scaling.ts](src/enemy-scaling.ts) | 階層とチーム平均Lvから通常敵の能力・経験値を出現時に固定 |
 | [enemy-types.ts](src/enemy-types.ts) | モンスターの種類・素材名・属性を定義 |
 | [final-boss.ts](src/final-boss.ts) | ラスボスの能力と二段階の戦闘を管理 |
 | [final-confrontation-ui.ts](src/final-confrontation-ui.ts) | 最終決戦前の会話と神の接近演出を表示 |

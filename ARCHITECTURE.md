@@ -79,6 +79,7 @@ deltaは「前の更新から何ミリ秒経ったか」、inputは「今回の�
 | combat.ts | [stolen-skills.ts](src/stolen-skills.ts) | 奪取技の定義・成長・効果 |
 | combat.ts | [attack-warning.ts](src/attack-warning.ts)、[friendly-fire.ts](src/friendly-fire.ts) | 予兆範囲と味方の巻き込みの予測 |
 | combat.ts | [snipe.ts](src/snipe.ts) | 弓のチャージ時間と威力の計算 |
+| combat.ts | [enemy-scaling.ts](src/enemy-scaling.ts) | 出現時の階層・チーム平均Lvから能力と報酬を固定 |
 | combat.ts | [enemy-types.ts](src/enemy-types.ts) | 敵の種類・能力・画像名の対応 |
 | combat.ts | [guardian.ts](src/guardian.ts)、[final-boss.ts](src/final-boss.ts) | 中ボス・最終ボスの進行と能力 |
 

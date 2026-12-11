@@ -1,3 +1,4 @@
+// ファイルの役割：Phaserの起動・描画・入力と各機能を接続します。詳しい場所の案内は FILE_GUIDE.md。
 // ボスの予告名と判断に使った距離記録を、戦闘と共通の定義から表示します。
 import {bossPatternNames,combineStyles,formatCombatStyle} from './boss-adaptation.ts';
 // 奪取の図柄と詳細、職業の効果説明を共通部品で表示します。

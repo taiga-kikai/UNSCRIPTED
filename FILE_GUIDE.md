@@ -1,0 +1,92 @@
+# ファイルの案内
+
+UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本は [仕様書](AI_Action_RPG_仕様書.md) です。
+
+## まず開く場所
+
+| 目的 | 場所 |
+| --- | --- |
+| 遊ぶ | `ゲームを起動.cmd` |
+| マップを作る | `Tiledで部屋を編集.cmd` → `public/maps/` |
+| 強さ・出現率・CDを変える | `public/config/balance.json` と [設定の説明](public/config/設定の説明.md) |
+| セリフを変える | `public/story/` のJSONと [会話編集ガイド](STORY_EDITING.md) |
+| 神の接近演出を確認する | `会話演出を編集.html` |
+| 武器の持ち位置を変える | `装備位置編集.html` → JSONで保存 |
+| 画像を差し替える | `public/assets/`（現在ゲーム・Tiledが参照する素材） |
+| 以前の画像・試作を探す | [過去に使ってたデータ](過去に使ってたデータ/README.md) |
+
+## フォルダーの役割
+
+| 場所 | 役割 |
+| --- | --- |
+| `src/` | ゲーム本体。処理の先頭と近くに日本語説明 |
+| `public/maps/` | 現役・編集用のTiledマップ。未接続の火山・海中も保持 |
+| `public/assets/characters/` | 8職の体・武器・顔・手の接続点。`walk-v1`も現役 |
+| `public/assets/world/` | 敵・地形・階段・宝箱・ボスの画像 |
+| `public/assets/ui/` | 通常攻撃・スキル・状態表示のアイコン |
+| `public/assets/story/` | 会話背景と人物のイラスト |
+| `public/assets/weapons/` | レジェンド武器の表示用画像 |
+| `public/config/` | バランス・奪取技・敵素材・タイルの設定 |
+| `public/story/` | 導入・天使・中ボス後・最終決戦・結末の文章 |
+| `tools/` | 編集画面の生成・検証・Tiled素材登録など開発補助 |
+| `tools/equipment-editor/` | 装備位置編集HTMLの元コード。直接使う入口はルートのHTML |
+| `tests/` | 戦闘・入力検証・成長などの自動テスト |
+| `extensions/` | Tiledの編集補助 |
+| `過去に使ってたデータ/` | 配信しない旧素材・制作原本・旧コマンド |
+| `node_modules/` | npmで導入する部品。GitHubへ登録しない |
+| `dist/` | `npm.cmd run build`で作る公開用データ。手編集しない |
+
+## ゲームの処理を探す
+
+| ファイル | 役割 |
+| --- | --- |
+| [allies.ts](src/allies.ts) | 仲間の職業・能力・行動条件を定義 |
+| [analysis.ts](src/analysis.ts) | 戦闘記録を重複なく集計し助言を判定 |
+| [angel-support.ts](src/angel-support.ts) | 天使の案内とイベントごとのセリフを管理 |
+| [attack-warning.ts](src/attack-warning.ts) | 範囲攻撃の予兆と発動待ちを管理 |
+| [balance.ts](src/balance.ts) | 調整用JSONを読み込み数値の形式を検証 |
+| [boss-adaptation.ts](src/boss-adaptation.ts) | 職業と戦闘傾向からラスボスの攻撃傾向を選択 |
+| [combat-insights.ts](src/combat-insights.ts) | 階層ごとの戦闘傾向を記録・集計 |
+| [combat.ts](src/combat.ts) | 攻撃・移動・回復・敵味方の戦闘処理 |
+| [comment-feed.ts](src/comment-feed.ts) | 戦闘中のイベント履歴を保持 |
+| [dialogue-cues.ts](src/dialogue-cues.ts) | セリフの文字色・大きさ・表示間隔を制御 |
+| [effects-ui.ts](src/effects-ui.ts) | 強化・状態異常をプロフィールに表示 |
+| [ending-story.ts](src/ending-story.ts) | エンディング文章の形式を検証 |
+| [ending-ui.ts](src/ending-ui.ts) | エンディングの会話画面を表示 |
+| [enemy-types.ts](src/enemy-types.ts) | モンスターの種類・素材名・属性を定義 |
+| [final-boss.ts](src/final-boss.ts) | ラスボスの能力と二段階の戦闘を管理 |
+| [final-confrontation-ui.ts](src/final-confrontation-ui.ts) | 最終決戦前の会話と神の接近演出を表示 |
+| [final-confrontation.ts](src/final-confrontation.ts) | 最終決戦前の会話データを検証 |
+| [floors.ts](src/floors.ts) | 階層の順序と階段の位置判定を定義 |
+| [friendly-fire.ts](src/friendly-fire.ts) | 味方への誤射と攻撃前の安全確認を判定 |
+| [guardian-ui.ts](src/guardian-ui.ts) | 中ボス後の神による会話乗っ取りを表示 |
+| [guardian.ts](src/guardian.ts) | 中ボス出現・強さ・討伐イベントを管理 |
+| [hud.ts](src/hud.ts) | HPやレベルなど画面表示用の情報を組み立て |
+| [knights.ts](src/knights.ts) | 仲間の初期データと共通処理を管理 |
+| [main.ts](src/main.ts) | Phaserの起動・描画・入力と各機能を接続 |
+| [map.ts](src/map.ts) | Tiledの床・壁・出現位置を読み込み検証 |
+| [minimap.ts](src/minimap.ts) | Tiledの地形と敵味方の位置を小地図に描画 |
+| [opening-story.ts](src/opening-story.ts) | 導入会話・神託の質問と職業選択を管理 |
+| [opening-ui.ts](src/opening-ui.ts) | 導入会話と職業選択の画面操作を表示 |
+| [opening.css](src/opening.css) | 導入会話の配置と演出の見た目を指定 |
+| [party-ui.ts](src/party-ui.ts) | パーティー選択と仲間の顔表示を管理 |
+| [party.ts](src/party.ts) | 救出する仲間の選出と配置条件を管理 |
+| [portrait-staging.ts](src/portrait-staging.ts) | 会話人物の拡大率・位置・接近時間を調整 |
+| [progression.ts](src/progression.ts) | 経験値・レベル・覚醒・成長を計算 |
+| [skill-details.ts](src/skill-details.ts) | 職業スキルの説明とレベル別情報を作成 |
+| [snipe.ts](src/snipe.ts) | 弓のチャージ時間と威力を計算 |
+| [status-ui.ts](src/status-ui.ts) | ステータスと装備メニューを表示 |
+| [status.ts](src/status.ts) | 毒・炎など状態異常の持続とダメージを計算 |
+| [stolen-skills.ts](src/stolen-skills.ts) | 奪取スキルの習得・成長・効果を管理 |
+| [stolen-ui.ts](src/stolen-ui.ts) | 奪取スキルの選択と詳細画面を表示 |
+| [story-portrait.ts](src/story-portrait.ts) | 話者に対応する会話用イラストを選択 |
+| [style.css](src/style.css) | 戦闘画面・プロフィール・メニューの見た目を指定 |
+| [tile-catalog.ts](src/tile-catalog.ts) | Tiledのタイル番号と通行判定を対応づけ |
+| [weapon-visuals.ts](src/weapon-visuals.ts) | 装備した武器の画像と持ち位置を選択 |
+| [weapons.ts](src/weapons.ts) | 武器の種類・装備条件・属性と抽選を管理 |
+
+## 検証と公開準備
+
+`npm.cmd test`、`npm.cmd run build`、`node tools/check-project-layout.cjs`で確認します。編集ツールの詳細は [toolsの案内](tools/README.md)。Cloudflare Pagesへの公開設定は別工程で、今回の整理では公開していません。
+
+GitHubの最終コミット欄は、最後に実際の変更をしたコミットの件名です。ソースには役割コメントを追加して各ファイルの件名にも用途を記載。画像本体は不要に加工せず、フォルダー案内と保管移動の件名で区別します。

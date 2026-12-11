@@ -1,3 +1,4 @@
+// ファイルの役割：話者に対応する会話用イラストを選択します。詳しい場所の案内は FILE_GUIDE.md。
 // 導入・決戦前・エンディングで、同じ人物のイラスト設定を共有します。
 import opening from '../public/story/opening.json' with {type:'json'};
 // portraitFrameは横3人のまとめ画像の位置です。指定がなければ画像全体を使います。

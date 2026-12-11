@@ -1,7 +1,7 @@
 {
   "status": "prototype",
   "id": "support-mage",
-  "name": "支援魔法使い（女の子）",
+  "name": "僧侶（女の子）",
   "bodyFile": "body-walk.png",
   "gearFile": "equipment-layer.png",
   "frameSize": 96,

@@ -16,7 +16,7 @@ export function startOpening(onComplete:(party:PartySelection)=>void):void {
   for(const element of background)element.inert=true;document.body.classList.add('reading-story');root.hidden=false;
   // 完了は一度だけ処理し、連打で戦闘画面が複数起動することを防ぎます。
   const finish=(party:PartySelection)=>{if(completed)return;completed=true;root.hidden=true;root.replaceChildren();for(const element of background)element.inert=false;document.body.classList.remove('reading-story');onComplete(party);};
-  // スキップは明示的に押した場合だけ行い、通常の6職選択へ進みます。
+  // スキップは明示的に押した場合だけ行い、通常の8職選択へ進みます。
   const skip=()=>{root.hidden=true;chooseParty(party=>finish(party),model?.selectedJob?{player:model.selectedJob,companions:[]}:undefined);};
   // JSONは毎回ローカルファイルから読み直すため、文章の編集に再ビルドは要りません。
   const load=async()=>{

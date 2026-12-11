@@ -3,7 +3,7 @@ import { allyJobs, type AllyJob } from './allies.ts';
 // 職業の技と入力検証は戦闘と同じ定義を使います。
 import { validateParty, jobSkills, type PartySelection } from './party.ts';
 // 内部名を、初めて遊ぶ人にも読める日本語へ変えます。
-const names: Record<AllyJob,string>={warrior:'戦士',knight:'騎士',thief:'盗賊','offensive-mage':'攻撃魔法使い','support-mage':'支援魔法使い',archer:'弓使い'};
+const names: Record<AllyJob,string>={dancer:'踊り子',gambler:'ギャンブラー',warrior:'戦士',knight:'騎士',thief:'盗賊','offensive-mage':'攻撃魔法使い','support-mage':'僧侶',archer:'弓使い'};
 // 再選択でも冒険を最初から始め、仲間を最初から同行させません。
 export function chooseParty(onStart:(party:PartySelection)=>void,previous?:PartySelection):void {
   // 確定前の選択を画面内だけに保持します。
@@ -14,7 +14,7 @@ export function chooseParty(onStart:(party:PartySelection)=>void,previous?:Party
   const el=(id:string)=>panel.querySelector<HTMLElement>('#'+id)!;
   // 顔と技名を選んだ職業へ揃え、選択状態も読み上げへ伝えます。
   const draw=()=>{el('chosen-hero').textContent=names[selected];el('hero-portrait').style.backgroundImage='url("'+import.meta.env.BASE_URL+'assets/characters/'+selected+'/walk-v1/body-walk.png")';el('chosen-skills').textContent=jobSkills[selected].map((name,i)=>(i+1)+'：'+name).join(' ／ ');for(const button of Array.from(el('hero-jobs').querySelectorAll('button')))button.setAttribute('aria-pressed',String(button.dataset.job===selected));};
-  // 6職のボタンを作り、押した職業へ表示を切り替えます。
+  // 8職のボタンを作り、押した職業へ表示を切り替えます。
   for(const job of allyJobs){const button=document.createElement('button');button.textContent=names[job];button.dataset.job=job;button.onclick=()=>{selected=job;draw();};el('hero-jobs').append(button);}
   // 空の仲間枠で冒険を開始し、救出相手は階層側で抽選します。
   el('start-party').onclick=()=>{const party:PartySelection={player:selected,companions:[]};validateParty(party);panel.hidden=true;onStart(party);};draw();el('hero-jobs').querySelector('button')?.focus();

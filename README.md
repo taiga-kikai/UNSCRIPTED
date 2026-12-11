@@ -2,7 +2,7 @@
 
 **神の筋書きから外れたNPCたちが、仲間と運命に抗うブラウザー向けアクションRPG。**
 
-敵味方に攻撃が当たるFF、6職のスキル、仲間との共闘が特徴。TypeScript / Phaser 3 / Viteで開発中。ゲームに生成AIは使用しません。
+敵味方に攻撃が当たるFF、8職のスキル、仲間との共闘が特徴。TypeScript / Phaser 3 / Viteで開発中。ゲームに生成AIは使用しません。
 
 ## 編集したいものから探す
 
@@ -45,7 +45,7 @@
 
 | 対象 | 場所 |
 | --- | --- |
-| 6職の体・武器・歩行コマ・持ち位置データ | [characters](public/assets/characters/) → 職業名 → `walk-v1` |
+| 8職の体・武器・歩行コマ・持ち位置データ | [characters](public/assets/characters/) → 職業名 → `walk-v1` |
 | スライム・スケルトン・ドラゴン・ゴーレム・タイル | [world](public/assets/world/) |
 | スロット・ポーション等のアイコン | [ui](public/assets/ui/) |
 | 敵の素材を作る処理 | [create-enemy-textures.cjs](tools/create-enemy-textures.cjs) |
@@ -65,7 +65,7 @@ WASD移動／左クリック攻撃／Space回避／1・2・3スキル／Qポー�
 
 ## 開発状況（2026-12-09）
 
-**実装済み：** 目覚め・教会・神託から職業決定と探索開始までの導入、 6職から主人公1人を選択、第1・第2層で仲間を1人ずつ救出、成長・覚醒、職業スキル、FF、蘇生、レア度付き武器・レジェンド二連攻撃・攻撃力比較・入手通知・仲間の薬回復、毒炎、32種の通常敵、階層移動、仮ボスとクリア／再挑戦、HP・小地図・イベント履歴。
+**実装済み：** 目覚め・教会・神託から職業決定と探索開始までの導入、 8職から主人公1人を選択、第1・第2層で仲間を1人ずつ救出、成長・覚醒、職業スキル、FF、蘇生、レア度付き武器・レジェンド二連攻撃・攻撃力比較・入手通知・仲間の薬回復、毒炎、32種の通常敵、階層移動、仮ボスとクリア／再挑戦、HP・小地図・イベント履歴。
 
 **仮運用・調整中：** 開始編成と数値バランス。仮編成中はTiledの救出待ち仲間を追加しません。敵や階層の最終配置は調整予定です。
 
@@ -107,3 +107,17 @@ npm.cmd run build
 現在の仮の探索順は **洞窟→草原→異界（第3層）→天空神殿**。異界を作り直すときは [TILED_EDITING.md](TILED_EDITING.md#第3層異界を編集する2026-12-09) を参照。入口の仲間は `Spawns/player` の近くに自動配置され、距離は `balance.json` の `recruitEntranceMinTiles`／`recruitEntranceMaxTiles` で調整できます。
 
 第2層は階段の近くに中ボスが出現します。**討伐→神の割り込み会話→天使の会話**まで終わると第3層へ進めます。数値は `balance.json` のguardian項目、セリフは [guardian.json](public/story/guardian.json)、説明は [STORY_EDITING.md](STORY_EDITING.md#第2層の中ボスと神の割り込み)。
+
+ラスボスは黒い人影からHP半分で神の姿へ変身します。各層の天使の助言と3層分の集計により、不得意に応じた攻撃の比率が変わります。調整は `balance.json` の **insight／finalBoss**、集計と助言は `src/combat-insights.ts`、仮の結末は `public/story/ending.json`。記録は冒険中に保持し、討伐後の結果画面で確認できます。
+
+ラスボス前の神の間の会話と、HP50％での神の独白は `public/story/final-confrontation.json`。入場は手動で読み進め、変身時は天使フレームで自動再生します。編集手順は [STORY_EDITING.md](STORY_EDITING.md#最終決戦前第二形態の会話2026-12-11)。
+
+スキル奪取のモンスター一覧と指定欄は [MONSTER_SKILL_LIST.md](MONSTER_SKILL_LIST.md)。最初はヒールスライムのヒールのみ。Esc→スキル変更で装備し、4キーで使用します。支援専用レジェンド「慈愛の杖」は攻撃力ではなく回復力が上がり、通常攻撃に回復が付きます。調整先はbalance.jsonのsupport／legendSupport／stolen項目。
+
+### 追加した職業（2026-12-11・ローカル実装済み）
+
+- 支援魔法使い → **僧侶**（配置名 support-mage は継続）。
+- **踊り子**：全体の移動速度を常時強化。回復・攻防強化・移動する範囲攻撃。
+- **ギャンブラー**：全職の武器を装備。宝箱・回復か毒・一撃必殺の運試し。
+- 数値は [balance.json](public/config/balance.json) の dancer／gambler、ドット絵は [キャラ素材](public/assets/characters/)。TiledのSpawns点名は dancer／gambler。
+- 確定事項と仮値は [詳細仕様書](AI_Action_RPG_仕様書.md) の2026-12-11項目へ記載。GitHubは今回未更新。

@@ -12,6 +12,7 @@
   "nextlayerid": 5,
   "nextobjectid": 3,
   "properties": [
+    {"name":"adaptiveBoss","type":"bool","value":true},
     {
       "name": "randomSpawns",
       "type": "bool",

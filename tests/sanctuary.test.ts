@@ -15,14 +15,14 @@ const data = JSON.parse(fs.readFileSync(new URL('../public/maps/boss-sanctuary.t
 // 障害物のない会場と、越えられない外周をまとめて確認します。
 test('天空神殿は内部に障害物がなく、外周を越えず、雑魚が自然出現しない', () => {
   // 実ファイルから部屋を組み立てます。
-  const room = parseRoom(data), battle = new Battle(room, { ...defaultBalance, spawnIntervalSeconds: 1, bossDamage: 1 });
+  const room = parseRoom(data), battle = new Battle(room, { ...defaultBalance, spawnIntervalSeconds: 1, bossDamage: 1, finalBossDamageBase: 1, finalBossDamagePerLevel: 0 });
   // 内部の全マスで戦士が立てることを確認します。
   for (let y = 4; y <= 25; y++) for (let x = 4; x <= 35; x++) assert.ok(canStand(room, x * 32 + 16, y * 32 + 16, 10));
   // 上下左右の外周は、通れない状態を維持します。
   for (let x = 3; x <= 36; x++) { assert.ok(room.walls.has(`${x},3`)); assert.ok(room.walls.has(`${x},26`)); }
   // 左右の境界も途切れないことを確認します。
   for (let y = 3; y <= 26; y++) { assert.ok(room.walls.has(`3,${y}`)); assert.ok(room.walls.has(`36,${y}`)); }
-  // ボス用の目印はまだ敵として扱わず、階段も作りません。
+  // ボス用の目印は敵として扱わず、階段も作りません。
   assert.equal(room.slimes.length, 0); assert.equal(room.stairs?.length, 0); assert.equal(room.randomSpawns, false);
   // 通常なら敵が出る30秒を経過させても、この会場には出現しません。
   for (let i = 0; i < 600; i++) battle.step(50, { x: 0, y: 0, aim: room.player, attack: false, dodge: false });

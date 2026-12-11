@@ -1,0 +1,17 @@
+// 神の間と変身中の独白は、画面を閉じるだけで戦闘が勝手に進まないよう本体でも検査します。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Battle} from '../src/combat.ts';
+import {defaultBalance} from '../src/balance.ts';
+import {finalConfrontation,parseFinalConfrontation} from '../src/final-confrontation.ts';
+const room={roomId:'sanctuary',adaptiveBoss:true,width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],boss:{x:480,y:400},randomSpawns:false};
+const idle={x:0,y:0,aim:{x:480,y:400},attack:false,dodge:false};
+function game(){const b=new Battle(room,defaultBalance,()=>.5);b.configureParty({player:'warrior',companions:[]});return b;}
+// 入場の対話が済むまでは移動・敵の攻撃・毒・スキルを処理しません。
+test('対話の完了前は戦闘時計とHP・入力が停止し、完了後だけ第一形態を開始',()=>{const g=game(),boss=g.slimes[0],hp=boss.hp;assert.equal(g.finalIntroPending,true);for(let i=0;i<60;i++)g.step(50,{...idle,x:1,attack:true,skill:2});assert.equal(g.elapsed,0);assert.equal(g.player.x,400);assert.equal(boss.hp,hp);assert.equal(g.player.hp,100);(g as any).hit(boss,10,1,false);assert.equal(boss.hp,hp);g.completeFinalIntro();g.completeFinalIntro();g.step(50,idle);assert.equal(g.elapsed,50);assert.equal(g.finalIntroPending,false);assert.equal(boss.finalBoss!.form,1);});
+// 50％直前・ちょうど50％・独白中の追加命中を確認し、変身で回復させません。
+test('HP50％で一度だけ神の独白を開始し、戦闘を止めて全行後に第二形態再開',()=>{const g=game();g.completeFinalIntro();const e=g.slimes[0],max=e.hp;(g as any).hit(e,max/2-1,1,false,'player',true);assert.equal(g.finalBossTalking,false);(g as any).hit(e,1,1,false,'player',true);assert.equal(e.hp,max/2);assert.equal(e.finalBoss!.form,2);assert.equal(g.finalBossTalking,true);assert.equal(g.finalBossLine!.speaker,'god');const elapsed=g.elapsed,x=g.player.x;for(let i=0;i<5;i++)g.step(50,{...idle,x:1,attack:true});(g as any).hit(e,20,1,false);assert.equal(e.hp,max/2);assert.equal(g.elapsed,elapsed);assert.equal(g.player.x,x);g.paused=true;const line=g.finalBossLine;for(let i=0;i<100;i++)g.step(50,idle);assert.equal(g.finalBossLine,line);g.paused=false;const seen=new Set<string>();for(let i=0;i<1000&&g.finalBossTalking;i++){seen.add(g.finalBossLine!.text);g.step(50,idle);}assert.equal(seen.size,finalConfrontation.transform.length);assert.equal(g.finalBossLine,undefined);assert.equal(e.hp,max/2);g.step(50,idle);assert.equal(g.elapsed,elapsed+50);(g as any).hit(e,1,1,false,'player',true);assert.equal(g.finalBossTalking,false);});
+// 会話済みの同じ冒険で再訪しても入場対話は繰り返さず、新しい冒険では再び読みます。
+test('入場対話の完了は冒険中だけ保持し、撃破時は独白で勝利を妨げない',()=>{const g=game();g.completeFinalIntro();g.enterRoom({...room,roomId:'other',adaptiveBoss:false,boss:undefined});g.enterRoom(room);assert.equal(g.finalIntroPending,false);const e=g.slimes[0];(g as any).hit(e,e.hp+100,1,false,'player',true);assert.equal(g.result,'won');assert.equal(g.finalBossTalking,false);assert.equal(game().finalIntroPending,true);});
+// 神と主人公の立場を後から変えられ、壊れたセリフ・話者・時間を拒否します。
+test('対話と独白のJSONを検証し、全て神の一方的な独白になる',()=>{assert.ok(finalConfrontation.intro.some(l=>l.speaker==='神'&&l.text.includes('理想')));assert.ok(finalConfrontation.intro.some(l=>l.speaker==='主人公'&&l.text.includes('関係ない')));assert.ok(finalConfrontation.transform.every(l=>l.speaker==='god'));for(const change of [(d:any)=>d.background='https://example.com/a.png',(d:any)=>d.intro=[],(d:any)=>d.intro[0].speaker='unknown',(d:any)=>d.transform[0].speaker='angel',(d:any)=>d.transform[0].durationMs=0]){const d=structuredClone(finalConfrontation);change(d);assert.throws(()=>parseFinalConfrontation(d));}});

@@ -360,3 +360,11 @@ Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にし
 草原のマッププロパティ `stairGuardian`（bool）をONに設定済みです。中ボスをSpawnsに手で追加する必要はありません。階段から10マスで1体だけ出現し、討伐と会話が終わるまで階段を使えません。階段の近くには広めの通れる床を残してください。地形と既存の敵・宝箱はそのまま編集できます。
 
 中ボスの数値は `public/config/balance.json` の **第2層の中ボス** グループ。`guardianHpBase`／`guardianHpPerLevel`＝HPの基礎値／合計Lvごとの増分、`guardianDamage*`＝攻撃、`guardianDefense*`＝防御、`guardianRenderScale`＝絵の倍率です。`guardianWarningMs` は予兆、`guardianRecoveryMs` は攻撃後の休み。`guardianEnrage*` は瀕死時の強化です。
+
+## ラスボス2形態
+
+天空神殿のマッププロパティ `adaptiveBoss`（bool）をONに設定済みです。ボスの点を増やす必要はありません。同じ1体が半分のHPで神の姿へ変身します。絵は `public/assets/world/final-shadow-v1.png`／`final-divine-v1.png`。数値は `balance.json` の `finalBoss` グループ、3層の行動分析の閾値は `insight` グループです。
+
+### 新職を置く（2026-12-11）
+
+Spawnsレイヤーに点を追加し、名前を dancer（踊り子）または gambler（ギャンブラー）にします。僧侶は以前と同じ support-mage です。開始時に選ぶ職業や、各階層でランダムに配置する救出仲間にも新職を含みます。

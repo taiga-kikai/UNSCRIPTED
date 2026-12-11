@@ -70,7 +70,7 @@ test('盗賊の通常攻撃は同レベル戦士の半分を2回、全体強化�
 });
 // 全職へ異なるCDを設定し、各NPCが自分の設定だけを使うことを実際の攻撃で確認します。
 test('仲間全職の通常攻撃CDを個別変更でき、設定期限までは再攻撃しない',()=>{
-  const keys={warrior:'allyWarriorAttackCooldownMs',knight:'allyKnightAttackCooldownMs','offensive-mage':'allyMageAttackCooldownMs','support-mage':'allySupportAttackCooldownMs',thief:'allyThiefAttackCooldownMs',archer:'allyArcherAttackCooldownMs'} as const;
+  const keys={dancer:'allyDancerAttackCooldownMs',gambler:'allyGamblerAttackCooldownMs',warrior:'allyWarriorAttackCooldownMs',knight:'allyKnightAttackCooldownMs','offensive-mage':'allyMageAttackCooldownMs','support-mage':'allySupportAttackCooldownMs',thief:'allyThiefAttackCooldownMs',archer:'allyArcherAttackCooldownMs'} as const;
   for(const [index,job]of allyJobs.entries()){
     // 職業ごとに500～1000msを与え、他職業の値と混同しないことを検証します。
     const cooldown=500+index*100,settings={...b,[keys[job]]:cooldown},battle=new Battle({...game('warrior').room,player:{x:200,y:400},knights:[{x:400,y:400,job}]},settings),actor=battle.knights[0];actor.rescued=true;enemy(battle,430);

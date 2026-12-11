@@ -27,7 +27,7 @@ export function enemyProfile(kind:EnemyKind){return {species:(newEnemyKinds.incl
 // 大型の通常敵も、共通の敵一覧で管理します。移動の当たり判定は従来と同じです。
 export type BeastKind='dragon'|'golem';
 // HP参照を統一し、毒炎・回復・HPバーでも同じ最大値を使います。
-export function enemyMaxHp(enemy:{guardian?:{maxHp:number};boss?:boolean;skeleton?:boolean;beast?:BeastKind;species?:NewEnemyKind},b:Balance):number{return enemy.guardian?enemy.guardian.maxHp:enemy.species?newEnemyStats(enemy.species,b).hp:enemy.boss?b.bossHp:enemy.beast==='dragon'?b.dragonHp:enemy.beast==='golem'?b.golemHp:enemy.skeleton?b.skeletonHp:b.slimeHp;}
+export function enemyMaxHp(enemy:{finalBoss?:{power:{maxHp:number}};guardian?:{maxHp:number};boss?:boolean;skeleton?:boolean;beast?:BeastKind;species?:NewEnemyKind},b:Balance):number{return enemy.finalBoss?enemy.finalBoss.power.maxHp:enemy.guardian?enemy.guardian.maxHp:enemy.species?newEnemyStats(enemy.species,b).hp:enemy.boss?b.bossHp:enemy.beast==='dragon'?b.dragonHp:enemy.beast==='golem'?b.golemHp:enemy.skeleton?b.skeletonHp:b.slimeHp;}
 // 新種の抽選を先に行い、残りの枠では既存の属性割合を維持します。
 export function rollBeast(roll:number,b:Balance):BeastKind|undefined{return roll*100<b.dragonSpawnPercent?'dragon':roll*100<b.dragonSpawnPercent+b.golemSpawnPercent?'golem':undefined;}
 

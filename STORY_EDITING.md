@@ -74,3 +74,19 @@
 [public/story/guardian.json](public/story/guardian.json) を編集します。`bossName` は中ボス名、`lines` は自動再生順です。`speaker` は `god`／`angel`、`text` は文章、`red` は赤い強調、`durationMs` は表示時間（1000＝1秒、500〜30000）です。`{boss}` は中ボス名に置き換わります。最初はgod、最後はangelにしてください。
 
 神の間は天使欄を丸ごと専用フレームに切り替えます。最後の神の言葉は **「Ctrl Cっと」**。強制終了を説明する文章や、実際のキー入力はありません。その後天使の会話に戻り、最終行の時間が終わると階段が使えます。戦闘は一連の会話中停止します。
+
+## 仮エンディング
+
+`public/story/ending.json` の `lines` を配列順に読みます。`speaker` は話者、`text` は文章です。神の討伐後、「次へ」で読み進め、最後に「冒険の記録を見る」で結果画面へ進みます。現在の結末は仮案です。文章だけを編集可能で、最終決定ではありません。
+
+階層ごとの天使の助言は `src/combat-insights.ts` の `floorAdvice`、判定値は `balance.json` の `insight` グループを編集します。実測した内容を説明する定型文で、生成AIは使いません。
+
+## 最終決戦前・第二形態の会話（2026-12-11）
+
+`public/story/final-confrontation.json` を編集します。
+
+- `title`：神の間の見出し。`background`：プロジェクト内の背景PNG。
+- `intro`：戦闘前の会話。`speaker` は「神」または「主人公」、`text` は文章。配列順にクリックで進み、最後は「最終決戦へ」。
+- `transform`：HP50％以下で流す神の独白。`speaker` は `god` 固定、`text` は文章、`red` は赤い強調、`durationMs` は1行の表示時間（1000＝1秒）。各500〜30000ms。
+
+独白は自動再生で、終了後に天使欄へ戻って第二形態の戦闘を再開します。どちらの会話中も戦闘は進みません。結末は従来どおり `ending.json` を編集してください。

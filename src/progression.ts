@@ -17,9 +17,9 @@ export function knightStats(level: number, balance: Balance, job: AllyJob = 'kni
   // 仲間の戦士も、操作する戦士と同じ能力・覚醒倍率にします。
   if (job === 'warrior') return { ...playerStats(level, balance), healing: 0 };
   // 職業ごとの覚醒倍率を選び、魔導士は攻撃、聖者は回復を特に伸ばします。
-  const base = allyProfile(job, balance), awakened = level >= balance.awakeningLevel, multiplier = !awakened ? 1 : { knight: balance.knightAwakeningMultiplier, thief: balance.thiefAwakeningMultiplier, 'offensive-mage': balance.mageAwakeningMultiplier, 'support-mage': balance.supportAwakeningMultiplier, archer: balance.archerAwakeningMultiplier }[job];
-  // 回復力は支援職だけが持つ値で、他の職業は0として扱います。
-  return { maxHp: Math.floor((base.hp + (level - 1) * balance.hpPerLevel) * multiplier), attack: Math.floor((base.attack + (level - 1) * balance.attackPerLevel) * (awakened && job === 'offensive-mage' ? balance.mageAwakeningAttackMultiplier : multiplier)), defense: Math.floor((base.defense + (level - 1) * balance.defensePerLevel) * multiplier), healing: job === 'support-mage' ? (balance.supportHealPower + (level - 1) * balance.supportHealPerLevel) * (awakened ? balance.supportAwakeningHealMultiplier : 1) : 0, awakened };
+  const base = allyProfile(job, balance), awakened = level >= balance.awakeningLevel, multiplier = !awakened ? 1 : { dancer:balance.dancerAwakeningMultiplier,gambler:balance.gamblerAwakeningMultiplier, knight: balance.knightAwakeningMultiplier, thief: balance.thiefAwakeningMultiplier, 'offensive-mage': balance.mageAwakeningMultiplier, 'support-mage': balance.supportAwakeningMultiplier, archer: balance.archerAwakeningMultiplier }[job];
+  // 回復力は僧侶と踊り子が持ち、他職は回復武器の補正を別に加えます。
+  return { maxHp: Math.floor((base.hp + (level - 1) * balance.hpPerLevel) * multiplier), attack: Math.floor((base.attack + (level - 1) * balance.attackPerLevel) * (awakened && job === 'offensive-mage' ? balance.mageAwakeningAttackMultiplier : multiplier)), defense: Math.floor((base.defense + (level - 1) * balance.defensePerLevel) * multiplier), healing: job==='dancer'?(balance.dancerHealPower+(level-1)*balance.dancerHealPerLevel)*multiplier:job === 'support-mage' ? (balance.supportHealPower + (level - 1) * balance.supportHealPerLevel) * (awakened ? balance.supportAwakeningHealMultiplier : 1) : 0, awakened };
 }
 // 次のレベルまでの必要経験値は、主人公と仲間で同じ式を使います。
 export function experienceRequired(level: number, balance: Balance): number { return balance.levelExperienceBase + (level - 1) * balance.levelExperienceIncrease; }

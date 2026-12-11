@@ -1,5 +1,12 @@
 # 変更履歴
 
+## 2026-12-11：Cloudflare Pages公開の準備
+
+- .node-versionでビルド用Node.jsを22系へ指定。
+- DEPLOYMENT.mdにGitHub連携と初回公開の入力値・確認手順を追加。
+- Cloudflare上の初回連携・デプロイと公開URLの確認は未実施。
+
+
 ## 2026-12-11：プログラムの構成と拡張子を案内
 
 - ARCHITECTURE.mdに起動・戦闘ループ・描画・Tiled・会話・分析・公開用ビルドの関係図を追加。

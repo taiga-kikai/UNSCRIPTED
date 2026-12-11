@@ -57,3 +57,7 @@ Node.js 26.13.0、npm 11.20.0、TypeScript 5.9.3、Phaser 3.90.0、Vite 7.3.8、
 ## 配信素材と制作データの分離（2026-12-11）
 
 Viteの配信素材はpublic。制作原本・旧素材は「過去に使ってたデータ」へ保存しdistから分離。装備位置編集の元コードはtools/equipment-editor、単体HTMLはルート。FILE_GUIDE.mdで役割を案内。
+
+## Cloudflare Pagesの公開準備（2026-12-11）
+
+.node-versionでNode.js 22系を指定。Git連携するmainをnpm run buildでビルドし、distを配信する。本人の初回連携・デプロイ成功・公開URLの確認は未実施。入力値はDEPLOYMENT.md。

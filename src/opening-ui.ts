@@ -1,3 +1,4 @@
+// ファイルの役割：導入会話と職業選択の画面操作を表示します。詳しい場所の案内は FILE_GUIDE.md。
 // 右側の話者イラストを、すべての会話シーンで共通に切り替えます。
 import {createSpeakerPortrait,portraitForSpeaker} from './story-portrait.ts';
 // 導入の文章と進行はJSON・状態モデルに任せ、ここでは画像とボタンを表示します。

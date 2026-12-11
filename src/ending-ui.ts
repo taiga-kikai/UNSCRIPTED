@@ -1,3 +1,4 @@
+// ファイルの役割：エンディングの会話画面を表示します。詳しい場所の案内は FILE_GUIDE.md。
 // 右側の話者イラストを、すべての会話シーンで共通に切り替えます。
 import {createSpeakerPortrait,portraitForSpeaker} from './story-portrait.ts';
 // 勝利した戦闘を止めたまま、短い仮エンディングを読んでから結果画面へ戻ります。

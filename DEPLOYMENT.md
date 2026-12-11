@@ -1,6 +1,8 @@
 # RenderでUNSCRIPTEDを公開する
 
-2026-12-11、ユーザーの希望により公開先をCloudflare PagesからRenderへ変更しました。現在のゲームはStatic Siteで配信します。Dockerfile・起動コマンド・専用の常駐サーバーは不要です。Render上の公開成功とURLはまだ確認していません。
+2026-12-11、ユーザーの希望により公開先をCloudflare PagesからRenderへ変更しました。現在のゲームはStatic Siteで配信します。Dockerfile・起動コマンド・専用の常駐サーバーは不要です。2026-12-11、Renderでの公開成功、主要データの配信、ユーザーによるゲーム動作を確認しました。
+
+**[UNSCRIPTEDを遊ぶ](https://unscripted-bf4r.onrender.com)**
 
 ## 初回の操作
 
@@ -26,7 +28,7 @@ Build Commandは、ゲームを作るための部品も導入してからビル�
 
 ## 公開後の確認
 
-ビルド成功後に表示される実際のhttps://〜.onrender.comというURLを開きます。未作成のためURLは事前に確定しません。
+ビルド成功後に表示される実際のhttps://〜.onrender.comというURLを開きます。現在の公開URLは https://unscripted-bf4r.onrender.com です。
 
 - 導入会話→神託・職業選択→探索まで進める。
 - 移動・攻撃・スキル・Escメニューを確認。
@@ -37,7 +39,9 @@ PCのキーボード・マウス向けです。ゲーム処理はブラウザー
 
 ## 更新と自動公開
 
-mainへの変更を自動デプロイする設定なら、GitHubへのpush後にRenderが再ビルドして更新します。今後はpushが公開サイトも更新する操作として扱います。セリフや設定だけの変更も再ビルドして反映します。
+RenderのSettingsでAuto-DeployがOn Commitなら、GitHubへのpush後にRenderが再ビルドして更新します。今後はpushが公開サイトも更新する操作として扱います。セリフや設定だけの変更も再ビルドして反映します。
+
+READMEなど説明書だけを更新するコミットは、件名に[skip render]を付けて不要な再ビルドを省略できます。ゲーム・素材・設定が変わる場合は付けません。
 
 公開対象はdistです。過去に使ってたデータ・開発用CMD・ローカル記録は配信しません。
 

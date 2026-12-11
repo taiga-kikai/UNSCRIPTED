@@ -85,3 +85,8 @@
 ## 公開先の変更（2026-12-11・確定）
 
 ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はDEPLOYMENT.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。
+
+## Render公開確認（2026-12-11）
+
+- 公開URL：https://unscripted-bf4r.onrender.com 。Render成功表示、主要データ配信、ユーザーによるゲーム動作を確認済み。以前の未公開記載は過去時点。
+- mainへのpushは自動デプロイが有効なら公開更新になる。説明書のみの変更では[skip render]で不要な再ビルドを省略できる。ゲームに関係する変更では省略しない。

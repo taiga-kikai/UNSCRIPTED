@@ -40,7 +40,7 @@
 
 現在の進行は洞窟 `training-room.tmj` → 草原 `grassland-base.tmj` → 天空神殿 `boss-sanctuary.tmj`。火山・海中・異界は編集用で進行ルート未接続です。使用マップと順番は [floors.ts](src/floors.ts)、全ファイルの場所は [READMEのステージ表](README.md#ステージの場所) を参照してください。ランダム選択は未実装です。
 
-今回の原画は `tools/assets/`、ゲームとTiled共通の画像は `public/assets/world/dungeon-tiles-v2.png`、名前一覧は `public/config/tile-themes.json` にあります。元の画像とマップのバックアップも残しています。
+今回の原画は `過去に使ってたデータ/イラスト/制作原本/`、ゲームとTiled共通の画像は `public/assets/world/dungeon-tiles-v2.png`、名前一覧は `public/config/tile-themes.json` にあります。元の画像とマップのバックアップも残しています。
 
 
 ## 階段と開始位置（実装済み）

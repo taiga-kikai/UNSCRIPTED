@@ -4,6 +4,10 @@
 
 敵味方に攻撃が当たるFF、8職のスキル、仲間との共闘が特徴。TypeScript / Phaser 3 / Viteで開発中。ゲームに生成AIは使用しません。
 
+## 初めて見る方へ
+
+[ファイルの案内](FILE_GUIDE.md)に、各ファイルの役割と編集先をまとめました。[過去に使ってたデータ](過去に使ってたデータ/README.md)は旧素材・制作原本の保管場所です。
+
 ## 編集したいものから探す
 
 **地形はTiled、強さ・時間・出現率はbalance.json、配置や調整の説明は下のリンクへ。**
@@ -39,7 +43,7 @@
 | 天空神殿 | [boss-sanctuary.tmj](public/maps/boss-sanctuary.tmj) | ボス会場 |
 | 火山 | [volcano-base.tmj](public/maps/volcano-base.tmj) | 編集用。進行ルート未接続 |
 | 海中 | [undersea-base.tmj](public/maps/undersea-base.tmj) | 編集用。進行ルート未接続 |
-| 異界 | [void-realm-base.tmj](public/maps/void-realm-base.tmj) | 編集用。進行ルート未接続 |
+| 異界 | [void-realm-base.tmj](public/maps/void-realm-base.tmj) | 仮の第3層 |
 
 順番・使うマップは [floors.ts](src/floors.ts)。到着地点は移動先の `Spawns/player`、神様の位置は天空神殿の `BossMarkers/god`。階段を踏むと「降りる／残る」を選べます。今は固定順で、マップのランダム選択は未実装です。
 
@@ -50,12 +54,12 @@
 | 8職の体・武器・歩行コマ・持ち位置データ | [characters](public/assets/characters/) → 職業名 → `walk-v1` |
 | スライム・スケルトン・ドラゴン・ゴーレム・タイル | [world](public/assets/world/) |
 | スロット・ポーション等のアイコン | [ui](public/assets/ui/) |
-| 敵の素材を作る処理 | [create-enemy-textures.cjs](tools/create-enemy-textures.cjs) |
+| 敵の素材を作る処理 | [現役の素材整形ツール](tools/README.md) |
 | タイルの名前とGround／Wallsの判定 | [tile-themes.json](public/config/tile-themes.json)・[tile-catalog.ts](src/tile-catalog.ts) |
 | HP・小地図・キャラ等の画面への反映 | [main.ts](src/main.ts)、[小地図](src/minimap.ts) |
 | 下段イベント履歴の保持・表示 | [comment-feed.ts](src/comment-feed.ts) |
 
-PNGを直接編集した場合、素材生成スクリプトを実行すると再生成で上書きされます。画像を差し替えるときは、コマの大きさと透明背景を維持してください。
+旧素材生成コマンドは保管フォルダーへ移動しました。現役の素材整形ツールも実行すると画像を上書きするため、必要なときだけ使います。画像を差し替えるときは、コマの大きさと透明背景を維持してください。
 
 ## 遊ぶ・編集する
 

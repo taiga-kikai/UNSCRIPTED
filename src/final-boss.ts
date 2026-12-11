@@ -1,3 +1,4 @@
+// ファイルの役割：ラスボスの能力と二段階の戦闘を管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 二形態の能力と攻撃傾向を、描画や会話から独立させます。
 import type {Balance} from './balance.ts';
 import type {GuardianPower} from './guardian.ts';

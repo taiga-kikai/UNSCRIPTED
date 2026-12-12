@@ -16,6 +16,8 @@ import {guardianPower,guardianStory,type GuardianPower,type GuardianEvent} from 
 import { CommentFeed } from './comment-feed.ts';
 // 属性敵の攻撃・免疫・自然出現を共通定義から読みます。
 // 通常敵の能力と経験値は、出現時の階層・チーム平均レベルで一度だけ決定します。
+// セーブには入口での成長・装備・仲間・分析だけを保存し、実行中の攻撃関数を混ぜません。
+import type { CheckpointProgress, SavedMember } from './save-game.ts';
 import { snapshotEnemyStats, type EnemySpawnStats } from './enemy-scaling.ts';
 import { enemyAilment, enemyProfile, enemyMaxHp, newEnemyStats, type NewEnemyKind, rollBeast, rollEnemyKind, type BeastKind, type EnemyVariant, type EnemySpawn } from './enemy-types.ts';
 // 宝箱と装備は職業別の共通カタログから選びます。
@@ -135,6 +137,31 @@ export class Battle {
     if (room.boss) this.slimes.push({ ...this.makeSlime(room.boss), spawnStats: undefined, hp: balance.bossHp, boss: true });
     // Tiledのknight点は、最初は救出待ちの騎士として配置します。
     this.knights = (room.knights ?? []).map(point => makeKnight(point, this.knightId++, balance));
+  }
+  // 階層入口の状態を、JSONへ保存できる値だけの新しいデータにします。
+  checkpointProgress(): CheckpointProgress {
+    const saveMember = (member: Knight, player = false): SavedMember => ({ job: member.job, level: member.level, experience: member.experience, hp: member.hp, weapon: player ? this.equippedWeapon : member.weapon ?? 'starter', rescued: member.rescued, x: member.x, y: member.y });
+    return { player: saveMember(this.player, true), members: this.knights.map(member => saveMember(member)), potionCount: this.potionCount, weaponCounts: { ...this.weaponCounts }, stolenKills: { ...this.stolen.kills }, stolenEquipped: this.stolen.equipped, floorReports: this.floorReports.map(report => ({ ...report, totals: { ...report.totals } })), floorStyles: this.floorStyles.map(style => ({ ...style })) };
+  }
+  // 検証済みのデータを新しいBattleへだけ適用し、入口からその階層をやり直します。
+  restoreCheckpoint(progress: CheckpointProgress): void {
+    if (this.elapsed !== 0) throw Error('再開は新しい戦闘で行ってください。');
+    const b = this.balance, saved = progress.player;
+    // 主人公の位置は現在のTiled入口を使い、編集後の壁の中へ復元しません。
+    this.player = { ...makeKnight({ ...this.room.player, job: saved.job }, -1, b), ...this.room.player, level: saved.level, experience: saved.experience, hp: Math.min(saved.hp, knightStats(saved.level, b, saved.job).maxHp), rescued: true, angle: 0, dodgeX: 0, dodgeY: 0 };
+    this.partySelection = { player: saved.job, companions: [] }; this.equippedWeapon = saved.weapon;
+    // 救出待ちも含めて同じ職業を戻します。マップ編集で位置が塞がった人だけ入口へ寄せます。
+    this.knights = progress.members.map((member, id) => ({ ...makeKnight({ x: member.x, y: member.y, job: member.job }, id, b), level: member.level, experience: member.experience, hp: Math.min(member.hp, knightStats(member.level, b, member.job).maxHp), rescued: member.rescued, weapon: member.weapon }));
+    for (const member of this.knights) if (!canStand(this.room, member.x, member.y, b.playerRadius)) { member.x = this.room.player.x; member.y = this.room.player.y; }
+    this.knightId = this.knights.length; this.recruitEncounters.clear();
+    const waiting = this.knights.find(member => !member.rescued); if (waiting && this.room.roomId) this.recruitEncounters.set(this.room.roomId, waiting);
+    // 所持品と奪取の討伐数を戻し、既存オブジェクトを読み込みJSONと共有しません。
+    this.weaponCounts = { ...progress.weaponCounts }; this.potionCount = Math.min(progress.potionCount, b.potionMaxCount); this.stolen.kills = { ...progress.stolenKills }; this.stolen.equipped = progress.stolenEquipped;
+    this.floorReports.push(...progress.floorReports.map(report => ({ ...report, totals: { ...report.totals } }))); this.floorStyles.push(...progress.floorStyles.map(style => ({ ...style })));
+    // 味方のレベル復元後に、通常敵の出現時能力とラスボスの傾向を確定します。
+    this.slimes = this.room.slimes.slice(0, b.maxMonsters).map(point => this.makeSlime(point));
+    if (this.room.boss) this.slimes.push({ ...this.makeSlime(this.room.boss), spawnStats: undefined, hp: b.bossHp, boss: true });
+    this.prepareFinalBoss();
   }
   // 新規開始時だけ編成を適用します。不正な指定は既存状態を書き換えません。
   configureParty(selection: PartySelection): void {

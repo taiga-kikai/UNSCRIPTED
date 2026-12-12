@@ -1,6 +1,6 @@
 // ファイルの役割：中ボス後の神による会話乗っ取りを表示します。詳しい場所の案内は FILE_GUIDE.md。
 // 神の通信はJSONの色・大きさ・一行指定を反映し、文字を画像へ埋め込みません。
-import {applyDialogueCue} from './dialogue-cues.ts';
+import {applyDialogueCue,transmissionFrame} from './dialogue-cues.ts';
 import {guardianStory} from './guardian.ts';
 // 枠のサイズが変わった時だけ計り直し、毎フレームの再計算を避けます。
 let observed:HTMLElement|undefined,observer:ResizeObserver|undefined;
@@ -12,14 +12,19 @@ function fitTransmission(message:HTMLElement):void {
   if(natural>available)text.style.fontSize=base*available/natural+'px';
 }
 // 同じ文章の間は中身を作り直さず、ちらつきと読み上げの繰り返しを防ぎます。
-export function renderGuardianTransmission(line:(typeof guardianStory.lines[number]&{pending?:boolean})|undefined):void {
+export function renderGuardianTransmission(line:(typeof guardianStory.lines[number]&{pending?:boolean;elapsedMs?:number})|undefined):void {
   const panel=document.querySelector<HTMLElement>('.angel-panel'),message=document.getElementById('guardian-transmission');if(!panel||!message)return;
   const takeover=line?.speaker==='god';panel.classList.toggle('god-transmission',takeover);message.hidden=!takeover;
   // 再挑戦で画面を作り直した場合は、前の要素の監視を解除します。
   if(observed!==message){observer?.disconnect();observed=message;observer=new ResizeObserver(()=>fitTransmission(message));observer.observe(message);}
   if(!takeover){message.replaceChildren();delete message.dataset.signature;return;}
-  const text=line.pending?'':line.text.replaceAll('{boss}',guardianStory.bossName),signature=JSON.stringify([text,line.pending,line.red,line.fontScale,line.singleLine]);if(message.dataset.signature===signature)return;
-  // 未信頼の文章も文字として追加し、HTMLとして解釈させません。
-  message.dataset.signature=signature;message.dataset.singleLine=String(!!line.singleLine);applyDialogueCue(message,line);message.setAttribute('aria-busy',String(!!line.pending));message.classList.toggle('shock',line.red&&!line.pending);
-  const words=document.createElement('span');words.className='guardian-message-text';words.textContent=text;message.replaceChildren(words);fitTransmission(message);
+  const text=line.text.replaceAll('{boss}',guardianStory.bossName),signature=JSON.stringify([text,line.red,line.fontScale,line.singleLine]),frame=transmissionFrame({...line,text},line.elapsedMs??(line.pending?0:1e12));
+  // 全文の透明な下敷きで最終的な幅・高さを確保し、文字送りで改行や大きさが揺れないようにします。
+  if(message.dataset.signature!==signature){
+    message.dataset.signature=signature;message.dataset.singleLine=String(!!line.singleLine);applyDialogueCue(message,line);
+    const words=document.createElement('span'),layout=document.createElement('span'),visible=document.createElement('span');words.className='guardian-message-text';layout.className='transmission-layout';layout.setAttribute('aria-hidden','true');layout.textContent=text;visible.className='transmission-visible';words.append(layout,visible);message.replaceChildren(words);fitTransmission(message);
+  }
+  // 変化した文字だけを差し替え、HTMLとして実行させません。全文表示までは読み上げを保留します。
+  const visible=message.querySelector<HTMLElement>('.transmission-visible')!;if(visible.textContent!==frame.text)visible.textContent=frame.text;
+  message.setAttribute('aria-busy',String(!frame.complete));message.classList.toggle('shock',line.red&&!frame.pending);message.classList.toggle('is-typing',!frame.pending&&!frame.complete);
 }

@@ -381,7 +381,7 @@ export class Battle {
   get finalIntroPending():boolean{return !!this.slimes.find(e=>e.finalBoss&&!e.finalBoss.introComplete);}
   completeFinalIntro():void {if(!this.finalIntroPending)return;this.finalIntroSeen=true;for(const enemy of this.slimes)if(enemy.finalBoss)enemy.finalBoss.introComplete=true;}
   get finalBossTalking():boolean{return !!this.finalMonologue&&!!this.room.adaptiveBoss;}
-  get finalBossLine(){return this.finalBossTalking?{...finalConfrontation.transform[this.finalMonologue!.line],pending:this.finalMonologue!.elapsed<cueDelay(finalConfrontation.transform[this.finalMonologue!.line])}:undefined;}
+  get finalBossLine(){return this.finalBossTalking?{...finalConfrontation.transform[this.finalMonologue!.line],elapsedMs:this.finalMonologue!.elapsed,pending:this.finalMonologue!.elapsed<cueDelay(finalConfrontation.transform[this.finalMonologue!.line])}:undefined;}
   // 一時停止や非表示中はstepの入口で止め、戦闘時計は進めず独白だけを自動再生します。
   private advanceFinalMonologue(delta:number):void {const state=this.finalMonologue;if(!state)return;state.elapsed+=Math.min(50,Math.max(0,delta));if(state.elapsed<cueTotalMs(finalConfrontation.transform[state.line]))return;state.elapsed=0;state.line++;if(state.line>=finalConfrontation.transform.length)this.finalMonologue=undefined;}
   // 黒い人影と神の姿は同じHPを使い、近接・遠距離・範囲を重み付き抽選します。
@@ -419,9 +419,9 @@ export class Battle {
   get guardianTalking():boolean{return this.guardianEvent?.phase==='talking';}
   // 中ボスが出る前から、天使の締めの言葉が終わるまで階段を封鎖します。
   get stairsUnlocked():boolean{return !this.room.stairGuardian||this.guardianEvent?.phase==='complete';}
-  get guardianLine(){const event=this.guardianEvent;return event?.phase==='talking'?{...guardianStory.lines[event.line],pending:event.lineElapsed<cueDelay(guardianStory.lines[event.line])}:undefined;}
+  get guardianLine(){const event=this.guardianEvent;return event?.phase==='talking'?{...guardianStory.lines[event.line],text:guardianStory.lines[event.line].text.replaceAll('{boss}',guardianStory.bossName),elapsedMs:event.lineElapsed,pending:event.lineElapsed<cueDelay(guardianStory.lines[event.line])}:undefined;}
   // 会話の時計だけを進め、戦闘時間・毒・敵の攻撃・スキルCDは止めます。
-  private advanceGuardianDialogue(delta:number):void {const event=this.guardianEvent;if(!event||event.phase!=='talking')return;event.lineElapsed+=Math.min(50,Math.max(0,delta));const line=guardianStory.lines[event.line];if(line.speaker==='angel'&&event.announcedLine!==event.line&&event.lineElapsed>=cueDelay(line)){this.comments.add(line.text,this.elapsed,'dialogue','天使');event.announcedLine=event.line;}if(event.lineElapsed<cueTotalMs(line))return;event.lineElapsed=0;event.line++;if(event.line>=guardianStory.lines.length){event.phase='complete';this.comments.add('階段を覆っていた力が消えました。先へ進めますよ。',this.elapsed,'dialogue','天使');return;}event.announcedLine=undefined;}
+  private advanceGuardianDialogue(delta:number):void {const event=this.guardianEvent;if(!event||event.phase!=='talking')return;event.lineElapsed+=Math.min(50,Math.max(0,delta));const line=guardianStory.lines[event.line];if(line.speaker==='angel'&&event.announcedLine!==event.line&&event.lineElapsed>=cueDelay(line)){this.comments.add(line.text,this.elapsed,'dialogue','天使');event.announcedLine=event.line;}if(event.lineElapsed<cueTotalMs({...line,text:line.text.replaceAll('{boss}',guardianStory.bossName)}))return;event.lineElapsed=0;event.line++;if(event.line>=guardianStory.lines.length){event.phase='complete';this.comments.add('階段を覆っていた力が消えました。先へ進めますよ。',this.elapsed,'dialogue','天使');return;}event.announcedLine=undefined;}
   // 階段から10マスで一度だけ出現。3人の合計レベルは生死を問わず出現時に固定します。
   private triggerGuardian():void {if(!this.room.stairGuardian||this.guardianEvent||this.player.hp<=0)return;const stairs=this.room.stairs?.find(p=>Math.hypot(p.x-this.player.x,p.y-this.player.y)<=this.balance.guardianTriggerTiles*32);if(!stairs)return;
     // 主人公からつながった床を探索し、壁・宝箱・生物と重ならない場所を探します。

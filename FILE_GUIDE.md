@@ -106,3 +106,5 @@ GitHubの最終コミット欄は、最後に実際の変更をしたコミッ�
 | 途中の敵・宝箱・会話の型検証 | src/live-save.ts |
 | 仲間・装備・分析の取得と復元 | src/combat.ts のcheckpointProgress／restoreCheckpoint |
 | 保存と復元の検証 | tests/save-game.test.ts |
+
+職業選択のカード・紹介文・表示内容は `src/party-ui.ts`、色・配置・大きさは `src/party.css`。能力値は既存の `balance.json`、スキル説明は `src/skill-details.ts` を参照します。

@@ -213,6 +213,6 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 
 ## タイトルと保存の流れ（2026-12-12）
 
-起動時はmain.ts → title-ui.ts。「はじめから」は枠選択 → 導入会話 → 職業決定 → Phaser起動。「続きから」はsave-game.tsの検証 → 保存階層のマップ読み込み → Battle.restoreCheckpointで復元。
+起動時はmain.ts → title-ui.ts。「はじめから」は枠選択 → 導入会話 → 職業決定 → Phaser起動。「続きから」はsave-game.tsの検証 → 保存階層のマップ読み込み → Battle.restoreCheckpointで成長を復元 → Battle.restoreLiveStateで現在地・敵・宝箱・会話を復元。
 
-階層到着時はBattle.checkpointProgress → 形式検証 → 選んだLocalStorage1枠へ保存。JSONも同じ検証を通します。途中の戦闘は保存対象外。データは利用者のブラウザー内にあり、GitHub・Renderへ送信しません。
+約2秒ごと・メニュー・終了時にBattle.checkpointProgressとliveState → save-game.ts／live-save.tsで検証 → 選んだLocalStorage1枠へ保存。手動のJSON入出力はありません。値のみを保存し、実行関数は保存対象外。データはブラウザー内にあり、GitHub・Renderへ送信しません。

@@ -99,9 +99,10 @@ GitHubの最終コミット欄は、最後に実際の変更をしたコミッ�
 
 | 変更したいこと | ファイル |
 | --- | --- |
-| タイトル・操作方法・3枠・JSON操作 | src/title-ui.ts |
+| タイトル演出・操作方法・3枠 | src/title-ui.ts |
 | 黒背景・ドット文字・位置と大きさ | src/title.css |
-| 保存形式・JSON検証・LocalStorage | src/save-game.ts |
-| 自動保存とゲーム開始 | src/main.ts |
+| 自動保存の形式検証・LocalStorage | src/save-game.ts |
+| 2秒ごとの自動保存・終了時保存・ゲーム開始 | src/main.ts |
+| 途中の敵・宝箱・会話の型検証 | src/live-save.ts |
 | 仲間・装備・分析の取得と復元 | src/combat.ts のcheckpointProgress／restoreCheckpoint |
 | 保存と復元の検証 | tests/save-game.test.ts |

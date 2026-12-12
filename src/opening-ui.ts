@@ -4,8 +4,6 @@ import {createSpeakerPortrait,portraitForSpeaker} from './story-portrait.ts';
 // 導入の文章と進行はJSON・状態モデルに任せ、ここでは画像とボタンを表示します。
 import {OpeningStory,parseOpening,type OpeningData} from './opening-story.ts';
 // スキップ時と神託で、探索と同じ職業一覧を使います。
-import {allyJobs,allyProfile} from './allies.ts';
-import {defaultBalance} from './balance.ts';
 import {chooseParty} from './party-ui.ts';
 import type {PartySelection} from './party.ts';
 // クリックが選択肢を二重処理しないよう、各ボタンは背景クリックから切り離します。
@@ -46,7 +44,15 @@ export function startOpening(onComplete:(party:PartySelection)=>void):void {
     const eyes=document.createElement('div');eyes.className='story-eyes';eyes.setAttribute('aria-hidden','true');eyes.innerHTML='<i></i><i></i>';root.append(eyes);root.classList.add('eyes-opening');
     // 場面の画像は切り替わる時だけ更新し、同じ場面の会話でちらつかせません。
     let scene='';const draw=()=>{
-      const node=story.node;if(node.scene!==scene){scene=node.scene;art.src=import.meta.env.BASE_URL+data.scenes[scene].image;art.alt=data.scenes[scene].alt;}// 顔の指定がある話者だけを会話枠のそばへ表示します。
+      const node=story.node;
+      // 神の提案を断った後は、通常開始と同じ顔付きカード・能力・技の選択画面を開きます。
+      if(node.type==='vocation'&&story.stage==='choose'){
+        root.hidden=true;
+        chooseParty(party=>{if(completed)return;story.choose(party.player);root.hidden=false;draw();},{player:story.selectedJob??story.offeredJob,companions:[]},{purpose:'vocation'});
+        // ここでは探索を始めず、選択後に既存の「この職業でよいのじゃな？」へ戻します。
+        return;
+      }
+      if(node.scene!==scene){scene=node.scene;art.src=import.meta.env.BASE_URL+data.scenes[scene].image;art.alt=data.scenes[scene].alt;}// 顔の指定がある話者だけを会話枠のそばへ表示します。
       const person=data.speakers[node.speaker];root.classList.toggle('has-speaker-portrait',portrait.show(portraitForSpeaker(person.name,data.speakers)));speaker.textContent=person.name;root.dataset.speaker=node.speaker;root.dataset.scene=scene;choices.replaceChildren();footer.replaceChildren();
       // 選択待ちの間は文章クリックで先へ進めず、選んだ答えだけを確定します。
       let message=node.text,canNext=node.type==='line'||node.type==='launch';hint.textContent=canNext?(data.controls.hint??''):data.controls.choiceHint??'';
@@ -55,7 +61,6 @@ export function startOpening(onComplete:(party:PartySelection)=>void):void {
       if(node.type==='vocation'){
         if(story.stage==='offer')choices.append(button(node.accept!,()=>{story.acceptOffer(true);draw();}),button(node.reject!,()=>{story.acceptOffer(false);draw();}));
         if(story.stage==='reject'){message=node.rejectionText!;canNext=true;}
-        if(story.stage==='choose'){message=node.choiceText!;for(const job of allyJobs){const option=button(allyProfile(job,defaultBalance).name,()=>{story.choose(job);draw();}),portrait=document.createElement('span');portrait.className='story-job-face';portrait.style.backgroundImage='url("'+import.meta.env.BASE_URL+'assets/characters/'+job+'/walk-v1/face-icon.png")';portrait.setAttribute('aria-hidden','true');option.prepend(portrait);choices.append(option);}}
         if(story.stage==='confirm'){message=node.confirmText!;choices.append(button(node.confirmYes!,()=>{story.confirm(true);draw();}),button(node.confirmNo!,()=>{story.confirm(false);draw();}));}
       }
       // 職業名を含むセリフも画像に焼かず、確定した日本語名を文字へ差し込みます。

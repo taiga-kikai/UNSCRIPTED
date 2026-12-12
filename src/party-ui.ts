@@ -18,7 +18,7 @@ const introductions: Record<AllyJob, { role: string; text: string; color: string
   gambler: { role: '運・自由装備', text: 'あらゆる職業の武器を扱う運の使い手。宝箱も大技も、幸運と危険は隣り合わせ。', color: '#dec780' },
 };
 // 確定前の選択は画面内だけに保持し、開始ボタンで初めて戦闘へ渡します。
-export function chooseParty(onStart: (party: PartySelection) => void, previous?: PartySelection): void {
+export function chooseParty(onStart: (party: PartySelection) => void, previous?: PartySelection, options: { purpose?: 'adventure' | 'vocation' } = {}): void {
   const panel = document.getElementById('party-selection')!;
   let selected: AllyJob = previous?.player ?? 'warrior', started = false;
   // 枠だけを固定HTMLで作り、職業名や説明文はtextContentで安全に差し替えます。
@@ -32,6 +32,14 @@ export function chooseParty(onStart: (party: PartySelection) => void, previous?:
     <footer class="party-picker-footer"><p>職業を選んだら、冒険を始めよう。<small>↑↓←→でも選択できます</small></p><button id="start-party" type="button">この職業で冒険する <span aria-hidden="true">→</span></button></footer></div>`;
   // この画面の部品だけを参照し、他のメニューへ選択を反映しません。
   const el = (id: string) => panel.querySelector<HTMLElement>('#' + id)!;
+  // 神託の選び直しでは開始ボタンにせず、選択結果を会話の確認へ返すことを案内します。
+  if (options.purpose === 'vocation') {
+    panel.querySelector('h1')!.textContent = '望む職業を選ぶ';
+    panel.querySelector('.party-lead')!.textContent = '授かる職業を、自分の意志で。';
+    panel.querySelector('.party-count span')!.textContent = '神託の選び直し';
+    panel.querySelector('.party-picker-footer p')!.firstChild!.textContent = '選んだ職業を、神に伝えます。';
+    el('start-party').firstChild!.textContent = 'この職業を選ぶ ';
+  }
   const characterAsset = (job: AllyJob, file: string) => import.meta.env.BASE_URL + 'assets/characters/' + job + '/walk-v1/' + file;
   const name = (job: AllyJob) => allyDisplayName(job, 1, defaultBalance);
   // 8職とも同じ寸法の顔と体を使い、選択してもレイアウトが飛び跳ねないようにします。

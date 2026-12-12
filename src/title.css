@@ -1,19 +1,35 @@
-/* 黒背景に白いドット文字と3項目を置き、画像や外部フォントの読み込みを不要にします。 */
-.title-screen{position:fixed;inset:0;z-index:20000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;padding:clamp(50px,17dvh,170px) 18px 20px;overflow-y:auto;font-family:ui-monospace,Consolas,monospace}
-.title-logo{width:min(800px,82vw);height:auto;margin:0 0 clamp(35px,10dvh,95px);flex-shrink:0;line-height:0}
-.title-logo svg{display:block;width:100%;height:auto;overflow:visible}.title-logo rect{fill:#fff}
-/* メニューは通常のbuttonのまま使い、キーボードと読み上げにも対応します。 */
-.title-content{width:min(760px,94vw);color:#fff}.title-home{display:flex;flex-direction:column;align-items:center;gap:18px}
-.title-content button{font:inherit;color:#fff;background:#000;border:2px solid #aaa;border-radius:0;padding:12px 20px;cursor:pointer;white-space:normal;line-height:1.6;text-align:left;box-shadow:none}
-.title-home button{position:relative;font-size:clamp(22px,3vw,30px);letter-spacing:.1em;min-width:250px;border-color:transparent;text-align:center;padding:9px 38px}
-.title-home button:focus-visible:before,.title-home button:hover:before{content:'▶';position:absolute;left:4px;font-size:.7em;top:17px}
-.title-content button:focus-visible{outline:2px solid #fff;outline-offset:5px}.title-content button:hover{color:#ffe09c}.title-content button:disabled{color:#777;border-color:#555;cursor:default}
-.title-subpage{border:2px solid #fff;padding:20px;max-height:65dvh;overflow-y:auto}.title-subpage h2{font-size:24px;margin:0 0 14px;line-height:1.4}.title-subpage p{font-size:14px;line-height:1.8;white-space:pre-line}.title-subpage>button{display:block;width:100%;margin-top:12px}
-.title-save-card{display:flex;flex-direction:column;gap:8px;border-top:1px solid #555;padding:12px 0}.title-save-card>button{width:100%;font-size:16px}.title-save-card .title-small-button{font-size:12px;padding:6px 12px;width:auto;align-self:end;border-color:#777}
-.title-status{width:min(760px,94vw);min-height:1.8em;line-height:1.7;white-space:pre-line;color:#ffdc8a;font-size:14px;margin:18px 0 0}
-.title-controls{display:grid;grid-template-columns:minmax(100px,auto) 1fr;gap:12px;font-size:14px;line-height:1.7}.title-controls dt{font-weight:bold;color:#ffe09c}.title-controls dd{margin:0}
-.title-confirm{position:fixed;inset:0;z-index:21000;background:#000c;display:grid;place-items:center;padding:20px;color:#fff}.title-confirm .title-content{background:#000}
+/* タイトル専用の暗い遺跡と光。画像・動画・外部フォントを使わず軽く表示します。 */
+.title-screen{position:fixed;inset:0;z-index:20000;isolation:isolate;background:#05070d;color:#efeee9;display:flex;flex-direction:column;align-items:center;padding:clamp(45px,13dvh,145px) 24px 64px;overflow-y:auto;font-family:'Yu Gothic UI','Segoe UI',sans-serif}
+.title-screen:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 28%,#262b4640,transparent 50%),linear-gradient(110deg,transparent 38%,#a3a3d407 49%,transparent 60%);pointer-events:none}
+.title-screen:after{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent 50%,#00000012 50%);background-size:100% 4px;opacity:.45}
+.title-scenery{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#41405838,transparent 60%)}
+.title-scenery svg{position:absolute;bottom:0;left:0;width:100%;height:52%;opacity:.7;image-rendering:pixelated}
+.title-scenery:after{content:'';position:absolute;inset:0;background:linear-gradient(#05070d00 50%,#05070d66),radial-gradient(ellipse at center,transparent 15%,#0008 100%)}
+.title-scenery i{position:absolute;width:2px;height:2px;background:#b7af9e;box-shadow:0 0 8px #ccc7ab;opacity:0;animation:title-drift 8s ease-in-out infinite}
+.title-eyebrow{font:10px ui-monospace,Consolas,monospace;letter-spacing:.46em;color:#a09c92;margin:0 0 25px;text-align:center;animation:title-arrive 1.2s both}
+.title-logo{width:min(900px,84vw);height:auto;margin:0;flex-shrink:0;line-height:0;filter:drop-shadow(0 2px 0 #77778b) drop-shadow(0 0 30px #b5b3dd22);animation:title-arrive 1.5s both}
+.title-logo svg{display:block;width:100%;height:auto;overflow:visible}.title-logo rect{fill:#f1f0ec}
+.title-subtitle{font-size:clamp(12px,1.2vw,16px);letter-spacing:.55em;color:#c4bbab;margin:25px 0 clamp(30px,6dvh,65px);padding-left:.55em;animation:title-arrive 1.8s both}
+.title-content{width:min(760px,94vw);color:#eee;position:relative}.title-home{display:flex;flex-direction:column;align-items:center;gap:9px;animation:title-arrive 2s both}
+.title-content button{font:inherit;color:inherit;background:#080a12b8;border:1px solid #555765;border-radius:2px;padding:12px 20px;cursor:pointer;white-space:normal;line-height:1.6;text-align:left;box-shadow:none;transition:background .2s,border-color .2s,color .2s}
+.title-home button{position:relative;width:min(340px,82vw);padding:10px 46px;text-align:left;font-size:21px;letter-spacing:.18em;border-color:transparent;background:transparent;transition:transform .2s,background .2s,border-color .2s}
+.title-home button:after{content:attr(data-english);display:block;font:8px ui-monospace,Consolas,monospace;color:#777a8c;letter-spacing:.22em;margin-top:2px}
+.title-home button:before{content:'◆';position:absolute;left:18px;top:19px;font-size:10px;color:#dba294;opacity:0;transform:translateX(-5px);transition:.2s;filter:drop-shadow(0 0 5px #c64f55)}
+.title-home button:hover,.title-home button:focus-visible{border-color:#a89b7b70;background:linear-gradient(90deg,#c9b79414,transparent);color:#fff3d3;transform:translateX(4px);outline:none}
+.title-home button:focus-visible:before,.title-home button:hover:before{opacity:1;transform:translateX(0)}
+.title-content button:focus-visible{outline:2px solid #d9bd86;outline-offset:3px}.title-content button:hover{border-color:#ccae7e;color:#ffdfb3}.title-content button:disabled{opacity:.4;cursor:default}
+.title-subpage{border:1px solid #a89b7b66;background:#0b101bf0;padding:24px;max-height:55dvh;overflow-y:auto;box-shadow:0 20px 80px #0008}
+.title-subpage h2{font-size:21px;margin:0 0 18px;letter-spacing:.15em;color:#e9d6b7}.title-subpage p{font-size:14px;line-height:1.8;white-space:pre-line;color:#abb3c2}.title-subpage>button{display:block;width:100%;margin-top:16px}
+.title-save-card{display:flex;flex-direction:column;gap:8px;border-top:1px solid #343c4b;padding:12px 0}.title-save-card>button{width:100%;font-size:15px}
+.title-status{width:min(760px,94vw);min-height:1.8em;line-height:1.7;white-space:pre-line;color:#ffd39e;font-size:13px;margin:14px 0 0;text-align:center}
+.title-controls{display:grid;grid-template-columns:minmax(100px,auto) 1fr;gap:12px;font-size:14px;line-height:1.7}.title-controls dt{font-weight:bold;color:#dfc59c}.title-controls dd{margin:0;color:#c4cbd7}
+.title-footer{position:fixed;bottom:22px;left:15px;right:15px;text-align:center;margin:0;font-size:10px;letter-spacing:.18em;color:#858491;pointer-events:none}
+.title-confirm{position:fixed;inset:0;z-index:21000;background:#000c;display:grid;place-items:center;padding:20px;color:#fff}.title-confirm .title-content{background:#0b101b}
 .save-status{font-size:12px;line-height:1.6;color:#d7e8bf;white-space:pre-line}
-/* 小さい画面でも3項目と戻るボタンが外へ押し出されないようにします。 */
-@media(max-height:600px){.title-screen{padding-top:8dvh}.title-logo{width:min(560px,70vw);margin-bottom:5dvh}.title-home{gap:5px}.title-home button{font-size:22px}.title-subpage{max-height:66dvh;padding:14px}}
-@media(max-width:520px){.title-controls{grid-template-columns:1fr;gap:6px}.title-controls dd{margin-bottom:9px}.title-subpage{padding:14px}.title-subpage h2{font-size:20px}.title-save-card>button{font-size:14px}.title-screen{padding-top:12dvh}.title-logo{margin-bottom:8dvh}}
+.title-screen.is-subpage{padding-top:5dvh}.is-subpage .title-eyebrow{display:none}.is-subpage .title-logo{width:min(480px,65vw)}.is-subpage .title-subtitle{margin:15px 0 25px;font-size:11px}.is-subpage .title-footer{display:none}
+@keyframes title-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes title-drift{0%,100%{opacity:0;transform:translate(0,10px)}50%{opacity:.55;transform:translate(8px,-20px)}}
+@media(max-height:650px){.title-screen{padding-top:6dvh}.title-eyebrow{margin-bottom:15px}.title-logo{width:min(650px,75vw)}.title-subtitle{margin:18px 0 22px}.title-home{gap:4px}.title-home button{font-size:18px;padding-top:7px;padding-bottom:7px}.title-footer{bottom:12px}.title-screen.is-subpage{padding-top:3dvh}.is-subpage .title-logo{width:300px}.is-subpage .title-subtitle{margin:10px 0 15px}.title-subpage{max-height:60dvh;padding:16px}}
+@media(max-width:520px){.title-eyebrow{font-size:8px;letter-spacing:.2em}.title-subtitle{letter-spacing:.3em}.title-controls{grid-template-columns:1fr;gap:5px}.title-controls dd{margin-bottom:8px}.title-subpage{padding:16px}.title-save-card>button{font-size:14px}}
+/* 動きが苦手な人のOS設定では、登場と粒のアニメーションを止めます。 */
+@media(prefers-reduced-motion:reduce){.title-screen *{animation:none!important;transition:none!important}.title-scenery i{opacity:.25}}

@@ -1,6 +1,6 @@
 // タイトルと3枠セーブを、描画・戦闘の処理とは別に管理します。
-import { showTitle, downloadSave, confirmReturnToTitle } from './title-ui.ts';
-import { SaveRepository, createSaveGame, type SaveGame } from './save-game.ts';
+import { showTitle, confirmReturnToTitle } from './title-ui.ts';
+import { SaveRepository, createLiveSave, type SaveGame } from './save-game.ts';
 import { defaultBalance } from './balance.ts';
 import './title.css';
 // ファイルの役割：Phaserの起動・描画・入力と各機能を接続します。詳しい場所の案内は FILE_GUIDE.md。
@@ -192,21 +192,25 @@ class TrainingRoom extends Phaser.Scene {
       const room = parseRoom(this.cache.tilemap.get(floors[this.floorIndex].key)?.data), balance = parseBalance(this.cache.json.get('balance'));
       // 天使の設定を検証し、案内欄の顔と名前を表示します。
       this.angelLines=parseAngelLines(this.cache.json.get('angel-lines')); ui<HTMLImageElement>('angel-portrait').src=import.meta.env.BASE_URL+this.angelLines.portrait; ui('angel-heading').textContent=this.angelLines.name+'のサポート';
-      const newAdventure=!this.carriedBattle;
+      const newAdventure=!this.carriedBattle && !pendingRestore;
       // ファイル名を部屋の識別名にし、再入場でも同じ像を再起動しません。
       room.roomId=floors[this.floorIndex].file;room.analysisFloor=this.floorIndex<3?this.floorIndex+1:undefined;
       // 設定から戦闘を初期化します。
       this.battle = this.carriedBattle ?? new Battle(room, balance);
-      // 続きからは検証済みの成長を復元し、新しい階層へ進んだ時だけ自動保存します。
+      // 続きからは検証済みの現在地・成長・敵・宝箱を復元します。
       const resumed = pendingRestore;
-      if (this.carriedBattle) this.battle.enterRoom(room); else if (resumed) this.battle.restoreCheckpoint(resumed.progress); else this.battle.configureParty(selectedParty);
+      if (this.carriedBattle) this.battle.enterRoom(room); else if (resumed) { this.battle.restoreCheckpoint(resumed.progress); if (resumed.live) this.battle.restoreLiveState(resumed.live); } else this.battle.configureParty(selectedParty);
       this.carriedBattle = undefined; pendingRestore = undefined;
-      if (resumed) { currentCheckpoint = resumed; saveSucceeded = true; ui('save-status').textContent = 'データ' + activeSlot + '：' + floors[this.floorIndex].label + 'の入口から再開'; } else persistCheckpoint(this.battle, this.floorIndex);
+      activeBattle = this.battle; activeFloor = this.floorIndex;
+      // 再開時は一時停止で迎え、不意に敵から攻撃されないようにします。旧入口保存はここで更新します。
+      if (resumed?.live && !this.battle.finalIntroPending) this.battle.paused = true;
+      persistAdventure(this.battle, this.floorIndex);
       this.notifiedLevel = this.battle.player.level; this.aim = { x: room.player.x + 100, y: room.player.y };
       // 初回だけ挨拶し、階層移動で挨拶を繰り返しません。
       if(newAdventure)this.battle.comments.add(this.angelLines.greetings[0],this.battle.elapsed,'dialogue',this.angelLines.name);
       // 到着点が階段と重なっていても、その場で再び確認を出さないようにします。
-      this.lastStair = stairCell(room, this.battle.player); ui('floor-label').textContent = floors[this.floorIndex].label; this.battle.comments.add(floors[this.floorIndex].label+'へ到着',this.battle.elapsed);
+      this.lastStair = stairCell(room, this.battle.player); ui('floor-label').textContent = floors[this.floorIndex].label; this.battle.comments.add(floors[this.floorIndex].label+(resumed?'の冒険を再開':'へ到着'),this.battle.elapsed);
+      ui('event-comments').replaceChildren(); delete ui('event-comments').dataset.comments;
       // 地形はゲームと同じ検証済みデータを使い、食い違いを防ぎます。
       this.minimap = new Minimap(ui('minimap') as HTMLCanvasElement, room);
       // 見える範囲は960×576に固定し、大きな部屋はカメラで見渡します。
@@ -281,12 +285,10 @@ class TrainingRoom extends Phaser.Scene {
       // 空の再開ではPhaserが直前の階層・引き継ぎデータを再利用するため、第1層と引き継ぎなしを明示します。
       ui('retry').onclick = () => openTitle();
       // 再編成はレベルや所持品を初期化することをボタンに明記します。
-      ui('change-party').onclick = () => confirmReturnToTitle(saveSucceeded, openTitle);
-      // JSONは現在の戦闘途中ではなく、この階層の入口に保存した状態を書き出します。
-      ui('export-checkpoint').onclick = () => { if (currentCheckpoint) downloadSave(currentCheckpoint, activeSlot); };
-      ui('back-to-title').onclick = () => confirmReturnToTitle(saveSucceeded, openTitle);
+      ui('change-party').onclick = () => { persistAdventure(this.battle!, this.floorIndex); confirmReturnToTitle(saveSucceeded, openTitle); };
+      ui('back-to-title').onclick = () => { persistAdventure(this.battle!, this.floorIndex); confirmReturnToTitle(saveSucceeded, openTitle); };
       // タブやウィンドウを離れたら自動停止し、復帰時の不意打ちを防ぎます。
-      const onBlur = () => { if (this.battle?.result === 'playing' && !this.battle.finalIntroPending && !this.stairsOpen && !this.changingFloor && ui('party-selection').hidden) { this.battle.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); } };
+      const onBlur = () => { if (this.battle) persistAdventure(this.battle, this.floorIndex); if (this.battle?.result === 'playing' && !this.battle.finalIntroPending && !this.stairsOpen && !this.changingFloor && ui('party-selection').hidden) { this.battle.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); } };
       // 非表示・フォーカス喪失の両方へ対応します。
       this.game.events.on(Phaser.Core.Events.BLUR, onBlur); this.game.events.on(Phaser.Core.Events.HIDDEN, onBlur);
       // 再挑戦でイベントが増え続けないよう、終了時に解除します。
@@ -395,6 +397,8 @@ class TrainingRoom extends Phaser.Scene {
   private syncPause(): void {
     // メニューを開いている間は戦闘・敵出現の時計が止まります。
     const paused = !!this.battle?.paused; ui('pause-menu').hidden = !paused;
+    // メニューを開いた時点でも現在地と装備を保存します。
+    if (paused && this.battle && !this.changingFloor) persistAdventure(this.battle, this.floorIndex);
     // ボタンと状態表示を、実際の停止状態に合わせます。
     ui('pause').textContent = paused ? '再開する（Esc）' : 'メニュー（Esc）'; ui('battle-status').textContent = paused ? '一時停止中 — 敵の出現も停止しています' : this.battle?.room.boss ? 'ボス戦 — 赤い円から離れて光の攻撃を避けよう' : this.battle?.room.randomSpawns === false ? '探索中 — 雑魚の自然出現なし' : '探索中 — 敵は時間経過で出現します';
     // メニューをキーボードでも使えるよう、再開ボタンへ移動します。
@@ -429,6 +433,8 @@ class TrainingRoom extends Phaser.Scene {
     if (!battle.paused && battle.result === 'playing') { if (this.moved) { this.animationMs += Math.min(delta, 50); this.frame = Math.floor(this.animationMs / 150) % 4; } else this.frame = 1; }
     // 現在の状態を描きます。
     this.draw();
+    // 2秒ごとに現在の冒険を保存します。戦闘の時計を止めても保存は行えます。
+    if (!this.changingFloor && Date.now() - lastSaveWall >= 2000) persistAdventure(battle, this.floorIndex);
     // 階段のマスへ入った瞬間だけ、共通の選択画面を開きます。
     if (battle.result === 'playing' && !battle.paused && battle.player.hp > 0) { const cell = stairCell(battle.room, battle.player); if (cell && cell !== this.lastStair && battle.stairsUnlocked) this.openStairs(); this.lastStair = battle.stairsUnlocked?cell:undefined; }
     // 結果画面は一度だけ表示します。
@@ -717,18 +723,25 @@ let game: Phaser.Game | undefined;
 let selectedParty: PartySelection;
 // 保存先は選んだ1枠だけです。再開時には検証済みデータをSceneへ一度だけ渡します。
 const saves = new SaveRepository(() => window.localStorage, defaultBalance);
-let activeSlot = 1, expectedSaveRaw: string | null = null, pendingRestore: SaveGame | undefined, currentCheckpoint: SaveGame | undefined, saveSucceeded = false;
+let activeSlot = 1, expectedSaveRaw: string | null = null, pendingRestore: SaveGame | undefined, saveSucceeded = false;
 function startGame(party: PartySelection): void { selectedParty = party; game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 960, height: 576, backgroundColor: '#1b2920', pixelArt: true, roundPixels: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: 'game-panel' }, scene: [TrainingRoom] }); }
-// 保存失敗でもプレイと既存セーブを維持し、入口データのJSON書き出しを残します。
-function persistCheckpoint(battle: Battle, floor: number): void {
-  try { currentCheckpoint = createSaveGame(floor, battle.checkpointProgress(), battle.balance); const result = saves.write(activeSlot, currentCheckpoint, expectedSaveRaw); expectedSaveRaw = result.raw; saveSucceeded = true; ui('save-status').textContent = 'データ' + activeSlot + '：' + floors[floor].label + 'の入口を自動保存しました'; }
-  catch (error) { saveSucceeded = false; ui('save-status').textContent = error instanceof Error ? error.message : '保存できませんでした。'; }
+// 保存は2秒ごととメニュー・タブ終了時。全滅時は最後に生存していた記録を残します。
+let activeBattle: Battle | undefined, activeFloor = 0, lastSaveWall = 0;
+function persistAdventure(battle: Battle, floor: number): void {
+  lastSaveWall = Date.now();
+  if (battle.result !== 'playing') return;
+  try { const data = createLiveSave(floor, battle.checkpointProgress(), battle.liveState(), battle.balance); const result = saves.write(activeSlot, data, expectedSaveRaw); expectedSaveRaw = result.raw; saveSucceeded = true; ui('save-status').textContent = '自動保存済み：' + floors[floor].label + ' ／ ' + new Date(data.savedAt).toLocaleTimeString('ja-JP'); }
+  catch (error) { saveSucceeded = false; ui('save-status').textContent = error instanceof Error ? error.message : '自動保存できませんでした。'; }
 }
+// 終了時の保存は同期処理で行います。ブラウザーの強制終了時は直近2秒以内の保存から再開します。
+window.addEventListener('pagehide', () => { if (activeBattle) persistAdventure(activeBattle, activeFloor); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && activeBattle) persistAdventure(activeBattle, activeFloor); });
 // タイトルへ戻るとゲームを破棄し、背後で敵や入力イベントが動き続けないようにします。
 function openTitle(): void {
+  activeBattle = undefined;
   if (game?.scale.isFullscreen) game.scale.stopFullscreen(); game?.destroy(true); game = undefined;
   ui('pause-menu').hidden = true; ui('stairs-dialog').hidden = true; ui('overlay').hidden = true; ui('boss-hud').hidden = true;
-  showTitle(saves, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = undefined; currentCheckpoint = undefined; saveSucceeded = false; startOpening(startGame); }, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = slot.data!; currentCheckpoint = slot.data!; saveSucceeded = true; startGame({ player: slot.data!.progress.player.job, companions: [] }); });
+  showTitle(saves, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = undefined; saveSucceeded = false; startOpening(startGame); }, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = slot.data!; saveSucceeded = true; startGame({ player: slot.data!.progress.player.job, companions: [] }); });
 }
 openTitle();
 // 全画面はブラウザーの標準機能を使い、利用者のクリックから切り替えます。

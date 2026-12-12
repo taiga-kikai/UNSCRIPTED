@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Battle } from '../src/combat.ts';
 import { defaultBalance as b } from '../src/balance.ts';
-import { createSaveGame, decodeSave, parseSaveGame, SaveRepository, MAX_SAVE_BYTES } from '../src/save-game.ts';
+import { createSaveGame, createLiveSave, decodeSave, parseSaveGame, SaveRepository, MAX_SAVE_BYTES } from '../src/save-game.ts';
+import { allyJobs } from '../src/allies.ts';
+import { guardianStory } from '../src/guardian.ts';
 import type { Room } from '../src/map.ts';
 const room = (floor = 1): Room => ({ roomId: 'save-floor-' + floor, analysisFloor: floor < 4 ? floor : undefined, width: 40, height: 30, tileSize: 32, walls: new Set(), player: { x: 320, y: 320 }, slimes: [{ x: 640, y: 320, kind: 'skeleton' }], randomSpawns: false });
 // 実セーブやユーザーのブラウザーには触れず、検証用の保存領域を使います。
@@ -50,4 +52,72 @@ test('入口再開でラスボスのチーム能力と過去の戦闘傾向を�
   restored.restoreCheckpoint(parseSaveGame(save, b).progress);
   assert.equal(restored.slimes.find(enemy => enemy.boss)!.finalBoss!.power.totalLevel, game.slimes.find(enemy => enemy.boss)!.finalBoss!.power.totalLevel);
   assert.deepEqual(restored.explorationTotals, game.explorationTotals); assert.equal(restored.finalIntroPending, true);
+});
+// 実際に移動・入手後の保存を行い、入口に戻る旧方式との差を確認します。
+test('途中保存で現在地・装備・宝箱・敵HP・CD・毒・拾い物を復元する', () => {
+  const { game } = fixture(); game.elapsed = 4200; game.player.x = 440; game.player.y = 380;
+  game.chests = [{ x: 400, y: 400, opened: true }]; game.slimes[0].hp = 7;
+  game.drops = [{ x: 450, y: 400, id: 9, count: 1, kind: 'potion' }];
+  game.skillReady = [6000, 7000, 8000]; game.player.skillReady = [6100, 7100, 8100];
+  game.ailments = [{ target: { kind: 'player' }, kind: 'poison', until: 12000, nextTick: 5000 }];
+  game.stolen.ready.heal = 10000; game.stolen.swapReady = 5000;
+  game.stolen.buffs = [{ body: game.player, kind: 'armor', value: 20, until: 15000 }];
+  const save = decodeSave(JSON.stringify(createLiveSave(0, game.checkpointProgress(), game.liveState(), b)), b);
+  const restored = new Battle(room(), b); restored.restoreCheckpoint(save.progress); restored.restoreLiveState(save.live!);
+  assert.equal(restored.player.x, 440); assert.equal(restored.player.y, 380); assert.equal(restored.elapsed, 4200);
+  assert.equal(restored.equippedWeapon, 'fire-staff'); assert.equal(restored.slimes[0].hp, 7); assert.equal(restored.chests[0].opened, true);
+  assert.deepEqual(restored.skillReady, [6000,7000,8000]);
+  assert.equal(restored.stolen.ready.heal, 10000); assert.equal(restored.stolen.swapReady, 5000);
+  assert.equal(restored.stolen.buffs[0].body, restored.player); assert.equal(restored.ailments[0].until, 12000);
+  assert.deepEqual(restored.drops, game.drops); assert.deepEqual(restored.checkpointProgress(), game.checkpointProgress());
+});
+test('全8職の実際の移動・戦闘後に途中保存でき、再開後も戦闘を進められる', () => {
+  for (const job of allyJobs) {
+    const map = { ...room(), slimes: [{ x: 550, y: 320, kind: 'slime' as const }] }, game = new Battle(map, b, () => .5);
+    game.configureParty({ player: job, companions: [] }); game.player.level = 15;
+    for (let i = 0; i < 20; i++) game.step(50, { x: .1, y: 0, aim: { x: 600, y: 320 }, attack: i % 7 === 0, dodge: false, skill: i === 2 ? 2 : undefined });
+    const save = createLiveSave(0, game.checkpointProgress(), game.liveState(), b), restored = new Battle(map, b, () => .5);
+    restored.restoreCheckpoint(save.progress); restored.restoreLiveState(save.live!);
+    assert.equal(restored.player.x, game.player.x, job); assert.equal(restored.player.job, job);
+    restored.step(50, { x: 0, y: 0, aim: { x: 600, y: 320 }, attack: false, dodge: false });
+    assert.equal(restored.result, 'playing', job);
+  }
+});
+test('途中の戦闘分析を引き継ぎ、次の階層で同じ結果を集計する', () => {
+  const { game } = fixture(); game.elapsed = 5000;
+  game.events = [{ id: 1, kind: 'attack', attackId: 1 }, { id: 2, kind: 'hit', attackId: 1, amount: 10 }];
+  game.combatStyle = { observedMs: 200, nearMs: 100, farMs: 50, stillMs: 30 };
+  const save = createLiveSave(0, game.checkpointProgress(), game.liveState(), b), restored = new Battle(room(), b);
+  restored.restoreCheckpoint(save.progress); restored.restoreLiveState(save.live!);
+  assert.deepEqual(restored.floorTotals, game.floorTotals); restored.completeFloor(); game.completeFloor();
+  assert.deepEqual(restored.floorReports, game.floorReports); assert.deepEqual(restored.floorStyles, game.floorStyles);
+});
+test('中ボス討伐後の会話と封印解除を再開しても失わない', () => {
+  const map = { ...room(2), slimes: [], stairGuardian: true, stairs: [{ x: 640, y: 320 }] }, game = new Battle(map, b, () => .5);
+  game.configureParty({ player: 'warrior', companions: [] });
+  game.step(16, { x: 0, y: 0, aim: { x: 640, y: 320 }, attack: false, dodge: false });
+  const boss = game.slimes.find(e => e.guardian)!; assert.ok(boss);
+  (game as any).hit(boss, boss.hp + 100, 1, false);
+  const save = createLiveSave(1, game.checkpointProgress(), game.liveState(), b), restored = new Battle(map, b);
+  restored.restoreCheckpoint(save.progress); restored.restoreLiveState(save.live!);
+  assert.equal(restored.guardianTalking, true); assert.equal(restored.stairsUnlocked, false);
+  restored.guardianEvent!.phase = 'complete'; restored.guardianEvent!.line = guardianStory.lines.length;
+  const complete = createLiveSave(1, restored.checkpointProgress(), restored.liveState(), b), again = new Battle(map, b);
+  again.restoreCheckpoint(complete.progress); again.restoreLiveState(complete.live!); assert.equal(again.stairsUnlocked, true);
+});
+test('ラスボス第二形態・残りHP・会話既読と強さを保存する', () => {
+  const map = { ...room(4), adaptiveBoss: true, boss: { x: 640, y: 400 } }, game = new Battle(map, b, () => .5);
+  game.configureParty({ player: 'archer', companions: ['knight', 'support-mage'] }); game.completeFinalIntro();
+  const boss = game.slimes.find(e => e.boss)!; boss.finalBoss!.form = 2; boss.hp = 150;
+  const save = createLiveSave(3, game.checkpointProgress(), game.liveState(), b), restored = new Battle(map, b);
+  restored.restoreCheckpoint(save.progress); restored.restoreLiveState(save.live!);
+  assert.equal(restored.finalIntroPending, false); assert.equal(restored.slimes.find(e => e.boss)!.finalBoss!.form, 2);
+  assert.equal(restored.slimes.find(e => e.boss)!.hp, 150);
+});
+test('破損した途中状態や人物不一致を拒否し、既存保存を保持する', () => {
+  const { game } = fixture(), storage = new MemoryStorage(), repo = new SaveRepository(() => storage, b);
+  const save = createLiveSave(0, game.checkpointProgress(), game.liveState(), b), written = repo.write(1, save, null);
+  for (const change of [(v: any) => { v.live.player.x = NaN; }, (v: any) => { v.live.player.job = 'unknown'; }, (v: any) => { v.live.knights[0].level = 99; }, (v: any) => { v.live.slimes[0].phase = 'bad'; }, (v: any) => { v.live.slimes.push(v.live.slimes[0]); }, (v: any) => { v.live.finalMonologue = { line: 999, elapsed: 0 }; }]) {
+    const bad = structuredClone(save); change(bad); assert.throws(() => repo.write(1, bad, written.raw)); assert.equal(repo.inspect(1).raw, written.raw);
+  }
 });

@@ -48,7 +48,7 @@
       <!-- 一時停止中だけ表示し、戦闘と出現の時計が止まっていることを案内します。 -->
       <div id="pause-menu" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="menu-card"><p class="eyebrow">PAUSED</p><h2 id="pause-title">一時停止メニュー</h2><p class="menu-caption">移動・攻撃・敵の出現を停止しています。</p><p id="save-status" class="save-status" role="status"></p>
         <!-- メニューは縦一列に並べ、大きなボタンで選べるようにします。 -->
-        <!-- 全員の顔付きカードから能力や装備を確認する人を選びます。 --><div id="menu-party" role="group" aria-label="ステータス・装備を確認するメンバー" hidden></div><div id="menu-actions" class="menu-actions"><button id="resume">ゲームに戻る（Esc）</button><button id="change-party">はじめから（タイトルへ）</button><button id="open-stats">ステータス</button><button id="open-equipment">装備</button><button id="open-stolen">スキル変更</button><button id="open-controls">操作方法</button><button id="export-checkpoint">入口セーブをJSONで書き出す</button><button id="back-to-title">タイトルへ戻る</button></div>
+        <!-- 全員の顔付きカードから能力や装備を確認する人を選びます。 --><div id="menu-party" role="group" aria-label="ステータス・装備を確認するメンバー" hidden></div><div id="menu-actions" class="menu-actions"><button id="resume">ゲームに戻る（Esc）</button><button id="change-party">はじめから（タイトルへ）</button><button id="open-stats">ステータス</button><button id="open-equipment">装備</button><button id="open-stolen">スキル変更</button><button id="open-controls">操作方法</button><button id="back-to-title">タイトルへ戻る</button></div>
         <!-- 能力とスキルの表示は、戦闘で使う値から更新します。 -->
         <section id="stats-page" aria-label="現在のステータス" hidden><h3 id="stats-job"></h3><dl class="stats-grid"><dt>レベル</dt><dd id="stats-level"></dd><dt>HP / 最大HP</dt><dd id="stats-hp"></dd><dt>攻撃力</dt><dd id="stats-attack"></dd><dt>防御力</dt><dd id="stats-defense"></dd><dt>回復力</dt><dd id="stats-healing"></dd><dt>通常攻撃CD</dt><dd id="stats-cooldown"></dd><dt>装備中の武器</dt><dd id="stats-weapon"></dd><dt>入手した装備</dt><dd id="stats-equipment-count"></dd><dt>次のレベルまで</dt><dd id="stats-experience"></dd></dl><div id="stats-skills" class="skill-list"></div><p id="stats-awakening"></p><p class="menu-footnote">スキルは1・2・3キーで使用。初めての対応武器は自動装備。「装備」画面で持ち替えできます。</p></section>
         <!-- 操作説明は別画面へ移動せず、停止したまま読めます。 -->
@@ -63,6 +63,6 @@
       <div class="game-footer"><span id="battle-status">画像とマップを読み込み中…</span><span>ルールベース戦闘 / OFFLINE READY</span></div>
     </section>
     <div class="under-game"><section class="controls"><h2>操作</h2><p><kbd>W A S D</kbd> 移動 <kbd>左クリック / U</kbd> 攻撃 <kbd>Space</kbd> 回避 <kbd>1 2 3</kbd> スキル <kbd>Q</kbd> 薬 <kbd>E</kbd> 宝箱 <kbd>Esc</kbd> 一時停止</p><small>Uは最後の移動方向へ攻撃。マウスを動かすとマウス照準へ戻ります。赤い円は攻撃の予兆です。離れるか、回避で抜けましょう。</small></section><section class="edit-note"><h2>自分で部屋を変える</h2><p>Tiledで <code>training-room.tmj</code> を開く → 保存 → この画面を更新。</p><small>壁・床・開始位置・スライムの配置を編集できます。詳しくはフォルダーの「TILED_EDITING.md」。</small></section></div>
-    <p class="prototype">この画面は戦闘の試作です。HP・速度・攻撃の数値、斬撃・スライム・床や壁の絵は仮素材。階層入口で3枠へ自動保存できます。</p>
+    <p class="prototype">この画面は戦闘の試作です。HP・速度・攻撃の数値、斬撃・スライム・床や壁の絵は仮素材。冒険中は選んだ枠へ自動保存されます。</p>
   </main><script type="module" src="/src/main.ts"></script>
 </body></html>

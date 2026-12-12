@@ -18,6 +18,7 @@ import { CommentFeed } from './comment-feed.ts';
 // 通常敵の能力と経験値は、出現時の階層・チーム平均レベルで一度だけ決定します。
 // セーブには入口での成長・装備・仲間・分析だけを保存し、実行中の攻撃関数を混ぜません。
 import type { CheckpointProgress, SavedMember } from './save-game.ts';
+import type { LiveState } from './live-save.ts';
 import { snapshotEnemyStats, type EnemySpawnStats } from './enemy-scaling.ts';
 import { enemyAilment, enemyProfile, enemyMaxHp, newEnemyStats, type NewEnemyKind, rollBeast, rollEnemyKind, type BeastKind, type EnemyVariant, type EnemySpawn } from './enemy-types.ts';
 // 宝箱と装備は職業別の共通カタログから選びます。
@@ -142,6 +143,48 @@ export class Battle {
   checkpointProgress(): CheckpointProgress {
     const saveMember = (member: Knight, player = false): SavedMember => ({ job: member.job, level: member.level, experience: member.experience, hp: member.hp, weapon: player ? this.equippedWeapon : member.weapon ?? 'starter', rescued: member.rescued, x: member.x, y: member.y });
     return { player: saveMember(this.player, true), members: this.knights.map(member => saveMember(member)), potionCount: this.potionCount, weaponCounts: { ...this.weaponCounts }, stolenKills: { ...this.stolen.kills }, stolenEquipped: this.stolen.equipped, floorReports: this.floorReports.map(report => ({ ...report, totals: { ...report.totals } })), floorStyles: this.floorStyles.map(style => ({ ...style })) };
+  }
+  // 現在地・敵・宝箱・経過時間を値だけに写します。関数で予約した攻撃や短い弾の演出は含めません。
+  liveState(): LiveState {
+    const data: LiveState = {
+      elapsed: this.elapsed, player: this.player, knights: this.knights, slimes: this.slimes,
+      chests: this.chests, drops: this.drops, statues: this.statues, awakenedStatues: [...this.awakenedStatues],
+      ailments: this.ailments, events: this.events, combatStyle: this.combatStyle,
+      attackReady: this.attackReady, skillReady: this.skillReady, buffUntil: this.buffUntil,
+      partyAttackUntil: this.partyAttackUntil, partyRegen: this.partyRegen,
+      nextSpawn: this.nextSpawn, slimeId: this.slimeId, knightId: this.knightId, dropId: this.dropId,
+      attackId: this.attackId, eventId: this.eventId, floorStartEvent: this.floorStartEvent,
+      floorStartTime: this.floorStartTime, floorRecorded: this.floorRecorded, successfulDodgeUntil: this.successfulDodgeUntil,
+      finalIntroSeen: this.finalIntroSeen, finalMonologue: this.finalMonologue, guardian: this.guardianEvent,
+      stolenReady: this.stolen.ready, stolenSwapReady: this.stolen.swapReady,
+      stolenBuffs: this.stolen.buffs.flatMap(buff => { const member = buff.body === this.player ? 'player' : this.knights.includes(buff.body as Knight) ? 'ally:' + (buff.body as Knight).id : undefined; return member ? [{ member, kind: buff.kind, value: buff.value, until: buff.until }] : []; }),
+      revivals: this.revivals, comments: this.comments.items,
+    };
+    // JSONのコピーで、保存待ちのデータが次のフレームの移動に巻き込まれないようにします。
+    return JSON.parse(JSON.stringify(data)) as LiveState;
+  }
+  // 検証した途中状態を明示した項目だけへ戻し、部屋や設定・乱数関数は上書きしません。
+  restoreLiveState(data: LiveState): void {
+    this.elapsed = data.elapsed; this.player = data.player; this.knights = data.knights; this.slimes = data.slimes;
+    this.chests = data.chests; this.drops = data.drops; this.statues = data.statues;
+    this.awakenedStatues.clear(); for (const key of data.awakenedStatues) this.awakenedStatues.add(key);
+    this.ailments = data.ailments; this.events = data.events; this.combatStyle = data.combatStyle;
+    this.attackReady = data.attackReady; this.skillReady = data.skillReady; this.buffUntil = data.buffUntil;
+    this.partyAttackUntil = data.partyAttackUntil; this.partyRegen = data.partyRegen;
+    this.nextSpawn = data.nextSpawn; this.slimeId = data.slimeId; this.knightId = data.knightId; this.dropId = data.dropId;
+    this.attackId = data.attackId; this.eventId = data.eventId; this.floorStartEvent = data.floorStartEvent;
+    this.floorStartTime = data.floorStartTime; this.floorRecorded = data.floorRecorded; this.successfulDodgeUntil = data.successfulDodgeUntil;
+    this.finalIntroSeen = data.finalIntroSeen; this.finalMonologue = data.finalMonologue;
+    // 中ボスの会話と封印解除を保存し、再開で再出現・階段封鎖を起こさないようにします。
+    this.guardianEvents.clear();
+    if (data.guardian) { const enemy = this.slimes.find(e => e.id === data.guardian!.enemyId) ?? data.guardian.enemy; this.guardianEvents.set(this.room.roomId ?? 'stair-guardian', { ...data.guardian, enemy }); }
+    this.stolen.ready = data.stolenReady; this.stolen.swapReady = data.stolenSwapReady;
+    this.stolen.buffs = data.stolenBuffs.flatMap(buff => { const body = buff.member === 'player' ? this.player : this.knights.find(m => 'ally:' + m.id === buff.member); return body ? [{ body, kind: buff.kind, value: buff.value, until: buff.until }] : []; });
+    this.revivals = data.revivals; this.recruitEncounters.clear();
+    this.comments.items.splice(0); for (const comment of data.comments) this.comments.add(comment.text, comment.at, comment.kind, comment.speaker);
+    const waiting = this.knights.find(m => !m.rescued); if (waiting && this.room.roomId) this.recruitEncounters.set(this.room.roomId, waiting);
+    // マップを後から編集した場合だけ、壁に重なった人物を現在の入口へ避難させます。
+    for (const member of [this.player, ...this.knights]) { member.hp = Math.min(member.hp, knightStats(member.level, this.balance, member.job).maxHp); if (!canStand(this.room, member.x, member.y, this.balance.playerRadius)) { member.x = this.room.player.x; member.y = this.room.player.y; } }
   }
   // 検証済みのデータを新しいBattleへだけ適用し、入口からその階層をやり直します。
   restoreCheckpoint(progress: CheckpointProgress): void {

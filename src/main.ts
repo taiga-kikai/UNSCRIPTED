@@ -1,3 +1,5 @@
+// 操作方法は、現在の職業の画像とキー図解で案内します。
+import { renderControls } from './controls-ui.ts';
 // タイトルと3枠セーブを、描画・戦闘の処理とは別に管理します。
 import { showTitle, confirmReturnToTitle } from './title-ui.ts';
 import { SaveRepository, createLiveSave, type SaveGame } from './save-game.ts';
@@ -337,11 +339,13 @@ class TrainingRoom extends Phaser.Scene {
     // 選んだページだけを表示します。
     ui('stolen-page').hidden=page!=='stolen';if(page==='stolen')this.renderStolenSkills();
     ui('menu-actions').hidden = page !== 'main'; ui('stats-page').hidden = page !== 'stats'; ui('controls-page').hidden = page !== 'controls'; ui('equipment-page').hidden = page !== 'equipment'; ui('menu-back').hidden = page === 'main';ui('menu-party').hidden=page!=='stats'&&page!=='equipment';
+    if (page === 'controls' && this.battle) renderControls(ui('controls-page'), this.battle.player.job, this.battle.balance);
     // 開いたときは装備中の剣を選び、所持一覧を最新の状態で表示します。
     if (page === 'equipment' && this.battle) { this.selectedWeapon = this.battle.equipmentFor(this.menuMemberKey).find(item=>item.equipped)?.id??'starter'; this.equipmentSignature = ''; ui('equipment-status').textContent = ''; this.renderEquipment(); }
     if(page==='stats'||page==='equipment'){this.menuPartySignature='';this.renderMenuMembers();this.renderMemberDetails();}
     // キーボードでも次の操作へ進めるよう、表示中のボタンに移動します。
-    ui(page === 'main' ? 'resume' : 'menu-back').focus();
+    // 長い図解を開いた瞬間に、戻るボタンまでスクロールしてしまうことを防ぎます。
+    if (page === 'controls') { ui('controls-page').querySelector<HTMLElement>('h3')?.focus({ preventScroll: true }); ui('controls-page').closest<HTMLElement>('.menu-card')!.scrollTop = 0; } else ui(page === 'main' ? 'resume' : 'menu-back').focus();
   }
   // 全員を顔・名前・レベル・HP・装備付きで並べ、選択中の人を枠色で示します。
   private renderMenuMembers(): void {

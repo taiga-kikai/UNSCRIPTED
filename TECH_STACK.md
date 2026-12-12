@@ -65,3 +65,7 @@ Viteの配信素材はpublic。制作原本・旧素材は「過去に使って�
 ## 公開先の変更（2026-12-11・確定）
 
 ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はDEPLOYMENT.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。
+
+## 保存実装（2026-12-12）
+
+LocalStorage3枠・JSON入出力を実装。階層入口から再開する方式。src/save-game.tsが検証と保存、src/title-ui.tsが画面、src/combat.tsが戦闘状態の復元を担当。専用サーバーやログインは不要。

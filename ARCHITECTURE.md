@@ -27,7 +27,10 @@ flowchart TD
   B --> C[Viteの開発サーバー]
   C --> D[ブラウザーがindex.htmlを開く]
   D --> E[src/main.ts]
-  E --> F[opening-ui.ts：導入会話と神託]
+  E --> T[title-ui.ts：タイトル・枠選択]
+  T --> F[opening-ui.ts：導入会話と神託]
+  T --> S[save-game.ts：続きからの検証]
+  S --> J
   F --> G[opening-story.ts：会話・回答・職業の判定]
   H[public/story/opening.json] --> F
   G --> I[決まった職業をmain.tsへ渡す]
@@ -207,3 +210,9 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 - フォルダー行の最終コミットは、その中の一部の変更で変わる場合がある。全体の用途はREADME・FILE_GUIDE・この文書から確認する。
 
 例：docs: ARCHITECTUREは起動・戦闘・描画の関係と拡張子を案内。
+
+## タイトルと保存の流れ（2026-12-12）
+
+起動時はmain.ts → title-ui.ts。「はじめから」は枠選択 → 導入会話 → 職業決定 → Phaser起動。「続きから」はsave-game.tsの検証 → 保存階層のマップ読み込み → Battle.restoreCheckpointで復元。
+
+階層到着時はBattle.checkpointProgress → 形式検証 → 選んだLocalStorage1枠へ保存。JSONも同じ検証を通します。途中の戦闘は保存対象外。データは利用者のブラウザー内にあり、GitHub・Renderへ送信しません。

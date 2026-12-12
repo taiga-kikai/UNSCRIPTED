@@ -94,3 +94,14 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 `npm.cmd test`、`npm.cmd run build`、`node tools/check-project-layout.cjs`で確認します。編集ツールの詳細は [toolsの案内](tools/README.md)。Cloudflare Pagesへの公開設定は別工程で、今回の整理では公開していません。
 
 GitHubの最終コミット欄は、最後に実際の変更をしたコミットの件名です。ソースには役割コメントを追加して各ファイルの件名にも用途を記載。画像本体は不要に加工せず、フォルダー案内と保管移動の件名で区別します。
+
+## タイトルとセーブの編集先
+
+| 変更したいこと | ファイル |
+| --- | --- |
+| タイトル・操作方法・3枠・JSON操作 | src/title-ui.ts |
+| 黒背景・ドット文字・位置と大きさ | src/title.css |
+| 保存形式・JSON検証・LocalStorage | src/save-game.ts |
+| 自動保存とゲーム開始 | src/main.ts |
+| 仲間・装備・分析の取得と復元 | src/combat.ts のcheckpointProgress／restoreCheckpoint |
+| 保存と復元の検証 | tests/save-game.test.ts |

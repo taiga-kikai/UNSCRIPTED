@@ -1,3 +1,8 @@
+// タイトルと3枠セーブを、描画・戦闘の処理とは別に管理します。
+import { showTitle, downloadSave, confirmReturnToTitle } from './title-ui.ts';
+import { SaveRepository, createSaveGame, type SaveGame } from './save-game.ts';
+import { defaultBalance } from './balance.ts';
+import './title.css';
 // ファイルの役割：Phaserの起動・描画・入力と各機能を接続します。詳しい場所の案内は FILE_GUIDE.md。
 // ボスの予告名と判断に使った距離記録を、戦闘と共通の定義から表示します。
 import {bossPatternNames,combineStyles,formatCombatStyle} from './boss-adaptation.ts';
@@ -30,7 +35,7 @@ import { isLegendWeapon, rarityLabels, weaponDefinition, weaponIcon, lootWeapons
 // 状態異常のプロフィール色を更新し、残り時間は表示しません。
 import { renderStatusProfile } from './status-ui.ts';
 // 冒険を始める前に主人公の職業だけを選びます。
-import { chooseParty } from './party-ui.ts';
+
 // 技名・解放レベル・待ち時間を戦闘側と共通にします。
 import { allyNormalCooldown, jobAttacks, jobSkills, jobMilestones, jobCooldowns, type PartySelection } from './party.ts';
 // 一時効果をプロフィール内のアイコンとして表示します。
@@ -106,7 +111,7 @@ class TrainingRoom extends Phaser.Scene {
   // シーン名をPhaserへ登録します。
   constructor() { super('TrainingRoom'); }
   // シーンを切り替える際の、内部データだけを受け取ります。
-  init(data: { floorIndex?: number; carryBattle?: Battle } = {}): void { this.floorIndex = Number.isInteger(data.floorIndex) && data.floorIndex! >= 0 && data.floorIndex! < floors.length ? data.floorIndex! : 0; this.carriedBattle = data.carryBattle; }
+  init(data: { floorIndex?: number; carryBattle?: Battle } = {}): void { const floor = data.floorIndex ?? pendingRestore?.floorIndex ?? 0; this.floorIndex = Number.isInteger(floor) && floor >= 0 && floor < floors.length ? floor : 0; this.carriedBattle = data.carryBattle; }
   // マップと絵はすべて同じプロジェクトのローカルファイルです。
   preload(): void {
     // Viteの配置先が変わっても同じ相対フォルダーから読みます。
@@ -191,7 +196,13 @@ class TrainingRoom extends Phaser.Scene {
       // ファイル名を部屋の識別名にし、再入場でも同じ像を再起動しません。
       room.roomId=floors[this.floorIndex].file;room.analysisFloor=this.floorIndex<3?this.floorIndex+1:undefined;
       // 設定から戦闘を初期化します。
-      this.battle = this.carriedBattle ?? new Battle(room, balance); if (this.carriedBattle) this.battle.enterRoom(room); if (!this.carriedBattle) this.battle.configureParty(selectedParty); this.carriedBattle = undefined; this.notifiedLevel = this.battle.player.level; this.aim = { x: room.player.x + 100, y: room.player.y };
+      this.battle = this.carriedBattle ?? new Battle(room, balance);
+      // 続きからは検証済みの成長を復元し、新しい階層へ進んだ時だけ自動保存します。
+      const resumed = pendingRestore;
+      if (this.carriedBattle) this.battle.enterRoom(room); else if (resumed) this.battle.restoreCheckpoint(resumed.progress); else this.battle.configureParty(selectedParty);
+      this.carriedBattle = undefined; pendingRestore = undefined;
+      if (resumed) { currentCheckpoint = resumed; saveSucceeded = true; ui('save-status').textContent = 'データ' + activeSlot + '：' + floors[this.floorIndex].label + 'の入口から再開'; } else persistCheckpoint(this.battle, this.floorIndex);
+      this.notifiedLevel = this.battle.player.level; this.aim = { x: room.player.x + 100, y: room.player.y };
       // 初回だけ挨拶し、階層移動で挨拶を繰り返しません。
       if(newAdventure)this.battle.comments.add(this.angelLines.greetings[0],this.battle.elapsed,'dialogue',this.angelLines.name);
       // 到着点が階段と重なっていても、その場で再び確認を出さないようにします。
@@ -268,9 +279,12 @@ class TrainingRoom extends Phaser.Scene {
       ui('open-equipment').onclick = () => this.menuPage('equipment'); ui('equip-selected').onclick = () => { if (this.battle?.equipWeapon(this.selectedWeapon,this.menuMemberKey)) ui('equipment-status').textContent = (this.battle.equipmentFor(this.menuMemberKey).find(item=>item.equipped)?.name??'武器')+'を装備しました'; this.renderEquipment(); };
       // 再挑戦は戦闘を作り直し、残HPや予兆を引き継ぎません。
       // 空の再開ではPhaserが直前の階層・引き継ぎデータを再利用するため、第1層と引き継ぎなしを明示します。
-      ui('retry').onclick = () => this.selectParty();
+      ui('retry').onclick = () => openTitle();
       // 再編成はレベルや所持品を初期化することをボタンに明記します。
-      ui('change-party').onclick = () => this.selectParty();
+      ui('change-party').onclick = () => confirmReturnToTitle(saveSucceeded, openTitle);
+      // JSONは現在の戦闘途中ではなく、この階層の入口に保存した状態を書き出します。
+      ui('export-checkpoint').onclick = () => { if (currentCheckpoint) downloadSave(currentCheckpoint, activeSlot); };
+      ui('back-to-title').onclick = () => confirmReturnToTitle(saveSucceeded, openTitle);
       // タブやウィンドウを離れたら自動停止し、復帰時の不意打ちを防ぎます。
       const onBlur = () => { if (this.battle?.result === 'playing' && !this.battle.finalIntroPending && !this.stairsOpen && !this.changingFloor && ui('party-selection').hidden) { this.battle.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); } };
       // 非表示・フォーカス喪失の両方へ対応します。
@@ -286,7 +300,6 @@ class TrainingRoom extends Phaser.Scene {
     } catch (error) { this.showError(error instanceof Error ? error.message : 'マップを読み込めません。'); }
   }
   // 再編成中は敵を止め、決定後に第1層から新しい冒険を始めます。
-  private selectParty(): void { if(this.battle)this.battle.paused=true;ui('pause-menu').hidden=true;ui('overlay').hidden=true;chooseParty(party=>{selectedParty=party;this.scene.restart({floorIndex:0,carryBattle:undefined});},this.battle?.partySelection); }
   // 戦士だけ異なる剣の接続点を、共通の装備形式へ読み替えます。
   private gearMetadata(job: typeof allyJobs[number]): KnightMetadata { const data=this.cache.json.get(job+'-meta');return job==='warrior'?{...data,gearGrip:data.swordGrip}:data; }
   // 一時停止と復帰は、勝敗がついていない間だけ使えます。
@@ -687,7 +700,7 @@ class TrainingRoom extends Phaser.Scene {
     // 集計はルールと定型文だけで返します。
     const stats = analyze(battle.events, battle.elapsed);
     // 勝利と敗北を、色だけでなく文字でも区別します。
-    ui('result-label').textContent = battle.result === 'won' ? 'CLEAR!' : 'GAME OVER'; ui('result-title').textContent = battle.result === 'won' ? (battle.room.adaptiveBoss?'クリア！ 神の筋書きを乗り越えた':'クリア！ 天空の守護神を倒した') : 'チームが全滅した'; ui('retry').textContent = battle.result === 'won' ? '最初からもう一度遊ぶ' : 'もう一度挑む';
+    ui('result-label').textContent = battle.result === 'won' ? 'CLEAR!' : 'GAME OVER'; ui('result-title').textContent = battle.result === 'won' ? (battle.room.adaptiveBoss?'クリア！ 神の筋書きを乗り越えた':'クリア！ 天空の守護神を倒した') : 'チームが全滅した'; ui('retry').textContent = 'タイトルへ戻る';
     // 攻撃0回の命中率を、数値として断定しません。
     ui('result-detail').textContent = `戦闘時間 ${(battle.elapsed / 1000).toFixed(1)}秒 ／ 攻撃 ${stats.attacks}回\n命中率 ${stats.hitRate === null ? 'データなし' : Math.round(stats.hitRate * 100) + '%'} ／ 被弾 ${stats.hurt}回 ／ 回避 ${stats.dodges}回\n\n${stats.advice}`;
     // 3層分の回数と率の分子・分母を、勝利後にも読み返せます。
@@ -699,10 +712,25 @@ class TrainingRoom extends Phaser.Scene {
   private showError(message: string): void { this.battle = undefined; ui('overlay').hidden = false; ui('result-label').textContent = 'MAP / DATA ERROR'; ui('result-title').textContent = '読み込みを確認してください'; ui('result-detail').textContent = `${message}\nTILED_EDITING.mdの手順を確認し、保存してページを更新してください。`; ui('retry').textContent = 'ページを再読み込み'; ui('retry').onclick = () => window.location.reload(); ui('battle-status').textContent = '読み込みエラー'; }
 }
 // 画面を広げてもドットをぼかさず、部屋の縦横比を維持します。
-let game: Phaser.Game;
+let game: Phaser.Game | undefined;
 // 編成決定後にだけPhaserを起動し、選択中の被弾や敵出現を防ぎます。
 let selectedParty: PartySelection;
-startOpening(party=>{selectedParty=party;game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 960, height: 576, backgroundColor: '#1b2920', pixelArt: true, roundPixels: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: 'game-panel' }, scene: [TrainingRoom] }); });
+// 保存先は選んだ1枠だけです。再開時には検証済みデータをSceneへ一度だけ渡します。
+const saves = new SaveRepository(() => window.localStorage, defaultBalance);
+let activeSlot = 1, expectedSaveRaw: string | null = null, pendingRestore: SaveGame | undefined, currentCheckpoint: SaveGame | undefined, saveSucceeded = false;
+function startGame(party: PartySelection): void { selectedParty = party; game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 960, height: 576, backgroundColor: '#1b2920', pixelArt: true, roundPixels: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: 'game-panel' }, scene: [TrainingRoom] }); }
+// 保存失敗でもプレイと既存セーブを維持し、入口データのJSON書き出しを残します。
+function persistCheckpoint(battle: Battle, floor: number): void {
+  try { currentCheckpoint = createSaveGame(floor, battle.checkpointProgress(), battle.balance); const result = saves.write(activeSlot, currentCheckpoint, expectedSaveRaw); expectedSaveRaw = result.raw; saveSucceeded = true; ui('save-status').textContent = 'データ' + activeSlot + '：' + floors[floor].label + 'の入口を自動保存しました'; }
+  catch (error) { saveSucceeded = false; ui('save-status').textContent = error instanceof Error ? error.message : '保存できませんでした。'; }
+}
+// タイトルへ戻るとゲームを破棄し、背後で敵や入力イベントが動き続けないようにします。
+function openTitle(): void {
+  if (game?.scale.isFullscreen) game.scale.stopFullscreen(); game?.destroy(true); game = undefined;
+  ui('pause-menu').hidden = true; ui('stairs-dialog').hidden = true; ui('overlay').hidden = true; ui('boss-hud').hidden = true;
+  showTitle(saves, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = undefined; currentCheckpoint = undefined; saveSucceeded = false; startOpening(startGame); }, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = slot.data!; currentCheckpoint = slot.data!; saveSucceeded = true; startGame({ player: slot.data!.progress.player.job, companions: [] }); });
+}
+openTitle();
 // 全画面はブラウザーの標準機能を使い、利用者のクリックから切り替えます。
 ui('fullscreen').onclick = () => { if (!game) return; if (game.scale.isFullscreen) game.scale.stopFullscreen(); else game.scale.startFullscreen(); };
 

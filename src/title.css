@@ -1,0 +1,19 @@
+/* 黒背景に白いドット文字と3項目を置き、画像や外部フォントの読み込みを不要にします。 */
+.title-screen{position:fixed;inset:0;z-index:20000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;padding:clamp(50px,17dvh,170px) 18px 20px;overflow-y:auto;font-family:ui-monospace,Consolas,monospace}
+.title-logo{width:min(800px,82vw);height:auto;margin:0 0 clamp(35px,10dvh,95px);flex-shrink:0;line-height:0}
+.title-logo svg{display:block;width:100%;height:auto;overflow:visible}.title-logo rect{fill:#fff}
+/* メニューは通常のbuttonのまま使い、キーボードと読み上げにも対応します。 */
+.title-content{width:min(760px,94vw);color:#fff}.title-home{display:flex;flex-direction:column;align-items:center;gap:18px}
+.title-content button{font:inherit;color:#fff;background:#000;border:2px solid #aaa;border-radius:0;padding:12px 20px;cursor:pointer;white-space:normal;line-height:1.6;text-align:left;box-shadow:none}
+.title-home button{position:relative;font-size:clamp(22px,3vw,30px);letter-spacing:.1em;min-width:250px;border-color:transparent;text-align:center;padding:9px 38px}
+.title-home button:focus-visible:before,.title-home button:hover:before{content:'▶';position:absolute;left:4px;font-size:.7em;top:17px}
+.title-content button:focus-visible{outline:2px solid #fff;outline-offset:5px}.title-content button:hover{color:#ffe09c}.title-content button:disabled{color:#777;border-color:#555;cursor:default}
+.title-subpage{border:2px solid #fff;padding:20px;max-height:65dvh;overflow-y:auto}.title-subpage h2{font-size:24px;margin:0 0 14px;line-height:1.4}.title-subpage p{font-size:14px;line-height:1.8;white-space:pre-line}.title-subpage>button{display:block;width:100%;margin-top:12px}
+.title-save-card{display:flex;flex-direction:column;gap:8px;border-top:1px solid #555;padding:12px 0}.title-save-card>button{width:100%;font-size:16px}.title-save-card .title-small-button{font-size:12px;padding:6px 12px;width:auto;align-self:end;border-color:#777}
+.title-status{width:min(760px,94vw);min-height:1.8em;line-height:1.7;white-space:pre-line;color:#ffdc8a;font-size:14px;margin:18px 0 0}
+.title-controls{display:grid;grid-template-columns:minmax(100px,auto) 1fr;gap:12px;font-size:14px;line-height:1.7}.title-controls dt{font-weight:bold;color:#ffe09c}.title-controls dd{margin:0}
+.title-confirm{position:fixed;inset:0;z-index:21000;background:#000c;display:grid;place-items:center;padding:20px;color:#fff}.title-confirm .title-content{background:#000}
+.save-status{font-size:12px;line-height:1.6;color:#d7e8bf;white-space:pre-line}
+/* 小さい画面でも3項目と戻るボタンが外へ押し出されないようにします。 */
+@media(max-height:600px){.title-screen{padding-top:8dvh}.title-logo{width:min(560px,70vw);margin-bottom:5dvh}.title-home{gap:5px}.title-home button{font-size:22px}.title-subpage{max-height:66dvh;padding:14px}}
+@media(max-width:520px){.title-controls{grid-template-columns:1fr;gap:6px}.title-controls dd{margin-bottom:9px}.title-subpage{padding:14px}.title-subpage h2{font-size:20px}.title-save-card>button{font-size:14px}.title-screen{padding-top:12dvh}.title-logo{margin-bottom:8dvh}}

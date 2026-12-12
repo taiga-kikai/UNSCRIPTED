@@ -1,7 +1,7 @@
 {
   "_comment_guide": "見出しは説明専用です。各見出しから次の見出しまでが1グループ。数値だけ編集してください。Seconds＝秒、Ms＝ミリ秒、Tiles＝マス、Percent＝％。",
   "_comment_01": "▼ 説明・調整版：ここから次の見出しまで",
-  "version": "prototype-33-floor-spawn-snapshot",
+  "version": "prototype-34-potion-sharing",
   "_comment_02": "▼ 全職共通：レベル・経験値・成長・スキル習得：ここから次の見出しまで",
   "levelExperienceBase": 30,
   "levelExperienceIncrease": 20,
@@ -179,6 +179,8 @@
   "bossRecoveryMs": 1400,
   "_comment_27": "▼ アイテム：ポーション・ドロップ・取得：ここから次の見出しまで",
   "potionHealPercent": 30,
+  "_comment_potion_target": "Qの回復先。自分のHPがpotionSelfPriorityPercent％以下なら自分。それより多ければ生存・救出済み仲間のうちHP割合が最低の1人。対象なしなら消費しません。",
+  "potionSelfPriorityPercent": 80,
   "potionMaxCount": 3,
   "potionStartCount": 1,
   "potionDropPercent": 15,

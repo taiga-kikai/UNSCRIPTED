@@ -112,3 +112,5 @@ GitHubの最終コミット欄は、最後に実際の変更をしたコミッ�
 一時停止の図解付き操作方法は `src/controls-ui.ts`、幅・カード・キーや範囲の図は `src/controls.css`。`src/main.ts` のmenuPageから操作中の職業と設定を渡します。既存の `public/assets/ui` とキャラ素材を再利用します。
 
 神の通信の速さと全文表示後の待ち時間は `public/story/dialogue-timing.json`。時間計算は `src/dialogue-cues.ts`、文字の表示は `src/guardian-ui.ts`。確認用は `tools/transmission-preview.html`（開発サーバーで開く）。
+
+Qのポーションを自分に使うHP基準は `public/config/balance.json` の `potionSelfPriorityPercent`（80％）。回復先は `src/combat.ts` のpotionTarget／usePotion、右端ボタンは `src/main.ts` から同じ判定を使います。

@@ -812,16 +812,26 @@ export class Battle {
   private weaponContact(target: AttackSource,ailment?: AilmentKind,source: AttackSource={kind:'player'}): void {if(!ailment||this.finished)return;if(this.random()<this.goodChance(this.balance.weaponStatusChancePercent)/100)this.applyStatus(target,ailment,source);}
   // 調べる距離以内で壁に遮られていない、最も近い未開封の宝箱を探します。
   get nearbyChest() { return this.chests.filter(chest => !chest.opened && Math.hypot(chest.x - this.player.x, chest.y - this.player.y) <= this.balance.chestInteractRange && lineClear(this.room, this.player, chest)).sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y))[0]; }
-  // Qキーと右端ボタンで共通の薬を使用します。
+  // 自分が基準以下なら自分を優先。それ以外は、救出済みで傷ついた仲間をHP割合で選びます。
+  get potionTarget() {
+    if (this.player.hp <= 0) return undefined;
+    const members = this.livingParty();
+    if (this.player.hp * 100 <= this.stats.maxHp * this.balance.potionSelfPriorityPercent) return members.find(m => m.point === this.player && m.point.hp < m.maxHp);
+    return members.filter(m => m.point !== this.player && m.point.hp < m.maxHp).sort((a,b) => a.point.hp / a.maxHp - b.point.hp / b.maxHp)[0];
+  }
+  // Qキーと右端ボタンは同じ対象選択を使い、満タンの主人公からも仲間へ渡せます。
   private usePotion(): void {
     // HP0のキャラを薬で復活させず、敗北後の状態を守ります。
     if (this.player.hp <= 0) return;
-    // 所持0・HP満タンなら消費せず、理由を短く表示します。
-    if (this.potionCount <= 0 || this.player.hp >= this.stats.maxHp) { this.skillMessage = this.potionCount <= 0 ? 'ポーションがありません' : 'HPは満タンです'; this.skillMessageUntil = this.elapsed + 1800; return; }
-    // 最大HPの一定割合だけ回復し、余剰回復で上限を超えません。
-    const heal = Math.min(this.stats.maxHp - this.player.hp, this.stats.maxHp * this.balance.potionHealPercent / 100); this.potionCount--; this.player.hp += heal;
-    // 回復量を集計と緑色の文字で報告します。
-    this.log({ kind: 'heal', amount: heal }); this.combatTexts.push({ ...this.player, y: this.player.y - 65, id: ++this.textId, text: `+${Number(heal.toFixed(1))} HP`, color: '#9cefae', started: this.elapsed, until: this.elapsed + 800 }); this.skillMessage = `ポーションで${Number(heal.toFixed(1))}回復`; this.skillMessageUntil = this.elapsed + 1800; this.comments.add(this.skillMessage,this.elapsed);
+    // 対象がいなければ消費しません。死亡者・未救出・満タンの仲間には使いません。
+    const target = this.potionTarget;
+    if (this.potionCount <= 0 || !target) { this.skillMessage = this.potionCount <= 0 ? 'ポーションがありません' : 'ポーションを使う対象がいません'; this.skillMessageUntil = this.elapsed + 1800; return; }
+    // 受け取る人の最大HPを基準に回復し、1回につき所持品を1個だけ減らします。
+    const heal = Math.min(target.maxHp - target.point.hp, target.maxHp * this.balance.potionHealPercent / 100); this.potionCount--;
+    this.healMember(target.point, target.maxHp, heal);
+    // 回復先の名前を出し、誰に渡したかを緑の数値と履歴から確認できるようにします。
+    const name = allyDisplayName(target.point.job, target.point.level, this.balance);
+    this.skillMessage = `${name}がポーションで${Number(heal.toFixed(1))}回復`; this.skillMessageUntil = this.elapsed + 1800; this.comments.add(this.skillMessage,this.elapsed);
   }
   // 仲間は回復量を無駄にしないときだけ、地面の薬を使います。
   private tryAllyPotion(member:Knight,dt:number):boolean {

@@ -543,7 +543,7 @@ class TrainingRoom extends Phaser.Scene {
     // 地面の薬は足元より少し上へ表示し、箱から出たことを見やすくします。
     for (const drop of battle.drops) { if (!this.dropSprites.has(drop.id)) this.dropSprites.set(drop.id, this.add.image(drop.x, drop.y - 12, drop.kind).setDisplaySize(drop.kind !== 'potion' ? 32 : 24, drop.kind !== 'potion' ? 32 : 24)); const attribute=weaponDefinition(drop.kind)?.ailment;this.dropSprites.get(drop.id)!.setDepth(drop.y).setTint(attribute==='burn'?0xff9d77:attribute==='poison'?0xc694ff:0xffffff); }
     // 右端に個数とQキーの使い方を表示し、使えない場合はボタンだけ無効にします。
-    ui('potion-count').textContent = `${battle.potionCount}/${b.potionMaxCount}`; const potionButton = ui('potion') as HTMLButtonElement; potionButton.disabled = battle.paused || battle.result !== 'playing' || battle.potionCount <= 0 || p.hp <= 0 || p.hp >= stats.maxHp; potionButton.setAttribute('aria-label', `回復ポーション（Q）：${battle.potionCount}個、最大HPの${b.potionHealPercent}%回復`); potionButton.title = `Q：ポーション（${battle.potionCount}個）`;
+    ui('potion-count').textContent = `${battle.potionCount}/${b.potionMaxCount}`; const potionButton = ui('potion') as HTMLButtonElement; potionButton.disabled = battle.paused || battle.result !== 'playing' || battle.potionCount <= 0 || p.hp <= 0 || !battle.potionTarget; potionButton.setAttribute('aria-label', `回復ポーション（Q）：${battle.potionCount}個、最大HPの${b.potionHealPercent}%回復、自分HP${b.potionSelfPriorityPercent}%以下は自分、それ以外はHP割合が最低の仲間`); potionButton.title = `Q：ポーション（${battle.potionCount}個）`;
     // 近くの箱をEで開けられることを、戦闘中だけ案内します。
     ui('interact-hint').textContent = !battle.paused && battle.result === 'playing' && p.hp > 0 && !battle.revivals.length && battle.nearbyChest ? 'E：宝箱を開ける' : '';
     // 敵の矢を飛行方向へ向け、プレイヤー用の青い斬撃と区別します。

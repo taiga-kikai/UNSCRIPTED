@@ -23,8 +23,8 @@ test('Qは現在の最大HPの30%回復し、満タンや0個なら消費せず�
   const game = new Battle(room(), balance,()=>0); game.player.level = 2; game.player.hp = 40; game.step(16, { ...idle, potion: true }); assert.ok(Math.abs(game.player.hp - 72.4) < 0.00001); assert.equal(game.potionCount, 0);
   // 使い切った後は追加で回復できません。
   game.step(16, { ...idle, potion: true }); assert.ok(Math.abs(game.player.hp - 72.4) < 0.00001);
-  // 満タン時は消費せず、あと1だけ不足なら1だけ回復します。
-  const full = new Battle(room(), balance,()=>0); full.step(16, { ...idle, potion: true }); assert.equal(full.potionCount, 1); full.player.hp--; full.step(16, { ...idle, potion: true }); assert.equal(full.player.hp, full.stats.maxHp); assert.equal(full.potionCount, 0);
+  // 自分が80％より多く、渡せる仲間もいなければ消費しません。
+  const full = new Battle(room(), balance,()=>0); full.step(16, { ...idle, potion: true }); assert.equal(full.potionCount, 1); full.player.hp--; full.step(16, { ...idle, potion: true }); assert.equal(full.player.hp, full.stats.maxHp - 1); assert.equal(full.potionCount, 1);
   // メニュー停止中は、薬も宝箱も触れません。
   const paused = new Battle(room(), balance,()=>0); paused.player.hp = 40; paused.paused = true; paused.step(16, { ...idle, potion: true, interact: true }); assert.equal(paused.player.hp, 40); assert.equal(paused.potionCount, 1); assert.equal(paused.chests[0].opened, false);
   // HP0から復活しないことを確認します。

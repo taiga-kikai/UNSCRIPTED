@@ -14,7 +14,7 @@ import './title.css';
 import {bossPatternNames,combineStyles,formatCombatStyle} from './boss-adaptation.ts';
 // 奪取の図柄と詳細、職業の効果説明を共通部品で表示します。
 import {paintStolenIcon,renderStolenList} from './stolen-ui.ts';
-import {stolenDefinition,stolenPower} from './stolen-skills.ts';
+import {stolenDefinition,stolenPower,evolvedStolen} from './stolen-skills.ts';
 import {renderJobSkills} from './skill-details.ts';
 // 最終会場では戦闘前に、神と主人公の対話を読みます。
 import {playFinalConfrontation} from './final-confrontation-ui.ts';
@@ -707,8 +707,8 @@ class TrainingRoom extends Phaser.Scene {
     // 職業スキルと独立した4枠は、付け替え禁止時間と通常CDの長い方を表示します。
     // 現在装備している技の絵・Lv・固有CDをホットバーへ反映します。
     const stolenRemaining=Math.max(0,battle.stolenReady-now),stolen=ui<HTMLButtonElement>('stolen-skill'),definition=stolenDefinition(battle.stolenEquipped),skillLevel=definition?battle.stolen.level(definition.id):0;
-    stolen.disabled=!definition||stolenRemaining>0||battle.paused||p.hp<=0||battle.result!=='playing';paintStolenIcon(ui('stolen-icon'),definition);ui('stolen-state').textContent=!definition?'未装備':stolenRemaining>0?(stolenRemaining/1000).toFixed(1):'Lv.'+skillLevel;
-    const cooldown=definition?stolenPower(definition,skillLevel,b).cooldown*1000:1;ui('stolen-cover').style.height=(definition?Math.min(100,stolenRemaining/(battle.stolenSwapReady>=(battle.stolen.ready[definition.id]??0)?b.stolenSwapLockMs:cooldown)*100):0)+'%';stolen.setAttribute('aria-label',definition?definition.name+'（4） Lv.'+skillLevel:'奪取スキル未装備（4）');
+    stolen.disabled=!definition||stolenRemaining>0||battle.paused||p.hp<=0||battle.result!=='playing';paintStolenIcon(ui('stolen-icon'),definition,skillLevel>=4);ui('stolen-state').textContent=!definition?'未装備':stolenRemaining>0?(stolenRemaining/1000).toFixed(1):skillLevel>=4?'EXTRA':'Lv.'+skillLevel;
+    const cooldown=definition?stolenPower(definition,skillLevel,b).cooldown*1000:1;ui('stolen-cover').style.height=(definition?Math.min(100,stolenRemaining/(battle.stolenSwapReady>=(battle.stolen.ready[definition.id]??0)?b.stolenSwapLockMs:cooldown)*100):0)+'%';stolen.setAttribute('aria-label',definition?evolvedStolen(definition,skillLevel).name+'（4） '+(skillLevel>=4?'EXTRA':'Lv.'+skillLevel):'奪取スキル未装備（4）');
     ui('skill-status').textContent = p.hp <= 0 ? '仲間の蘇生を待っています' : charge ? 'スナイプ：チャージ時間に比例して威力上昇（上限なし）' : now < battle.skillMessageUntil && !/宝箱|入手|装備|拾った|ポーションで|蘇生！|救出！/.test(battle.skillMessage) ? battle.skillMessage : now < battle.buffUntil ? `自己強化：残り${((battle.buffUntil - now) / 1000).toFixed(1)}秒` : '1・2・3：職業／4：奪取スキル';
     // 入手品や蘇生は最新スキルの文章で上書きせず、右隣の履歴へ残します。
     renderComments(ui('event-comments'),{items:angelComments(battle.comments.items,this.angelLines)},true);

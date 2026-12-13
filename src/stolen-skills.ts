@@ -5,11 +5,23 @@ import type {Point} from './map.ts';
 import type {AilmentKind} from './status.ts';
 import type {Balance} from './balance.ts';
 // 画面と戦闘で同じ技を参照し、説明だけ別の数値にならないようにします。
-export type StolenDefinition=typeof data.skills[number];
+export type StolenDefinition=typeof data.skills[number]&{extraApplied?:boolean};
 export const stolenSkills=data.skills;
 export function stolenDefinition(id:string|undefined){return stolenSkills.find(s=>s.id===id);}
+// EXTRAは通常のLv.3を超えた進化段階です。討伐数から判定するため旧セーブでも復元できます。
+export const stolenExtraKills=data.extra.kills;
+export function stolenExtraUnlocked(kills:number):boolean{return kills>=stolenExtraKills;}
+// 進化後の名前・方式・数値を共通化し、説明と戦闘の食い違いを防ぎます。
+export function evolvedStolen(s:StolenDefinition,level:number):StolenDefinition {
+  // 命中時にも同じ定義を参照するため、印を付けて進化倍率の二重適用を防ぎます。
+  if(level<4||s.extraApplied)return s;
+  return {...s,extraApplied:true,name:s.extra.name,description:s.extra.description,damage:s.damage*s.extra.damageMultiplier,range:s.range*s.extra.rangeMultiplier,count:s.extra.count,pierce:s.extra.pierce,boost:s.boost*data.extra.boostMultiplier,reduction:Math.min(80,s.reduction*data.extra.boostMultiplier),duration:s.duration*data.extra.durationMultiplier,slowPercent:Math.min(80,s.slowPercent*data.extra.slowMultiplier),lifesteal:Math.min(100,s.lifesteal*data.extra.lifestealMultiplier)};
+}
 // 不正な設定は起動時に止め、途中まで書き換わったカタログを使用しません。
 export function validateStolenCatalog(input:typeof data):void {
+  // 解放数はLv.3の必要数より大きくし、進化値の不正・極端な連射を起動時に拒否します。
+  if(!input.extra||!Number.isInteger(input.extra.kills)||input.extra.kills<=Math.max(...input.thresholds)||input.extra.kills>10000000||['boostMultiplier','durationMultiplier','slowMultiplier','lifestealMultiplier'].some(k=>!Number.isFinite(input.extra[k as 'boostMultiplier'])||input.extra[k as 'boostMultiplier']<1||input.extra[k as 'boostMultiplier']>5))throw Error('EXTRAの解放条件・強化率を確認してください。');
+  for(const skill of input.skills){const x=skill.extra;if(!x||!x.name?.trim()||!x.description?.trim()||!Number.isFinite(x.damageMultiplier)||x.damageMultiplier<1||x.damageMultiplier>5||!Number.isFinite(x.rangeMultiplier)||x.rangeMultiplier<1||x.rangeMultiplier>3||!Number.isInteger(x.count)||x.count<1||x.count>10||typeof x.party!=='boolean'||typeof x.pierce!=='boolean')throw Error('EXTRA「'+skill.id+'」の設定を確認してください。');}
   // 成長表は三段階で増加し、各技の名前・取得元・画像番号は重複させません。
   if(['durationGrowthPerLevel','projectileSpeed','dashSpeed','projectileRadius','targetRangeTiles'].some(k=>!Number.isFinite(input[k as 'projectileSpeed'])||input[k as 'projectileSpeed']<=0||input[k as 'projectileSpeed']>10000))throw Error('奪取技の移動速度・成長率を確認してください。');
   if(input.thresholds.length!==3||input.growth.length!==3||input.thresholds.some((n,i)=>!Number.isInteger(n)||n<1||i>0&&n<=input.thresholds[i-1])||input.growth.some(n=>!Number.isFinite(n)||n<1)||new Set(input.skills.map(s=>s.id)).size!==input.skills.length||new Set(input.skills.flatMap(s=>s.sources)).size!==input.skills.flatMap(s=>s.sources).length)throw Error('奪取スキルの成長表・重複を確認してください。');
@@ -19,10 +31,10 @@ export function validateStolenCatalog(input:typeof data):void {
 validateStolenCatalog(data);
 // ヒールの既存Lv2基準はbalance.jsonを尊重し、全技の成長数を表示にも渡します。
 export function stolenThresholds(id:string,b:Balance):number[]{return id==='heal'?[1,b.stolenHealLevel2Kills,Math.max(b.stolenHealLevel2Kills+1,data.thresholds[2])]:data.thresholds;}
-export function stolenLevel(id:string,kills:number,b:Balance):number{return stolenThresholds(id,b).filter(n=>kills>=n).length;}
-export function stolenPower(s:StolenDefinition,level:number,b:Balance){const growth=data.growth[Math.max(0,Math.min(2,level-1))];return {...s,range:s.mode==='teleport'?s.range*growth:s.range,damage:s.damage*growth,boost:s.boost*growth,reduction:Math.min(80,s.reduction*growth),duration:s.duration*(1+(level-1)*data.durationGrowthPerLevel),slowPercent:Math.min(80,s.slowPercent*growth),healPercent:b.stolenHealBasePercent+(level-1)*b.stolenHealLevel2BonusPercent,cooldown:s.id==='heal'?b.stolenHealCooldownSeconds:s.cooldown};}
+export function stolenLevel(id:string,kills:number,b:Balance):number{return stolenExtraUnlocked(kills)&&kills>=stolenThresholds(id,b)[2]?4:stolenThresholds(id,b).filter(n=>kills>=n).length;}
+export function stolenPower(s:StolenDefinition,level:number,b:Balance){const actual=evolvedStolen(s,level),normalLevel=Math.max(1,Math.min(3,level)),growth=data.growth[normalLevel-1];return {...actual,range:actual.mode==='teleport'?actual.range*growth:actual.range,damage:actual.damage*growth,boost:actual.boost*growth,reduction:Math.min(80,actual.reduction*growth),duration:actual.duration*(1+(normalLevel-1)*data.durationGrowthPerLevel),slowPercent:Math.min(80,actual.slowPercent*growth),healPercent:b.stolenHealBasePercent+(normalLevel-1)*b.stolenHealLevel2BonusPercent,cooldown:actual.id==='heal'?b.stolenHealCooldownSeconds:actual.cooldown};}
 // 効果の文章は実際の計算値から作り、各Lvを見比べられるようにします。
-export function stolenDetails(s:StolenDefinition,level:number,b:Balance):string {const p=stolenPower(s,level,b),parts:string[]=[];if(s.mode==='heal')parts.push('最大HPの'+p.healPercent+'％回復');else if(s.damage)parts.push('攻撃力×'+Number(p.damage.toFixed(2))+(s.count>1?' ×'+s.count+'回':''));if(s.boost)parts.push((s.mode==='speed'?'移動速度':s.id==='harden'?'防御力':'攻撃力')+'＋'+p.boost+'％');if(s.reduction)parts.push('被ダメージ'+p.reduction+'％軽減');if(s.slowPercent)parts.push('鈍足'+p.slowPercent+'％');if(s.duration)parts.push(Number(p.duration.toFixed(2))+'秒持続');if(s.lifesteal)parts.push('敵への実ダメージの'+s.lifesteal+'％回復');if(s.ailment)parts.push(s.ailment==='burn'?'炎付与':'毒付与');if(s.pierce)parts.push('貫通');if(s.mode!=='heal'&&!['speed','attack','party-attack','defense'].includes(s.mode))parts.push('射程／半径'+p.range+'マス');return parts.join('／')+'／CD '+p.cooldown+'秒';}
+export function stolenDetails(s:StolenDefinition,level:number,b:Balance):string {const p=stolenPower(s,level,b),parts:string[]=[];if(level>=4)parts.push(s.extra.description);if(p.mode==='heal')parts.push('最大HPの'+p.healPercent+'％回復');else if(p.damage)parts.push('攻撃力×'+Number(p.damage.toFixed(2))+(p.count>1?' ×'+p.count+'回':''));if(p.boost)parts.push((p.mode==='speed'?'移動速度':p.id==='harden'?'防御力':'攻撃力')+'＋'+p.boost+'％');if(p.reduction)parts.push('被ダメージ'+p.reduction+'％軽減');if(p.slowPercent)parts.push('鈍足'+p.slowPercent+'％');if(p.duration)parts.push(Number(p.duration.toFixed(2))+'秒持続');if(p.lifesteal)parts.push('敵への実ダメージの'+p.lifesteal+'％回復');if(p.ailment)parts.push(p.ailment==='burn'?'炎付与':'毒付与');if(p.pierce)parts.push('貫通');if(p.mode!=='heal'&&!['speed','attack','party-attack','defense'].includes(p.mode))parts.push('射程／半径'+p.range+'マス');return parts.join('／')+'／CD '+p.cooldown+'秒';}
 // 生存者の座標を参照し、死亡後に古い体へ効果を付け続けないようにします。
 export type StolenBody=Point&{hp:number;slowUntil?:number;slowPercent?:number};
 export type StolenTarget={key:string;body:StolenBody;maxHp:number;radius:number};
@@ -41,7 +53,7 @@ export class StolenSystem {
   level(id:string){return stolenLevel(id,this.kills[id]??0,this.port.balance);}
   get readyAt(){return Math.max(this.swapReady,this.ready[this.equipped??'']??0);}
   // 敵同士・召喚・ボスを呼び出し側で除外した後、同じ技へ討伐数を合算します。
-  record(kind:string){const s=stolenSkills.find(s=>s.sources.includes(kind));if(!s)return;const before=this.level(s.id);this.kills[s.id]=(this.kills[s.id]??0)+1;const after=this.level(s.id);if(after!==before)this.port.notice(s.name+(before?'がLv.'+after+'になりました！':'を奪取しました！ Esc→スキル変更で4キーに装備できます。'));}
+  record(kind:string){const s=stolenSkills.find(s=>s.sources.includes(kind));if(!s)return;const before=this.level(s.id);this.kills[s.id]=(this.kills[s.id]??0)+1;const after=this.level(s.id);if(after!==before)this.port.notice(after===4?'EXTRA解放！ '+s.name+' → '+s.extra.name:s.name+(before?'がLv.'+after+'になりました！':'を奪取しました！ Esc→スキル変更で4キーに装備できます。'));}
   // 装備可能かを先に調べ、失敗した操作では現在の装備を変更しません。
   equip(id:string|undefined){if(id===this.equipped||id!==undefined&&(!stolenDefinition(id)||!this.level(id)))return false;this.equipped=id;this.swapReady=this.port.now()+this.port.balance.stolenSwapLockMs;return true;}
   // 生存中の強化だけを参照します。同じ効果は最大値を採用し、際限なく重ねません。
@@ -57,12 +69,15 @@ export class StolenSystem {
   targets(){return [...this.port.enemies(),...this.port.members().filter(t=>t.key!=='player')];}
   // 攻撃開始時に向きと威力を確定します。連射中に武器を変えても予約済み威力は変わりません。
   use(aim:Point):boolean {
-    const port=this.port,s=stolenDefinition(this.equipped),self=port.self();if(!s||!this.level(s.id)||self.body.hp<=0||port.now()<this.readyAt)return false;
-    const level=this.level(s.id),p=stolenPower(s,level,port.balance),angle=Math.atan2(aim.y-self.body.y,aim.x-self.body.x),origin={x:self.body.x,y:self.body.y},power=port.attack()*p.damage;
+    const port=this.port,definition=stolenDefinition(this.equipped),self=port.self();if(!definition||!this.level(definition.id)||self.body.hp<=0||port.now()<this.readyAt)return false;
+    // 解放した技だけを進化版へ置き換えます。同じ装備IDなので既存のCDを引き継ぎます。
+    const level=this.level(definition.id),s=evolvedStolen(definition,level),p=stolenPower(definition,level,port.balance),angle=Math.atan2(aim.y-self.body.y,aim.x-self.body.x),origin={x:self.body.x,y:self.body.y},power=port.attack()*p.damage;
     // 全快ならヒールを消費しません。80％の優先順位は既存の仕様を維持します。
-    if(s.mode==='heal'){const party=port.members(),threshold=port.balance.stolenHealPriorityPercent/100;if(party.every(t=>t.body.hp>=t.maxHp))return false;const others=party.filter(t=>t.key!=='player'&&t.body.hp/t.maxHp<threshold).sort((a,b)=>a.body.hp/a.maxHp-b.body.hp/b.maxHp),target=self.body.hp/self.maxHp<threshold?self:others[0]??party[Math.min(party.length-1,Math.floor(this.random()*party.length))];port.heal(target,target.maxHp*p.healPercent/100);}
+    if(s.mode==='heal'){const party=port.members().filter(t=>t.body.hp>0),threshold=port.balance.stolenHealPriorityPercent/100;if(party.every(t=>t.body.hp>=t.maxHp))return false;
+      // EXTRAヒールは生存者全員を回復し、戦闘不能者の蘇生は行いません。
+      if(level>=4){for(const target of party)port.heal(target,target.maxHp*p.healPercent/100);}else{const others=party.filter(t=>t.key!=='player'&&t.body.hp/t.maxHp<threshold).sort((a,b)=>a.body.hp/a.maxHp-b.body.hp/b.maxHp),target=self.body.hp/self.maxHp<threshold?self:others[0]??party[Math.min(party.length-1,Math.floor(this.random()*party.length))];port.heal(target,target.maxHp*p.healPercent/100);}}
     // 攻撃・速度・防御の強化は現在いる生存者だけに付けます。
-    else if(['attack','party-attack','defense','speed'].includes(s.mode)){for(const target of s.mode==='party-attack'?port.members():[self]){this.buffs.push({body:target.body,kind:s.id==='harden'?'armor':s.mode==='party-attack'?'attack':s.mode,value:s.mode==='defense'&&s.id!=='harden'?p.reduction:p.boost,until:port.now()+p.duration*1000});}this.visuals.push({...origin,radius:24,color:s.color,until:port.now()+350});}
+    else if(['attack','party-attack','defense','speed'].includes(s.mode)){for(const target of s.mode==='party-attack'||level>=4&&s.extra.party?port.members().filter(t=>t.body.hp>0):[self]){this.buffs.push({body:target.body,kind:s.id==='harden'?'armor':s.mode==='party-attack'?'attack':s.mode,value:s.mode==='defense'&&s.id!=='harden'?p.reduction:p.boost,until:port.now()+p.duration*1000});}this.visuals.push({...origin,radius:24,color:s.color,until:port.now()+350});}
     // 瞬間移動も4pxずつ床を確認し、壁の向こう側へ抜けません。
     else if(s.mode==='teleport'){for(let distance=0;distance<p.range*32;distance+=4){const before={x:self.body.x,y:self.body.y};port.move(self.body,Math.cos(angle)*4,Math.sin(angle)*4);if(Math.hypot(self.body.x-before.x,self.body.y-before.y)<.1)break;}this.visuals.push({...self.body,radius:24,color:s.color,until:port.now()+350});}
     // 突進は複数フレームで進め、通り道の各対象へ一度だけ命中させます。
@@ -70,7 +85,7 @@ export class StolenSystem {
     // その他の技は単発・連射・三段攻撃を同じ予約規則で動かします。
     else for(let i=0;i<s.count;i++){const run=()=>{if(self.body.hp<=0)return;const projectile=s.mode==='projectile'||s.mode==='combo'&&i===2;if(projectile)this.shots.push({...origin,angle,remaining:(s.mode==='combo'?8:s.range)*32,power,skill:s,level,hits:new Set()});else this.area(s,level,origin,aim,angle,power);};if(i===0)run();else this.pending.push({at:port.now()+i*s.interval+(s.mode==='combo'&&i===2?port.balance.areaAttackWarningMs:0),run});}
     // 発動できた場合だけCDと通知を付けます。
-    this.ready[s.id]=port.now()+p.cooldown*1000;port.notice(s.name+' Lv.'+level+'を使いました');return true;
+    this.ready[s.id]=port.now()+p.cooldown*1000;port.notice(s.name+(level>=4?' EXTRA':' Lv.'+level)+'を使いました');return true;
   }
   // 抽選関数を差し替えられるようにし、回復先の境界をテスト可能にします。
   random=()=>Math.random();

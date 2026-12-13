@@ -126,3 +126,10 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 - 参照先の共通管理：`src/job-skill-art.ts`。
 - 一覧確認：開発サーバー起動中に `/tools/job-skill-preview.html` を開くと24枚を比較できます。
 
+## 奪取スキルのEXTRAを調整する（2026-12-13）
+
+- `public/config/stolen-skills.json`：`extra.kills` が解放討伐数（30体）。各技の `extra` が進化名・説明・倍率・連射回数・全体化・貫通。
+- `src/stolen-skills.ts`：解放判定、進化効果、実際の発動と説明。`src/stolen-ui.ts`：解放した技だけ進化名・絵・タブを表示。
+- `public/assets/ui/stolen-extra/`：進化アイコン30枚。原本は `tools/create-stolen-extra-icons.cjs`、同コマンドをnodeで実行すると再作成。
+- `/tools/stolen-extra-preview.html`：制作中の表示確認。ボタンで解放前後を比較。ゲームの保存は変更しない。
+

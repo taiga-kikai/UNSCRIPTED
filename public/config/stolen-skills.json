@@ -1,6 +1,6 @@
 {
-  "_comment": "確定：技名・取得元・方式。仮値：全数値。Lv1/2/3は討伐1/3/6体、威力は100/125/150％。ヒールの割合とCDはbalance.jsonを使用。",
-  "version": 1,
+  "_comment": "確定：技名・取得元・方式。仮値：全数値。Lv1/2/3は討伐1/3/6体、威力は100/125/150％。ヒールの割合とCDはbalance.jsonを使用。 EXTRAは同じ取得元の合計30体で自動進化。進化名・絵・効果は解放後だけ画面に表示。数値は仮値。",
+  "version": 2,
   "thresholds": [
     1,
     3,
@@ -37,7 +37,16 @@
       "color": "#98df55",
       "sourceNames": [
         "スライム"
-      ]
+      ],
+      "extra": {
+        "name": "粘着連弾",
+        "description": "粘着弾を3連射し、鈍足で相手の足を止める。",
+        "damageMultiplier": 1.2,
+        "rangeMultiplier": 1,
+        "count": 3,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "poison-orb",
@@ -64,7 +73,16 @@
       "color": "#b879ef",
       "sourceNames": [
         "毒スライム"
-      ]
+      ],
+      "extra": {
+        "name": "猛毒の貫弾",
+        "description": "毒を付与する弾が対象を貫通する。",
+        "damageMultiplier": 1.4,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": false,
+        "pierce": true
+      }
     },
     {
       "id": "fireball",
@@ -93,7 +111,16 @@
       "sourceNames": [
         "炎スライム",
         "溶岩トカゲ"
-      ]
+      ],
+      "extra": {
+        "name": "灼熱連火球",
+        "description": "強化した火球を3連射する。",
+        "damageMultiplier": 1.2,
+        "rangeMultiplier": 1,
+        "count": 3,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "heal",
@@ -122,7 +149,16 @@
       "sourceNames": [
         "ヒールスライム",
         "ゴブリンシャーマン"
-      ]
+      ],
+      "extra": {
+        "name": "セレスティアルヒール",
+        "description": "自分を含む生存メンバー全員を回復する。",
+        "damageMultiplier": 1,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": true,
+        "pierce": false
+      }
     },
     {
       "id": "harden",
@@ -149,7 +185,16 @@
       "color": "#d5e5eb",
       "sourceNames": [
         "メタルスライム"
-      ]
+      ],
+      "extra": {
+        "name": "金剛の結界",
+        "description": "生存メンバー全員の防御力を高める。",
+        "damageMultiplier": 1,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": true,
+        "pierce": false
+      }
     },
     {
       "id": "bone-arrow",
@@ -176,7 +221,16 @@
       "color": "#eadfb8",
       "sourceNames": [
         "スケルトン"
-      ]
+      ],
+      "extra": {
+        "name": "冥骨の貫き矢",
+        "description": "強化した骨の矢が対象を貫通する。",
+        "damageMultiplier": 1.5,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": false,
+        "pierce": true
+      }
     },
     {
       "id": "poison-arrow",
@@ -203,7 +257,16 @@
       "color": "#b879ef",
       "sourceNames": [
         "毒スケルトン"
-      ]
+      ],
+      "extra": {
+        "name": "猛毒の連矢",
+        "description": "毒を付与する矢を3連射する。",
+        "damageMultiplier": 1.2,
+        "rangeMultiplier": 1,
+        "count": 3,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "fire-arrow",
@@ -230,7 +293,16 @@
       "color": "#ff9138",
       "sourceNames": [
         "炎スケルトン"
-      ]
+      ],
+      "extra": {
+        "name": "紅蓮の貫き矢",
+        "description": "炎を付与する矢が対象を貫通する。",
+        "damageMultiplier": 1.5,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": false,
+        "pierce": true
+      }
     },
     {
       "id": "fire-breath",
@@ -257,7 +329,16 @@
       "color": "#ff9138",
       "sourceNames": [
         "ドラゴン"
-      ]
+      ],
+      "extra": {
+        "name": "竜王の業火",
+        "description": "炎の息の威力と扇状範囲を強化する。",
+        "damageMultiplier": 1.6,
+        "rangeMultiplier": 1.5,
+        "count": 1,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "quake",
@@ -284,7 +365,16 @@
       "color": "#c6b58b",
       "sourceNames": [
         "ゴーレム"
-      ]
+      ],
+      "extra": {
+        "name": "大地崩壊",
+        "description": "周囲を覆う地響きを2回起こす。",
+        "damageMultiplier": 1.3,
+        "rangeMultiplier": 1.5,
+        "count": 2,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "heavy-strike",
@@ -311,7 +401,16 @@
       "color": "#eed28a",
       "sourceNames": [
         "ゴブリン"
-      ]
+      ],
+      "extra": {
+        "name": "破城の一撃",
+        "description": "一撃の威力と前方の範囲を大幅に強化する。",
+        "damageMultiplier": 2,
+        "rangeMultiplier": 1.5,
+        "count": 1,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "rapid-arrows",
@@ -338,7 +437,16 @@
       "color": "#e9d492",
       "sourceNames": [
         "ゴブリンアーチャー"
-      ]
+      ],
+      "extra": {
+        "name": "流星連射",
+        "description": "強化した矢を6連射する。",
+        "damageMultiplier": 1.2,
+        "rangeMultiplier": 1,
+        "count": 6,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "roar",
@@ -365,7 +473,16 @@
       "color": "#f2936b",
       "sourceNames": [
         "ホブゴブリン"
-      ]
+      ],
+      "extra": {
+        "name": "覇者の咆哮",
+        "description": "生存メンバー全員の攻撃力を高める。",
+        "damageMultiplier": 1,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": true,
+        "pierce": false
+      }
     },
     {
       "id": "royal-order",
@@ -392,7 +509,16 @@
       "color": "#ffda6d",
       "sourceNames": [
         "ゴブリンキング"
-      ]
+      ],
+      "extra": {
+        "name": "覇王の大号令",
+        "description": "全員への攻撃力強化をさらに高める。",
+        "damageMultiplier": 1,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": true,
+        "pierce": false
+      }
     },
     {
       "id": "piercing-spear",
@@ -419,7 +545,16 @@
       "color": "#e9e6cc",
       "sourceNames": [
         "リザードマン"
-      ]
+      ],
+      "extra": {
+        "name": "覇竜の穿槍",
+        "description": "貫通槍を2連射し、射程を伸ばす。",
+        "damageMultiplier": 1.4,
+        "rangeMultiplier": 1.5,
+        "count": 2,
+        "party": false,
+        "pierce": true
+      }
     },
     {
       "id": "slam",
@@ -446,7 +581,16 @@
       "color": "#bba991",
       "sourceNames": [
         "オーク"
-      ]
+      ],
+      "extra": {
+        "name": "巨神の鉄槌",
+        "description": "前方への叩きつけを広げ、2回繰り出す。",
+        "damageMultiplier": 1.4,
+        "rangeMultiplier": 1.5,
+        "count": 2,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "sprint",
@@ -473,7 +617,16 @@
       "color": "#83d3ff",
       "sourceNames": [
         "ウルフ"
-      ]
+      ],
+      "extra": {
+        "name": "群狼の疾走",
+        "description": "生存メンバー全員の移動速度を高める。",
+        "damageMultiplier": 1,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": true,
+        "pierce": false
+      }
     },
     {
       "id": "dark-orb",
@@ -500,7 +653,16 @@
       "color": "#9c67eb",
       "sourceNames": [
         "デーモン"
-      ]
+      ],
+      "extra": {
+        "name": "深淵の貫弾",
+        "description": "闇の弾の威力を高め、対象を貫通する。",
+        "damageMultiplier": 1.6,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": false,
+        "pierce": true
+      }
     },
     {
       "id": "charge",
@@ -527,7 +689,16 @@
       "color": "#ed946b",
       "sourceNames": [
         "ミノタウロス"
-      ]
+      ],
+      "extra": {
+        "name": "轟天突進",
+        "description": "長い距離を突進し、接触時の威力を高める。",
+        "damageMultiplier": 1.7,
+        "rangeMultiplier": 1.5,
+        "count": 1,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "tentacle",
@@ -554,7 +725,16 @@
       "color": "#6ed1cb",
       "sourceNames": [
         "クラーケン"
-      ]
+      ],
+      "extra": {
+        "name": "深海の大触腕",
+        "description": "指定地点を広く覆う触手打ちを3回行う。",
+        "damageMultiplier": 1.3,
+        "rangeMultiplier": 1.5,
+        "count": 3,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "blink",
@@ -581,7 +761,16 @@
       "color": "#bda1ff",
       "sourceNames": [
         "ヴォイドウォーカー"
-      ]
+      ],
+      "extra": {
+        "name": "虚空渡り",
+        "description": "瞬間移動の距離を伸ばす。壁は越えない。",
+        "damageMultiplier": 1,
+        "rangeMultiplier": 1.5,
+        "count": 1,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "roots",
@@ -608,7 +797,16 @@
       "color": "#93c873",
       "sourceNames": [
         "トレント"
-      ]
+      ],
+      "extra": {
+        "name": "世界樹の呪縛",
+        "description": "根縛りの範囲を広げ、鈍足と持続を強化する。",
+        "damageMultiplier": 1.3,
+        "rangeMultiplier": 1.7,
+        "count": 1,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "pounce",
@@ -635,7 +833,16 @@
       "color": "#f8cd65",
       "sourceNames": [
         "サーベルタイガー"
-      ]
+      ],
+      "extra": {
+        "name": "猛虎の跳躍",
+        "description": "飛びかかる距離と接触時の威力を強化する。",
+        "damageMultiplier": 1.7,
+        "rangeMultiplier": 1.5,
+        "count": 1,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "triple-fang",
@@ -662,7 +869,16 @@
       "color": "#f0e5d5",
       "sourceNames": [
         "ケルベロス"
-      ]
+      ],
+      "extra": {
+        "name": "煉獄六連牙",
+        "description": "強化した牙の攻撃を6回繰り出す。",
+        "damageMultiplier": 1.2,
+        "rangeMultiplier": 1.2,
+        "count": 6,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "web",
@@ -689,7 +905,16 @@
       "color": "#dcebf5",
       "sourceNames": [
         "スパイダー"
-      ]
+      ],
+      "extra": {
+        "name": "女王蜘蛛の縛糸",
+        "description": "鈍足を付与する糸を3連射する。",
+        "damageMultiplier": 1.2,
+        "rangeMultiplier": 1,
+        "count": 3,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "drain",
@@ -716,7 +941,16 @@
       "color": "#ef718d",
       "sourceNames": [
         "ダークエルフ"
-      ]
+      ],
+      "extra": {
+        "name": "不死王の吸命",
+        "description": "貫通する生命吸収弾で複数の敵から回復する。",
+        "damageMultiplier": 1.5,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": false,
+        "pierce": true
+      }
     },
     {
       "id": "soul-bolt",
@@ -743,7 +977,16 @@
       "color": "#8bdbe8",
       "sourceNames": [
         "ネクロマンサー"
-      ]
+      ],
+      "extra": {
+        "name": "百鬼の霊弾",
+        "description": "強化した死霊弾を3連射する。",
+        "damageMultiplier": 1.3,
+        "rangeMultiplier": 1,
+        "count": 3,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "devour",
@@ -770,7 +1013,16 @@
       "color": "#dfb56e",
       "sourceNames": [
         "ミミック"
-      ]
+      ],
+      "extra": {
+        "name": "底なしの暴食",
+        "description": "捕食の範囲と威力、生命吸収率を高める。",
+        "damageMultiplier": 1.7,
+        "rangeMultiplier": 1.5,
+        "count": 1,
+        "party": false,
+        "pierce": false
+      }
     },
     {
       "id": "triple-strike",
@@ -797,7 +1049,16 @@
       "color": "#bbd4ea",
       "sourceNames": [
         "キラーマシン"
-      ]
+      ],
+      "extra": {
+        "name": "殲滅三段撃",
+        "description": "近接2回と最後の貫通弾の威力・範囲を強化する。",
+        "damageMultiplier": 1.7,
+        "rangeMultiplier": 1.4,
+        "count": 3,
+        "party": false,
+        "pierce": true
+      }
     },
     {
       "id": "stone-guard",
@@ -824,12 +1085,28 @@
       "color": "#bebbc8",
       "sourceNames": [
         "ガーゴイル"
-      ]
+      ],
+      "extra": {
+        "name": "不滅の石壁",
+        "description": "生存メンバー全員へ被ダメージ軽減を付与する。",
+        "damageMultiplier": 1,
+        "rangeMultiplier": 1,
+        "count": 1,
+        "party": true,
+        "pierce": false
+      }
     }
   ],
   "durationGrowthPerLevel": 0.15,
   "projectileSpeed": 400,
   "dashSpeed": 420,
   "projectileRadius": 7,
-  "targetRangeTiles": 8
+  "targetRangeTiles": 8,
+  "extra": {
+    "kills": 30,
+    "boostMultiplier": 1.25,
+    "durationMultiplier": 1.25,
+    "slowMultiplier": 1.2,
+    "lifestealMultiplier": 1.25
+  }
 }

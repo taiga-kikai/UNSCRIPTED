@@ -9,6 +9,7 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 | 目的 | 場所 |
 | --- | --- |
 | 遊ぶ | `ゲームを起動.cmd` |
+| EXTRA全30種の画像・名前・効果を見る | **[スキル画像と効果の一覧.html](スキル画像と効果の一覧.html)** をダブルクリック。サーバー起動不要。各技の「数値と待ち時間」で詳細表示 |
 | マップを作る | `Tiledで部屋を編集.cmd` → `public/maps/` |
 | 強さ・出現率・CDを変える | `public/config/balance.json` と [設定の説明](public/config/設定の説明.md) |
 | ボス戦なしで両エンディングを見る | ローカルサーバーの `/tools/ending-preview.html`。手順は [会話編集ガイド](STORY_EDITING.md) |
@@ -132,4 +133,6 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 - `src/stolen-skills.ts`：解放判定、進化効果、実際の発動と説明。`src/stolen-ui.ts`：解放した技だけ進化名・絵・タブを表示。
 - `public/assets/ui/stolen-extra/`：進化アイコン30枚。原本は `tools/create-stolen-extra-icons.cjs`、同コマンドをnodeで実行すると再作成。
 - `/tools/stolen-extra-preview.html`：制作中の表示確認。ボタンで解放前後を比較。ゲームの保存は変更しない。
+- 一覧の入口は直下の `スキル画像と効果の一覧.html`。通常プレイの未解放非表示とは別の、制作用資料です。
+- 設定を変更した後は `node --experimental-strip-types tools/stolen-extra-catalog.ts` で一覧を再作成します。
 

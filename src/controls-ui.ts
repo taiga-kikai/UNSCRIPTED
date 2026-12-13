@@ -3,8 +3,8 @@ import { allyProfile, type AllyJob } from './allies.ts';
 import { jobSkills, jobMilestones, jobAttacks } from './party.ts';
 import type { Balance } from './balance.ts';
 import './controls.css';
-// 既存のアイコンを使い、説明のためだけの大きな画像を追加しません。
-const icons: Record<AllyJob, string[]> = { warrior:['skill-slash','skill-buff','skill-finisher'], knight:['skill-slash','effect-defense','effect-counter'], thief:['effect-speed','effect-stealth','attack-daggers'], archer:['attack-bow','effect-snipe','effect-homing'], 'offensive-mage':['attack-magic','effect-attack','attack-magic'], 'support-mage':['effect-heal','coffin','effect-heal'], dancer:['effect-heal','effect-attack','skill-slash'], gambler:['effect-heal','skill-chest','skill-finisher'] };
+// 操作説明でも戦闘スロットと同じ専用アイコンを使います。
+import { jobSkillArt } from './job-skill-art.ts';
 // 図中の画像には文章で同じ内容を添えるため、装飾として読み上げの重複を防ぎます。
 export function renderControls(root: HTMLElement, job: AllyJob, balance: Balance): void {
   const base = import.meta.env.BASE_URL, image = (name: string) => '<img src="' + base + 'assets/ui/' + name + '.svg" alt="">';
@@ -23,6 +23,6 @@ export function renderControls(root: HTMLElement, job: AllyJob, balance: Balance
   </div><p class="guide-bottom-note"><b>照準の切り替え</b> Uを使った後は移動方向を狙います。マウスを動かすと、マウス照準へ戻ります。<br><b>味方への攻撃（FF）</b> 攻撃は味方にも当たります。仲間が範囲の中にいたら位置を変えましょう。</p>`;
   const skills = root.querySelector<HTMLElement>('[data-guide-skills]')!, levels = jobMilestones(job, balance);
   // 選んだ職業の技・解放レベルを戦闘と同じ一覧から表示します。弓だけは長押し操作も案内します。
-  for (let i = 0; i < 4; i++) { const cell = document.createElement('div'), icon = document.createElement('img'), badge = document.createElement('kbd'), label = document.createElement('span'); icon.src = base + 'assets/ui/' + (i < 3 ? icons[job][i] : 'stolen-heal') + '.svg'; icon.alt = ''; badge.textContent = String(i + 1); label.textContent = i < 3 ? jobSkills[job][i] : '奪取スキル'; if (i === 0) cell.className = 'guide-cooling'; cell.append(icon, badge, label); skills.append(cell); }
+  for (let i = 0; i < 4; i++) { const cell = document.createElement('div'), icon = document.createElement('img'), badge = document.createElement('kbd'), label = document.createElement('span'); icon.src = i < 3 ? jobSkillArt(job, i) : base + 'assets/ui/stolen-heal.svg'; icon.alt = ''; badge.textContent = String(i + 1); label.textContent = i < 3 ? jobSkills[job][i] : '奪取スキル'; if (i === 0) cell.className = 'guide-cooling'; cell.append(icon, badge, label); skills.append(cell); }
   root.querySelector<HTMLElement>('[data-guide-job]')!.textContent = allyProfile(job, balance).name + '：Lv.' + levels.join('・Lv.') + 'で1～3を習得。' + (job === 'archer' ? ' 弓の2は長押し→離して発射。' : '');
 }

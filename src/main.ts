@@ -1,3 +1,5 @@
+// 職業技の絵の場所は、説明画面と共通で管理します。
+import { jobSkillArt } from './job-skill-art.ts';
 // 最初の洞窟だけ、停止中に図解付きの冒険ガイドを表示します。
 import { showCaveTutorial } from './cave-tutorial.ts';
 // 操作方法は、現在の職業の画像とキー図解で案内します。
@@ -693,9 +695,8 @@ class TrainingRoom extends Phaser.Scene {
     const attackArt=ui('attack').querySelector('img')!,attack=jobAttacks[battle.normalJob(p)];attackArt.src=import.meta.env.BASE_URL+'assets/ui/'+attack.icon+'.svg';attackArt.alt=attack.name;
     // 3スキルはそれぞれのCD設定を使い、秒数が違っても同じ割合で表示します。
     jobMilestones(p.job,b).forEach((level, index) => slot(`skill-${index + 1}`, jobSkills[p.job][index], String(index + 1), battle.skillReady[index], jobCooldowns(p.job,b)[index], p.level < level, level));
-    // 仮アイコンは技名の説明付きにし、今後の専用素材へ差し替えられます。
-    const icons: Record<typeof p.job,string[]>={dancer:['buff','buff','finisher'],gambler:['buff','chest','finisher'],warrior:['slash','buff','finisher'],knight:['slash','buff','finisher'],thief:['buff','locked','buff'],'offensive-mage':['slash','buff','finisher'],'support-mage':['buff','buff','buff'],archer:['slash','finisher','buff']};
-    for(const index of [0,1,2]){const image=ui('skill-'+(index+1)).querySelector('img')!;image.src=import.meta.env.BASE_URL+'assets/ui/skill-'+icons[p.job][index]+'.svg';image.alt=jobSkills[p.job][index];}
+    // 24技それぞれの専用絵を表示し、読み上げには実際の技名を添えます。
+    for(const index of [0,1,2]){const image=ui('skill-'+(index+1)).querySelector('img')!;image.src=jobSkillArt(p.job,index);image.alt=jobSkills[p.job][index];}
     // 自己強化の効果中は枠を金色にし、CDの灰色とは別に示します。
     ui('skill-2').classList.toggle('is-active', now < battle.buffUntil || !!p.snipe);
     // 溜めに満タンはないため、上限のあるゲージではなく時間と倍率を表示します。

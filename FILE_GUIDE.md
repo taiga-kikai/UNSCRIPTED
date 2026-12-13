@@ -118,3 +118,11 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 神託の選び直しも `src/party-ui.ts` を共用。`purpose: vocation` ではボタンを「この職業を選ぶ」にし、`src/opening-ui.ts` から選択結果を神の確認会話へ戻します。
 
 初回洞窟の全画面説明は `src/cave-tutorial.ts`（文章・3ページの構成）、`src/cave-tutorial.css`（見た目）。入口は `src/main.ts`、既読は `Battle.tutorialSeen` と `src/save-game.ts` で保存します。
+
+## 職業スキルの絵を調整する（2026-12-13）
+
+- 画像：`public/assets/ui/job-skills-v2/`。職業名＋1～3が対応する技です。
+- 描画原本：`tools/create-job-skill-icons.cjs`。`node tools/create-job-skill-icons.cjs` で再作成。
+- 参照先の共通管理：`src/job-skill-art.ts`。
+- 一覧確認：開発サーバー起動中に `/tools/job-skill-preview.html` を開くと24枚を比較できます。
+

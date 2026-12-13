@@ -6,6 +6,8 @@ import { knightStats } from './progression.ts';
 import { jobSkillDetails, passiveDetails } from './skill-details.ts';
 import { defaultBalance } from './balance.ts';
 import './party.css';
+// 職業を選ぶ段階から、実際に使う技の絵を確認できるようにします。
+import { jobSkillArt } from './job-skill-art.ts';
 // 紹介文は戦い方の案内です。数値調整は従来どおりbalance.jsonで行います。
 const introductions: Record<AllyJob, { role: string; text: string; color: string }> = {
   warrior: { role: '近接・攻撃', text: '剣を振るい、正面から道を切り開く。攻守のバランスと強力な斬撃が持ち味。', color: '#d8ae76' },
@@ -57,7 +59,9 @@ export function chooseParty(onStart: (party: PartySelection) => void, previous?:
     // 効果文と解放レベルも既存のスキル定義を使い、古い紹介文を残しません。
     const levels = jobMilestones(selected, defaultBalance), descriptions = jobSkillDetails(selected, defaultBalance);
     el('chosen-skills').replaceChildren();
-    jobSkills[selected].forEach((skill, i) => { const details = document.createElement('details'), summary = document.createElement('summary'), key = document.createElement('span'), label = document.createElement('b'), level = document.createElement('small'), body = document.createElement('p'); key.className = 'party-skill-key'; key.textContent = String(i + 1); label.textContent = skill; level.textContent = 'Lv.' + levels[i]; summary.append(key, label, level); body.textContent = descriptions[i]; details.append(summary, body); el('chosen-skills').append(details); });
+    jobSkills[selected].forEach((skill, i) => { const details = document.createElement('details'), summary = document.createElement('summary'), key = document.createElement('span'), label = document.createElement('b'), level = document.createElement('small'), body = document.createElement('p'); key.className = 'party-skill-key'; key.textContent = String(i + 1); label.textContent = skill; level.textContent = 'Lv.' + levels[i];
+      // 技名の横に専用の絵を添えます。名前を読み上げるため画像自体は装飾扱いです。
+      const icon=document.createElement('img');icon.src=jobSkillArt(selected,i);icon.alt='';icon.width=32;icon.height=32;summary.append(key,icon,label,level);body.textContent=descriptions[i];details.append(summary,body);el('chosen-skills').append(details); });
     for (const button of Array.from(el('hero-jobs').querySelectorAll('button'))) button.setAttribute('aria-pressed', String(button.dataset.job === selected));
   };
   // カードに顔・名前・役割をまとめ、名前だけを見比べる必要をなくします。

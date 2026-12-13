@@ -3,6 +3,8 @@ import { SaveRepository, type SaveSlot } from './save-game.ts';
 import { defaultBalance } from './balance.ts';
 import { allyDisplayName } from './allies.ts';
 import { floors } from './floors.ts';
+// クリア後の入口名は専用設定と揃えます。
+import afterstorySettings from '../public/config/afterstory.json' with {type:'json'};
 // 画像生成や外部フォントを使わず、5×7の四角い文字で作品名を描きます。
 const letters: Record<string, string[]> = {
   U: ['10001','10001','10001','10001','10001','10001','01110'], N: ['10001','11001','11001','10101','10011','10011','10001'], S: ['01111','10000','10000','01110','00001','00001','11110'], C: ['01111','10000','10000','10000','10000','10000','01111'], R: ['11110','10001','10001','11110','10100','10010','10001'], I: ['11111','00100','00100','00100','00100','00100','11111'], P: ['11110','10001','10001','11110','10000','10000','10000'], T: ['11111','00100','00100','00100','00100','00100','00100'], E: ['11111','10000','10000','11110','10000','10000','11111'], D: ['11110','10001','10001','10001','10001','10001','11110'],
@@ -45,7 +47,7 @@ export function showTitle(repository: SaveRepository, onNew: (slot: SaveSlot) =>
   const button = (label: string, action: () => void, parent: HTMLElement = content) => { const element = document.createElement('button'); element.type = 'button'; element.textContent = label; element.onclick = () => { try { message.textContent = ''; action(); } catch (error) { message.textContent = error instanceof Error ? error.message : '読み込めませんでした。'; } }; parent.append(element); return element; };
   const page = (title: string) => { root.classList.add('is-subpage'); content.replaceChildren(); content.className = 'title-content title-subpage'; message.textContent = ''; const heading = document.createElement('h2'); heading.textContent = title; content.append(heading); };
   const focus = () => content.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
-  const description = (slot: SaveSlot) => slot.state === 'ready' ? floors[slot.data!.floorIndex].label + ' ／ ' + allyDisplayName(slot.data!.progress.player.job, slot.data!.progress.player.level, defaultBalance) + ' Lv.' + slot.data!.progress.player.level + ' ／ ' + new Date(slot.data!.savedAt).toLocaleString('ja-JP') : slot.state === 'empty' ? '空き' : slot.state === 'broken' ? '読み込めないデータ（保持中）' : '保存領域を利用できません';
+  const description = (slot: SaveSlot) => slot.state === 'ready' ? (slot.data!.afterstory?(slot.data!.afterstory.inBattle?'街に落ちた影 — 討伐を再開':afterstorySettings.title)+' ／ 挑戦'+slot.data!.afterstory.attempts+'回・討伐'+slot.data!.afterstory.victories+'回':floors[slot.data!.floorIndex].label + ' ／ ' + allyDisplayName(slot.data!.progress.player.job, slot.data!.progress.player.level, defaultBalance) + ' Lv.' + slot.data!.progress.player.level) + ' ／ ' + new Date(slot.data!.savedAt).toLocaleString('ja-JP') : slot.state === 'empty' ? '空き' : slot.state === 'broken' ? '読み込めないデータ（保持中）' : '保存領域を利用できません';
   const confirm = (text: string, accept: () => void, back: () => void) => { page('確認'); const words = document.createElement('p'); words.textContent = text; content.append(words); button('この内容で進む', accept); button('やめる', back); focus(); };
   const controls = () => {
     page('操作方法');

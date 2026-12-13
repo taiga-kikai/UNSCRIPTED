@@ -6,14 +6,14 @@ import { showCaveTutorial } from './cave-tutorial.ts';
 import { renderControls } from './controls-ui.ts';
 // タイトルと3枠セーブを、描画・戦闘の処理とは別に管理します。
 import { showTitle, confirmReturnToTitle } from './title-ui.ts';
-import { SaveRepository, createLiveSave, type SaveGame } from './save-game.ts';
+import { SaveRepository, createLiveSave,createSaveGame, type SaveGame } from './save-game.ts';
 import { defaultBalance } from './balance.ts';
 import './title.css';
 // ファイルの役割：Phaserの起動・描画・入力と各機能を接続します。詳しい場所の案内は FILE_GUIDE.md。
 // ボスの予告名と判断に使った距離記録を、戦闘と共通の定義から表示します。
 import {bossPatternNames,combineStyles,formatCombatStyle} from './boss-adaptation.ts';
 // 奪取の図柄と詳細、職業の効果説明を共通部品で表示します。
-import {paintStolenIcon,renderStolenList} from './stolen-ui.ts';
+import {paintStolenIcon,renderStolenList,renderStolenAcquisition} from './stolen-ui.ts';
 import {stolenDefinition,stolenPower,evolvedStolen} from './stolen-skills.ts';
 import {renderJobSkills} from './skill-details.ts';
 // 最終会場では戦闘前に、神と主人公の対話を読みます。
@@ -22,6 +22,9 @@ import {playFinalConfrontation} from './final-confrontation-ui.ts';
 import {formatFloorRecords} from './combat-insights.ts';
 // 最終ボス撃破後だけ二つのハッピーエンドのいずれかを読み、結果画面へ進みます。
 import {playEnding} from './ending-ui.ts';
+// 本編クリア後の自由編成・裏ボス会話は別の画面で準備します。
+import {afterstoryConfig,afterstoryBalance,applyAfterstoryLoadout,completeAfterstoryRecord,type AfterstoryRecord,type AfterstoryLoadout} from './afterstory.ts';
+import {showAfterstoryPreparation,playAfterstoryVictory} from './afterstory-ui.ts';
 // 神の割り込み中だけ、天使欄を専用の大きなメッセージへ切り替えます。
 import {renderGuardianTransmission} from './guardian-ui.ts';
 import {guardianStory} from './guardian.ts';
@@ -117,7 +120,7 @@ class TrainingRoom extends Phaser.Scene {
   // シーン名をPhaserへ登録します。
   constructor() { super('TrainingRoom'); }
   // シーンを切り替える際の、内部データだけを受け取ります。
-  init(data: { floorIndex?: number; carryBattle?: Battle } = {}): void { const floor = data.floorIndex ?? pendingRestore?.floorIndex ?? 0; this.floorIndex = Number.isInteger(floor) && floor >= 0 && floor < floors.length ? floor : 0; this.carriedBattle = data.carryBattle; }
+  init(data: { floorIndex?: number; carryBattle?: Battle } = {}): void { const floor = data.floorIndex ?? pendingRestore?.floorIndex ?? (pendingAfterstory?4+pendingAfterstory.arena:0); this.floorIndex = Number.isInteger(floor) && floor >= 0 && floor < floors.length ? floor : 0; this.carriedBattle = data.carryBattle; }
   // マップと絵はすべて同じプロジェクトのローカルファイルです。
   preload(): void {
     // Viteの配置先が変わっても同じ相対フォルダーから読みます。
@@ -195,7 +198,9 @@ class TrainingRoom extends Phaser.Scene {
     // 不正なマップや設定があっても、理由を画面へ表示します。
     try {
       // Phaserが読んだ元のTiledデータを検証します。
-      const room = parseRoom(this.cache.tilemap.get(floors[this.floorIndex].key)?.data), balance = parseBalance(this.cache.json.get('balance'));
+      const room = parseRoom(this.cache.tilemap.get(floors[this.floorIndex].key)?.data), baseBalance = parseBalance(this.cache.json.get('balance'));
+      // 裏ボス用の強さは別設定から作り、本編の値は変更しません。
+      const balance=this.floorIndex>=4?afterstoryBalance(baseBalance):baseBalance;
       // 天使の設定を検証し、案内欄の顔と名前を表示します。
       this.angelLines=parseAngelLines(this.cache.json.get('angel-lines')); ui<HTMLImageElement>('angel-portrait').src=import.meta.env.BASE_URL+this.angelLines.portrait; ui('angel-heading').textContent=this.angelLines.name+'のサポート';
       const newAdventure=!this.carriedBattle && !pendingRestore;
@@ -205,7 +210,7 @@ class TrainingRoom extends Phaser.Scene {
       this.battle = this.carriedBattle ?? new Battle(room, balance);
       // 続きからは検証済みの現在地・成長・敵・宝箱を復元します。
       const resumed = pendingRestore;
-      if (this.carriedBattle) this.battle.enterRoom(room); else if (resumed) { this.battle.restoreCheckpoint(resumed.progress); if (resumed.live) this.battle.restoreLiveState(resumed.live); } else this.battle.configureParty(selectedParty);
+      if (this.carriedBattle) this.battle.enterRoom(room); else if (resumed) { this.battle.restoreCheckpoint(resumed.progress); if (resumed.live) this.battle.restoreLiveState(resumed.live); } else if(pendingAfterstory){applyAfterstoryLoadout(this.battle,pendingAfterstory);pendingAfterstory=undefined;}else this.battle.configureParty(selectedParty);
       this.carriedBattle = undefined; pendingRestore = undefined;
       activeBattle = this.battle; activeFloor = this.floorIndex;
       // 再開時は一時停止で迎え、不意に敵から攻撃されないようにします。旧入口保存はここで更新します。
@@ -458,7 +463,7 @@ class TrainingRoom extends Phaser.Scene {
     // 階段のマスへ入った瞬間だけ、共通の選択画面を開きます。
     if (battle.result === 'playing' && !battle.paused && battle.player.hp > 0) { const cell = stairCell(battle.room, battle.player); if (cell && cell !== this.lastStair && battle.stairsUnlocked) this.openStairs(); this.lastStair = battle.stairsUnlocked?cell:undefined; }
     // 結果画面は一度だけ表示します。
-    if (battle.result !== 'playing' && !this.ended){if(battle.result==='won'&&battle.room.adaptiveBoss){this.ended=true;void playEnding(()=>this.showResult());}else this.showResult();}
+    if (battle.result !== 'playing' && !this.ended){this.ended=true;if(battle.room.echoBoss){finishAfterstory(battle,this.floorIndex);if(battle.result==='won')playAfterstoryVictory(()=>this.showResult());else this.showResult();}else if(battle.result==='won'&&battle.room.adaptiveBoss){saveMainClear(battle,this.floorIndex);void playEnding(()=>this.showResult());}else this.showResult();}
   }
   // 戦闘状態から体・剣・敵・予兆とHPを描きます。
   private draw(): void {
@@ -628,7 +633,7 @@ class TrainingRoom extends Phaser.Scene {
       if (slime.phase === 'warning') { const radius = slime.boss ? b.bossBlastRadius : b.slimeBlastRadius, charge = 1 - (slime.until - now) / (slime.boss ? b.bossWarningMs : b.slimeWarningMs); this.effects.fillStyle(0xed755c, 0.08 + charge * 0.2).fillCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf39173, 0.95).strokeCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf8c2a1, 0.9).strokeCircle(slime.blast.x, slime.blast.y, Math.max(2, radius * charge)); }
     });
     // ボスが画面外でも確認できる、上部固定のHPと数値を更新します。
-    const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?guardianStory.bossName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
+    const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=battle.room.echoBoss?afterstoryConfig.bossName:boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?guardianStory.bossName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
     // 名前と避け方をHPバー下へ表示し、初見でも安全地帯を理解できるようにします。
     const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=state&&boss?.phase==='warning'?bossPatternNames[state.pattern]+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=state?.tendency.reasons.join('／')??'';
     // 画面上のHPと残り敵数を更新します。
@@ -664,6 +669,8 @@ class TrainingRoom extends Phaser.Scene {
     ui('level-notice').hidden = battle.result !== 'playing' || now >= this.levelNoticeUntil;
     // 武器取得時の4秒間だけ金色の報告を出し、通常の入手コメントとは独立させます。
     const legendNotice=battle.legendAcquisitions[0],legendBox=ui('legend-notice');legendBox.hidden=battle.result!=='playing'||!legendNotice;if(legendNotice)legendBox.textContent='レジェンド武器ゲット！\n'+legendNotice.name+' ×'+legendNotice.count;
+    // 解放した瞬間だけ専用絵付きで5秒表示します。停止中は残り時間も止まります。
+    battle.stolen.acquisitions=battle.stolen.acquisitions.filter(n=>n.until>now);renderStolenAcquisition(ui('extra-notice'),battle.result==='playing'?battle.stolen.acquisitions[0]:undefined);
     // HPの値を読み上げ機能にも渡し、色やバーの長さだけに頼らず確認できます。
     ui('player-hp').setAttribute('aria-valuenow', String(p.hp)); ui('player-hp').setAttribute('aria-valuemax', String(stats.maxHp));
     // メニューの数値も、戦闘と同じ能力計算から表示します。
@@ -725,13 +732,15 @@ class TrainingRoom extends Phaser.Scene {
     // 集計はルールと定型文だけで返します。
     const stats = analyze(battle.events, battle.elapsed);
     // 勝利と敗北を、色だけでなく文字でも区別します。
-    ui('result-label').textContent = battle.result === 'won' ? 'CLEAR!' : 'GAME OVER'; ui('result-title').textContent = battle.result === 'won' ? (battle.room.adaptiveBoss?'クリア！ 神の筋書きを乗り越えた':'クリア！ 天空の守護神を倒した') : 'チームが全滅した'; ui('retry').textContent = 'タイトルへ戻る';
+    ui('result-label').textContent = battle.result === 'won' ? 'CLEAR!' : 'GAME OVER'; ui('result-title').textContent = battle.result === 'won' ? (battle.room.echoBoss?'討伐成功！ ノクスの暴走を止めた':battle.room.adaptiveBoss?'クリア！ 神の筋書きを乗り越えた':'クリア！ 天空の守護神を倒した') : 'チームが全滅した'; ui('retry').textContent = 'タイトルへ戻る';
     // 攻撃0回の命中率を、数値として断定しません。
     ui('result-detail').textContent = `戦闘時間 ${(battle.elapsed / 1000).toFixed(1)}秒 ／ 攻撃 ${stats.attacks}回\n命中率 ${stats.hitRate === null ? 'データなし' : Math.round(stats.hitRate * 100) + '%'} ／ 被弾 ${stats.hurt}回 ／ 回避 ${stats.dodges}回\n\n${stats.advice}`;
     // 3層分の回数と率の分子・分母を、勝利後にも読み返せます。
     if(battle.floorReports.length)ui('result-detail').textContent+='\n\n'+formatFloorRecords(battle.floorReports)+'\n'+formatCombatStyle(combineStyles(battle.floorStyles));
     // 再挑戦ボタンへすぐ移れる結果画面です。
     ui('pause-menu').hidden = true; ui('overlay').hidden = false; ui('retry').focus(); ui('battle-status').textContent = '戦闘終了 — 再挑戦できます';
+    // 高難度戦はタイトルを経ず編成へ戻れます。保存失敗時には既存記録を選び直します。
+    if(battle.room.echoBoss&&saveSucceeded&&activeAfterstory){ui('retry').textContent=battle.result==='won'?'別の編成で再戦する':'編成を選んで再挑戦';ui('retry').onclick=()=>prepareAfterstory({...activeAfterstory!});}
   }
   // マップ編集の不備を、修正可能な短い案内にします。
   private showError(message: string): void { this.battle = undefined; ui('overlay').hidden = false; ui('result-label').textContent = 'MAP / DATA ERROR'; ui('result-title').textContent = '読み込みを確認してください'; ui('result-detail').textContent = `${message}\nTILED_EDITING.mdの手順を確認し、保存してページを更新してください。`; ui('retry').textContent = 'ページを再読み込み'; ui('retry').onclick = () => window.location.reload(); ui('battle-status').textContent = '読み込みエラー'; }
@@ -743,13 +752,15 @@ let selectedParty: PartySelection;
 // 保存先は選んだ1枠だけです。再開時には検証済みデータをSceneへ一度だけ渡します。
 const saves = new SaveRepository(() => window.localStorage, defaultBalance);
 let activeSlot = 1, expectedSaveRaw: string | null = null, pendingRestore: SaveGame | undefined, saveSucceeded = false;
+// 挑戦回数は保存枠ごとに持ち、通常の新規冒険へ混ぜません。
+let activeAfterstory:AfterstoryRecord|undefined,pendingAfterstory:AfterstoryLoadout|undefined;
 function startGame(party: PartySelection): void { selectedParty = party; game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: 960, height: 576, backgroundColor: '#1b2920', pixelArt: true, roundPixels: true, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: 'game-panel' }, scene: [TrainingRoom] }); }
 // 保存は2秒ごととメニュー・タブ終了時。全滅時は最後に生存していた記録を残します。
 let activeBattle: Battle | undefined, activeFloor = 0, lastSaveWall = 0;
 function persistAdventure(battle: Battle, floor: number): void {
   lastSaveWall = Date.now();
   if (battle.result !== 'playing') return;
-  try { const data = createLiveSave(floor, battle.checkpointProgress(), battle.liveState(), battle.balance); const result = saves.write(activeSlot, data, expectedSaveRaw); expectedSaveRaw = result.raw; saveSucceeded = true; ui('save-status').textContent = '自動保存済み：' + floors[floor].label + ' ／ ' + new Date(data.savedAt).toLocaleTimeString('ja-JP'); }
+  try { const data = createLiveSave(floor, battle.checkpointProgress(), battle.liveState(), battle.balance,activeAfterstory); const result = saves.write(activeSlot, data, expectedSaveRaw); expectedSaveRaw = result.raw; saveSucceeded = true; ui('save-status').textContent = '自動保存済み：' + floors[floor].label + ' ／ ' + new Date(data.savedAt).toLocaleTimeString('ja-JP'); }
   catch (error) { saveSucceeded = false; ui('save-status').textContent = error instanceof Error ? error.message : '自動保存できませんでした。'; }
 }
 // 終了時の保存は同期処理で行います。ブラウザーの強制終了時は直近2秒以内の保存から再開します。
@@ -760,8 +771,17 @@ function openTitle(): void {
   activeBattle = undefined;
   if (game?.scale.isFullscreen) game.scale.stopFullscreen(); game?.destroy(true); game = undefined;
   ui('pause-menu').hidden = true; ui('stairs-dialog').hidden = true; ui('overlay').hidden = true; ui('boss-hud').hidden = true;
-  showTitle(saves, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = undefined; saveSucceeded = false; startOpening(startGame); }, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = slot.data!; saveSucceeded = true; startGame({ player: slot.data!.progress.player.job, companions: [] }); });
+  ui('extra-notice').hidden=true;
+  showTitle(saves, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw; pendingRestore = undefined;activeAfterstory=undefined;pendingAfterstory=undefined; saveSucceeded = false; startOpening(startGame); }, slot => { activeSlot = slot.slot; expectedSaveRaw = slot.raw;activeAfterstory=slot.data!.afterstory?{...slot.data!.afterstory}:undefined;pendingAfterstory=undefined;saveSucceeded=true;
+    if(activeAfterstory&&!activeAfterstory.inBattle){prepareAfterstory(activeAfterstory);}else{pendingRestore=slot.data!;startGame({player:slot.data!.progress.player.job,companions:[]});}
+  });
 }
+// 神を倒した瞬間にクリア済みの入口を保存し、エンディングを閉じても解放を失いません。
+function saveMainClear(battle:Battle,floor:number){activeAfterstory={attempts:0,victories:0,inBattle:false};try{const result=saves.write(activeSlot,createSaveGame(floor,battle.checkpointProgress(),battle.balance,activeAfterstory),expectedSaveRaw);expectedSaveRaw=result.raw;saveSucceeded=true;}catch(error){saveSucceeded=false;ui('save-status').textContent='クリア記録の保存失敗：'+(error instanceof Error?error.message:'保存を確認してください。');}}
+// 勝利は現在の成績、敗北は最後の生存記録を保って、次の挑戦準備へ戻します。
+function finishAfterstory(battle:Battle,floor:number){if(!activeAfterstory)return;activeAfterstory=completeAfterstoryRecord(activeAfterstory,battle.result==='won');try{const current=saves.inspect(activeSlot);const data=battle.result==='won'?createSaveGame(floor,battle.checkpointProgress(),battle.balance,activeAfterstory):current.state==='ready'?{...current.data!,afterstory:activeAfterstory,savedAt:new Date().toISOString()}:undefined;if(!data)throw Error('保存枠を確認してください。');const result=saves.write(activeSlot,data,expectedSaveRaw);expectedSaveRaw=result.raw;saveSucceeded=true;}catch(error){saveSucceeded=false;ui('save-status').textContent='挑戦記録の保存失敗：'+(error instanceof Error?error.message:'保存を確認してください。');}}
+// メニューを閉じて新しい編成を選び、出撃時だけ挑戦回数を増やします。
+function prepareAfterstory(record:AfterstoryRecord){activeBattle=undefined;if(game?.scale.isFullscreen)game.scale.stopFullscreen();game?.destroy(true);game=undefined;pendingRestore=undefined;ui('overlay').hidden=true;ui('pause-menu').hidden=true;ui('boss-hud').hidden=true;ui('extra-notice').hidden=true;showAfterstoryPreparation(record,value=>{pendingAfterstory=value;activeAfterstory={attempts:record.attempts+1,victories:record.victories,inBattle:true};startGame(value.party);},openTitle);}
 openTitle();
 // 全画面はブラウザーの標準機能を使い、利用者のクリックから切り替えます。
 ui('fullscreen').onclick = () => { if (!game) return; if (game.scale.isFullscreen) game.scale.stopFullscreen(); else game.scale.startFullscreen(); };

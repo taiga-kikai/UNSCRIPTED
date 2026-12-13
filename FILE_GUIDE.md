@@ -9,6 +9,7 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 | 目的 | 場所 |
 | --- | --- |
 | 遊ぶ | `ゲームを起動.cmd` |
+| クリア後の裏ボスを調整する | 会話：`public/story/afterstory.json`／強さ・戦場名：`public/config/afterstory.json`／地形：`public/maps/afterstory-*.tmj` |
 | EXTRA全30種の画像・名前・効果を見る | **[スキル画像と効果の一覧.html](スキル画像と効果の一覧.html)** をダブルクリック。サーバー起動不要。各技の「数値と待ち時間」で詳細表示 |
 | マップを作る | `Tiledで部屋を編集.cmd` → `public/maps/` |
 | 強さ・出現率・CDを変える | `public/config/balance.json` と [設定の説明](public/config/設定の説明.md) |
@@ -135,4 +136,13 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 - `/tools/stolen-extra-preview.html`：制作中の表示確認。ボタンで解放前後を比較。ゲームの保存は変更しない。
 - 一覧の入口は直下の `スキル画像と効果の一覧.html`。通常プレイの未解放非表示とは別の、制作用資料です。
 - 設定を変更した後は `node --experimental-strip-types tools/stolen-extra-catalog.ts` で一覧を再作成します。
+
+## クリア後・裏ボス編の編集先
+
+- `src/afterstory.ts`：専用の強化値、全員Lv.15の準備、出撃条件、成績。
+- `src/afterstory-ui.ts`／`src/afterstory.css`：会話、3人の職業と武器、EXTRA1種、戦場選択。
+- `src/save-game.ts`：クリア印・挑戦数・討伐数・途中再開の検証。`src/title-ui.ts`：特別な入口の表示。`src/main.ts`：本編クリア→準備→戦闘→結果を接続。
+- Tiledで開く3枚：`afterstory-town.tmj`（街）、`afterstory-lake.tmj`（湖畔）、`afterstory-garden.tmj`（異界の花園）。Ground＝床、Walls＝障害物、Spawnsのplayer＝開始、BossMarkersのgod＝影の開始位置。
+- マップ作成原本は `tools/create-afterstory-maps.cjs`。Tiledで編集後に実行すると3枚を作り直すため、通常は再実行せず既存マップを編集する。
+- `/tools/afterstory-preview.html` は開発用の確認画面。通常の会話・準備プレビューは保存を変更しない。テスト記録作成はデータ3を退避して一時変更するので、確認後に復元する。
 

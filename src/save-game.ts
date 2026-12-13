@@ -9,10 +9,11 @@ import { emptyTotals, type FloorReport } from './combat-insights.ts';
 import { emptyStyle, type CombatStyle } from './boss-adaptation.ts';
 // 新しい保存形式は、場所・宝箱・敵・CDを含む途中状態を検証します。旧入口セーブも読めます。
 import { parseLiveState, type LiveState } from './live-save.ts';
+import type {AfterstoryRecord} from './afterstory.ts';
 // 成長と所持品の共通形式です。現在地などの途中状態はLiveStateで別に保持します。
 export type SavedMember = { job: AllyJob; level: number; experience: number; hp: number; weapon: WeaponId; rescued: boolean; x: number; y: number };
 export type CheckpointProgress = { tutorialSeen?: boolean; player: SavedMember; members: SavedMember[]; potionCount: number; weaponCounts: Partial<Record<LootWeaponId, number>>; stolenKills: Record<string, number>; stolenEquipped?: string; floorReports: FloorReport[]; floorStyles: CombatStyle[] };
-export type SaveGame = { game: 'UNSCRIPTED'; version: 1 | 2; mode: 'floor-entry' | 'live'; savedAt: string; rulesVersion: string; floorIndex: number; progress: CheckpointProgress; live?: LiveState };
+export type SaveGame = { game: 'UNSCRIPTED'; version: 1 | 2; mode: 'floor-entry' | 'live'; savedAt: string; rulesVersion: string; floorIndex: number; progress: CheckpointProgress; live?: LiveState;afterstory?:AfterstoryRecord };
 // 値の上限は読み込みを安全にするための形式上の制限です。ゲームの強さはbalance.jsonで調整します。
 export const MAX_SAVE_BYTES = 2097152;
 export type SaveStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -33,6 +34,10 @@ function member(value: unknown, b: Balance): SavedMember {
 export function parseSaveGame(input: unknown, b: Balance): SaveGame {
   if (!record(input) || input.game !== 'UNSCRIPTED' || !(input.version === 1 && input.mode === 'floor-entry' || input.version === 2 && input.mode === 'live') || typeof input.savedAt !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(input.savedAt) || !Number.isFinite(Date.parse(input.savedAt)) || typeof input.rulesVersion !== 'string' || !input.rulesVersion || input.rulesVersion.length > 80 || !integer(input.floorIndex, 0, floors.length - 1) || !record(input.progress)) fail();
   const p = input.progress, player = member(p.player, b);
+  // 本編クリアの印と挑戦成績を読みます。途中の裏ボス保存には、この印を必須にします。
+  const source=input.afterstory;let afterstory:AfterstoryRecord|undefined;
+  if(source!==undefined){if(!record(source)||!integer(source.attempts,0,1000000)||!integer(source.victories,0,source.attempts as number)||typeof source.inBattle!=='boolean')fail();afterstory={attempts:source.attempts as number,victories:source.victories as number,inBattle:source.inBattle};if(afterstory.inBattle&&(input.floorIndex<4||input.mode!=='live'))fail();}
+  if(input.floorIndex>=4&&!afterstory)fail();
   // 旧セーブに印がなければ未読として扱い、不正な値は拒否します。
   if (p.tutorialSeen !== undefined && typeof p.tutorialSeen !== 'boolean') fail();
   if (!player.rescued || !Array.isArray(p.members) || p.members.length > 2 || !integer(p.potionCount, 0, b.potionMaxCount) || !record(p.weaponCounts) || !record(p.stolenKills)) fail();
@@ -61,13 +66,13 @@ export function parseSaveGame(input: unknown, b: Balance): SaveGame {
     const actors = [live.player, ...live.knights], saved = [player, ...members];
     if (actors.length !== saved.length || actors.some((m, i) => ['job', 'level', 'experience', 'hp', 'rescued', 'x', 'y'].some(key => m[key as keyof typeof m] !== saved[i][key as keyof SavedMember]) || i > 0 && (m.weapon ?? 'starter') !== saved[i].weapon)) fail();
   }
-  return { game: 'UNSCRIPTED', version: input.version as 1 | 2, mode: input.mode as 'floor-entry' | 'live', savedAt: input.savedAt, rulesVersion: input.rulesVersion, floorIndex: input.floorIndex, progress: { tutorialSeen: p.tutorialSeen ?? false, player, members, potionCount: p.potionCount, weaponCounts, stolenKills, ...(typeof p.stolenEquipped === 'string' ? { stolenEquipped: p.stolenEquipped } : {}), floorReports, floorStyles }, ...(live ? { live } : {}) };
+  return { game: 'UNSCRIPTED', version: input.version as 1 | 2, mode: input.mode as 'floor-entry' | 'live', savedAt: input.savedAt, rulesVersion: input.rulesVersion, floorIndex: input.floorIndex, progress: { tutorialSeen: p.tutorialSeen ?? false, player, members, potionCount: p.potionCount, weaponCounts, stolenKills, ...(typeof p.stolenEquipped === 'string' ? { stolenEquipped: p.stolenEquipped } : {}), floorReports, floorStyles }, ...(live ? { live } : {}),...(afterstory?{afterstory}:{}) };
 }
 // 保存領域の破損・将来版・巨大データを、復元前に拒否します。
 export function decodeSave(text: string, b: Balance): SaveGame { if (text.length > MAX_SAVE_BYTES) throw Error('セーブデータが大きすぎます。'); return parseSaveGame(JSON.parse(text), b); }
-export function createSaveGame(floorIndex: number, progress: CheckpointProgress, b: Balance): SaveGame { return parseSaveGame({ game: 'UNSCRIPTED', version: 1, mode: 'floor-entry', savedAt: new Date().toISOString(), rulesVersion: b.version, floorIndex, progress }, b); }
+export function createSaveGame(floorIndex: number, progress: CheckpointProgress, b: Balance,afterstory?:AfterstoryRecord): SaveGame { return parseSaveGame({ game: 'UNSCRIPTED', version: 1, mode: 'floor-entry', savedAt: new Date().toISOString(), rulesVersion: b.version, floorIndex, progress,...(afterstory?{afterstory}:{}) }, b); }
 // 手動操作なしで、同じ枠へ現在の冒険を保存する形式を作ります。
-export function createLiveSave(floorIndex: number, progress: CheckpointProgress, live: LiveState, b: Balance): SaveGame { return parseSaveGame({ game: 'UNSCRIPTED', version: 2, mode: 'live', savedAt: new Date().toISOString(), rulesVersion: b.version, floorIndex, progress, live }, b); }
+export function createLiveSave(floorIndex: number, progress: CheckpointProgress, live: LiveState, b: Balance,afterstory?:AfterstoryRecord): SaveGame { return parseSaveGame({ game: 'UNSCRIPTED', version: 2, mode: 'live', savedAt: new Date().toISOString(), rulesVersion: b.version, floorIndex, progress, live,...(afterstory?{afterstory}:{}) }, b); }
 // 保存枠は1～3だけです。JSON内の値から保存先を変更する処理はありません。
 function slotKey(slot: number): string { if (!integer(slot, 1, 3)) throw Error('保存枠は1～3を選んでください。'); return 'unscripted:save:' + slot; }
 export class SaveRepository {

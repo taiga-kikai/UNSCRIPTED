@@ -1,6 +1,8 @@
 // ファイルの役割：奪取スキルの選択と詳細を表示します。未解放の進化内容は隠します。
 import {stolenSkills,stolenDefinition,stolenDetails,stolenThresholds,evolvedStolen,type StolenDefinition} from './stolen-skills.ts';
 import type {Battle} from './combat.ts';
+// EXTRA解放の大型通知は、ゲームと制作確認で同じ部品を使います。
+export function renderStolenAcquisition(root:HTMLElement,notice:{name:string}|undefined){root.hidden=!notice;if(!notice)return;const skill=stolenSkills.find(s=>s.extra.name===notice.name);root.querySelector<HTMLElement>('#extra-notice-text')!.textContent='EXTRA SKILL UNLOCKED!\n'+notice.name+'を解放！';paintStolenIcon(root.querySelector<HTMLElement>('#extra-notice-icon')!,skill,true);}
 // 通常技は既存の画像シート、EXTRAは進化した専用絵を使います。
 export function paintStolenIcon(element:HTMLElement,skill:StolenDefinition|undefined,extra=false){
   const key=(skill?.id??'locked')+(extra?':extra':'');if(element.dataset.skillIcon===key)return;

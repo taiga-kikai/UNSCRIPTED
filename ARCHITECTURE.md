@@ -216,3 +216,8 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 起動時はmain.ts → title-ui.ts。「はじめから」は枠選択 → 導入会話 → 職業決定 → Phaser起動。「続きから」はsave-game.tsの検証 → 保存階層のマップ読み込み → Battle.restoreCheckpointで成長を復元 → Battle.restoreLiveStateで現在地・敵・宝箱・会話を復元。
 
 約2秒ごと・メニュー・終了時にBattle.checkpointProgressとliveState → save-game.ts／live-save.tsで検証 → 選んだLocalStorage1枠へ保存。手動のJSON入出力はありません。値のみを保存し、実行関数は保存対象外。データはブラウザー内にあり、GitHub・Renderへ送信しません。
+## クリア後の追加経路（2026-12-13）
+
+本編ラスボス討伐 → `main.ts`がクリア印を保存 → `title-ui.ts`の特別な入口 → `afterstory-ui.ts`の会話・編成・EXTRA・武器・戦場選択 → `afterstory.ts`で専用Battleを準備 → 既存の戦闘・カメラ・HP表示 → 成績を保存して再挑戦。
+
+会話の正本は `public/story/afterstory.json`、専用調整値は `public/config/afterstory.json`。本編のbalance.jsonを直接書き換えず、裏ボス入場時だけ専用の値を組み合わせる。途中保存は既存のLiveStateを再利用し、SaveGameの任意項目afterstoryで解放・挑戦・勝利・戦闘中を区別する。

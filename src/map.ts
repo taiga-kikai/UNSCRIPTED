@@ -9,7 +9,9 @@ export type Point = { x: number; y: number };
 import { isFloorTile, isWallTile, isChestTile } from './tile-catalog.ts';
 // ゲームが使う部屋の情報を、Tiled固有の細部から切り離します。
 export type GargoyleSpawn=Point&{statueId:string;renderScale?:number};
-export type Room = { adaptiveBoss?:boolean;analysisFloor?:number;stairGuardian?:boolean; randomAlly?:boolean; roomId?:string; gargoyles?:GargoyleSpawn[]; width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: EnemySpawn[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
+// 自我を持った影の戦場を、本編の神の間と区別します。
+export type EchoRoom={echoBoss?:boolean};
+export type Room = EchoRoom & { adaptiveBoss?:boolean;analysisFloor?:number;stairGuardian?:boolean; randomAlly?:boolean; roomId?:string; gargoyles?:GargoyleSpawn[]; width: number; height: number; tileSize: number; walls: Set<string>; player: Point; slimes: EnemySpawn[]; stairs?: Point[]; randomSpawns?: boolean; boss?: Point; chests?: Point[]; potions?: Point[]; knights?: (Point & { job?: AllyJob })[] };
 // 外部データが辞書型かどうかを確かめます。
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 // 有限の数だけを座標として受け入れます。
@@ -21,7 +23,8 @@ export function parseRoom(data: unknown): Room {
   // 巨大な部屋や不正な寸法による処理停止を防ぎます。
   const { width, height, tilewidth, tileheight, layers, tilesets } = data;
   // タイルは床や壁を描く小さな正方形で、今回は32ピクセルです。
-  if (!number(width) || !Number.isInteger(width) || width < 10 || width > 80 || !number(height) || !Number.isInteger(height) || height < 8 || height > 60 || tilewidth !== 32 || tileheight !== 32 || !Array.isArray(layers)) throw Error('マップは幅10〜80、高さ8〜60、タイル32×32で作ってください。');
+  // 裏ボスの広域戦場に合わせ上限を96×72へ拡張し、既存の小さいマップも受け入れます。
+  if (!number(width) || !Number.isInteger(width) || width < 10 || width > 96 || !number(height) || !Number.isInteger(height) || height < 8 || height > 72 || tilewidth !== 32 || tileheight !== 32 || !Array.isArray(layers)) throw Error('マップは幅10〜96、高さ8〜72、タイル32×32で作ってください。');
   // 付属タイルセットと同じ名前・番号であることを確認します。
   if (!Array.isArray(tilesets) || tilesets.length < 1 || tilesets.length > 3 || !record(tilesets[0]) || tilesets[0].name !== 'training-tiles' || tilesets[0].firstgid !== 1 || tilesets[0].source) throw Error('埋め込みのtraining-tilesタイルセットを維持してください。');
   // 共通階段は追加の1枚だけ許可し、元の88枚の番号は変えません。
@@ -136,7 +139,9 @@ export function parseRoom(data: unknown): Room {
   // 隠れた物や位置ずれを黙って無視せず、編集方法を案内します。
   if (itemLayers.length) { const layer = itemLayers[0]; if (itemLayers.length !== 1 || !record(layer) || layer.type !== 'objectgroup' || layer.visible === false || layer.x || layer.y || layer.offsetx || layer.offsety || !Array.isArray(layer.objects) || layer.objects.length > 200) throw Error('Itemsは表示ON・位置ずれなしのオブジェクトレイヤー1つ、点200個以内にしてください。'); for (const point of layer.objects) { if (!record(point) || point.point !== true || !['chest', 'potion'].includes(String(point.name)) || !number(point.x) || !number(point.y)) throw Error('Itemsにはchestかpotionという名前の点を置いてください。'); addItem(String(point.name), point.x, point.y); } }
   // ボス戦では雑魚を自動出現させず、神様との戦いに集中させます。
-  return { adaptiveBoss:adaptiveProperty?.value===true, stairGuardian:guardianProperty?.value===true, randomAlly: recruitProperty?.value === true, width, height, tileSize: 32, walls, player: players[0], slimes, gargoyles, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss, chests: [...chestPoints.values()], potions: [...potionPoints.values()], knights };
+  const echoProperty=Array.isArray(data.properties)?data.properties.find((p:unknown)=>record(p)&&p.name==='echoBoss'):undefined;
+  if(echoProperty&&(!record(echoProperty)||echoProperty.type!=='bool'||typeof echoProperty.value!=='boolean'))throw Error('echoBossはboolで設定してください。');
+  return { echoBoss:echoProperty?.value===true,adaptiveBoss:adaptiveProperty?.value===true, stairGuardian:guardianProperty?.value===true, randomAlly: recruitProperty?.value === true, width, height, tileSize: 32, walls, player: players[0], slimes, gargoyles, stairs: [...stairs.values()], randomSpawns: boss ? false : spawnProperty ? spawnProperty.value as boolean : true, boss, chests: [...chestPoints.values()], potions: [...potionPoints.values()], knights };
 }
 // 足元の四角い当たり判定が床の上に収まるかを調べます。
 export function canStand(room: Room, x: number, y: number, radius: number): boolean {

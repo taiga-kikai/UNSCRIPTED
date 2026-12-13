@@ -10,6 +10,8 @@ import {finalConfrontation} from './final-confrontation.ts';
 // 階層の助言とラスボスの傾向は、戦闘記録とルールだけで決めます。
 import {summarizeCombat,combineTotals,floorAdvice,bossTendency,chooseBossPattern,type FloorReport} from './combat-insights.ts';
 import {finalBossPower,finalBossStats,type FinalBossState} from './final-boss.ts';
+// 裏ボスの終盤の手数は専用JSONに集約し、本編の神へ影響させません。
+import afterstorySettings from '../public/config/afterstory.json' with {type:'json'};
 // 階段の守護者と神の割り込み会話を共通設定から読みます。
 import {guardianPower,guardianStory,type GuardianPower,type GuardianEvent} from './guardian.ts';
 // 入手品・成長・蘇生の文章を、上書きせずコメント欄へ残します。
@@ -389,6 +391,8 @@ export class Battle {
   // 黒い人影と神の姿は同じHPを使い、近接・遠距離・範囲を重み付き抽選します。
   private advanceFinalBoss(enemy:Slime,target:Point,dt:number):void {
     const state=enemy.finalBoss!,b=this.balance,stats=finalBossStats(state,b),mode=state.pattern,range=(mode===0?b.finalBossMeleeRadiusTiles:mode===3?b.finalBossCloseRadiusTiles:mode===4?Infinity:18)*32;
+    // 影は姿を変えず、HPが減るにつれて手数を増やします。予兆の最低600msは維持します。
+    if(this.room.echoBoss)stats.tempo*=enemy.hp<=state.power.maxHp*afterstorySettings.phase3HpPercent/100?afterstorySettings.phase3Tempo:enemy.hp<=state.power.maxHp*afterstorySettings.phase2HpPercent/100?afterstorySettings.phase2Tempo:1;
     // 休憩を終えた時点で次の予兆へ進み、攻撃途中に方式を変えません。
     if(enemy.phase==='recover'){if(this.elapsed<enemy.until)return;enemy.phase='chase';}
     if(enemy.phase==='warning'){
@@ -895,7 +899,7 @@ export class Battle {
     const ward=slime.species==='necromancer'&&this.slimes.some(other=>other.hp>0&&other.summonOwnerId===slime.id&&Math.hypot(other.x-slime.x,other.y-slime.y)<=this.balance.necromancerWardRangeTiles*32)?1-this.balance.necromancerWardReductionPercent/100:1;
     const damage = Math.min(slime.hp, exact ? Math.max(0, power) : Math.max(1, Math.floor(power*ward-(slime.finalBoss?finalBossStats(slime.finalBoss,this.balance).defense:slime.guardian?slime.guardian.defense:slime.spawnStats?slime.spawnStats.defense:slime.species?newEnemyStats(slime.species,this.balance,slime.spawnStats).defense:0)))); slime.hp -= damage;
     // 半分以下になった瞬間だけ変身し、HPを回復・再設定しません。
-    if(slime.finalBoss?.form===1&&slime.hp<=slime.finalBoss.power.maxHp/2){slime.finalBoss.form=2;if(slime.hp>0){this.finalMonologue={line:0,elapsed:0};}slime.phase='recover';slime.until=this.elapsed+this.balance.finalBossTransformPauseMs;this.comments.add('黒い姿が砕けて……神様の本当の姿が！ 同じHPのまま、力が増しています。気を付けて！',this.elapsed,'dialogue','天使');}
+    if(!this.room.echoBoss&&slime.finalBoss?.form===1&&slime.hp<=slime.finalBoss.power.maxHp/2){slime.finalBoss.form=2;if(slime.hp>0){this.finalMonologue={line:0,elapsed:0};}slime.phase='recover';slime.until=this.elapsed+this.balance.finalBossTransformPauseMs;this.comments.add('黒い姿が砕けて……神様の本当の姿が！ 同じHPのまま、力が増しています。気を付けて！',this.elapsed,'dialogue','天使');}
     slime.flashUntil = this.elapsed + 120; if (source === 'player') this.log({ kind: 'hit', attackId, amount: damage, critical });
     // クリティカルは金色、通常ダメージは白で知らせます。
     this.combatTexts.push({ x: slime.x, y: slime.y - 48, id: ++this.textId, text: `${critical ? 'CRITICAL ' : ''}${damage}`, color: critical ? '#ffe39a' : '#ffffff', started: this.elapsed, until: this.elapsed + 800 });

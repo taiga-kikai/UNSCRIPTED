@@ -44,6 +44,8 @@ export type StolenShot=Point&{angle:number;remaining:number;power:number;skill:S
 export class StolenSystem {
   // 習得数・CDは冒険中保持し、装備変更でCDをリセットしません。
   kills:Record<string,number>={};equipped?:string;ready:Record<string,number>={};swapReady=0;shots:StolenShot[]=[];
+  // 解放の大きな通知を順番に保持します。再開時に既存の解放を再通知しません。
+  acquisitions:{name:string;until:number}[]=[];
   // 攻撃予約・突進・短い見た目は戦闘時計で管理します。
   pending:{at:number;run:()=>void}[]=[];dash?:{angle:number;remaining:number;skill:StolenDefinition;level:number;hits:Set<string>;power:number};visuals:(Point&{radius:number;color:string;until:number})[]=[];
   buffs:{body:StolenBody;kind:string;value:number;until:number}[]=[];
@@ -53,7 +55,7 @@ export class StolenSystem {
   level(id:string){return stolenLevel(id,this.kills[id]??0,this.port.balance);}
   get readyAt(){return Math.max(this.swapReady,this.ready[this.equipped??'']??0);}
   // 敵同士・召喚・ボスを呼び出し側で除外した後、同じ技へ討伐数を合算します。
-  record(kind:string){const s=stolenSkills.find(s=>s.sources.includes(kind));if(!s)return;const before=this.level(s.id);this.kills[s.id]=(this.kills[s.id]??0)+1;const after=this.level(s.id);if(after!==before)this.port.notice(after===4?'EXTRA解放！ '+s.name+' → '+s.extra.name:s.name+(before?'がLv.'+after+'になりました！':'を奪取しました！ Esc→スキル変更で4キーに装備できます。'));}
+  record(kind:string){const s=stolenSkills.find(s=>s.sources.includes(kind));if(!s)return;const before=this.level(s.id);this.kills[s.id]=(this.kills[s.id]??0)+1;const after=this.level(s.id);if(after===4&&before!==4)this.acquisitions.push({name:s.extra.name,until:Math.max(this.port.now(),this.acquisitions.at(-1)?.until??0)+5000});if(after!==before)this.port.notice(after===4?'EXTRA解放！ '+s.name+' → '+s.extra.name:s.name+(before?'がLv.'+after+'になりました！':'を奪取しました！ Esc→スキル変更で4キーに装備できます。'));}
   // 装備可能かを先に調べ、失敗した操作では現在の装備を変更しません。
   equip(id:string|undefined){if(id===this.equipped||id!==undefined&&(!stolenDefinition(id)||!this.level(id)))return false;this.equipped=id;this.swapReady=this.port.now()+this.port.balance.stolenSwapLockMs;return true;}
   // 生存中の強化だけを参照します。同じ効果は最大値を採用し、際限なく重ねません。

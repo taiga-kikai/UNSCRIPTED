@@ -140,6 +140,7 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 ## クリア後・裏ボス編の編集先
 
 - `src/afterstory.ts`：専用の強化値、全員Lv.15の準備、出撃条件、成績。
+- `src/echo-barrage.ts`：裏ボスの扇・輪・十字交差の弾の角度と、最大HP基準の威力上限。調整値は `public/config/afterstory.json` の `damageMultiplier`・`hitPowerCapPercent`・`projectileSpeed`・`warningMs`・`ringCount` など。
 - `src/afterstory-ui.ts`／`src/afterstory.css`：会話、3人の職業と武器、EXTRA1種、戦場選択。
 - `src/save-game.ts`：クリア印・挑戦数・討伐数・途中再開の検証。`src/title-ui.ts`：特別な入口の表示。`src/main.ts`：本編クリア→準備→戦闘→結果を接続。
 - Tiledで開く3枚：`afterstory-town.tmj`（街）、`afterstory-lake.tmj`（湖畔）、`afterstory-garden.tmj`（異界の花園）。Ground＝床、Walls＝障害物、Spawnsのplayer＝開始、BossMarkersのgod＝影の開始位置。

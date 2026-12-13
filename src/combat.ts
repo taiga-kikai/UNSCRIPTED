@@ -12,6 +12,7 @@ import {summarizeCombat,combineTotals,floorAdvice,bossTendency,chooseBossPattern
 import {finalBossPower,finalBossStats,type FinalBossState} from './final-boss.ts';
 // 裏ボスの終盤の手数は専用JSONに集約し、本編の神へ影響させません。
 import afterstorySettings from '../public/config/afterstory.json' with {type:'json'};
+import {echoVolleyAngles,echoHitPower,type EchoVolley} from './echo-barrage.ts';
 // 階段の守護者と神の割り込み会話を共通設定から読みます。
 import {guardianPower,guardianStory,type GuardianPower,type GuardianEvent} from './guardian.ts';
 // 入手品・成長・蘇生の文章を、上書きせずコメント欄へ残します。
@@ -398,7 +399,7 @@ export class Battle {
     if(enemy.phase==='warning'){
       if(this.elapsed<enemy.until)return;
       // 弾幕は従来の扇。足元攻撃はボス中心へ固定して強く叩きます。
-      if(mode===1){const count=b.finalBossProjectileCount+(state.form===2?b.finalBossPhase2ExtraShots:0);for(let i=0;i<count;i++)this.arrows.push({x:enemy.x,y:enemy.y,angle:(enemy.attackAngle??0)+(i-(count-1)/2)*.18,remaining:b.finalBossProjectileRangeTiles*32,ownerId:enemy.id,damage:stats.damage*b.finalBossShotMultiplier,speed:b.finalBossProjectileSpeed,magic:true});}
+      if(mode===1){const count=b.finalBossProjectileCount+(state.form===2?b.finalBossPhase2ExtraShots:0),angles=this.room.echoBoss?echoVolleyAngles(state.echoVolley??0,enemy.attackAngle??0,count):Array.from({length:count},(_,i)=>(enemy.attackAngle??0)+(i-(count-1)/2)*.18);for(const angle of angles)this.arrows.push({x:enemy.x,y:enemy.y,angle,remaining:b.finalBossProjectileRangeTiles*32,ownerId:enemy.id,damage:stats.damage*b.finalBossShotMultiplier,speed:b.finalBossProjectileSpeed,magic:true});}
       // 全域攻撃は安全円の外側だけに一度命中。回避・防御・FFも共通入口を使います。
       else if(mode===4){for(const member of this.livingParty())if(!insideBossSanctuary(enemy.blast,member.point,b))this.enemyContact(member.point===this.player?{kind:'player'}:{kind:'ally',id:member.point.id},stats.damage*b.finalBossSanctuaryMultiplier,enemy.id);}
       else this.enemyArea(enemy,(mode===0?b.finalBossMeleeRadiusTiles:mode===3?b.finalBossCloseRadiusTiles:b.finalBossAreaRadiusTiles)*32,stats.damage*(mode===0?b.finalBossMeleeMultiplier:mode===3?b.finalBossCloseMultiplier:b.finalBossAreaMultiplier));
@@ -414,7 +415,7 @@ export class Battle {
       if(warning>b.finalBossSafeMaxWarningMs){state.pattern=1;return;}enemy.phase='warning';enemy.blast={x:enemy.x,y:enemy.y};enemy.until=this.elapsed+warning;return;
     }
     // 狙いと円の位置は予兆開始時に固定し、発動直前に追尾させません。
-    if(distance<=range&&lineClear(this.room,enemy,target)){enemy.phase='warning';enemy.blast=mode===2?{x:target.x,y:target.y}:{x:enemy.x,y:enemy.y};enemy.attackAngle=Math.atan2(target.y-enemy.y,target.x-enemy.x);enemy.until=this.elapsed+Math.max(600,(mode===3?b.finalBossCloseWarningMs:b.finalBossWarningMs)/stats.tempo);return;}
+    if(distance<=range&&lineClear(this.room,enemy,target)){if(this.room.echoBoss&&mode===1)state.echoVolley=((state.echoVolley===undefined?2:state.echoVolley)+1)%3 as EchoVolley;enemy.phase='warning';enemy.blast=mode===2?{x:target.x,y:target.y}:{x:enemy.x,y:enemy.y};enemy.attackAngle=Math.atan2(target.y-enemy.y,target.x-enemy.x);enemy.until=this.elapsed+Math.max(this.room.echoBoss?afterstorySettings.minimumWarningMs:600,(mode===3?b.finalBossCloseWarningMs:b.finalBossWarningMs)/stats.tempo);return;}
     // 射程外では従来の経路探索で接近し、障害物をすり抜けません。
     if(this.elapsed>=state.navigateAt){state.waypoint=waypoint(this.room,enemy,target,b.slimeRadius);state.navigateAt=this.elapsed+500;}const goal=lineClear(this.room,enemy,target)?target:state.waypoint;if(goal){const dx=goal.x-enemy.x,dy=goal.y-enemy.y,d=Math.hypot(dx,dy);if(d>1)this.move(enemy,dx/d*stats.speed*dt/1000,dy/d*stats.speed*dt/1000,b.slimeRadius);}
   }
@@ -1113,6 +1114,8 @@ export class Battle {
   // 敵の属性攻撃は、通常の命中・回避・カウンターを確かめてから状態を付与します。
   private enemyContact(target: AttackSource,power: number,ownerId?:number,ailment?:AilmentKind,web=false): void {
     const member=this.statusMember(target);if(!member||member.hp<=0)return;
+    // 裏ボスのすべての攻撃に同じ低威力上限を適用します。回避・防御・反射はその後に従来どおり判定します。
+    if(this.room.echoBoss&&target.kind!=='enemy'&&this.slimes.some(e=>e.id===ownerId&&e.finalBoss)){const maxHp=target.kind==='player'?this.stats.maxHp:knightStats((member as Knight).level,this.balance,(member as Knight).job).maxHp;power=echoHitPower(power,maxHp);}
     // 回避中に敵の攻撃が実際に重なったときだけ成功を記録し、同じ回避の多段命中は一度にまとめます。
     if(member===this.player&&this.elapsed<this.player.dodgeUntil&&this.successfulDodgeUntil!==this.player.dodgeUntil){this.successfulDodgeUntil=this.player.dodgeUntil;this.log({kind:'dodge-success'});}
     const before=member.hp,actor=target.kind==='enemy'?undefined:member as Knight,source:AttackSource|undefined=ownerId===undefined?undefined:{kind:'enemy',id:ownerId},counter=actor&&this.elapsed<actor.counterUntil&&this.elapsed>=actor.dodgeUntil;

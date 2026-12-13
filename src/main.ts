@@ -12,6 +12,7 @@ import './title.css';
 // ファイルの役割：Phaserの起動・描画・入力と各機能を接続します。詳しい場所の案内は FILE_GUIDE.md。
 // ボスの予告名と判断に使った距離記録を、戦闘と共通の定義から表示します。
 import {bossPatternNames,combineStyles,formatCombatStyle} from './boss-adaptation.ts';
+import {echoVolleyAngles,echoVolleyNames} from './echo-barrage.ts';
 // 奪取の図柄と詳細、職業の効果説明を共通部品で表示します。
 import {paintStolenIcon,renderStolenList,renderStolenAcquisition} from './stolen-ui.ts';
 import {stolenDefinition,stolenPower,evolvedStolen} from './stolen-skills.ts';
@@ -618,7 +619,7 @@ class TrainingRoom extends Phaser.Scene {
       if(slime.finalBoss){if(slime.phase==='warning'){const mode=slime.finalBoss.pattern,color=slime.finalBoss.form===1?0x9c6bce:0xffcf66;
         // 全域攻撃は赤い床と緑の安全円を同時に表示します。円の中心は実際の命中判定と同じです。
         if(mode===4){const center=slime.blast,radius=b.finalBossSafeRadiusTiles*32,view=this.cameras.main.worldView;this.effects.fillStyle(0xf04d65,.2).fillRect(view.x,view.y,view.width,view.height);this.effects.fillStyle(0x1f9d73,.85).fillCircle(center.x,center.y,radius).lineStyle(4,0x9dffb9,1).strokeCircle(center.x,center.y,radius);}
-        else if(mode===1){const count=b.finalBossProjectileCount+(slime.finalBoss.form===2?b.finalBossPhase2ExtraShots:0);for(let i=0;i<count;i++){const angle=(slime.attackAngle??0)+(i-(count-1)/2)*.18;this.effects.lineStyle(2,color,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*300,slime.y+Math.sin(angle)*300);}}
+        else if(mode===1){const count=b.finalBossProjectileCount+(slime.finalBoss.form===2?b.finalBossPhase2ExtraShots:0),angles=battle.room.echoBoss?echoVolleyAngles(slime.finalBoss.echoVolley??0,slime.attackAngle??0,count):Array.from({length:count},(_,i)=>(slime.attackAngle??0)+(i-(count-1)/2)*.18);for(const angle of angles)this.effects.lineStyle(2,color,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*300,slime.y+Math.sin(angle)*300);}
         else{const radius=(mode===0?b.finalBossMeleeRadiusTiles:mode===3?b.finalBossCloseRadiusTiles:b.finalBossAreaRadiusTiles)*32;this.effects.fillStyle(mode===3?0xf45665:color,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,mode===3?0xff7373:color,.9).strokeCircle(slime.blast.x,slime.blast.y,radius);}}
         return;}
       if(slime.guardian){if(slime.phase==='warning'){const mode=(slime.guardianAttack??0)%3;if(mode===2){for(const spread of [-.28,0,.28]){const angle=(slime.attackAngle??0)+spread;this.effects.lineStyle(3,0xff775b,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*240,slime.y+Math.sin(angle)*240);}}else{const radius=(mode===0?b.guardianBiteRadiusTiles:b.guardianHowlRadiusTiles)*32;this.effects.fillStyle(0xe74747,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,0xff715c,.95).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}
@@ -635,7 +636,7 @@ class TrainingRoom extends Phaser.Scene {
     // ボスが画面外でも確認できる、上部固定のHPと数値を更新します。
     const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=battle.room.echoBoss?afterstoryConfig.bossName:boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?guardianStory.bossName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
     // 名前と避け方をHPバー下へ表示し、初見でも安全地帯を理解できるようにします。
-    const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=state&&boss?.phase==='warning'?bossPatternNames[state.pattern]+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=state?.tendency.reasons.join('／')??'';
+    const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=state&&boss?.phase==='warning'?(battle.room.echoBoss&&state.pattern===1?echoVolleyNames[state.echoVolley??0]:bossPatternNames[state.pattern])+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=state?.tendency.reasons.join('／')??'';
     // 画面上のHPと残り敵数を更新します。
     ui('hp-fill').style.width = `${100 * p.hp / stats.maxHp}%`; ui('hp-text').textContent = `${Number(p.hp.toFixed(1))} / ${stats.maxHp} HP`;
     // 選んだ職業の顔と、現在のスキル名を反映します。

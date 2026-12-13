@@ -47,7 +47,7 @@ const knight = shape({ ...numbers('x y id hp level experience angle escapingUnti
   charge: shape({ ...numbers('angle remaining'), hits: list(str) }),
   doubleHit: shape(numbers('at angle damage'), { ailment }),
 });
-const finalBoss = shape({ introComplete: bool, power, form: one([1, 2]), ...numbers('pattern navigateAt recordStart repeatCount'), tendency: shape({ name: one(['balanced', 'dodge', 'aim', 'spacing']), weights: v => Array.isArray(v) && v.length === 5 && v.every(n => num(n) && (n as number) >= 0) && v.some(n => (n as number) > 0), reasons: list(str, 20) }) }, { waypoint: point, previousPattern: num });
+const finalBoss = shape({ introComplete: bool, power, form: one([1, 2]), ...numbers('pattern navigateAt recordStart repeatCount'), tendency: shape({ name: one(['balanced', 'dodge', 'aim', 'spacing']), weights: v => Array.isArray(v) && v.length === 5 && v.every(n => num(n) && (n as number) >= 0) && v.some(n => (n as number) > 0), reasons: list(str, 20) }) }, { waypoint: point, previousPattern: num,echoVolley:one([0,1,2]) });
 const slime = shape({ ...numbers('x y id hp until flashUntil'), phase: one(['idle', 'chase', 'warning', 'recover']), blast: point }, {
   ...numbers('guardianAttack guardianNavigateAt slowUntil summonOwnerId summonReady renderScale attackAngle attackVisualUntil healReady healTargetId healVisualUntil'),
   guardian: power, guardianWaypoint: point, finalBoss, spawnStats: shape(numbers('floor level teamLevel hp damage defense speed experience')),

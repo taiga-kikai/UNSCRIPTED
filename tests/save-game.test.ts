@@ -8,6 +8,14 @@ import { allyJobs } from '../src/allies.ts';
 import { guardianStory } from '../src/guardian.ts';
 import type { Room } from '../src/map.ts';
 const room = (floor = 1): Room => ({ roomId: 'save-floor-' + floor, analysisFloor: floor < 4 ? floor : undefined, width: 40, height: 30, tileSize: 32, walls: new Set(), player: { x: 320, y: 320 }, slimes: [{ x: 640, y: 320, kind: 'skeleton' }], randomSpawns: false });
+test('初回説明の既読を保存・階層移動で保持し、旧セーブは未読として安全に読む', () => {
+  const btl = new Battle(room(), b); btl.configureParty({ player:'warrior', companions:[] }); btl.tutorialSeen = true;
+  const save = createLiveSave(0,btl.checkpointProgress(),btl.liveState(),b), copy = decodeSave(JSON.stringify(save),b), restored = new Battle(room(),b);
+  restored.restoreCheckpoint(copy.progress); restored.restoreLiveState(copy.live!); assert.equal(restored.tutorialSeen,true);
+  restored.enterRoom(room(2)); assert.equal(restored.tutorialSeen,true);
+  const legacy = structuredClone(save); delete legacy.progress.tutorialSeen; assert.equal(parseSaveGame(legacy,b).progress.tutorialSeen,false);
+  assert.throws(()=>parseSaveGame({...save,progress:{...save.progress,tutorialSeen:'yes'}},b));
+});
 // 実セーブやユーザーのブラウザーには触れず、検証用の保存領域を使います。
 class MemoryStorage { data = new Map<string, string>(); full = false; getItem(key: string) { return this.data.get(key) ?? null; } setItem(key: string, value: string) { if (this.full) throw Error('quota'); this.data.set(key, value); } }
 function fixture(floorIndex = 0) {

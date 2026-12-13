@@ -65,6 +65,8 @@ export class Battle {
   // 部屋と設定を保持し、Nodeの型除去だけでもテストできる形で宣言します。
   room: Room; readonly balance: Balance;
   // 戦闘内の経過時間だけを使い、一時停止中に攻撃時間が進まないようにします。
+  // 初回の説明を読み終えた印です。階層移動・自動保存でも維持します。
+  tutorialSeen = false;
   elapsed = 0; paused = false; result: 'playing' | 'lost' | 'won' = 'playing';
   // プレイヤーの位置・HP・向きをまとめます。
   player: Knight & { level: number; experience: number; hp: number; angle: number; dodgeUntil: number; dodgeReady: number; hurtUntil: number; dodgeX: number; dodgeY: number };
@@ -142,7 +144,7 @@ export class Battle {
   // 階層入口の状態を、JSONへ保存できる値だけの新しいデータにします。
   checkpointProgress(): CheckpointProgress {
     const saveMember = (member: Knight, player = false): SavedMember => ({ job: member.job, level: member.level, experience: member.experience, hp: member.hp, weapon: player ? this.equippedWeapon : member.weapon ?? 'starter', rescued: member.rescued, x: member.x, y: member.y });
-    return { player: saveMember(this.player, true), members: this.knights.map(member => saveMember(member)), potionCount: this.potionCount, weaponCounts: { ...this.weaponCounts }, stolenKills: { ...this.stolen.kills }, stolenEquipped: this.stolen.equipped, floorReports: this.floorReports.map(report => ({ ...report, totals: { ...report.totals } })), floorStyles: this.floorStyles.map(style => ({ ...style })) };
+    return { tutorialSeen: this.tutorialSeen, player: saveMember(this.player, true), members: this.knights.map(member => saveMember(member)), potionCount: this.potionCount, weaponCounts: { ...this.weaponCounts }, stolenKills: { ...this.stolen.kills }, stolenEquipped: this.stolen.equipped, floorReports: this.floorReports.map(report => ({ ...report, totals: { ...report.totals } })), floorStyles: this.floorStyles.map(style => ({ ...style })) };
   }
   // 現在地・敵・宝箱・経過時間を値だけに写します。関数で予約した攻撃や短い弾の演出は含めません。
   liveState(): LiveState {
@@ -189,7 +191,7 @@ export class Battle {
   // 検証済みのデータを新しいBattleへだけ適用し、入口からその階層をやり直します。
   restoreCheckpoint(progress: CheckpointProgress): void {
     if (this.elapsed !== 0) throw Error('再開は新しい戦闘で行ってください。');
-    const b = this.balance, saved = progress.player;
+    const b = this.balance, saved = progress.player; this.tutorialSeen = progress.tutorialSeen ?? false;
     // 主人公の位置は現在のTiled入口を使い、編集後の壁の中へ復元しません。
     this.player = { ...makeKnight({ ...this.room.player, job: saved.job }, -1, b), ...this.room.player, level: saved.level, experience: saved.experience, hp: Math.min(saved.hp, knightStats(saved.level, b, saved.job).maxHp), rescued: true, angle: 0, dodgeX: 0, dodgeY: 0 };
     this.partySelection = { player: saved.job, companions: [] }; this.equippedWeapon = saved.weapon;

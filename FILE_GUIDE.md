@@ -116,3 +116,5 @@ GitHubの最終コミット欄は、最後に実際の変更をしたコミッ�
 Qのポーションを自分に使うHP基準は `public/config/balance.json` の `potionSelfPriorityPercent`（80％）。回復先は `src/combat.ts` のpotionTarget／usePotion、右端ボタンは `src/main.ts` から同じ判定を使います。
 
 神託の選び直しも `src/party-ui.ts` を共用。`purpose: vocation` ではボタンを「この職業を選ぶ」にし、`src/opening-ui.ts` から選択結果を神の確認会話へ戻します。
+
+初回洞窟の全画面説明は `src/cave-tutorial.ts`（文章・3ページの構成）、`src/cave-tutorial.css`（見た目）。入口は `src/main.ts`、既読は `Battle.tutorialSeen` と `src/save-game.ts` で保存します。

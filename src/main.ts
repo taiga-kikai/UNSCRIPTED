@@ -1,3 +1,5 @@
+// 最初の洞窟だけ、停止中に図解付きの冒険ガイドを表示します。
+import { showCaveTutorial } from './cave-tutorial.ts';
 // 操作方法は、現在の職業の画像とキー図解で案内します。
 import { renderControls } from './controls-ui.ts';
 // タイトルと3枠セーブを、描画・戦闘の処理とは別に管理します。
@@ -290,13 +292,24 @@ class TrainingRoom extends Phaser.Scene {
       ui('change-party').onclick = () => { persistAdventure(this.battle!, this.floorIndex); confirmReturnToTitle(saveSucceeded, openTitle); };
       ui('back-to-title').onclick = () => { persistAdventure(this.battle!, this.floorIndex); confirmReturnToTitle(saveSucceeded, openTitle); };
       // タブやウィンドウを離れたら自動停止し、復帰時の不意打ちを防ぎます。
-      const onBlur = () => { if (this.battle) persistAdventure(this.battle, this.floorIndex); if (this.battle?.result === 'playing' && !this.battle.finalIntroPending && !this.stairsOpen && !this.changingFloor && ui('party-selection').hidden) { this.battle.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); } };
+      const onBlur = () => { if (this.battle) persistAdventure(this.battle, this.floorIndex); if (!this.tutorialOpen && this.battle?.result === 'playing' && !this.battle.finalIntroPending && !this.stairsOpen && !this.changingFloor && ui('party-selection').hidden) { this.battle.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); } };
       // 非表示・フォーカス喪失の両方へ対応します。
       this.game.events.on(Phaser.Core.Events.BLUR, onBlur); this.game.events.on(Phaser.Core.Events.HIDDEN, onBlur);
       // 再挑戦でイベントが増え続けないよう、終了時に解除します。
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.input.removeAllListeners(); this.input.keyboard?.removeAllListeners(); this.game.events.off(Phaser.Core.Events.BLUR, onBlur); this.game.events.off(Phaser.Core.Events.HIDDEN, onBlur); });
       // 結果表示を隠し、最初の描画を行います。
       ui('overlay').hidden = true; this.syncPause(); this.draw();
+      // 未読の冒険だけ入口で案内し、読み終わるまで移動・被弾・敵出現を止めます。
+      if (this.floorIndex === 0 && !this.battle.tutorialSeen) {
+        this.tutorialOpen = true; this.battle.paused = true; ui('pause-menu').hidden = true;
+        const cleanup = showCaveTutorial(this.battle.player.job, this.battle.balance, () => {
+          if (!this.battle) return;
+          this.battle.tutorialSeen = true; this.tutorialOpen = false; this.battle.paused = false;
+          this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.potionQueued = false; this.interactQueued = false; this.stolenQueued = false; this.snipeReleaseQueued = false;
+          this.input.keyboard?.resetKeys(); this.syncPause(); persistAdventure(this.battle, this.floorIndex);
+        });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+      }
       // 移動先は黒から明るくし、階段を降りた場面転換を短く表現します。
       if (this.floorIndex > 0) this.cameras.main.fadeIn(350, 0, 0, 0);
       // モデル側も停止しているので、会話画面の裏で攻撃や状態異常は進みません。
@@ -307,7 +320,8 @@ class TrainingRoom extends Phaser.Scene {
   // 戦士だけ異なる剣の接続点を、共通の装備形式へ読み替えます。
   private gearMetadata(job: typeof allyJobs[number]): KnightMetadata { const data=this.cache.json.get(job+'-meta');return job==='warrior'?{...data,gearGrip:data.swordGrip}:data; }
   // 一時停止と復帰は、勝敗がついていない間だけ使えます。
-  private togglePause(): void { if (!ui('party-selection').hidden || !this.battle || this.battle.finalIntroPending || this.battle.result !== 'playing' || this.changingFloor) return; if (this.stairsOpen) { this.stay(); return; } this.battle.paused = !this.battle.paused; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); }
+  private tutorialOpen = false;
+  private togglePause(): void { if (this.tutorialOpen || !ui('party-selection').hidden || !this.battle || this.battle.finalIntroPending || this.battle.result !== 'playing' || this.changingFloor) return; if (this.stairsOpen) { this.stay(); return; } this.battle.paused = !this.battle.paused; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys(); this.syncPause(); }
   // 階段を踏んだら敵と時計を止め、選択を待ちます。
   private openStairs(): void {
     // 神と天使の一連の会話が終わるまで階段に反応させません。

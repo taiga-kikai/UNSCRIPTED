@@ -759,14 +759,17 @@ class TrainingRoom extends Phaser.Scene {
     const battle = this.battle!; this.ended = true;
     // 集計はルールと定型文だけで返します。
     const stats = analyze(battle.events, battle.elapsed);
+    // 毎回ボタンを既定の動作へ戻し、以前の復活処理を勝利画面へ残しません。
     // 勝利と敗北を、色だけでなく文字でも区別します。
-    ui('result-label').textContent = battle.result === 'won' ? 'CLEAR!' : 'GAME OVER'; ui('result-title').textContent = battle.result === 'won' ? (battle.room.echoBoss?'討伐成功！ ノクスの暴走を止めた':battle.room.adaptiveBoss?'クリア！ 神の筋書きを乗り越えた':'クリア！ 天空の守護神を倒した') : 'チームが全滅した'; ui('retry').textContent = 'タイトルへ戻る';
+    ui('result-label').textContent = battle.result === 'won' ? 'CLEAR!' : 'GAME OVER'; ui('result-title').textContent = battle.result === 'won' ? (battle.room.echoBoss?'討伐成功！ ノクスの暴走を止めた':battle.room.adaptiveBoss?'クリア！ 神の筋書きを乗り越えた':'クリア！ 天空の守護神を倒した') : 'チームが全滅した'; ui('retry').textContent = 'タイトルへ戻る';ui('retry').onclick=()=>openTitle();
     // 攻撃0回の命中率を、数値として断定しません。
     ui('result-detail').textContent = `戦闘時間 ${(battle.elapsed / 1000).toFixed(1)}秒 ／ 攻撃 ${stats.attacks}回\n命中率 ${stats.hitRate === null ? 'データなし' : Math.round(stats.hitRate * 100) + '%'} ／ 被弾 ${stats.hurt}回 ／ 回避 ${stats.dodges}回\n\n${stats.advice}`;
     // 3層分の回数と率の分子・分母を、勝利後にも読み返せます。
     if(battle.floorReports.length)ui('result-detail').textContent+='\n\n'+formatFloorRecords(battle.floorReports)+'\n'+formatCombatStyle(combineStyles(battle.floorStyles));
     // 再挑戦ボタンへすぐ移れる結果画面です。
     ui('pause-menu').hidden = true; ui('overlay').hidden = false; ui('retry').focus(); ui('battle-status').textContent = '戦闘終了 — 再挑戦できます';
+    // 本編では初期化せず、全滅時のデータを持ったまま入口で復活します。
+    if(battle.result==='lost'&&!battle.room.echoBoss){ui('retry').textContent='HP'+battle.balance.defeatReviveHpPercent+'％で階層の入口へ復活';ui('result-detail').textContent+='\n\nレベル・装備・所持品・探索状況はそのままです。';ui('retry').onclick=()=>{if(!battle.recoverAtEntrance())return;this.ended=false;ui('overlay').hidden=true;this.lastStair=stairCell(battle.room,battle.player);this.syncPause();this.draw();this.cameras.main.centerOn(battle.player.x,battle.player.y);persistAdventure(battle,this.floorIndex);};}
     // 高難度戦はタイトルを経ず編成へ戻れます。保存失敗時には既存記録を選び直します。
     if(battle.room.echoBoss&&saveSucceeded&&activeAfterstory){ui('retry').textContent=battle.result==='won'?'別の編成で再戦する':'編成を選んで再挑戦';ui('retry').onclick=()=>prepareAfterstory({...activeAfterstory!});}
   }

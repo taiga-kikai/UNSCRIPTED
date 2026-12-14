@@ -156,3 +156,5 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 - 裏ボス中の仲間の回避：src/echo-duel.ts の echoEscapeGoal が移動候補を探し、src/combat.ts の evadeEchoDuel が実際に歩かせます。先読み時間は afterstory.json の duel.npcLookAheadMs。
 
 - 足元爆破・十字砲撃：src/echo-duel.ts の recordEchoMarks で位置を固定し、echoDuelFrame で予告・発動を共通計算。src/live-save.ts が保存を検証。反射の連続判定は src/combat.ts の enemyContact。
+
+- 全滅後の本編復活：src/combat.ts の recoverAtEntrance。ボタンと即時保存は src/main.ts の showResult。HP割合・無敵時間は public/config/balance.json の defeatReviveHpPercent / defeatReviveInvincibleMs。開発用確認は tools/defeat-recovery-preview.html（開発サーバー専用、データ3の退避・復元付き）。

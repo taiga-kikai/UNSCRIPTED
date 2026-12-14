@@ -1,7 +1,7 @@
 {
   "_comment_guide": "見出しは説明専用です。各見出しから次の見出しまでが1グループ。数値だけ編集してください。Seconds＝秒、Ms＝ミリ秒、Tiles＝マス、Percent＝％。",
   "_comment_01": "▼ 説明・調整版：ここから次の見出しまで",
-  "version": "prototype-34-potion-sharing",
+  "version": "prototype-35-defeat-revival",
   "_comment_02": "▼ 全職共通：レベル・経験値・成長・スキル習得：ここから次の見出しまで",
   "levelExperienceBase": 30,
   "levelExperienceIncrease": 20,
@@ -747,5 +747,8 @@
   "enemyHpGrowthPercentPerFloor": 30,
   "enemyAttackGrowthPercentPerFloor": 15,
   "enemyExperienceMultiplier": 0.25,
-  "enemyOverTargetExperienceMultiplier": 0.2
+  "enemyOverTargetExperienceMultiplier": 0.2,
+  "_comment_defeat": "▼ 本編の全滅後：成長・所持品と探索状況を維持して同じ階層の入口へ復活。裏ボスは従来の再挑戦。",
+  "defeatReviveHpPercent": 20,
+  "defeatReviveInvincibleMs": 2000
 }

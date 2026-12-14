@@ -228,9 +228,24 @@ export class Battle {
     // 主人公だけの開始では、第1層の救出相手をまだ未加入の状態で配置します。
     if (!selection.companions.length) this.prepareRecruit();
   }
+  // 本編の全滅後だけ、現在の成長・所持品・探索結果を失わず入口へ戻します。
+  recoverAtEntrance():boolean{
+    if(this.result!=='lost'||this.room.echoBoss||!canStand(this.room,this.room.player.x,this.room.player.y,this.balance.playerRadius))return false;
+    const party=[this.player,...this.knights.filter(k=>k.rescued)],b=this.balance;
+    // 全員の一時効果を消し、継続ダメージで復活直後に再死亡することを防ぎます。
+    for(const member of party){this.clearAllyEffects(member);member.hp=Math.max(1,knightStats(member.level,b,member.job).maxHp*b.defeatReviveHpPercent/100);member.hurtUntil=this.elapsed+b.defeatReviveInvincibleMs;member.walking=false;member.slashUntil=0;member.waypoint=undefined;member.navigateAt=this.elapsed;member.wander=undefined;member.targetId=undefined;member.reviveTarget=undefined;}
+    this.player.x=this.room.player.x;this.player.y=this.room.player.y;this.placeParty(true);
+    // 戦闘中の弾・予兆・短い攻撃表示を消します。敵HP・宝箱・獲得品とCDは戻しません。
+    this.arrows=[];this.allyShots=[];this.projectiles=[];this.fan=undefined;this.magicAreas=[];this.laserBeams=[];this.combatTexts=[];this.attackWarnings=[];this.normalFollowups=[];this.revivals=[];this.ailments=[];this.stolen.enterRoom();
+    this.buffUntil=0;this.partyAttackUntil=0;this.partyRegen=undefined;this.danceBuffUntil=0;this.slashUntil=0;this.finalMonologue=undefined;
+    // 敵の発動待ちも解除し、以前狙っていた場所への遅延攻撃を残しません。
+    for(const enemy of this.slimes){enemy.phase='idle';enemy.until=this.elapsed;enemy.machineCombo=undefined;enemy.attackVisualUntil=0;enemy.blast={x:enemy.x,y:enemy.y};if(enemy.finalBoss){enemy.finalBoss.echoBurst=undefined;enemy.finalBoss.waypoint=undefined;enemy.finalBoss.navigateAt=this.elapsed;enemy.finalBoss.pattern=1;}}
+    this.result='playing';this.paused=false;this.nextSpawn=Math.max(this.nextSpawn,this.elapsed+b.defeatReviveInvincibleMs);
+    this.skillMessage='階層の入口で復活！ 全員HP'+b.defeatReviveHpPercent+'％';this.skillMessageUntil=this.elapsed+3000;this.comments.add(this.skillMessage,this.elapsed,'dialogue','天使');return true;
+  }
   // 近い左右を優先し、通れる床がなければ開始位置で待機させます。
-  private placeParty(): void {
-    const used: Point[] = [this.player]; for (let i=0;i<this.knights.length;i++) { const member=this.knights[i]; let goal: Point={...this.player}; find: for(let r=1;r<=Math.max(this.room.width,this.room.height);r++) for(const side of [i%2===0?-1:1,i%2===0?1:-1]) for(let y=-r;y<=r;y++) { const point={x:this.player.x+side*r*32,y:this.player.y+y*32}; if(canStand(this.room,point.x,point.y,this.balance.playerRadius)&&lineClear(this.room,this.player,point)&&used.every(other=>Math.hypot(other.x-point.x,other.y-point.y)>=32)){goal=point;break find;} } member.x=goal.x;member.y=goal.y;used.push(goal); }
+  private placeParty(rescuedOnly=false): void {
+    const members=this.knights.filter(k=>!rescuedOnly||k.rescued),used: Point[] = [this.player]; for (let i=0;i<members.length;i++) { const member=members[i]; let goal: Point={...this.player}; find: for(let r=1;r<=Math.max(this.room.width,this.room.height);r++) for(const side of [i%2===0?-1:1,i%2===0?1:-1]) for(let y=-r;y<=r;y++) { const point={x:this.player.x+side*r*32,y:this.player.y+y*32}; if(canStand(this.room,point.x,point.y,this.balance.playerRadius)&&lineClear(this.room,this.player,point)&&used.every(other=>Math.hypot(other.x-point.x,other.y-point.y)>=32)){goal=point;break find;} } member.x=goal.x;member.y=goal.y;used.push(goal); }
   }
   // 職業固有の通常攻撃を、マウスの向きへ発動します。
   // 装備による攻撃方式はギャンブラーだけで切り替え、本人の能力値は変えません。

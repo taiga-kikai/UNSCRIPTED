@@ -20,6 +20,8 @@ export function parseBalance(input: unknown): Balance {
   if(['warriorCriticalBonusPercent','thiefStealHealPercent','thiefStealWeaponDropPercent'].some(key=>(data[key] as number)>100)||(data.archerArrowRadius as number)>32)throw Error('戦士・窃盗の割合と弓の当たり判定を確認してください。');
   // 宝箱の確率は0〜100％で合計100にし、レア度が意図せず偏る誤設定を防ぎます。
   if(['chestRarePercent','chestEpicPercent','chestLegendPercent'].some(key=>(data[key] as number)>100)||Math.abs((data.chestRarePercent as number)+(data.chestEpicPercent as number)+(data.chestLegendPercent as number)-100)>1e-8)throw Error('宝箱のレア度確率は合計100％にしてください。');
+  // 全滅後の復活も最大HPを超えない割合に制限します。
+  if((data.defeatReviveHpPercent as number)>100)throw Error('全滅後の復活HPは100％以下にしてください。');
   // 回復割合の誤入力で、1回の回復が最大HPを超える設定を防ぎます。
   if ((data.supportHealPercent as number) > 100) throw Error('supportHealPercentは100以下にしてください。');
   // 突進の軽減率や回復割合は100％以下、倍率は1以上に制限します。

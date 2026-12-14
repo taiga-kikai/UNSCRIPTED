@@ -71,3 +71,26 @@ test('僧侶が高回復を連打しても連続被弾中はHPが減り、4秒�
  assert.ok(g.player.hp<before,'回復連打で連続被弾を上回ってはいけない');
  g.elapsed+=4000;(g as any).healMember(g.player,max,100000);assert.equal(g.player.hp,max);
 });
+
+// 高防御の主人公が1ダメージで耐え続ける抜け道を、実際の被弾入口で検証します。
+test('最大の影の傷では高防御でも少しずつ削られ、回避・解除後は元の防御へ戻る',()=>{
+ const g=game(),boss=g.slimes[0],max=g.stats.maxHp;g.elapsed=1000;
+ for(let i=0;i<3;i++)addEchoWound(g.player,g.elapsed);
+ const before=g.player.hp;(g as any).enemyContact({kind:'player'},1,boss.id);
+ assert.ok(Math.abs(before-g.player.hp-max*.04)<1e-8);
+ g.elapsed+=700;g.player.dodgeUntil=g.elapsed+100;const dodged=g.player.hp;(g as any).enemyContact({kind:'player'},1,boss.id);assert.equal(g.player.hp,dodged);
+ g.elapsed+=4100;const cleared=g.player.hp;(g as any).enemyContact({kind:'player'},1,boss.id);assert.equal(cleared-g.player.hp,1);
+});
+test('傷の最低被弾でもカウンターと突進の割合軽減を維持する',()=>{
+ const g=game(),boss=g.slimes[0],k=g.knights[1];g.elapsed=1000;for(let i=0;i<3;i++)addEchoWound(k,g.elapsed);
+ const before=k.hp;k.counterUntil=2000;(g as any).enemyContact({kind:'ally',id:k.id},1,boss.id);assert.equal(k.hp,before);
+ k.counterUntil=0;k.charge={angle:0,remaining:100,hits:[]};(g as any).enemyContact({kind:'ally',id:k.id},1,boss.id);
+ assert.ok(Math.abs(before-k.hp-before*.04*(1-b.knightChargeReductionPercent/100))<1e-8);
+});
+
+test('仲間が倒れた後、戦士が立ち止まって攻撃と回復を連打しても裏ボスを倒しきれない',()=>{
+ const g=game(),boss=g.slimes[0];for(const k of g.knights)k.hp=0;
+ g.player.x=boss.x+64;g.player.y=boss.y;
+ for(let i=0;i<3600&&g.result==='playing';i++)g.step(50,{x:0,y:0,aim:boss,attack:true,dodge:false,skill:([2,1,3] as const)[i%3],stolenSkill:true,potion:true});
+ assert.equal(g.result,'lost');assert.ok(boss.hp>0);
+});

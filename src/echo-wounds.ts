@@ -31,5 +31,10 @@ export function echoHealing(body:EchoWounds&{hp:number},maxHp:number,power:numbe
 // 傷の重なりと解除条件を、本人と仲間のプロフィールで確認できます。
 export function echoWoundEffects(body:EchoWounds&{hp:number},now:number):ProfileEffect[]{
   const stacks=body.echoWoundStacks??0;
-  return body.hp>0&&now<(body.echoWoundUntil??0)&&stacks>0?[{icon:'wound',kind:'debuff',label:'影の傷 '+stacks+'：回復量'+Math.round(rules.healingMultipliers[stacks-1]*100)+'％'+(stacks===rules.healingMultipliers.length?'・合計回復は1秒につき最大HP'+rules.maxHealingPercent+'％まで':'')+'。'+rules.durationMs/1000+'秒間被弾せず解除',until:body.echoWoundUntil!}]:[];
+  return body.hp>0&&now<(body.echoWoundUntil??0)&&stacks>0?[{icon:'wound',kind:'debuff',label:'影の傷 '+stacks+'：回復量'+Math.round(rules.healingMultipliers[stacks-1]*100)+'％'+(stacks===rules.healingMultipliers.length?'・合計回復は1秒につき最大HP'+rules.maxHealingPercent+'％まで':'')+(stacks===rules.healingMultipliers.length?'・被弾の最低基準は最大HP'+rules.minimumHitPercent+'％（割合軽減は有効）':'')+'。'+rules.durationMs/1000+'秒間被弾せず解除',until:body.echoWoundUntil!}]:[];
+}
+
+// 最大段階中だけ防御で消せない被弾の基準を返します。回避と割合軽減は従来どおり有効です。
+export function echoWoundHitFloor(body:EchoWounds,maxHp:number,now:number):number{
+  return now<(body.echoWoundUntil??0)&&body.echoWoundStacks===rules.healingMultipliers.length?maxHp*rules.minimumHitPercent/100:0;
 }

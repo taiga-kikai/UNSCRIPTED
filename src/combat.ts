@@ -1,5 +1,5 @@
 // 影の傷は裏ボスの実被弾と、全回復手段の共通入口で扱います。
-import { addEchoWound, clearEchoWounds, echoHealing } from './echo-wounds.ts';
+import { addEchoWound, clearEchoWounds, echoHealing, echoWoundHitFloor } from './echo-wounds.ts';
 // ファイルの役割：攻撃・移動・回復・敵味方の戦闘処理します。詳しい場所の案内は FILE_GUIDE.md。
 // 距離・移動の実測と職業から、ボスの対策技を説明可能な規則で選びます。
 import {emptyStyle,combineStyles,adaptiveBossTendency,nextAdaptivePattern,insideBossSanctuary,type CombatStyle} from './boss-adaptation.ts';
@@ -508,11 +508,11 @@ export class Battle {
   private nextFriendlyComment=0;
   private warnFriendlyFire():void {this.log({kind:'friendly-fire'});if(this.elapsed<this.nextFriendlyComment)return;this.nextFriendlyComment=this.elapsed+this.balance.friendlyFireCommentCooldownMs;this.comments.add('味方に攻撃が当たりました',this.elapsed,'friendly-fire');}
   // プレイヤーは回避・被弾直後の無敵と防御力で、敵味方どちらの攻撃も防ぎます。
-  private hurtPlayer(power: number, friendly = false, source?: AttackSource): void { const p = this.player; if (p.job !== 'warrior') { this.hurtKnight(p, power, friendly, source); return; } if (this.finished || p.hp <= 0 || this.elapsed < p.dodgeUntil || this.elapsed < p.hurtUntil) return; const damage = Math.min(p.hp, Math.max(1, Math.floor(power - this.stats.defense*this.danceDefense()*this.stolen.multiplier(p,'armor')))*(1-this.stolen.reduction(p))); p.hp -= damage; p.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.log({ kind: 'hurt', amount: damage,source:friendly?'friendly':'enemy' }); if(friendly)this.warnFriendlyFire(); if (friendly) this.combatTexts.push({ ...p, y: p.y - 65, id: ++this.textId, text: `FF -${damage}`, color: '#ffbc87', started: this.elapsed, until: this.elapsed + 800 }); this.checkTeamDefeat(); }
+  private hurtPlayer(power: number, friendly = false, source?: AttackSource, hitFloor = 0): void { const p = this.player; if (p.job !== 'warrior') { this.hurtKnight(p, power, friendly, source, hitFloor); return; } if (this.finished || p.hp <= 0 || this.elapsed < p.dodgeUntil || this.elapsed < p.hurtUntil) return; const damage = Math.min(p.hp, Math.max(1, hitFloor, Math.floor(power - this.stats.defense*this.danceDefense()*this.stolen.multiplier(p,'armor')))*(1-this.stolen.reduction(p))); p.hp -= damage; p.hurtUntil = this.elapsed + this.balance.hurtInvincibleMs; this.log({ kind: 'hurt', amount: damage,source:friendly?'friendly':'enemy' }); if(friendly)this.warnFriendlyFire(); if (friendly) this.combatTexts.push({ ...p, y: p.y - 65, id: ++this.textId, text: `FF -${damage}`, color: '#ffbc87', started: this.elapsed, until: this.elapsed + 800 }); this.checkTeamDefeat(); }
   // 騎士は防御強化・突進中の軽減・カウンターを、敵味方どちらの攻撃にも適用します。
-  private hurtKnight(knight: Knight, power: number, friendly: boolean, source?: AttackSource): void {
+  private hurtKnight(knight: Knight, power: number, friendly: boolean, source?: AttackSource, hitFloor = 0): void {
     // 死亡後の再命中を防ぎ、防御後に本来受けるダメージを計算します。
-    if (this.finished || knight.hp <= 0 || this.elapsed < knight.dodgeUntil) return; const defense = knightStats(knight.level, this.balance, knight.job).defense * this.danceDefense()*this.stolen.multiplier(knight,'armor') * (this.elapsed < knight.guardUntil ? this.balance.knightGuardDefenseMultiplier : 1), damage = Math.max(1, Math.floor(power - defense)) * (knight.charge ? 1 - this.balance.knightChargeReductionPercent / 100 : 1)*(1-this.stolen.reduction(knight));
+    if (this.finished || knight.hp <= 0 || this.elapsed < knight.dodgeUntil) return; const defense = knightStats(knight.level, this.balance, knight.job).defense * this.danceDefense()*this.stolen.multiplier(knight,'armor') * (this.elapsed < knight.guardUntil ? this.balance.knightGuardDefenseMultiplier : 1), damage = Math.max(1, hitFloor, Math.floor(power - defense)) * (knight.charge ? 1 - this.balance.knightChargeReductionPercent / 100 : 1)*(1-this.stolen.reduction(knight));
     // カウンター中はHPを減らさず、そのままの量を攻撃者へ1回だけ返します。
     if (this.elapsed < knight.counterUntil) { if(friendly)this.warnFriendlyFire(); if (source) this.reflectDamage(source, damage); this.combatTexts.push({ ...knight, y: knight.y - 65, id: ++this.textId, text: 'カウンター！', color: '#8cdbff', started: this.elapsed, until: this.elapsed + 800 }); return; }
     // 通常被弾は既存の短い無敵時間を守ります。
@@ -1127,8 +1127,10 @@ export class Battle {
     // 回避中に敵の攻撃が実際に重なったときだけ成功を記録し、同じ回避の多段命中は一度にまとめます。
     if(member===this.player&&this.elapsed<this.player.dodgeUntil&&this.successfulDodgeUntil!==this.player.dodgeUntil){this.successfulDodgeUntil=this.player.dodgeUntil;this.log({kind:'dodge-success'});}
     const before=member.hp,actor=target.kind==='enemy'?undefined:member as Knight,source:AttackSource|undefined=ownerId===undefined?undefined:{kind:'enemy',id:ownerId},counter=actor&&this.elapsed<actor.counterUntil&&this.elapsed>=actor.dodgeUntil;
+    // 傷が最大の間だけ最低ダメージの基準を設けます。通常敵・FFには適用しません。
+    const hitFloor=echoHit?echoWoundHitFloor(member as Knight,target.kind==='player'?this.stats.maxHp:knightStats((member as Knight).level,this.balance,(member as Knight).job).maxHp,this.elapsed):0;
     // FFで別の敵へ当たった場合も、属性耐性と同じ付与入口を使います。
-    if(target.kind==='enemy')this.hit(member as Slime,power,0,false,'enemy');else if(target.kind==='player')this.hurtPlayer(power,false,source);else this.hurtKnight(member as Knight,power,false,source);
+    if(target.kind==='enemy')this.hit(member as Slime,power,0,false,'enemy');else if(target.kind==='player')this.hurtPlayer(power,false,source,hitFloor);else this.hurtKnight(member as Knight,power,false,source,hitFloor);
     // 回避・反射・被弾無敵では傷を増やさず、生存中の実被弾だけ蓄積します。
     if(echoHit&&member.hp>0&&member.hp<before){const old=(member as Knight).echoWoundStacks??0;const stacks=addEchoWound(member as Knight,this.elapsed);if(old===0||old!==stacks&&stacks===3)this.comments.add('影の傷で回復が弱まっています！ 少しの間、攻撃を避けましょう！',this.elapsed,'dialogue','天使');}
     if(ailment&&(member.hp<before||counter))this.applyStatus(target,ailment,source);

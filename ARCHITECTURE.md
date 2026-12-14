@@ -225,3 +225,5 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 全方位の連続弾幕は `echo-barrage.ts` で各波の角度を作り、`main.ts` の予兆と `combat.ts` の実弾が共用する。ボスの `echoBurst` が次の発射時刻・固定原点・波数を持ち、LiveStateの検証を経て途中保存へ含まれる。
 
 - 裏ボス実被弾 → `echo-wounds.ts` で傷を更新 → `combat.ts` の共通回復入口で制限 → `main.ts` がプロフィール表示。傷と回復枠は `live-save.ts` が検証・保存。本編とAI通信には影響しない。
+
+- 裏ボスの新戦闘：echo-duel.ts が時刻から図形を計算 → combat.ts が命中・段階・結界を処理 → main.ts が同じ図形と戦場全体を描画。状態は final-boss.ts の duel にまとまり、live-save.ts で検証・復元。旧保存の項目は互換のため保持。

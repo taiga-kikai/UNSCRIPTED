@@ -150,3 +150,5 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 
 
 - `src/echo-wounds.ts`：裏ボスの回復低下・回復合計の制限。数値は `public/config/afterstory.json` の `shadowWounds`。
+
+- src/echo-duel.ts：裏ボス専用の予兆・弾の輪・回転光線・衝撃波・移動安全円。描画と命中で同じ図形を使います。調整先は public/config/afterstory.json の duel。

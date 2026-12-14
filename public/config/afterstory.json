@@ -1,6 +1,6 @@
 {
-  "_comment": "2026-12-14：低威力を維持し、全方位の扇・輪・交差弾を4波連続で発射する。波ごとに回転し、NPCも無傷では避けきれない密度を目指す。威力上限は対象最大HP10％。数値は仮調整。",
-  "version": 5,
+  "_comment": "2026-12-14：専用裏ボスは遅い弾の輪・回転光線・衝撃波・移動安全地帯と反撃時間で戦う。旧弾幕設定は旧保存の読み取り用。数値は仮調整。",
+  "version": 6,
   "title": "まだ終わらない物語 — 街に落ちた影",
   "bossName": "自我を得た影・ノクス",
   "level": 15,
@@ -11,7 +11,7 @@
   "recoveryMultiplier": 0.45,
   "extraProjectiles": 10,
   "hitPowerCapPercent": 10,
-  "projectileSpeed": 400,
+  "projectileSpeed": 130,
   "warningMs": 1000,
   "minimumWarningMs": 700,
   "ringCount": 32,
@@ -56,6 +56,26 @@
     ],
     "windowMs": 1000,
     "maxHealingPercent": 0.2,
-    "minimumHitPercent": 4
+    "minimumHitPercent": 0
+  },
+  "duel": {
+    "_comment": "攻撃は主人公が回避し、仲間は結界へ退避。数値は仮。痛い命中は最大HP割合で計算し、一撃必殺にはしない。",
+    "warningMs": 1400,
+    "attackMs": 9000,
+    "openingMs": 4000,
+    "arenaRadius": 320,
+    "closedDamageMultiplier": 0.03,
+    "hitPercent": 16,
+    "ringSpeed": 130,
+    "ringCount": 20,
+    "ringGapCount": 4,
+    "ringIntervalMs": 2000,
+    "bulletRadius": 5,
+    "rotationSpeed": 0.24,
+    "beamWidth": 14,
+    "shockSpeed": 125,
+    "shockWidth": 10,
+    "shockIntervalMs": 3000,
+    "safeRadius": 82
   }
 }

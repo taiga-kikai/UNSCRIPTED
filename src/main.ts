@@ -1,3 +1,5 @@
+// 回避戦の表示は、命中判定と同じ図形・設定を使います。
+import {echoDuelFrame,duelRules} from './echo-duel.ts';
 // 裏ボスの回復低下をプロフィールに表示します。
 import { echoWoundEffects } from './echo-wounds.ts';
 // 職業技の絵の場所は、説明画面と共通で管理します。
@@ -230,7 +232,7 @@ class TrainingRoom extends Phaser.Scene {
       // 見える範囲は960×576に固定し、大きな部屋はカメラで見渡します。
       this.scale.resize(960, 576);
       // カメラが部屋の外へ進まないよう、マップ全体を移動範囲にします。
-      this.cameras.main.setBounds(0, 0, room.width * room.tileSize, room.height * room.tileSize);
+      this.cameras.main.setZoom(1).setBounds(0, 0, room.width * room.tileSize, room.height * room.tileSize);
       // タイルセット名とレイヤー名は、Tiledの編集契約と同じです。
       const map = this.make.tilemap({ key: floors[this.floorIndex].key }), tiles = map.addTilesetImage('training-tiles', floors[this.floorIndex].tiles);
       // タイルセットが使えない場合は、編集手順へ戻れるエラーにします。
@@ -428,7 +430,7 @@ class TrainingRoom extends Phaser.Scene {
     // メニューを開いた時点でも現在地と装備を保存します。
     if (paused && this.battle && !this.changingFloor) persistAdventure(this.battle, this.floorIndex);
     // ボタンと状態表示を、実際の停止状態に合わせます。
-    ui('pause').textContent = paused ? '再開する（Esc）' : 'メニュー（Esc）'; ui('battle-status').textContent = paused ? '一時停止中 — 敵の出現も停止しています' : this.battle?.room.boss ? 'ボス戦 — 赤い円から離れて光の攻撃を避けよう' : this.battle?.room.randomSpawns === false ? '探索中 — 雑魚の自然出現なし' : '探索中 — 敵は時間経過で出現します';
+    ui('pause').textContent = paused ? '再開する（Esc）' : 'メニュー（Esc）'; ui('battle-status').textContent = paused ? '一時停止中 — 敵の出現も停止しています' : this.battle?.room.echoBoss ? '裏ボス戦 — 回避して、守りが解けたら3人で反撃' : this.battle?.room.boss ? 'ボス戦 — 赤い円から離れて光の攻撃を避けよう' : this.battle?.room.randomSpawns === false ? '探索中 — 雑魚の自然出現なし' : '探索中 — 敵は時間経過で出現します';
     // メニューをキーボードでも使えるよう、再開ボタンへ移動します。
     if (paused) this.menuPage('main'); else ui('game').focus();
   }
@@ -474,6 +476,9 @@ class TrainingRoom extends Phaser.Scene {
     const battle = this.battle; if (!battle) return;
     // よく使う現在値を取り出します。
     const p = battle.player, b = battle.balance, now = battle.elapsed, stats = battle.stats;
+    // 専用戦闘では円全体が見える倍率にし、画面外からの不意打ちを防ぎます。
+    const duel=battle.echoDuel,camera=this.cameras.main;
+    if(duel&&duel.phase!=='approach'){camera.stopFollow();camera.setZoom(Math.min(1,camera.width/(duel.radius*2+128),camera.height/(duel.radius*2+160)));camera.centerOn(duel.center.x,duel.center.y-36/camera.zoom);}
     // 体の高さに合わせて、影と描画順を揃えます。
     this.bodySprite.setTexture(p.hp > 0 ? p.job : 'coffin', p.hp > 0 ? this.row * 4 + this.frame : undefined).setOrigin(0.5, p.hp > 0 ? 78 / 96 : 1).setPosition(p.x, p.y).setDepth(p.y + 1); this.shadow.setPosition(p.x, p.y + 1).setDepth(p.y - 2);
     // 回避は青緑、被弾後は短い点滅で分かるようにします。
@@ -506,7 +511,9 @@ class TrainingRoom extends Phaser.Scene {
       // 救出待ち・死亡中は静止し、生存して動いているときだけ歩行します。
       const parts = this.knightSprites.get(knight.id)!, row = Math.abs(Math.cos(knight.angle)) > Math.abs(Math.sin(knight.angle)) ? Math.cos(knight.angle) > 0 ? 2 : 1 : Math.sin(knight.angle) > 0 ? 0 : 3, frameIndex = knight.walking && knight.hp > 0 ? Math.floor(now / 150) % 4 : 1, pose = metadata.frames[row][frameIndex], display = { ...metadata.directions[row], ...pose.display }, shieldDisplay = { ...metadata.secondary?.directions[row], ...pose.secondary?.display }, attacking = now < knight.slashUntil;
       // 生きている騎士は通常色、倒れた騎士は灰色にします。
-      parts.body.setTexture(knight.hp > 0 ? knight.job : 'coffin', knight.hp > 0 ? row * 4 + frameIndex : undefined).setOrigin(0.5, knight.hp > 0 ? 78 / 96 : 1).setPosition(knight.x, knight.y).setDepth(knight.y + 1).setTint(knight.hp > 0 && now < knight.hurtUntil ? 0xffccaa : 0xffffff).setAlpha(now < knight.stealthUntil ? 0.16 : 1);
+      parts.body.setTexture(knight.hp > 0 ? knight.job : 'coffin', knight.hp > 0 ? row * 4 + frameIndex : undefined).setOrigin(0.5, knight.hp > 0 ? 78 / 96 : 1).setPosition(knight.x, knight.y).setDepth(knight.y + 1).setTint(knight.hp > 0 && now < knight.hurtUntil ? 0xffccaa : 0xffffff).setAlpha(battle.echoCompanionsSheltered&&knight.hp>0?.22:now < knight.stealthUntil ? 0.16 : 1);
+      // 仲間の退避を青緑の結界で示します。反撃時間には通常表示へ戻ります。
+      if(battle.echoCompanionsSheltered&&knight.hp>0)this.effects.lineStyle(2,0x8affdf,.8).strokeEllipse(knight.x,knight.y-28,48,74);
       // 剣の柄は右手へ、盾は別の手へ合わせ、左右の反転で利き手を変えません。
       parts.sword.setPosition(knight.x + pose.hand[0] - 48, knight.y + pose.hand[1] - 78).setRotation(attacking && profile.mode === 'melee' ? knight.angle + Math.PI / 2 + (1 - (knight.slashUntil - now) / 220 - 0.5) * 1.8 : (pose.gearAngle ?? display.angle) * Math.PI / 180).setFlipX(!!display.flipX).setVisible(!display.hideGear).setDepth(knight.y + (display.behind && !attacking ? -1 : 2)).setAlpha(parts.body.alpha);
       // 盾の位置と向きも、完成済みのコマ別調整を使います。
@@ -530,7 +537,7 @@ class TrainingRoom extends Phaser.Scene {
     // HP残量による緑・黄・赤・死亡時の灰色は、プレイヤーと同じ閾値にします。
     for (const knight of rescued) { ui(`knight-title-${knight.id}`).textContent = `${allyDisplayName(knight.job, knight.level, b)} Lv.${knight.level}${knight.hp <= 0 ? '　戦闘不能' : ''}`; const maxHp = knightStats(knight.level, b, knight.job).maxHp, state = healthState(knight.hp, maxHp, b.hpYellowPercent, b.hpRedPercent), fill = ui(`knight-fill-${knight.id}`); fill.style.width = `${knight.hp / maxHp * 100}%`; fill.style.background = { healthy: '#94d866', caution: '#edcf67', danger: '#e27667', dead: '#85898e' }[state]; ui(`knight-hp-${knight.id}`).setAttribute('aria-valuenow', String(knight.hp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemax', String(maxHp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemin', '0'); ui(`knight-text-${knight.id}`).textContent = `${Number(knight.hp.toFixed(1))} / ${maxHp} HP${knight.job === 'support-mage' ? ' · 回復力' + Number(battle.healingPower(knight).toFixed(1)) : ''} · ${knight.level >= b.maxLevel ? '最大レベル' : `EXP ${Number(knight.experience.toFixed(2))} / ${experienceRequired(knight.level, b)}`}`; }
     // 仲間の防御・再生・速度・ステルスも、同じプロフィール表示へまとめます。
-    for (const member of rescued) renderEffects(ui('ally-effects-' + member.id), [...allyEffects(member, now, b, battle.partyAttackUntil, battle.partyRegen?.until ?? 0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(member),...echoWoundEffects(member,now)], now);
+    for (const member of rescued) renderEffects(ui('ally-effects-' + member.id), [...allyEffects(member, now, b, battle.partyAttackUntil, battle.partyRegen?.until ?? 0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(member),...echoWoundEffects(member,now),...(battle.echoCompanionsSheltered?[{icon:'defense',label:'天使の結界：退避中。反撃時間に帰還します',until:now+1000}]:[])], now);
     // 開けた箱の画像は消します。開封済みの記録は残すため、同じ箱を再び開けることはできません。
     // 棺桶画像の中央（足元より32px上）を中心に薄緑サークルを描き、蘇生できる半径2マスの範囲を示します。
     if (battle.result === 'playing') for (const member of [{ ...p, eligible: true }, ...battle.knights.map(knight => ({ ...knight, eligible: knight.rescued }))]) if (member.eligible && member.hp <= 0) { this.effects.fillStyle(0x9be8ad, 0.16).fillCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); this.effects.lineStyle(2, 0x9be8ad, 0.6).strokeCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); }
@@ -618,6 +625,20 @@ class TrainingRoom extends Phaser.Scene {
       if(battle.isSlowed({kind:'enemy',id:slime.id}))this.effects.lineStyle(2,0x8ecce8,.8).strokeCircle(slime.x,slime.y,14);
       // 守護者の攻撃範囲は実際の噛みつき・裁きと同じ位置と半径で表示します。
       // 近接は足元、範囲魔法は固定した標的地点、遠隔弾は発射方向を予告します。
+      // 専用裏ボスは、遅い弾・光線・衝撃波・安全円を同じ位置へ描画します。
+      if(battle.room.echoBoss&&slime.finalBoss?.duel){const d=slime.finalBoss.duel,f=echoDuelFrame(d,now),active=d.phase==='attack',warning=d.phase==='warning',opening=d.phase==='opening';
+        this.effects.lineStyle(4,opening?0xffdf83:0xb78de8,.8).strokeCircle(d.center.x,d.center.y,d.radius);
+        if(opening){sprite.setTint(0xffe7aa);this.effects.lineStyle(3,0xffe7aa,.9).strokeCircle(slime.x,slime.y,55);}
+        else this.effects.lineStyle(2,0xa27ad4,.6).strokeEllipse(slime.x,slime.y-45,100,130);
+        if(f.safe){this.effects.fillStyle(0xee5370,.09).fillCircle(d.center.x,d.center.y,d.radius).fillStyle(0x39dba3,active?.35:.15).fillCircle(f.safe.x,f.safe.y,duelRules.safeRadius).lineStyle(3,0x9affd5,1).strokeCircle(f.safe.x,f.safe.y,duelRules.safeRadius);if(warning)this.effects.lineStyle(2,0x9affd5,.5).lineBetween(d.safeFrom.x,d.safeFrom.y,d.safeTo.x,d.safeTo.y);}
+        for(const bullet of f.bullets){const x=warning?d.center.x+(bullet.x-d.center.x)*3:bullet.x,y=warning?d.center.y+(bullet.y-d.center.y)*3:bullet.y;this.effects.fillStyle(0xa98aff,active?.95:.25).fillCircle(x,y,duelRules.bulletRadius+2).fillStyle(0xf9e7ff,active?1:.35).fillCircle(x,y,duelRules.bulletRadius);}
+        for(const beam of f.beams)this.effects.lineStyle(duelRules.beamWidth,0xff668e,active?.8:.2).lineBetween(d.center.x,d.center.y,d.center.x+Math.cos(beam.angle)*beam.length,d.center.y+Math.sin(beam.angle)*beam.length).lineStyle(3,0xffe2e8,active?1:.5).lineBetween(d.center.x,d.center.y,d.center.x+Math.cos(beam.angle)*beam.length,d.center.y+Math.sin(beam.angle)*beam.length);
+        for(const radius of f.shocks)this.effects.lineStyle(duelRules.shockWidth,0xffc56f,.85).strokeCircle(d.center.x,d.center.y,radius).lineStyle(2,0xfff1b2,1).strokeCircle(d.center.x,d.center.y,radius);
+        if(f.shockWarning)this.effects.lineStyle(3,0xffd57e,.5+.4*Math.sin(now/70)).strokeCircle(d.center.x,d.center.y,70);
+        // 弾の輪と光線を重ねても、この緑の方向には通れる隙間が残ります。
+        if((warning||active)&&d.cycle%4!==2){const a=f.angle+Math.PI/2;this.effects.lineStyle(3,0x8effca,.35).lineBetween(d.center.x+Math.cos(a)*80,d.center.y+Math.sin(a)*80,d.center.x+Math.cos(a)*(d.radius-16),d.center.y+Math.sin(a)*(d.radius-16));}
+        return;
+      }
       if(slime.finalBoss){if(slime.phase==='warning'){const mode=slime.finalBoss.pattern,color=slime.finalBoss.form===1?0x9c6bce:0xffcf66;
         // 全域攻撃は赤い床と緑の安全円を同時に表示します。円の中心は実際の命中判定と同じです。
         if(mode===4){const center=slime.blast,radius=b.finalBossSafeRadiusTiles*32,view=this.cameras.main.worldView;this.effects.fillStyle(0xf04d65,.2).fillRect(view.x,view.y,view.width,view.height);this.effects.fillStyle(0x1f9d73,.85).fillCircle(center.x,center.y,radius).lineStyle(4,0x9dffb9,1).strokeCircle(center.x,center.y,radius);}
@@ -638,7 +659,7 @@ class TrainingRoom extends Phaser.Scene {
     // ボスが画面外でも確認できる、上部固定のHPと数値を更新します。
     const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=battle.room.echoBoss?afterstoryConfig.bossName:boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?guardianStory.bossName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
     // 名前と避け方をHPバー下へ表示し、初見でも安全地帯を理解できるようにします。
-    const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=state&&boss?.phase==='warning'?(battle.room.echoBoss&&state.pattern===1?echoVolleyNames[state.echoVolley??0]:bossPatternNames[state.pattern])+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=state?.tendency.reasons.join('／')??'';
+    const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=battle.room.echoBoss?battle.echoDuelMessage:state&&boss?.phase==='warning'?(battle.room.echoBoss&&state.pattern===1?echoVolleyNames[state.echoVolley??0]:bossPatternNames[state.pattern])+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=battle.room.echoBoss?'攻撃順は同じです。隙間と反撃の合図を覚えて攻略しよう。':state?.tendency.reasons.join('／')??'';
     // 画面上のHPと残り敵数を更新します。
     ui('hp-fill').style.width = `${100 * p.hp / stats.maxHp}%`; ui('hp-text').textContent = `${Number(p.hp.toFixed(1))} / ${stats.maxHp} HP`;
     // 選んだ職業の顔と、現在のスキル名を反映します。

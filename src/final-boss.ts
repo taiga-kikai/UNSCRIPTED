@@ -1,9 +1,11 @@
+// 専用回避戦の進行もボスと一緒に途中保存します。
+import type { EchoDuel } from './echo-duel.ts';
 // ファイルの役割：ラスボスの能力と二段階の戦闘を管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 二形態の能力と攻撃傾向を、描画や会話から独立させます。
 import type {Balance} from './balance.ts';
 import type {GuardianPower} from './guardian.ts';
 import type {adaptiveBossTendency} from './boss-adaptation.ts';
-export type FinalBossState={introComplete:boolean;power:GuardianPower;form:1|2;pattern:number;tendency:ReturnType<typeof adaptiveBossTendency>;waypoint?:{x:number;y:number};navigateAt:number;recordStart:number;previousPattern?:number;repeatCount:number;echoVolley?:0|1|2;echoBurst?:{kind:0|1|2;x:number;y:number;angle:number;wave:number;nextAt:number;interval:number}};
+export type FinalBossState={introComplete:boolean;power:GuardianPower;form:1|2;pattern:number;tendency:ReturnType<typeof adaptiveBossTendency>;waypoint?:{x:number;y:number};navigateAt:number;recordStart:number;previousPattern?:number;repeatCount:number;duel?:EchoDuel;echoVolley?:0|1|2;echoBurst?:{kind:0|1|2;x:number;y:number;angle:number;wave:number;nextAt:number;interval:number}};
 // HPは形態が変わっても共通のまま使い、合計レベルは入場時に固定します。
 export function finalBossPower(totalLevel:number,b:Balance):GuardianPower{return {totalLevel,maxHp:Math.round(b.finalBossHpBase+totalLevel*b.finalBossHpPerLevel),damage:b.finalBossDamageBase+totalLevel*b.finalBossDamagePerLevel,defense:b.finalBossDefenseBase+totalLevel*b.finalBossDefensePerLevel,speed:b.finalBossSpeed};}
 // 第二形態では攻撃・防御・速度・行動頻度だけを強化します。

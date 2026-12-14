@@ -1,5 +1,5 @@
 // 専用回避戦の図形・時計を、表示と同じ規則で扱います。
-import {createEchoDuel,beginEchoCycle,echoDuelDanger,duelRules,duelNames} from './echo-duel.ts';
+import {createEchoDuel,beginEchoCycle,echoDuelDanger,echoEscapeGoal,duelRules,duelNames} from './echo-duel.ts';
 // 影の傷は裏ボスの実被弾と、全回復手段の共通入口で扱います。
 import { addEchoWound, clearEchoWounds, echoHealing, echoWoundHitFloor } from './echo-wounds.ts';
 // ファイルの役割：攻撃・移動・回復・敵味方の戦闘処理します。詳しい場所の案内は FILE_GUIDE.md。
@@ -400,8 +400,8 @@ export class Battle {
   }
   // 仲間は攻撃中だけ結界へ退避します。主人公が倒れたら帰還し、蘇生を試みます。
   get echoDuel(){return this.room.echoBoss?this.slimes.find(e=>e.hp>0&&e.finalBoss)?.finalBoss?.duel:undefined;}
-  get echoCompanionsSheltered():boolean{return !!this.room.echoBoss&&this.player.hp>0&&this.result==='playing'&&this.echoDuel?.phase!=='opening';}
-  get echoDuelMessage():string{const d=this.echoDuel;if(!d)return '';if(d.phase==='approach')return '紫の戦場へ入ろう。攻撃中は回避、守りが解けたら反撃！';if(this.player.hp<=0)return '主人公が戦闘不能！ 仲間が帰還して蘇生を試みています';if(d.phase==='opening')return '反撃チャンス！ あと'+Math.max(0,Math.ceil((d.until-this.elapsed)/1000))+'秒 — 攻撃・回復しよう';return duelNames[d.cycle%4]+(d.phase==='warning'?'：構えを見て、安全な場所へ！':d.cycle%4===2?'：緑の円についていこう！':'：光線の間・弾の隙間へ。衝撃波はSpace！');}
+  get echoCompanionsSheltered():boolean{return duelRules.companionShelter&&!!this.room.echoBoss&&this.player.hp>0&&this.result==='playing'&&this.echoDuel?.phase!=='opening';}
+  get echoDuelMessage():string{const d=this.echoDuel;if(!d)return '';if(d.phase==='approach')return '紫の戦場へ入ろう。攻撃中は回避、守りが解けたら反撃！';if(this.player.hp<=0)return '主人公が戦闘不能！ 仲間が回避しながら蘇生を試みています';if(d.phase==='opening')return '反撃チャンス！ あと'+Math.max(0,Math.ceil((d.until-this.elapsed)/1000))+'秒 — 攻撃・回復しよう';return duelNames[d.cycle%4]+(d.phase==='warning'?'：構えを見て、安全な場所へ！':d.cycle%4===2?'：緑の円についていこう！':'：光線の間・弾の隙間へ。衝撃波はSpace！');}
   // 攻撃の段階が変わったら、前の弾や予約を消し、安全な反撃時間を確保します。
   private clearEchoAttacks(enemy:Slime):void{enemy.finalBoss!.echoBurst=undefined;this.arrows=this.arrows.filter(a=>a.ownerId!==enemy.id);}
   private advanceEchoDuel(enemy:Slime):void{
@@ -410,17 +410,16 @@ export class Battle {
     const d=state.duel;
     // 狭く編集された戦場では到達不能な安全円を出さず、入場前に説明します。
     if(d.radius<160){this.skillMessage='ボスの周囲に半径5マス以上の広い床を用意してください';this.skillMessageUntil=this.elapsed+1000;return;}
-    if(d.phase==='approach'){enemy.phase='idle';if(this.player.hp>0&&Math.hypot(this.player.x-d.center.x,this.player.y-d.center.y)<=d.radius-32){beginEchoCycle(d,this.player,this.elapsed);for(const [i,k]of this.knights.entries()){k.x=d.center.x+(i%2?-1:1)*d.radius*.4;k.y=d.center.y+d.radius*.45;this.clearAllyEffects(k);}}return;}
+    if(d.phase==='approach'){enemy.phase='idle';if(this.player.hp>0&&Math.hypot(this.player.x-d.center.x,this.player.y-d.center.y)<=d.radius-32){beginEchoCycle(d,this.player,this.elapsed);}return;}
     // 主人公が倒れても攻撃の時計は止めず、帰還した仲間が危険の中で蘇生を試みます。
     if(this.elapsed>=d.until){
       if(d.phase==='warning'){d.phase='attack';d.started=d.until;d.until=d.started+duelRules.attackMs;}
       else if(d.phase==='attack'){d.phase='opening';d.started=d.until;d.until=d.started+duelRules.openingMs;this.clearEchoAttacks(enemy);this.comments.add('今です！ 影の守りがほどけました。みんな、一緒に！',this.elapsed,'dialogue','天使');}
-      else {d.cycle++;beginEchoCycle(d,this.player,this.elapsed);this.clearEchoAttacks(enemy);this.allyShots=this.allyShots.filter(shot=>shot.ownerId===-1);this.attackWarnings=this.attackWarnings.filter(w=>w.ownerId==='player');this.normalFollowups=this.normalFollowups.filter(h=>h.owner===this.player);for(const k of this.knights){k.charge=undefined;k.dance=undefined;k.doubleHit=undefined;k.snipe=undefined;}}
+      else {d.cycle++;beginEchoCycle(d,this.player,this.elapsed);this.clearEchoAttacks(enemy);}
     }
     enemy.phase=d.phase==='opening'?'recover':'warning';enemy.until=d.until;
     // 命中は見える図形だけで決め、同時の複数図形でも既存の被弾無敵で一撃にまとめます。
-    if(this.player.hp>0){if(echoDuelDanger(d,this.elapsed,this.player,this.balance.playerRadius))this.enemyContact({kind:'player'},1,enemy.id,undefined,false,true);}
-    else for(const member of this.knights)if(member.rescued&&member.hp>0&&echoDuelDanger(d,this.elapsed,member,this.balance.playerRadius))this.enemyContact({kind:'ally',id:member.id},1,enemy.id,undefined,false,true);
+    for(const {point} of this.livingParty()){if(this.finished)break;if(echoDuelDanger(d,this.elapsed,point,this.balance.playerRadius))this.enemyContact(point===this.player?{kind:'player'}:{kind:'ally',id:point.id},1,enemy.id,undefined,false,true);}
   }
   // 黒い人影と神の姿は同じHPを使い、近接・遠距離・範囲を重み付き抽選します。
   private advanceFinalBoss(enemy:Slime,target:Point,dt:number):void {
@@ -753,6 +752,20 @@ export class Battle {
     // 予告された範囲を基準に候補を作り、壁や他人と重なる位置を避けます。
     const candidates:Point[]=[],angle=Math.atan2(member.y-center.y,member.x-center.x);for(const r of sanctuary?[Math.max(16,radius-32),radius/2,0]:[radius+this.balance.playerRadius+32,radius+64])for(let i=0;i<12;i++){const p={x:center.x+Math.cos(angle+i*Math.PI/6)*r,y:center.y+Math.sin(angle+i*Math.PI/6)*r};if(canStand(this.room,p.x,p.y,this.balance.playerRadius)&&lineClear(this.room,member,p))candidates.push(p);}const unoccupied=candidates.filter(p=>this.livingParty().every(other=>other.point===member||Math.hypot(other.point.x-p.x,other.point.y-p.y)>this.balance.playerRadius*2)),goal=(unoccupied.length?unoccupied:candidates).sort((a,b)=>Math.hypot(a.x-member.x,a.y-member.y)-Math.hypot(b.x-member.x,b.y-member.y))[0];if(goal)moveKnight(member,goal,this.room,this.balance,this.elapsed,dt,(point,dx,dy,r)=>this.move(point,dx*this.partySpeedMultiplier,dy*this.partySpeedMultiplier,r));return true;
   }
+  // NPCも通常の速度・回避時間・再使用間隔で避けます。安全な間は元の攻撃・回復へ戻ります。
+  private evadeEchoDuel(member:Knight,dt:number):boolean{
+    const d=this.echoDuel;if(!d||d.phase==='approach'||d.phase==='opening')return false;
+    if(this.elapsed<member.dodgeUntil){this.move(member,Math.cos(member.dodgeAngle)*this.balance.dodgeSpeed*dt/1000,Math.sin(member.dodgeAngle)*this.balance.dodgeSpeed*dt/1000,this.balance.playerRadius);member.walking=true;return true;}
+    const base=jobSpeed(member.job,member.level,this.elapsed,member.hasteUntil,this.balance)*this.partySpeedMultiplier,speed=base*this.stolen.multiplier(member,'speed')*(this.elapsed<(member.slowUntil??0)?1-(member.slowPercent??this.balance.spiderSlowPercent)/100:1),goal=echoEscapeGoal(d,this.room,this.elapsed,member,this.balance.playerRadius,speed);
+    if(!goal)return false;
+    const angle=Math.atan2(goal.y-member.y,goal.x-member.x),imminent=echoDuelDanger(d,this.elapsed+100,member,this.balance.playerRadius);
+    // 危険が目前の時だけSpace相当の回避を使い、無敵を常時付けません。
+    if(imminent&&this.elapsed>=member.dodgeReady){member.dodgeAngle=angle;member.dodgeUntil=this.elapsed+this.balance.dodgeDurationMs;member.dodgeReady=this.elapsed+this.balance.dodgeCooldownMs;
+      // 弓聖は新しい回避でも、覚醒の反撃矢を1本だけ放ちます。
+      if(member.job==='archer'&&member.level>=this.balance.awakeningLevel){const boss=this.slimes.find(e=>e.hp>0&&e.finalBoss);if(boss)this.fireAllyShot(member,Math.atan2(boss.y-member.y,boss.x-member.x),1,this.elapsed<member.homingUntil);}}
+    const travel=Math.min(Math.hypot(goal.x-member.x,goal.y-member.y),(this.elapsed<member.dodgeUntil?this.balance.dodgeSpeed:base)*dt/1000),before={x:member.x,y:member.y};
+    this.move(member,Math.cos(angle)*travel,Math.sin(angle)*travel,this.balance.playerRadius);member.angle=angle;member.walking=Math.hypot(member.x-before.x,member.y-before.y)>.05;return true;
+  }
   private advanceKnights(dt: number): void {
     // 敵だけを攻撃対象として選び、プレイヤーや騎士を狙うことはありません。
     for (const knight of this.knights) {
@@ -762,6 +775,8 @@ export class Battle {
       if(this.echoCompanionsSheltered)continue;
       // 最初に2マスへ近づいた一度だけ救出し、その後は距離が離れても仲間状態を維持します。
       const distance = Math.hypot(knight.x - this.player.x, knight.y - this.player.y), roam = this.balance.knightRoamTiles * 32; if (!knight.rescued && distance <= this.balance.knightRescueTiles * 32 && lineClear(this.room, knight, this.player)) { knight.rescued = true; this.skillMessage = allyProfile(knight.job, this.balance).name + 'を救出！ 仲間になりました（FFあり）'; this.skillMessageUntil = this.elapsed + 3000; this.comments.add(this.skillMessage,this.elapsed); } if (!knight.rescued) continue;
+      // 新しい図形から逃げる間も、僧侶の回復や防御強化と即蘇生は使います。
+      if(this.evadeEchoDuel(knight,dt)){this.advanceAllySkills(knight,knight.job!=='dancer'&&knight.job!=='gambler');this.instantRevive(knight);knight.charge=undefined;knight.dance=undefined;this.attackWarnings=this.attackWarnings.filter(w=>w.ownerId!==knight.id);continue;}
       // ボスの対策技からは、攻撃中でも構えを解いて生存を優先します。
       if(this.avoidFinalBossDanger(knight,dt)){this.advanceAllySkills(knight,false);this.instantRevive(knight);knight.charge=undefined;knight.dance=undefined;this.attackWarnings=this.attackWarnings.filter(w=>w.ownerId!==knight.id);continue;}
       // 途中の再生・二段目・自己強化を進め、突進中は通常移動へ重ねません。
@@ -939,9 +954,9 @@ export class Battle {
     // オーバーキル分を除いた、実際に減ったHPだけを記録します。
     const ward=slime.species==='necromancer'&&this.slimes.some(other=>other.hp>0&&other.summonOwnerId===slime.id&&Math.hypot(other.x-slime.x,other.y-slime.y)<=this.balance.necromancerWardRangeTiles*32)?1-this.balance.necromancerWardReductionPercent/100:1;
     let damage = Math.min(slime.hp, exact ? Math.max(0, power) : Math.max(1, Math.floor(power*ward-(slime.finalBoss?finalBossStats(slime.finalBoss,this.balance).defense:slime.guardian?slime.guardian.defense:slime.spawnStats?slime.spawnStats.defense:slime.species?newEnemyStats(slime.species,this.balance,slime.spawnStats).defense:0))));
-    // 回避戦の攻撃中は守りが強く、反撃時間と生存中の主人公がそろうと通常ダメージへ戻ります。
-    const opening=!this.room.echoBoss||!slime.finalBoss||slime.finalBoss.duel?.phase==='opening'&&this.player.hp>0;
-    damage*=this.room.echoBoss&&slime.finalBoss&&this.player.hp<=0?0:opening?1:duelRules.closedDamageMultiplier;slime.hp-=damage;
+    // 回避戦の攻撃中は守りが強く、反撃時間には生存する仲間も通常ダメージを与えます。
+    const opening=!this.room.echoBoss||!slime.finalBoss||slime.finalBoss.duel?.phase==='opening';
+    damage*=opening?1:duelRules.closedDamageMultiplier;slime.hp-=damage;
     // 半分以下になった瞬間だけ変身し、HPを回復・再設定しません。
     if(!this.room.echoBoss&&slime.finalBoss?.form===1&&slime.hp<=slime.finalBoss.power.maxHp/2){slime.finalBoss.form=2;if(slime.hp>0){this.finalMonologue={line:0,elapsed:0};}slime.phase='recover';slime.until=this.elapsed+this.balance.finalBossTransformPauseMs;this.comments.add('黒い姿が砕けて……神様の本当の姿が！ 同じHPのまま、力が増しています。気を付けて！',this.elapsed,'dialogue','天使');}
     slime.flashUntil = this.elapsed + 120; if (source === 'player') this.log({ kind: 'hit', attackId, amount: damage, critical });
@@ -1200,7 +1215,7 @@ export class Battle {
     // 一度に動かす距離は最大4ピクセルです。
     const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4));
     // 専用戦場へ入った後は円外へ出ません。予兆・安全円は全て壁のない内側です。
-    const arena=this.echoDuel,insideArena=(x:number,y:number)=>entity!==this.player||!arena||arena.phase==='approach'||Math.hypot(x-arena.center.x,y-arena.center.y)<=arena.radius-radius;
+    const arena=this.echoDuel,combatant=entity===this.player||this.knights.some(k=>k===entity),insideArena=(x:number,y:number)=>!combatant||!arena||arena.phase==='approach'||Math.hypot(x-arena.center.x,y-arena.center.y)<=arena.radius-radius||Math.hypot(entity.x-arena.center.x,entity.y-arena.center.y)>arena.radius-radius&&Math.hypot(x-arena.center.x,y-arena.center.y)<Math.hypot(entity.x-arena.center.x,entity.y-arena.center.y);
     // 横・縦を別々に判定し、壁に沿って滑れるようにします。
     for (let step = 0; step < steps; step++) { if (canStand(this.room, entity.x + dx / steps, entity.y, radius)&&insideArena(entity.x+dx/steps,entity.y)&&clearStatue(entity.x+dx/steps,entity.y)) entity.x += dx / steps; if (canStand(this.room, entity.x, entity.y + dy / steps, radius)&&insideArena(entity.x,entity.y+dy/steps)&&clearStatue(entity.x,entity.y+dy/steps)) entity.y += dy / steps; }
   }

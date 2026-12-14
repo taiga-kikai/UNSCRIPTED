@@ -26,8 +26,8 @@ test('衝撃波はゆっくり広がり、次の波までにSpaceを再使用で
   const d=active(1),f=echoDuelFrame(d,1800);assert.equal(f.shocks[0],duelRules.shockSpeed);assert.ok(duelRules.shockIntervalMs>balance.dodgeCooldownMs);
   assert.equal(echoDuelFrame(d,500).shockWarning,true);assert.ok(duelRules.ringSpeed<balance.playerSpeed);
 });
-test('予兆→9秒回避→4秒反撃で進み、停止中は図形も時計も変わらない',()=>{
-  const g=game(),d=g.echoDuel!;assert.equal(d.phase,'warning');assert.equal(g.echoCompanionsSheltered,true);
+test('予兆→回避→反撃を設定時間で進み、停止中は図形も時計も変わらない',()=>{
+  const g=game(),d=g.echoDuel!;assert.equal(d.phase,'warning');assert.equal(g.echoCompanionsSheltered,false);
   g.elapsed=d.until;(g as any).advanceEchoDuel(g.slimes[0]);assert.equal(d.phase,'attack');
   const before=structuredClone(echoDuelFrame(d,g.elapsed));g.paused=true;g.step(1000,{x:0,y:0,aim:g.player,attack:false,dodge:false});assert.deepEqual(echoDuelFrame(d,g.elapsed),before);g.paused=false;
   g.elapsed=d.until;(g as any).advanceEchoDuel(g.slimes[0]);assert.equal(d.phase,'opening');assert.equal(g.echoCompanionsSheltered,false);
@@ -37,23 +37,22 @@ test('反撃時は通常ダメージ、攻撃中の守りは通常攻撃・固�
   const g=game(),boss=g.slimes[0],d=g.echoDuel!;const before=boss.hp;(g as any).hit(boss,1000,0,false,'player',true);assert.equal(before-boss.hp,1000*duelRules.closedDamageMultiplier);
   d.phase='opening';const open=boss.hp;(g as any).hit(boss,1000,0,false,'player',true);assert.equal(open-boss.hp,1000);
 });
-test('結界の仲間は敵・FF・反射から保護され、攻撃と回復を自動発動しない',()=>{
-  const g=game(),k=g.knights[0],hp=k.hp;g.player.hp/=2;const hero=g.player.hp;
-  (g as any).hurtKnight(k,10000,true,{kind:'player'});assert.equal(k.hp,hp);
-  (g as any).reflectDamage({kind:'ally',id:k.id},10000);assert.equal(k.hp,hp);
-  (g as any).advanceKnights(50);assert.equal(g.player.hp,hero);assert.equal(k.attackReady,0);
+test('仲間は無敵ではなくFFでも被弾し、攻撃中も回復と通常攻撃を使える',()=>{
+ const g=game(),k=g.knights[0],hp=k.hp;g.echoDuel!.phase='attack';k.x=g.player.x+32;k.y=g.player.y;g.player.hp/=2;const hero=g.player.hp;
+ (g as any).hurtKnight(k,100,true,{kind:'player'});assert.ok(k.hp<hp);assert.equal(g.echoCompanionsSheltered,false);
+ (g as any).advanceKnights(50);assert.ok(g.player.hp>hero);assert.ok(k.attackReady>0||g.allyShots.some(shot=>shot.ownerId===k.id));
 });
-test('見える攻撃は最大HP16％の威力。重なり即死はなく、Spaceとカウンターで防げる',()=>{
+test('見える攻撃は設定した最大HP割合の威力。重なり即死はなく、Spaceとカウンターで防げる',()=>{
   const g=game(),boss=g.slimes[0],max=g.stats.maxHp;g.elapsed=2000;
-  (g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);assert.ok(Math.abs(max-g.player.hp-max*.16)<1e-8);
+  (g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);assert.ok(Math.abs(max-g.player.hp-max*duelRules.hitPercent/100)<1e-8);
   const hp=g.player.hp;(g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);assert.equal(g.player.hp,hp);
   g.elapsed+=1000;g.player.dodgeUntil=g.elapsed+180;(g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);assert.equal(g.player.hp,hp);
   // 騎士を手動操作した場合も共通のカウンター処理を使います。
   g.player.job='knight';g.player.dodgeUntil=0;g.player.counterUntil=g.elapsed+1000;(g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);assert.equal(g.player.hp,hp);
 });
-test('主人公が倒れても攻撃は止まらず、仲間は帰還して蘇生を試みる。仲間だけの撃破は防ぐ',()=>{
+test('主人公が倒れても攻撃は止まらず、仲間は帰還して蘇生を試みる。仲間も戦闘を続行する',()=>{
   const g=game(),boss=g.slimes[0],d=g.echoDuel!;g.player.hp=0;(g as any).advanceEchoDuel(boss);assert.equal(d.phase,'warning');assert.equal(g.echoCompanionsSheltered,false);
-  const hp=boss.hp;(g as any).hit(boss,1e9,0,false,'knight',true);assert.equal(boss.hp,hp);
+  const hp=boss.hp;(g as any).hit(boss,1000,0,false,'knight',true);assert.ok(boss.hp<hp);
   (g as any).advanceKnights(50);assert.ok(g.player.hp>0||g.knights.some(k=>k.reviveTarget==='player'));
 });
 test('回避戦の途中保存は弾・光線・安全円を同じ時刻へ復元し、不正な段階を拒否する',()=>{
@@ -81,4 +80,16 @@ test('主人公が倒れても僧侶が蘇生でき、仲間も全員倒れた�
  assert.equal(g.result,'playing');assert.equal(g.player.hp,g.stats.maxHp);
  g.player.hp=0;for(const member of g.knights)member.hp=0;
  (g as any).checkTeamDefeat();assert.equal(g.result,'lost');
+});
+
+test('仲間は光線の予測から実際に移動し、歩きながら僧侶のヒールも使える',()=>{
+ const g=game(),d=g.echoDuel!,k=g.knights[0],boss=g.slimes[0];d.phase='attack';d.cycle=1;d.started=0;d.until=duelRules.attackMs;d.angle=0;g.elapsed=1950;
+ const angle=g.elapsed/1000*duelRules.rotationSpeed;k.x=boss.x+Math.cos(angle)*180;k.y=boss.y+Math.sin(angle)*180;
+ g.player.hp/=2;const hp=g.player.hp,before={x:k.x,y:k.y};(g as any).advanceKnights(50);
+ assert.ok(Math.hypot(k.x-before.x,k.y-before.y)>0);assert.ok(g.player.hp>hp);assert.ok(k.dodgeUntil>g.elapsed);assert.equal(k.dodgeReady,g.elapsed+balance.dodgeCooldownMs);
+});
+test('仲間も安全円の外にいれば被弾し、反撃中は仲間自身も通常ダメージを与える',()=>{
+ const g=game(),d=g.echoDuel!,k=g.knights[0],boss=g.slimes[0];d.phase='attack';d.cycle=2;d.started=0;d.until=duelRules.attackMs;g.elapsed=1000;k.x=boss.x-200;k.y=boss.y-100;const hp=k.hp;
+ (g as any).advanceEchoDuel(boss);assert.ok(k.hp<hp);
+ d.phase='opening';const bossHp=boss.hp;(g as any).hit(boss,1000,0,false,'knight',true);assert.equal(bossHp-boss.hp,1000);
 });

@@ -35,7 +35,7 @@ export function echoDuelFrame(state:EchoDuel,now:number):DuelFrame{
   }}
   // 光線は向かい合う2本。間の広い扇形がゆっくり回る安全な通路です。
   if(mode===1||mode===3)frame.beams=[{angle,length:state.radius},{angle:angle+Math.PI,length:state.radius}];
-  // 衝撃波は3秒間隔。Spaceの再使用間隔より長くし、次の波にも回避を間に合わせます。
+  // 衝撃波は設定した間隔で発生。Spaceの再使用間隔より長くし、次の波にも回避を間に合わせます。
   if(mode===1||mode===3){for(let emitted=800;emitted<=t;emitted+=duelRules.shockIntervalMs){const radius=(t-emitted)/1000*duelRules.shockSpeed;if(radius<=state.radius+24)frame.shocks.push(radius);}frame.shockWarning=t<800||(t-800)%duelRules.shockIntervalMs>duelRules.shockIntervalMs-700;}
   // 安全円は壁のない円内を直線で移動します。円内では他の攻撃にも当たりません。
   if(mode===2){const progress=t/duelRules.attackMs;frame.safe={x:state.safeFrom.x+(state.safeTo.x-state.safeFrom.x)*progress,y:state.safeFrom.y+(state.safeTo.y-state.safeFrom.y)*progress};}
@@ -48,7 +48,33 @@ function beamDistance(point:Point,center:Point,angle:number,length:number):numbe
 }
 export function echoDuelDanger(state:EchoDuel,now:number,point:Point,radius:number):boolean{
   if(state.phase!=='attack')return false;
-  const f=echoDuelFrame(state,now),distance=Math.hypot(point.x-state.center.x,point.y-state.center.y);
+  return echoFrameDanger(state,echoDuelFrame(state,now),point,radius);
+}
+// 同じ予測図形を複数の移動候補へ使い回し、仲間の回避探索を軽くします。
+export function echoFrameDanger(state:EchoDuel,f:DuelFrame,point:Point,radius:number):boolean{
+  const distance=Math.hypot(point.x-state.center.x,point.y-state.center.y);
   if(f.safe)return Math.hypot(point.x-f.safe.x,point.y-f.safe.y)>duelRules.safeRadius-radius;
   return f.bullets.some(p=>Math.hypot(point.x-p.x,point.y-p.y)<=radius+duelRules.bulletRadius)||f.beams.some(b=>beamDistance(point,state.center,b.angle,b.length)<=radius+duelRules.beamWidth/2)||f.shocks.some(r=>Math.abs(distance-r)<=radius+duelRules.shockWidth/2);
+}
+// 仲間も見える攻撃を少し先まで調べます。瞬間移動せず歩いて到達できる候補を選びます。
+export function echoEscapeGoal(state:EchoDuel,room:Room,now:number,point:Point,radius:number,speed:number):Point|undefined{
+  if(state.phase!=='attack'&&state.phase!=='warning')return undefined;
+  // 予兆中も、これから発動する図形を見て早めに歩き始めます。
+  const projected:EchoDuel=state.phase==='warning'?{...state,phase:'attack',started:state.until,until:state.until+duelRules.attackMs}:state,at=Math.max(now,projected.started);
+  const times=[0,duelRules.npcLookAheadMs/2,duelRules.npcLookAheadMs],frames=times.map(t=>echoDuelFrame(projected,Math.min(projected.until-1,at+t)));
+  if(!frames.some(f=>echoFrameDanger(state,f,point,radius)))return undefined;
+  const candidates:Point[]=[],safe=frames[2].safe;
+  if(safe)candidates.push(safe);
+  for(const distance of [32,64,100])for(let i=0;i<16;i++){const a=i*Math.PI/8;candidates.push({x:point.x+Math.cos(a)*distance,y:point.y+Math.sin(a)*distance});}
+  // 現在の危険だけでなく、歩く途中の光線や次の波も点数に含めます。
+  let best:Point|undefined,bestScore=Infinity;
+  for(const goal of candidates){if(Math.hypot(goal.x-state.center.x,goal.y-state.center.y)>state.radius-radius||!canStand(room,goal.x,goal.y,radius))continue;
+    const dx=goal.x-point.x,dy=goal.y-point.y,distance=Math.hypot(dx,dy);if(distance<1)continue;
+    let score=distance*.01;
+    for(let i=1;i<times.length;i++){const travel=Math.min(distance,speed*times[i]/1000),p={x:point.x+dx/distance*travel,y:point.y+dy/distance*travel};if(!canStand(room,p.x,p.y,radius))score+=1000;if(echoFrameDanger(state,frames[i],p,radius))score+=100;}
+    if(echoFrameDanger(state,frames[2],goal,radius))score+=20;
+    if(safe)score+=Math.hypot(goal.x-safe.x,goal.y-safe.y)*.02;
+    if(score<bestScore){bestScore=score;best=goal;}
+  }
+  return best;
 }

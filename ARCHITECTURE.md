@@ -227,3 +227,5 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 - 裏ボス実被弾 → `echo-wounds.ts` で傷を更新 → `combat.ts` の共通回復入口で制限 → `main.ts` がプロフィール表示。傷と回復枠は `live-save.ts` が検証・保存。本編とAI通信には影響しない。
 
 - 裏ボスの新戦闘：echo-duel.ts が時刻から図形を計算 → combat.ts が命中・段階・結界を処理 → main.ts が同じ図形と戦場全体を描画。状態は final-boss.ts の duel にまとまり、live-save.ts で検証・復元。旧保存の項目は互換のため保持。
+
+- 最新の裏ボスNPC：結界を無効化。echoEscapeGoal が将来の図形を一度計算して移動候補へ再利用し、evadeEchoDuel が通常速度と共通CDで回避。安全時には既存の職業別戦闘へ戻り、回避中も僧侶のヒールを進めます。

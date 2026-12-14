@@ -1,6 +1,6 @@
 {
-  "_comment": "2026-12-14：一撃の威力を下げ、速い扇・輪・交差弾で消耗させる。1回の攻撃の威力は対象の最大HP10％まで。数値は仮調整。",
-  "version": 2,
+  "_comment": "2026-12-14：低威力を維持し、全方位の扇・輪・交差弾を4波連続で発射する。波ごとに回転し、NPCも無傷では避けきれない密度を目指す。威力上限は対象最大HP10％。数値は仮調整。",
+  "version": 4,
   "title": "まだ終わらない物語 — 街に落ちた影",
   "bossName": "自我を得た影・ノクス",
   "level": 15,
@@ -9,12 +9,20 @@
   "defenseMultiplier": 1.3,
   "speedMultiplier": 1.25,
   "recoveryMultiplier": 0.45,
-  "extraProjectiles": 7,
+  "extraProjectiles": 10,
   "hitPowerCapPercent": 10,
   "projectileSpeed": 400,
   "warningMs": 1000,
   "minimumWarningMs": 700,
-  "ringCount": 14,
+  "ringCount": 32,
+  "ringGapCount": 2,
+  "backgroundRingCount": 16,
+  "crossLanes": 5,
+  "burstWaves": 4,
+  "burstIntervalMs": 240,
+  "burstRotationRadians": 0.12,
+  "maxActiveProjectiles": 200,
+  "barrageAfterOtherAttack": true,
   "fanSpacing": 0.2,
   "crossSpacing": 0.13,
   "phase2HpPercent": 66,
@@ -22,8 +30,31 @@
   "phase2Tempo": 1.2,
   "phase3Tempo": 1.45,
   "arenas": [
-    {"name":"薄明の外縁街","file":"afterstory-town.tmj","description":"街へ続く大通りと広場。建物の間を抜けて影を迎え撃つ。"},
-    {"name":"星映しの湖畔","file":"afterstory-lake.tmj","description":"水面を囲む広い岸辺と橋。中央広場から周囲へ回り込める。"},
-    {"name":"忘却の花園","file":"afterstory-garden.tmj","description":"異界の花園と古い遺構。大きな回廊がいくつもの広場をつなぐ。"}
-  ]
+    {
+      "name": "薄明の外縁街",
+      "file": "afterstory-town.tmj",
+      "description": "街へ続く大通りと広場。建物の間を抜けて影を迎え撃つ。"
+    },
+    {
+      "name": "星映しの湖畔",
+      "file": "afterstory-lake.tmj",
+      "description": "水面を囲む広い岸辺と橋。中央広場から周囲へ回り込める。"
+    },
+    {
+      "name": "忘却の花園",
+      "file": "afterstory-garden.tmj",
+      "description": "異界の花園と古い遺構。大きな回廊がいくつもの広場をつなぐ。"
+    }
+  ],
+  "shadowWounds": {
+    "_comment": "仮値：裏ボスの連続被弾だけで蓄積。4秒避けると解除。最大段階では全回復手段の合計を1秒につき最大HP0.2％までに制限。",
+    "durationMs": 4000,
+    "healingMultipliers": [
+      0.65,
+      0.3,
+      0.1
+    ],
+    "windowMs": 1000,
+    "maxHealingPercent": 0.2
+  }
 }

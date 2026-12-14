@@ -221,3 +221,7 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 本編ラスボス討伐 → `main.ts`がクリア印を保存 → `title-ui.ts`の特別な入口 → `afterstory-ui.ts`の会話・編成・EXTRA・武器・戦場選択 → `afterstory.ts`で専用Battleを準備 → 既存の戦闘・カメラ・HP表示 → 成績を保存して再挑戦。
 
 会話の正本は `public/story/afterstory.json`、専用調整値は `public/config/afterstory.json`。本編のbalance.jsonを直接書き換えず、裏ボス入場時だけ専用の値を組み合わせる。途中保存は既存のLiveStateを再利用し、SaveGameの任意項目afterstoryで解放・挑戦・勝利・戦闘中を区別する。
+
+全方位の連続弾幕は `echo-barrage.ts` で各波の角度を作り、`main.ts` の予兆と `combat.ts` の実弾が共用する。ボスの `echoBurst` が次の発射時刻・固定原点・波数を持ち、LiveStateの検証を経て途中保存へ含まれる。
+
+- 裏ボス実被弾 → `echo-wounds.ts` で傷を更新 → `combat.ts` の共通回復入口で制限 → `main.ts` がプロフィール表示。傷と回復枠は `live-save.ts` が検証・保存。本編とAI通信には影響しない。

@@ -1,3 +1,5 @@
+// 裏ボスの回復低下をプロフィールに表示します。
+import { echoWoundEffects } from './echo-wounds.ts';
 // 職業技の絵の場所は、説明画面と共通で管理します。
 import { jobSkillArt } from './job-skill-art.ts';
 // 最初の洞窟だけ、停止中に図解付きの冒険ガイドを表示します。
@@ -528,7 +530,7 @@ class TrainingRoom extends Phaser.Scene {
     // HP残量による緑・黄・赤・死亡時の灰色は、プレイヤーと同じ閾値にします。
     for (const knight of rescued) { ui(`knight-title-${knight.id}`).textContent = `${allyDisplayName(knight.job, knight.level, b)} Lv.${knight.level}${knight.hp <= 0 ? '　戦闘不能' : ''}`; const maxHp = knightStats(knight.level, b, knight.job).maxHp, state = healthState(knight.hp, maxHp, b.hpYellowPercent, b.hpRedPercent), fill = ui(`knight-fill-${knight.id}`); fill.style.width = `${knight.hp / maxHp * 100}%`; fill.style.background = { healthy: '#94d866', caution: '#edcf67', danger: '#e27667', dead: '#85898e' }[state]; ui(`knight-hp-${knight.id}`).setAttribute('aria-valuenow', String(knight.hp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemax', String(maxHp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemin', '0'); ui(`knight-text-${knight.id}`).textContent = `${Number(knight.hp.toFixed(1))} / ${maxHp} HP${knight.job === 'support-mage' ? ' · 回復力' + Number(battle.healingPower(knight).toFixed(1)) : ''} · ${knight.level >= b.maxLevel ? '最大レベル' : `EXP ${Number(knight.experience.toFixed(2))} / ${experienceRequired(knight.level, b)}`}`; }
     // 仲間の防御・再生・速度・ステルスも、同じプロフィール表示へまとめます。
-    for (const member of rescued) renderEffects(ui('ally-effects-' + member.id), [...allyEffects(member, now, b, battle.partyAttackUntil, battle.partyRegen?.until ?? 0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(member)], now);
+    for (const member of rescued) renderEffects(ui('ally-effects-' + member.id), [...allyEffects(member, now, b, battle.partyAttackUntil, battle.partyRegen?.until ?? 0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(member),...echoWoundEffects(member,now)], now);
     // 開けた箱の画像は消します。開封済みの記録は残すため、同じ箱を再び開けることはできません。
     // 棺桶画像の中央（足元より32px上）を中心に薄緑サークルを描き、蘇生できる半径2マスの範囲を示します。
     if (battle.result === 'playing') for (const member of [{ ...p, eligible: true }, ...battle.knights.map(knight => ({ ...knight, eligible: knight.rescued }))]) if (member.eligible && member.hp <= 0) { this.effects.fillStyle(0x9be8ad, 0.16).fillCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); this.effects.lineStyle(2, 0x9be8ad, 0.6).strokeCircle(member.x, member.y - 32, b.reviveRangeTiles * 32); }
@@ -573,7 +575,7 @@ class TrainingRoom extends Phaser.Scene {
     // 自己強化中は足元へ金色の輪を表示します。
     // 戦士の自己強化は足元へ描かず、プロフィールの剣とハートで知らせます。
     // 生存中のオーラと攻防の舞を、操作職に関係なくプロフィールへ表示します。
-    renderEffects(ui('player-effects'),[...allyEffects(p,now,b,battle.partyAttackUntil,battle.partyRegen?.until??0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(p),...(p.hp>0&&p.job==='warrior'&&now<battle.buffUntil?[{icon:'attack',label:'攻撃力アップ',until:battle.buffUntil},{icon:'heal',label:'与ダメージ回復',until:battle.buffUntil}]:[])],now);
+    renderEffects(ui('player-effects'),[...allyEffects(p,now,b,battle.partyAttackUntil,battle.partyRegen?.until??0,battle.partySpeedMultiplier,battle.danceBuffUntil),...battle.stolen.profileEffects(p),...echoWoundEffects(p,now),...(p.hp>0&&p.job==='warrior'&&now<battle.buffUntil?[{icon:'attack',label:'攻撃力アップ',until:battle.buffUntil},{icon:'heal',label:'与ダメージ回復',until:battle.buffUntil}]:[])],now);
     // 飛ぶ斬撃を、画像生成なしの青い光の弧で描きます。
     for (const shot of battle.projectiles) { this.effects.lineStyle(7, 0x4fafff, 0.3); this.effects.beginPath(); this.effects.arc(shot.x, shot.y - 12, 17, shot.angle - Math.PI / 2, shot.angle + Math.PI / 2); this.effects.strokePath(); this.effects.lineStyle(3, 0xc6f2ff, 1); this.effects.strokePath(); }
     // 必殺斬りの金色の扇を、判定と同じ角度・距離・発動位置で描きます。
@@ -619,7 +621,7 @@ class TrainingRoom extends Phaser.Scene {
       if(slime.finalBoss){if(slime.phase==='warning'){const mode=slime.finalBoss.pattern,color=slime.finalBoss.form===1?0x9c6bce:0xffcf66;
         // 全域攻撃は赤い床と緑の安全円を同時に表示します。円の中心は実際の命中判定と同じです。
         if(mode===4){const center=slime.blast,radius=b.finalBossSafeRadiusTiles*32,view=this.cameras.main.worldView;this.effects.fillStyle(0xf04d65,.2).fillRect(view.x,view.y,view.width,view.height);this.effects.fillStyle(0x1f9d73,.85).fillCircle(center.x,center.y,radius).lineStyle(4,0x9dffb9,1).strokeCircle(center.x,center.y,radius);}
-        else if(mode===1){const count=b.finalBossProjectileCount+(slime.finalBoss.form===2?b.finalBossPhase2ExtraShots:0),angles=battle.room.echoBoss?echoVolleyAngles(slime.finalBoss.echoVolley??0,slime.attackAngle??0,count):Array.from({length:count},(_,i)=>(slime.attackAngle??0)+(i-(count-1)/2)*.18);for(const angle of angles)this.effects.lineStyle(2,color,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*300,slime.y+Math.sin(angle)*300);}
+        else if(mode===1){const count=b.finalBossProjectileCount+(slime.finalBoss.form===2?b.finalBossPhase2ExtraShots:0),waves=battle.room.echoBoss?afterstoryConfig.burstWaves:1;for(let wave=0;wave<waves;wave++){const angles=battle.room.echoBoss?echoVolleyAngles(slime.finalBoss.echoVolley??0,slime.attackAngle??0,count,wave):Array.from({length:count},(_,i)=>(slime.attackAngle??0)+(i-(count-1)/2)*.18);for(const angle of angles)this.effects.lineStyle(2,color,wave===0?.8:.16).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*(300+wave*24),slime.y+Math.sin(angle)*(300+wave*24));}}
         else{const radius=(mode===0?b.finalBossMeleeRadiusTiles:mode===3?b.finalBossCloseRadiusTiles:b.finalBossAreaRadiusTiles)*32;this.effects.fillStyle(mode===3?0xf45665:color,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,mode===3?0xff7373:color,.9).strokeCircle(slime.blast.x,slime.blast.y,radius);}}
         return;}
       if(slime.guardian){if(slime.phase==='warning'){const mode=(slime.guardianAttack??0)%3;if(mode===2){for(const spread of [-.28,0,.28]){const angle=(slime.attackAngle??0)+spread;this.effects.lineStyle(3,0xff775b,.8).lineBetween(slime.x,slime.y,slime.x+Math.cos(angle)*240,slime.y+Math.sin(angle)*240);}}else{const radius=(mode===0?b.guardianBiteRadiusTiles:b.guardianHowlRadiusTiles)*32;this.effects.fillStyle(0xe74747,.2).fillCircle(slime.blast.x,slime.blast.y,radius).lineStyle(3,0xff715c,.95).strokeCircle(slime.blast.x,slime.blast.y,radius);}}return;}

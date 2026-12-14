@@ -17,5 +17,57 @@ test('EXTRA解放は大きな通知を一度追加し、他の技を装備中で
 test('敗北・勝利を成績へ一度だけ反映し、勝利後も次の準備へ戻れる記録になる',()=>{for(const won of [false,true]){const result=completeAfterstoryRecord({attempts:7,victories:0,inBattle:true},won);assert.deepEqual(result,{attempts:7,victories:won?1:0,inBattle:false});assert.deepEqual(completeAfterstoryRecord(result,won),result);}const g=game(),boss=g.slimes.find(e=>e.boss)!;(g as any).hit(boss,1e8,0,false);assert.equal(g.result,'won');assert.equal(g.finalBossTalking,false);});
 // 旧セーブの高い威力や強攻撃にも、同じ上限が働くことを確認します。
 test('高威力の旧攻撃でも最大HP10％以下、同一瞬間の多重命中でも即死しない',()=>{const g=game(),boss=g.slimes.find(e=>e.boss)!;for(const member of [g.player,...g.knights]){const maxHp=member.hp,target=member===g.player?{kind:'player'}:{kind:'ally',id:member.id};for(let hit=0;hit<5;hit++){g.elapsed+=b.hurtInvincibleMs+1;const before=member.hp;(g as any).enemyContact(target,100000,boss.id);assert.ok(before-member.hp<=maxHp*.1+1e-8);assert.ok(member.hp>0);const after=member.hp;(g as any).enemyContact(target,100000,boss.id);assert.equal(member.hp,after);}}});
-test('扇・輪・十字が順に実発射され、固定した予兆の角度と一致する',()=>{const g=game(),boss=g.slimes.find(e=>e.boss)!,state=boss.finalBoss!;g.player.x=boss.x+200;g.player.y=boss.y;for(const kind of [0,1,2] as const){g.arrows=[];state.pattern=1;boss.phase='chase';(g as any).advanceFinalBoss(boss,g.player,0);assert.equal(boss.phase,'warning');assert.equal(state.echoVolley,kind);const angles=echoVolleyAngles(kind,boss.attackAngle!,g.balance.finalBossProjectileCount);assert.ok(boss.until-g.elapsed>=afterstoryConfig.minimumWarningMs);g.elapsed=boss.until;(g as any).advanceFinalBoss(boss,g.player,0);assert.deepEqual(g.arrows.map(a=>a.angle),angles);assert.ok(g.arrows.every(a=>a.speed===afterstoryConfig.projectileSpeed));assert.equal(angles.length,[10,14,12][kind]);}});
+test('扇・輪・十字が順に実発射され、固定した予兆の角度と一致する',()=>{const g=game(),boss=g.slimes.find(e=>e.boss)!,state=boss.finalBoss!;g.player.x=boss.x+200;g.player.y=boss.y;for(const kind of [0,1,2] as const){g.arrows=[];state.pattern=1;boss.phase='chase';(g as any).advanceFinalBoss(boss,g.player,0);assert.equal(boss.phase,'warning');assert.equal(state.echoVolley,kind);const angles=echoVolleyAngles(kind,boss.attackAngle!,g.balance.finalBossProjectileCount);assert.ok(boss.until-g.elapsed>=afterstoryConfig.minimumWarningMs);g.elapsed=boss.until;(g as any).advanceFinalBoss(boss,g.player,0);assert.deepEqual(g.arrows.map(a=>a.angle),angles);assert.ok(g.arrows.every(a=>a.speed===afterstoryConfig.projectileSpeed));assert.equal(angles.length,[29,30,36][kind]);boss.phase='recover';boss.until=Infinity;while(state.echoBurst){g.elapsed=state.echoBurst.nextAt;(g as any).advanceFinalBoss(boss,g.player,0);}}});
 test('新弾幕の種類を途中保存し、旧保存の種類なしも読める。不正な種類は拒否する',()=>{const g=game();g.slimes[0].finalBoss!.echoVolley=2;const save=createLiveSave(4,g.checkpointProgress(),g.liveState(),g.balance,{attempts:1,victories:0,inBattle:true});assert.equal(decodeSave(JSON.stringify(save),b).live!.slimes[0].finalBoss!.echoVolley,2);const old=structuredClone(save);delete old.live!.slimes[0].finalBoss!.echoVolley;assert.doesNotThrow(()=>parseSaveGame(old,b));const bad=structuredClone(save);(bad.live!.slimes[0].finalBoss as any).echoVolley=3;assert.throws(()=>parseSaveGame(bad,b));});
+// 時間差の波が、同じ予告地点から回転しながら出ることを確かめます。
+test('4波の連続弾幕が時間差で発射され、停止中には進まず、予告した発射地点を維持する',()=>{const g=game(),boss=g.slimes[0],state=boss.finalBoss!;g.player.x=boss.x+200;g.player.y=boss.y;state.pattern=1;boss.phase='chase';(g as any).advanceFinalBoss(boss,g.player,0);g.elapsed=boss.until;(g as any).advanceFinalBoss(boss,g.player,0);const start={x:boss.x,y:boss.y},initial=g.arrows.length,next=state.echoBurst!.nextAt;g.paused=true;g.step(1000,{x:0,y:0,aim:g.player,attack:false,dodge:false});assert.equal(state.echoBurst!.nextAt,next);assert.equal(g.arrows.length,initial);g.paused=false;boss.phase='recover';boss.until=Infinity;boss.x+=128;for(let wave=1;wave<afterstoryConfig.burstWaves;wave++){g.elapsed=state.echoBurst!.nextAt;(g as any).advanceFinalBoss(boss,g.player,0);assert.equal(g.arrows.length,initial*(wave+1));}assert.equal(state.echoBurst,undefined);assert.ok(g.arrows.every(a=>a.x===start.x&&a.y===start.y));assert.notEqual(g.arrows[0].angle,g.arrows[initial].angle);});
+test('連続弾幕の途中保存を復元し、不正な波数は拒否する',()=>{const g=game(),boss=g.slimes[0];boss.finalBoss!.echoBurst={kind:1,x:boss.x,y:boss.y,angle:0,wave:2,nextAt:500,interval:240};const save=createLiveSave(4,g.checkpointProgress(),g.liveState(),g.balance,{attempts:1,victories:0,inBattle:true}),copy=decodeSave(JSON.stringify(save),b);assert.deepEqual(copy.live!.slimes[0].finalBoss!.echoBurst,boss.finalBoss!.echoBurst);const bad=structuredClone(save);bad.live!.slimes[0].finalBoss!.echoBurst!.wave=999;assert.throws(()=>parseSaveGame(bad,b));});
+test('全方位弾には回転する抜け道があり、弾の同時数を200以内に保つ',()=>{const g=game(),boss=g.slimes[0];for(let i=0;i<20;i++)(g as any).fireEchoWave(boss,2,0,i);assert.equal(g.arrows.length,afterstoryConfig.maxActiveProjectiles);const angles=echoVolleyAngles(1,0,13),sorted=[...angles,angles[0]+Math.PI*2];assert.ok(sorted.some((a,i)=>i>0&&a-sorted[i-1]>.5));assert.notDeepEqual(echoVolleyAngles(1,0,13,0),echoVolleyAngles(1,0,13,1));});
+// NPCの攻撃を止め、FFや反撃を混ぜずに回避AIだけでは無傷で済まないことを確認します。
+test('実際の回避AIで動く仲間も、重なる全方位弾幕から被弾する',()=>{const g=new Battle(map(),afterstoryBalance(b),()=>.5);applyAfterstoryLoadout(g,{party:{player:'warrior',companions:['archer','offensive-mage']},weapons:['legend-sword','legend-bow','legend-staff'],skill:'heal',arena:0});const boss=g.slimes[0];boss.finalBoss!.pattern=1;g.player.x=boss.x+180;g.player.y=boss.y;for(const [i,k]of g.knights.entries()){k.x=boss.x+140;k.y=boss.y+(i?100:-100);k.attackReady=Infinity;k.skillReady=[Infinity,Infinity,Infinity];}const hp=g.knights.map(k=>k.hp);for(let i=0;i<1200&&g.result==='playing';i++)g.step(50,{x:0,y:0,aim:boss,attack:false,dodge:false});assert.ok(g.knights.some((k,i)=>k.hp<hp[i]),'NPCが全ての攻撃を回避しています');});
+
+// 傷は裏ボスの実被弾だけで付与し、回復手段を重ねても共通の上限を使います。
+import {addEchoWound,echoHealing,echoWoundEffects} from '../src/echo-wounds.ts';
+test('影の傷は3段階、4秒回避で解除。回復枠は受け手ごとに共有する',()=>{
+ const body={hp:0} as {hp:number;echoWoundStacks?:number;echoWoundUntil?:number};
+ addEchoWound(body,100);assert.equal(echoHealing(body,100,10,100),6.5);
+ addEchoWound(body,200);assert.equal(echoHealing(body,100,10,200),3);
+ addEchoWound(body,300);assert.equal(echoHealing(body,100,1000,300),.2);
+ assert.equal(echoHealing(body,100,1000,1299),0);
+ assert.equal(echoHealing(body,100,1000,1300),.2);
+ assert.equal(echoHealing(body,100,1000,4300),100);
+ assert.equal(body.echoWoundStacks,undefined);
+ addEchoWound(body,4400);assert.equal(body.echoWoundStacks,1);
+});
+test('実被弾でだけ影の傷が増え、連続回復で耐えるより回避して解除する方が有利',()=>{
+ const g=game(),boss=g.slimes[0],target={kind:'player'},max=g.stats.maxHp;
+ g.player.dodgeUntil=100;(g as any).enemyContact(target,100000,boss.id);assert.equal(g.player.echoWoundStacks,undefined);
+ for(let i=0;i<3;i++){g.elapsed=1000+i*700;(g as any).enemyContact(target,100000,boss.id);}
+ assert.equal(g.player.echoWoundStacks,3);
+ g.player.hp=max/2;const before=g.player.hp;
+ for(let i=0;i<10;i++)(g as any).healMember(g.player,max,100000);
+ assert.ok(Math.abs(g.player.hp-before-max*.002)<1e-8);
+ assert.match(echoWoundEffects(g.player,g.elapsed)[0].label,/影の傷 3/);
+ g.elapsed+=4000;(g as any).healMember(g.player,max,100000);assert.equal(g.player.hp,max);
+ assert.deepEqual(echoWoundEffects(g.player,g.elapsed),[]);
+});
+test('本編の回復は通常どおり。死亡時は傷を消す',()=>{
+ const g=game();addEchoWound(g.player,0);addEchoWound(g.player,0);addEchoWound(g.player,0);
+ g.room.echoBoss=false;g.player.hp=1;(g as any).healMember(g.player,g.stats.maxHp,100000);assert.equal(g.player.hp,g.stats.maxHp);
+ (g as any).clearAllyEffects(g.player);assert.equal(g.player.echoWoundStacks,undefined);
+});
+test('傷と回復枠を途中保存し、不正な傷の重なり数や回復量を拒否',()=>{
+ const g=game();g.elapsed=1000;for(let i=0;i<3;i++)addEchoWound(g.player,g.elapsed);g.player.hp/=2;(g as any).healMember(g.player,g.stats.maxHp,100000);
+ const save=createLiveSave(4,g.checkpointProgress(),g.liveState(),g.balance,{attempts:1,victories:0,inBattle:true});
+ const copy=decodeSave(JSON.stringify(save),b);assert.equal(copy.live!.player.echoWoundStacks,3);assert.ok(Math.abs(copy.live!.player.echoHealUsed!-g.stats.maxHp*.002)<1e-8);
+ for(const [key,value]of [['echoWoundStacks',999],['echoHealUsed',-1]] as const){const bad=structuredClone(save);(bad.live!.player as any)[key]=value;assert.throws(()=>parseSaveGame(bad,b));}
+});
+
+test('僧侶が高回復を連打しても連続被弾中はHPが減り、4秒避けると回復できる',()=>{
+ const g=game(),boss=g.slimes[0],max=g.stats.maxHp;g.player.hp=max*.75;
+ for(let i=0;i<3;i++){g.elapsed=1000+i*1000;(g as any).enemyContact({kind:'player'},100000,boss.id);}
+ const before=g.player.hp;
+ for(let i=0;i<10;i++){g.elapsed+=1000;(g as any).enemyContact({kind:'player'},100000,boss.id);for(let j=0;j<5;j++)(g as any).healMember(g.player,max,100000);}
+ assert.ok(g.player.hp<before,'回復連打で連続被弾を上回ってはいけない');
+ g.elapsed+=4000;(g as any).healMember(g.player,max,100000);assert.equal(g.player.hp,max);
+});

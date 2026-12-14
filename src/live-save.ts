@@ -41,13 +41,15 @@ const style = shape(numbers('observedMs nearMs farMs stillMs'));
 const weapon = one(['starter', ...lootWeapons.map(w => w.id)]);
 const ailment = one(['burn', 'poison']);
 const knight = shape({ ...numbers('x y id hp level experience angle escapingUntil ffMoveUntil safetyWaitUntil homingUntil dodgeAngle dodgeUntil dodgeReady guardUntil counterUntil hasteUntil stealthUntil regenNext hurtUntil attackReady slashUntil wanderUntil navigateAt'), job: one(allyJobs), rescued: bool, walking: bool, skillReady: v => Array.isArray(v) && v.length === 3 && v.every(num) }, {
+  // 傷は任意項目として検証し、古い保存との互換性を保ちます。
+  echoWoundStacks:one([1,2,3]), ...Object.fromEntries(['echoWoundUntil','echoHealWindowUntil','echoHealUsed'].map(key=>[key,(v:unknown)=>num(v)&&(v as number)>=0])),
   ...numbers('stealUntil slowUntil slowPercent warriorBuffUntil targetId dodgeX dodgeY'), weapon,
   warningMove: point, ffMove: point, wander: point, waypoint: point, reviveTarget: str,
   snipe: shape({ started: num, homing: bool }), dance: shape(numbers('until next angle')),
   charge: shape({ ...numbers('angle remaining'), hits: list(str) }),
   doubleHit: shape(numbers('at angle damage'), { ailment }),
 });
-const finalBoss = shape({ introComplete: bool, power, form: one([1, 2]), ...numbers('pattern navigateAt recordStart repeatCount'), tendency: shape({ name: one(['balanced', 'dodge', 'aim', 'spacing']), weights: v => Array.isArray(v) && v.length === 5 && v.every(n => num(n) && (n as number) >= 0) && v.some(n => (n as number) > 0), reasons: list(str, 20) }) }, { waypoint: point, previousPattern: num,echoVolley:one([0,1,2]) });
+const finalBoss = shape({ introComplete: bool, power, form: one([1, 2]), ...numbers('pattern navigateAt recordStart repeatCount'), tendency: shape({ name: one(['balanced', 'dodge', 'aim', 'spacing']), weights: v => Array.isArray(v) && v.length === 5 && v.every(n => num(n) && (n as number) >= 0) && v.some(n => (n as number) > 0), reasons: list(str, 20) }) }, { waypoint: point, previousPattern: num,echoVolley:one([0,1,2]),echoBurst:shape({kind:one([0,1,2]),...numbers('x y angle'),wave:v=>Number.isInteger(v)&&(v as number)>=1&&(v as number)<=6,nextAt:num,interval:v=>num(v)&&(v as number)>=50&&(v as number)<=2000}) });
 const slime = shape({ ...numbers('x y id hp until flashUntil'), phase: one(['idle', 'chase', 'warning', 'recover']), blast: point }, {
   ...numbers('guardianAttack guardianNavigateAt slowUntil summonOwnerId summonReady renderScale attackAngle attackVisualUntil healReady healTargetId healVisualUntil'),
   guardian: power, guardianWaypoint: point, finalBoss, spawnStats: shape(numbers('floor level teamLevel hp damage defense speed experience')),

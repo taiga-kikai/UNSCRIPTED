@@ -141,9 +141,12 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 
 - `src/afterstory.ts`：専用の強化値、全員Lv.15の準備、出撃条件、成績。
 - `src/echo-barrage.ts`：裏ボスの扇・輪・十字交差の弾の角度と、最大HP基準の威力上限。調整値は `public/config/afterstory.json` の `damageMultiplier`・`hitPowerCapPercent`・`projectileSpeed`・`warningMs`・`ringCount` など。
+- 弾幕の密度：`burstWaves`＝連続波数、`burstIntervalMs`＝波の基準間隔、`burstRotationRadians`＝1波ごとの回転、`backgroundRingCount`＝扇・十字に重ねる全方位弾、`ringGapCount`＝輪の抜け道、`maxActiveProjectiles`＝同時発射上限。`barrageAfterOtherAttack`で他の攻撃後の弾幕優先を切り替える。
 - `src/afterstory-ui.ts`／`src/afterstory.css`：会話、3人の職業と武器、EXTRA1種、戦場選択。
 - `src/save-game.ts`：クリア印・挑戦数・討伐数・途中再開の検証。`src/title-ui.ts`：特別な入口の表示。`src/main.ts`：本編クリア→準備→戦闘→結果を接続。
 - Tiledで開く3枚：`afterstory-town.tmj`（街）、`afterstory-lake.tmj`（湖畔）、`afterstory-garden.tmj`（異界の花園）。Ground＝床、Walls＝障害物、Spawnsのplayer＝開始、BossMarkersのgod＝影の開始位置。
 - マップ作成原本は `tools/create-afterstory-maps.cjs`。Tiledで編集後に実行すると3枚を作り直すため、通常は再実行せず既存マップを編集する。
 - `/tools/afterstory-preview.html` は開発用の確認画面。通常の会話・準備プレビューは保存を変更しない。テスト記録作成はデータ3を退避して一時変更するので、確認後に復元する。
 
+
+- `src/echo-wounds.ts`：裏ボスの回復低下・回復合計の制限。数値は `public/config/afterstory.json` の `shadowWounds`。

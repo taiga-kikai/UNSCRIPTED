@@ -229,3 +229,5 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 - 裏ボスの新戦闘：echo-duel.ts が時刻から図形を計算 → combat.ts が命中・段階・結界を処理 → main.ts が同じ図形と戦場全体を描画。状態は final-boss.ts の duel にまとまり、live-save.ts で検証・復元。旧保存の項目は互換のため保持。
 
 - 最新の裏ボスNPC：結界を無効化。echoEscapeGoal が将来の図形を一度計算して移動候補へ再利用し、evadeEchoDuel が通常速度と共通CDで回避。安全時には既存の職業別戦闘へ戻り、回避中も僧侶のヒールを進めます。
+
+- 追加の範囲攻撃：戦闘が生存者の現在座標を recordEchoMarks へ渡し、座標と発動期限だけを保存。echoDuelFrame の円と帯を描画・命中・NPC退避が共用。古い保存には marks がなくても復元でき、次の予告から追加する。

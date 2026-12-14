@@ -633,10 +633,14 @@ class TrainingRoom extends Phaser.Scene {
         if(f.safe){this.effects.fillStyle(0xee5370,.09).fillCircle(d.center.x,d.center.y,d.radius).fillStyle(0x39dba3,active?.35:.15).fillCircle(f.safe.x,f.safe.y,duelRules.safeRadius).lineStyle(3,0x9affd5,1).strokeCircle(f.safe.x,f.safe.y,duelRules.safeRadius);if(warning)this.effects.lineStyle(2,0x9affd5,.5).lineBetween(d.safeFrom.x,d.safeFrom.y,d.safeTo.x,d.safeTo.y);}
         for(const bullet of f.bullets){const x=warning?d.center.x+(bullet.x-d.center.x)*3:bullet.x,y=warning?d.center.y+(bullet.y-d.center.y)*3:bullet.y;this.effects.fillStyle(0xa98aff,active?.95:.25).fillCircle(x,y,duelRules.bulletRadius+2).fillStyle(0xf9e7ff,active?1:.35).fillCircle(x,y,duelRules.bulletRadius);}
         for(const beam of f.beams)this.effects.lineStyle(duelRules.beamWidth,0xff668e,active?.8:.2).lineBetween(d.center.x,d.center.y,d.center.x+Math.cos(beam.angle)*beam.length,d.center.y+Math.sin(beam.angle)*beam.length).lineStyle(3,0xffe2e8,active?1:.5).lineBetween(d.center.x,d.center.y,d.center.x+Math.cos(beam.angle)*beam.length,d.center.y+Math.sin(beam.angle)*beam.length);
+        // 足元の円は固定した場所を赤く予告し、塗りが満ちたら爆発します。
+        for(const area of f.areas){this.effects.fillStyle(area.active?0xff944c:0xef4768,area.active?.65:.12).fillCircle(area.x,area.y,duelRules.markRadius).lineStyle(3,area.active?0xffe0a6:0xff5b7d,.95).strokeCircle(area.x,area.y,duelRules.markRadius);if(!area.active)this.effects.fillStyle(0xff6380,.2).fillCircle(area.x,area.y,duelRules.markRadius*area.progress);}
+        // 十字の帯も実際の命中と同じ太さ・端点で描きます。
+        for(const stripe of f.stripes)this.effects.lineStyle(duelRules.crossWidth,stripe.active?0xffa448:0xff546c,stripe.active?.8:.16+stripe.progress*.18).lineBetween(stripe.from.x,stripe.from.y,stripe.to.x,stripe.to.y).lineStyle(2,0xffd7b3,.8).lineBetween(stripe.from.x,stripe.from.y,stripe.to.x,stripe.to.y);
         for(const radius of f.shocks)this.effects.lineStyle(duelRules.shockWidth,0xffc56f,.85).strokeCircle(d.center.x,d.center.y,radius).lineStyle(2,0xfff1b2,1).strokeCircle(d.center.x,d.center.y,radius);
         if(f.shockWarning)this.effects.lineStyle(3,0xffd57e,.5+.4*Math.sin(now/70)).strokeCircle(d.center.x,d.center.y,70);
         // 弾の輪と光線を重ねても、この緑の方向には通れる隙間が残ります。
-        if((warning||active)&&d.cycle%4!==2){const a=f.angle+Math.PI/2;this.effects.lineStyle(3,0x8effca,.35).lineBetween(d.center.x+Math.cos(a)*80,d.center.y+Math.sin(a)*80,d.center.x+Math.cos(a)*(d.radius-16),d.center.y+Math.sin(a)*(d.radius-16));}
+        if((warning||active)&&!f.safe&&(f.bullets.length>0||f.beams.length>0)){const a=f.angle+Math.PI/2;this.effects.lineStyle(3,0x8effca,.35).lineBetween(d.center.x+Math.cos(a)*80,d.center.y+Math.sin(a)*80,d.center.x+Math.cos(a)*(d.radius-16),d.center.y+Math.sin(a)*(d.radius-16));}
         return;
       }
       if(slime.finalBoss){if(slime.phase==='warning'){const mode=slime.finalBoss.pattern,color=slime.finalBoss.form===1?0x9c6bce:0xffcf66;

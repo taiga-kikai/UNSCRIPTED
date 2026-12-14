@@ -50,7 +50,7 @@ const knight = shape({ ...numbers('x y id hp level experience angle escapingUnti
   doubleHit: shape(numbers('at angle damage'), { ailment }),
 });
 // 回避戦の時刻・円・段階を検証し、不正な形の保存は復元しません。
-const duel=shape({phase:one(['approach','warning','attack','opening']),cycle:v=>Number.isInteger(v)&&(v as number)>=0&&(v as number)<=100000,started:v=>num(v)&&(v as number)>=0,until:v=>num(v)&&(v as number)>=0,angle:num,center:point,safeFrom:point,safeTo:point,radius:v=>num(v)&&(v as number)>=48&&(v as number)<=512});
+const duel=shape({phase:one(['approach','warning','attack','opening']),cycle:v=>Number.isInteger(v)&&(v as number)>=0&&(v as number)<=100000,started:v=>num(v)&&(v as number)>=0,until:v=>num(v)&&(v as number)>=0,angle:num,center:point,safeFrom:point,safeTo:point,radius:v=>num(v)&&(v as number)>=48&&(v as number)<=512},{marks:list(shape({...numbers('x y at until'),kind:one(['circle','cross'])}),24),nextMarkAt:v=>num(v)&&(v as number)>=0});
 const finalBoss = shape({ introComplete: bool, power, form: one([1, 2]), ...numbers('pattern navigateAt recordStart repeatCount'), tendency: shape({ name: one(['balanced', 'dodge', 'aim', 'spacing']), weights: v => Array.isArray(v) && v.length === 5 && v.every(n => num(n) && (n as number) >= 0) && v.some(n => (n as number) > 0), reasons: list(str, 20) }) }, { duel, waypoint: point, previousPattern: num,echoVolley:one([0,1,2]),echoBurst:shape({kind:one([0,1,2]),...numbers('x y angle'),wave:v=>Number.isInteger(v)&&(v as number)>=1&&(v as number)<=6,nextAt:num,interval:v=>num(v)&&(v as number)>=50&&(v as number)<=2000}) });
 const slime = shape({ ...numbers('x y id hp until flashUntil'), phase: one(['idle', 'chase', 'warning', 'recover']), blast: point }, {
   ...numbers('guardianAttack guardianNavigateAt slowUntil summonOwnerId summonReady renderScale attackAngle attackVisualUntil healReady healTargetId healVisualUntil'),
@@ -93,7 +93,7 @@ export function parseLiveState(input: unknown): LiveState {
   if (v.elapsed < 0 || v.player.id !== -1 || !unique(v.knights.map(m => m.id)) || v.knights.some(m => m.id < 0) || !unique(v.slimes.map(e => e.id)) || v.slimes.some(e => e.id < 0) || v.player.hp < 0 || v.knights.some(m => m.hp < 0) || !Number.isInteger(v.floorStartEvent) || v.floorStartEvent < 0 || v.floorStartEvent > v.events.length) throw Error('自動保存の番号・体力・分析を確認してください。');
   if (v.finalMonologue && (!Number.isInteger(v.finalMonologue.line) || v.finalMonologue.line < 0 || v.finalMonologue.line >= finalConfrontation.transform.length) || v.guardian && (!Number.isInteger(v.guardian.line) || v.guardian.line < 0 || v.guardian.line > guardianStory.lines.length || v.guardian.phase === 'talking' && v.guardian.line >= guardianStory.lines.length)) throw Error('自動保存の会話位置を確認してください。');
   // 段階の終了が開始より前にある保存は、不正な時計として拒否します。
-  if(v.slimes.some(enemy=>enemy.finalBoss?.duel&&enemy.finalBoss.duel.until<enemy.finalBoss.duel.started))throw Error('回避戦の時刻を確認してください。');
+  if(v.slimes.some(enemy=>enemy.finalBoss?.duel&&(enemy.finalBoss.duel.until<enemy.finalBoss.duel.started||enemy.finalBoss.duel.marks?.some(mark=>mark.at<0||mark.until<mark.at))))throw Error('回避戦の時刻を確認してください。');
   // コピーを返し、読み込み元と実行中の戦闘を同じオブジェクトにしません。
   return JSON.parse(JSON.stringify(v)) as LiveState;
 }

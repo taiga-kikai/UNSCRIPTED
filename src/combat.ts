@@ -1,5 +1,5 @@
 // 専用回避戦の図形・時計を、表示と同じ規則で扱います。
-import {createEchoDuel,beginEchoCycle,echoDuelDanger,echoEscapeGoal,duelRules,duelNames} from './echo-duel.ts';
+import {createEchoDuel,beginEchoCycle,echoDuelDanger,echoEscapeGoal,recordEchoMarks,duelRules,duelNames} from './echo-duel.ts';
 // 影の傷は裏ボスの実被弾と、全回復手段の共通入口で扱います。
 import { addEchoWound, clearEchoWounds, echoHealing, echoWoundHitFloor } from './echo-wounds.ts';
 // ファイルの役割：攻撃・移動・回復・敵味方の戦闘処理します。詳しい場所の案内は FILE_GUIDE.md。
@@ -401,7 +401,7 @@ export class Battle {
   // 仲間は攻撃中だけ結界へ退避します。主人公が倒れたら帰還し、蘇生を試みます。
   get echoDuel(){return this.room.echoBoss?this.slimes.find(e=>e.hp>0&&e.finalBoss)?.finalBoss?.duel:undefined;}
   get echoCompanionsSheltered():boolean{return duelRules.companionShelter&&!!this.room.echoBoss&&this.player.hp>0&&this.result==='playing'&&this.echoDuel?.phase!=='opening';}
-  get echoDuelMessage():string{const d=this.echoDuel;if(!d)return '';if(d.phase==='approach')return '紫の戦場へ入ろう。攻撃中は回避、守りが解けたら反撃！';if(this.player.hp<=0)return '主人公が戦闘不能！ 仲間が回避しながら蘇生を試みています';if(d.phase==='opening')return '反撃チャンス！ あと'+Math.max(0,Math.ceil((d.until-this.elapsed)/1000))+'秒 — 攻撃・回復しよう';return duelNames[d.cycle%4]+(d.phase==='warning'?'：構えを見て、安全な場所へ！':d.cycle%4===2?'：緑の円についていこう！':'：光線の間・弾の隙間へ。衝撃波はSpace！');}
+  get echoDuelMessage():string{const d=this.echoDuel;if(!d)return '';if(d.phase==='approach')return '紫の戦場へ入ろう。攻撃中は回避、守りが解けたら反撃！';if(this.player.hp<=0)return '主人公が戦闘不能！ 仲間が回避しながら蘇生を試みています';if(d.phase==='opening')return '反撃チャンス！ あと'+Math.max(0,Math.ceil((d.until-this.elapsed)/1000))+'秒 — 攻撃・回復しよう';return duelNames[d.cycle%duelNames.length]+(d.phase==='warning'?'：構えを見て、安全な場所へ！':d.cycle%duelNames.length===4?'：緑の円についていこう！':'：光線の間・弾の隙間へ。衝撃波はSpace！');}
   // 攻撃の段階が変わったら、前の弾や予約を消し、安全な反撃時間を確保します。
   private clearEchoAttacks(enemy:Slime):void{enemy.finalBoss!.echoBurst=undefined;this.arrows=this.arrows.filter(a=>a.ownerId!==enemy.id);}
   private advanceEchoDuel(enemy:Slime):void{
@@ -418,6 +418,8 @@ export class Battle {
       else {d.cycle++;beginEchoCycle(d,this.player,this.elapsed);this.clearEchoAttacks(enemy);}
     }
     enemy.phase=d.phase==='opening'?'recover':'warning';enemy.until=d.until;
+    // 今の位置を予告として保存し、歩いて離れれば爆発時には当たりません。
+    recordEchoMarks(d,this.elapsed,this.livingParty().map(member=>member.point));
     // 命中は見える図形だけで決め、同時の複数図形でも既存の被弾無敵で一撃にまとめます。
     for(const {point} of this.livingParty()){if(this.finished)break;if(echoDuelDanger(d,this.elapsed,point,this.balance.playerRadius))this.enemyContact(point===this.player?{kind:'player'}:{kind:'ally',id:point.id},1,enemy.id,undefined,false,true);}
   }
@@ -593,7 +595,7 @@ export class Battle {
   // 反射ダメージは再び防御・反射させず、攻撃者のHPから直接引きます。
   private reflectDamage(source: AttackSource, damage: number): void {
     // 敵への反射撃破も、仲間による撃破として経験値を分配します。
-    if (source.kind === 'enemy') { const enemy = this.slimes.find(member => member.id === source.id); if (enemy) this.hit(enemy, damage, 0, false, 'knight', true); return; }
+    if (source.kind === 'enemy') { const enemy = this.slimes.find(member => member.id === source.id); if (enemy) this.hit(enemy, damage, 0, false, 'knight', true, '反射'); return; }
     // FFした主人公や仲間へも返しますが、反射同士の無限ループは発生させません。
     const member = source.kind === 'player' ? this.player : (source.id === -1 ? this.player : this.knights.find(member => member.id === source.id)); if (!member || member.hp <= 0 || member!==this.player&&this.echoCompanionsSheltered) return; const dealt = Math.min(member.hp, damage); member.hp -= dealt; this.combatTexts.push({ ...member, y: member.y - 65, id: ++this.textId, text: '反射 -' + Number(dealt.toFixed(1)), color: '#8cdbff', started: this.elapsed, until: this.elapsed + 900 }); if (source.kind === 'player' || member === this.player) this.log({ kind: 'hurt', amount: dealt,source:'reflection' }); else if (member.hp <= 0) this.clearAllyEffects(member as Knight); this.checkTeamDefeat();
   }
@@ -948,7 +950,7 @@ export class Battle {
     return { ...base, attack: Math.floor(this.attackForWeapon(this.player,this.equippedWeapon,this.buffUntil)) };
   }
   // 与えた実ダメージを使い、撃破経験値・吸収・クリティカルを共通処理します。
-  private hit(slime: Slime, power: number, attackId: number, critical: boolean, source: 'player' | 'knight' | 'enemy' = 'player', exact = false): void {
+  private hit(slime: Slime, power: number, attackId: number, critical: boolean, source: 'player' | 'knight' | 'enemy' = 'player', exact = false, damageLabel?:string): void {
     // 同じ敵を倒した後に、追加の経験値や回復を発生させません。
     if (slime.hp <= 0 || this.finished) return;
     // オーバーキル分を除いた、実際に減ったHPだけを記録します。
@@ -961,7 +963,7 @@ export class Battle {
     if(!this.room.echoBoss&&slime.finalBoss?.form===1&&slime.hp<=slime.finalBoss.power.maxHp/2){slime.finalBoss.form=2;if(slime.hp>0){this.finalMonologue={line:0,elapsed:0};}slime.phase='recover';slime.until=this.elapsed+this.balance.finalBossTransformPauseMs;this.comments.add('黒い姿が砕けて……神様の本当の姿が！ 同じHPのまま、力が増しています。気を付けて！',this.elapsed,'dialogue','天使');}
     slime.flashUntil = this.elapsed + 120; if (source === 'player') this.log({ kind: 'hit', attackId, amount: damage, critical });
     // クリティカルは金色、通常ダメージは白で知らせます。
-    this.combatTexts.push({ x: slime.x, y: slime.y - 48, id: ++this.textId, text: `${critical ? 'CRITICAL ' : ''}${Number(damage.toFixed(1))}`, color: critical ? '#ffe39a' : '#ffffff', started: this.elapsed, until: this.elapsed + 800 });
+    this.combatTexts.push({ x: slime.x, y: slime.y - 48, id: ++this.textId, text: `${damageLabel?damageLabel+' ':critical?'CRITICAL ':''}${Number(damage.toFixed(1))}`, color: critical ? '#ffe39a' : '#ffffff', started: this.elapsed, until: this.elapsed + 800 });
     // 吸収は命中時点で強化が有効な場合だけで、最大HPを超えません。
     if (source === 'player' && this.elapsed < this.buffUntil && this.player.hp > 0) {
       // 吸収も共通入口を通し、影の傷と回復記録を一致させます。
@@ -1170,6 +1172,8 @@ export class Battle {
   // 敵の属性攻撃は、通常の命中・回避・カウンターを確かめてから状態を付与します。
   private enemyContact(target: AttackSource,power: number,ownerId?:number,ailment?:AilmentKind,web=false,duelHit=false): void {
     const member=this.statusMember(target);if(!member||member.hp<=0)return;
+    // 連続する光線への反射も、通常被弾と同じ間隔で1回にまとめます。
+    if(duelHit&&this.elapsed<(member as Knight).hurtUntil)return;
     // 裏ボスのすべての攻撃に同じ低威力上限を適用します。回避・防御・反射はその後に従来どおり判定します。
     const echoHit=this.room.echoBoss&&target.kind!=='enemy'&&this.slimes.some(e=>e.id===ownerId&&e.finalBoss);
     if(echoHit){const maxHp=target.kind==='player'?this.stats.maxHp:knightStats((member as Knight).level,this.balance,(member as Knight).job).maxHp;power=echoHitPower(power,maxHp);}
@@ -1180,6 +1184,7 @@ export class Battle {
     const hitFloor=duelHit?(target.kind==='player'?this.stats.maxHp:knightStats((member as Knight).level,this.balance,(member as Knight).job).maxHp)*duelRules.hitPercent/100:echoHit?echoWoundHitFloor(member as Knight,target.kind==='player'?this.stats.maxHp:knightStats((member as Knight).level,this.balance,(member as Knight).job).maxHp,this.elapsed):0;
     // FFで別の敵へ当たった場合も、属性耐性と同じ付与入口を使います。
     if(target.kind==='enemy')this.hit(member as Slime,power,0,false,'enemy');else if(target.kind==='player')this.hurtPlayer(power,false,source,hitFloor);else this.hurtKnight(member as Knight,power,false,source,hitFloor);
+    if(duelHit&&counter)(member as Knight).hurtUntil=this.elapsed+this.balance.hurtInvincibleMs;
     // 回避・反射・被弾無敵では傷を増やさず、生存中の実被弾だけ蓄積します。
     if(echoHit&&!this.echoDuel&&member.hp>0&&member.hp<before){const old=(member as Knight).echoWoundStacks??0;const stacks=addEchoWound(member as Knight,this.elapsed);if(old===0||old!==stacks&&stacks===3)this.comments.add('影の傷で回復が弱まっています！ 少しの間、攻撃を避けましょう！',this.elapsed,'dialogue','天使');}
     if(ailment&&(member.hp<before||counter))this.applyStatus(target,ailment,source);

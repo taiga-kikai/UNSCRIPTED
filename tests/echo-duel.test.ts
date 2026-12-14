@@ -6,13 +6,13 @@ import {parseRoom,canStand} from '../src/map.ts';
 import {Battle} from '../src/combat.ts';
 import {defaultBalance as balance} from '../src/balance.ts';
 import {afterstoryBalance,applyAfterstoryLoadout} from '../src/afterstory.ts';
-import {beginEchoCycle,createEchoDuel,echoDuelDanger,echoDuelFrame,duelRules,type EchoDuel} from '../src/echo-duel.ts';
+import {beginEchoCycle,createEchoDuel,echoDuelDanger,echoDuelFrame,duelRules,recordEchoMarks,echoEscapeGoal,type EchoDuel} from '../src/echo-duel.ts';
 import {createLiveSave,decodeSave,parseSaveGame} from '../src/save-game.ts';
 const room=(name='town')=>parseRoom(JSON.parse(fs.readFileSync(new URL('../public/maps/afterstory-'+name+'.tmj',import.meta.url),'utf8')));
 function game(){const g=new Battle(room(),afterstoryBalance(balance),()=>.5);applyAfterstoryLoadout(g,{party:{player:'warrior',companions:['support-mage','knight']},weapons:['legend-sword','legend-healing-staff','legend-sword'],skill:'heal',arena:0});g.player.x=g.slimes[0].x;g.player.y=g.slimes[0].y+200;(g as any).advanceEchoDuel(g.slimes[0]);return g;}
-function active(cycle:number):EchoDuel{const r=room(),d=createEchoDuel(r,r.boss!,0);beginEchoCycle(d,{x:d.center.x,y:d.center.y+180},0);d.cycle=cycle;d.phase='attack';d.started=0;d.until=duelRules.attackMs;return d;}
+function active(cycle:number):EchoDuel{const r=room(),d=createEchoDuel(r,r.boss!,0);beginEchoCycle(d,{x:d.center.x,y:d.center.y+180},0);d.cycle=cycle;d.phase='attack';d.started=0;d.until=duelRules.attackMs;d.nextMarkAt=0;return d;}
 test('3戦場とも壁のない十分な円を確保し、安全地帯の移動先も全て床になる',()=>{
-  for(const name of ['town','lake','garden']){const r=room(name),d=createEchoDuel(r,r.boss!,0);assert.ok(d.radius>=300);for(const angle of [0,1,2,3,4,5]){beginEchoCycle(d,{x:d.center.x+Math.cos(angle)*(d.radius-32),y:d.center.y+Math.sin(angle)*(d.radius-32)},0);d.cycle=2;d.phase='attack';for(let t=0;t<=9000;t+=100){const safe=echoDuelFrame(d,t).safe!;assert.ok(canStand(r,safe.x,safe.y,duelRules.safeRadius));assert.equal(echoDuelDanger(d,t,safe,14),false);}}}
+  for(const name of ['town','lake','garden']){const r=room(name),d=createEchoDuel(r,r.boss!,0);assert.ok(d.radius>=300);for(const angle of [0,1,2,3,4,5]){beginEchoCycle(d,{x:d.center.x+Math.cos(angle)*(d.radius-32),y:d.center.y+Math.sin(angle)*(d.radius-32)},0);d.cycle=4;d.phase='attack';for(let t=0;t<=9000;t+=100){const safe=echoDuelFrame(d,t).safe!;assert.ok(canStand(r,safe.x,safe.y,duelRules.safeRadius));assert.equal(echoDuelDanger(d,t,safe,14),false);}}}
 });
 test('輪と光線を重ねても、回転する隙間を歩いて追える速度と幅がある',()=>{
   for(const mode of [0,3]){const d=active(mode);for(let t=0;t<=9000;t+=50){const f=echoDuelFrame(d,t),angle=f.angle+Math.PI/2,p={x:d.center.x+Math.cos(angle)*180,y:d.center.y+Math.sin(angle)*180};
@@ -89,7 +89,44 @@ test('仲間は光線の予測から実際に移動し、歩きながら僧侶�
  assert.ok(Math.hypot(k.x-before.x,k.y-before.y)>0);assert.ok(g.player.hp>hp);assert.ok(k.dodgeUntil>g.elapsed);assert.equal(k.dodgeReady,g.elapsed+balance.dodgeCooldownMs);
 });
 test('仲間も安全円の外にいれば被弾し、反撃中は仲間自身も通常ダメージを与える',()=>{
- const g=game(),d=g.echoDuel!,k=g.knights[0],boss=g.slimes[0];d.phase='attack';d.cycle=2;d.started=0;d.until=duelRules.attackMs;g.elapsed=1000;k.x=boss.x-200;k.y=boss.y-100;const hp=k.hp;
+ const g=game(),d=g.echoDuel!,k=g.knights[0],boss=g.slimes[0];d.phase='attack';d.cycle=4;d.started=0;d.until=duelRules.attackMs;g.elapsed=1000;k.x=boss.x-200;k.y=boss.y-100;const hp=k.hp;
  (g as any).advanceEchoDuel(boss);assert.ok(k.hp<hp);
  d.phase='opening';const bossHp=boss.hp;(g as any).hit(boss,1000,0,false,'knight',true);assert.equal(bossHp-boss.hp,1000);
+});
+
+// 新しい予告は全員の足元を一度だけ記録し、動けば元の位置から逃げられます。
+test('足元爆破は3人を狙って固定し、予兆中は無害で発動後だけ命中する',()=>{
+ const d=active(2),targets=[{x:d.center.x+100,y:d.center.y+100},{x:d.center.x-100,y:d.center.y+100},{x:d.center.x,y:d.center.y-120}];
+ recordEchoMarks(d,0,targets);const before=structuredClone(d.marks);assert.equal(d.marks!.filter(m=>m.kind==='circle').length,3);
+ const p={...targets[0]};targets[0].x+=150;recordEchoMarks(d,50,targets);assert.deepEqual(d.marks,before);
+ assert.equal(echoDuelDanger(d,duelRules.markWarningMs-1,p,10),false);assert.equal(echoDuelDanger(d,duelRules.markWarningMs,p,10),true);
+ assert.equal(echoDuelDanger(d,duelRules.markWarningMs+duelRules.markActiveMs,p,10),false);
+ assert.ok(echoEscapeGoal(d,room(),0,p,10,155));
+});
+test('交差砲撃には帯の外側の逃げ道があり、描画と同じ円周で端が止まる',()=>{
+ const d=active(2);recordEchoMarks(d,0,[d.center]);const t=duelRules.markWarningMs,f=echoDuelFrame(d,t);
+ assert.equal(f.stripes.length,2);for(const line of f.stripes)for(const p of [line.from,line.to])assert.ok(Math.abs(Math.hypot(p.x-d.center.x,p.y-d.center.y)-d.radius)<1e-6);
+ assert.equal(echoDuelDanger(d,t,{x:d.center.x+100,y:d.center.y},10),true);
+ assert.equal(echoDuelDanger(d,t,{x:d.center.x+100,y:d.center.y+100},10),false);
+});
+test('主力3パターンとも、足元の予告から歩いて届く範囲に退避場所を残す',()=>{
+ for(const mode of [0,1,2]){const d=active(mode),targets=[{x:d.center.x+100,y:d.center.y},{x:d.center.x-80,y:d.center.y+100},{x:d.center.x,y:d.center.y-150}];recordEchoMarks(d,0,targets);
+ for(const p of targets){let escape=false;for(const distance of [80,120,160])for(let i=0;i<32;i++){const q={x:p.x+Math.cos(i*Math.PI/16)*distance,y:p.y+Math.sin(i*Math.PI/16)*distance};if(Math.hypot(q.x-d.center.x,q.y-d.center.y)<d.radius-12&&!echoDuelDanger(d,duelRules.markWarningMs,q,10))escape=true;}assert.ok(escape);}
+ }
+});
+test('予告した位置と発動時刻を途中保存し、不正な予告を拒否する',()=>{
+ const g=game(),d=g.echoDuel!;d.phase='attack';d.cycle=2;d.started=0;d.until=duelRules.attackMs;d.nextMarkAt=0;recordEchoMarks(d,0,[g.player]);
+ const save=createLiveSave(4,g.checkpointProgress(),g.liveState(),g.balance,{attempts:1,victories:0,inBattle:true});assert.deepEqual(decodeSave(JSON.stringify(save),balance).live!.slimes[0].finalBoss!.duel!.marks,d.marks);
+ const bad=structuredClone(save);bad.live!.slimes[0].finalBoss!.duel!.marks![0].at=-1;assert.throws(()=>parseSaveGame(bad,balance));
+ const old=structuredClone(save);delete old.live!.slimes[0].finalBoss!.duel!.marks;delete old.live!.slimes[0].finalBoss!.duel!.nextMarkAt;assert.doesNotThrow(()=>parseSaveGame(old,balance));
+});
+test('連続攻撃へのカウンターは毎フレーム増えず、共通の被弾間隔で1回だけ反射する',()=>{
+ const g=game(),boss=g.slimes[0];g.echoDuel!.phase='opening';g.player.job='knight';g.player.counterUntil=10000;g.elapsed=2000;
+ const initial=boss.hp;(g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);const first=boss.hp;assert.ok(first<initial);
+ for(let i=0;i<10;i++){g.elapsed+=50;(g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);}assert.equal(boss.hp,first);
+ g.elapsed=2000+balance.hurtInvincibleMs;(g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);assert.ok(boss.hp<first);assert.ok(g.combatTexts.some(t=>t.text.startsWith('反射 ')));
+});
+test('同じレベル・剣・強化状態なら戦士の通常攻撃は騎士より高く、ボスの守りも共通',()=>{
+ const g=game(),boss=g.slimes[0],knight=g.knights[1],warrior=g.player;const wp=(g as any).allyAttack(warrior),kp=(g as any).allyAttack(knight);assert.ok(wp>kp);
+ for(const phase of ['attack','opening'] as const){g.echoDuel!.phase=phase;const hp=boss.hp;(g as any).allyHit(warrior,boss,wp);const wd=hp-boss.hp;boss.hp=hp;(g as any).allyHit(knight,boss,kp);const kd=hp-boss.hp;assert.ok(wd>=kd);boss.hp=hp;}
 });

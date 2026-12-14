@@ -154,3 +154,5 @@ Qのポーションを自分に使うHP基準は `public/config/balance.json` �
 - src/echo-duel.ts：裏ボス専用の予兆・弾の輪・回転光線・衝撃波・移動安全円。描画と命中で同じ図形を使います。調整先は public/config/afterstory.json の duel。
 
 - 裏ボス中の仲間の回避：src/echo-duel.ts の echoEscapeGoal が移動候補を探し、src/combat.ts の evadeEchoDuel が実際に歩かせます。先読み時間は afterstory.json の duel.npcLookAheadMs。
+
+- 足元爆破・十字砲撃：src/echo-duel.ts の recordEchoMarks で位置を固定し、echoDuelFrame で予告・発動を共通計算。src/live-save.ts が保存を検証。反射の連続判定は src/combat.ts の enemyContact。

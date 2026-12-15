@@ -24,12 +24,12 @@ for (const name of fs.readdirSync(path.join(root, 'public/マップ')).filter(na
 }
 // 敵の名前から画像名へ変換する設定も、現在のPNGが存在するか確認します。
 const art = JSON.parse(fs.readFileSync(path.join(root, 'public/調整設定/モンスター画像の設定.json'), 'utf8'));
-for (const image of Object.values(art)) assert.ok(fs.existsSync(path.join(root, 'public/素材/world', image + '.png')), image);
+for (const image of Object.values(art)) assert.ok(fs.existsSync(path.join(root, 'public/素材/地形とモンスター', image + '.png')), image);
 // サブフォルダーを含めて現在のコードをたどり、固定名で参照する配信素材の取り残しを見つけます。
 function walk(folder) { return fs.readdirSync(folder, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(folder, item.name)) : [path.join(folder, item.name)]); }
 for (const file of [...walk(path.join(root, 'ゲーム本体')), path.join(root, 'index.html')]) {
   const text = fs.readFileSync(file, 'utf8');
-  for (const match of text.matchAll(/素材\/[\w./-]+\.(?:png|svg|json)/g)) assert.ok(fs.existsSync(path.join(root, 'public', match[0])), path.relative(root, file) + ': ' + match[0]);
+  for (const match of text.matchAll(/素材\/[\p{L}\p{N}_./-]+\.(?:png|svg|json)/gu)) assert.ok(fs.existsSync(path.join(root, 'public', match[0])), path.relative(root, file) + ': ' + match[0]);
 }
 // 旧素材がビルドの公開先へ紛れ込んでいないことも確認します。
 assert.ok(!fs.existsSync(path.join(root, 'public', archive)));

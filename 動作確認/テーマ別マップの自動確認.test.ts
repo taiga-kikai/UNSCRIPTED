@@ -21,7 +21,7 @@ test('4テーマは全88タイルを共有し、開始から出口候補へ到�
     // 実際のTiledファイルを、ゲーム本体の処理へ渡します。
     const data = JSON.parse(fs.readFileSync(new URL(`../public/マップ/${theme.map}`, import.meta.url), 'utf8')), room = parseRoom(data);
     // 全マップで同じパレットを使い、64枚が別のテーマでも選べるようにします。
-    assert.equal(data.tilesets[0].tilecount, 88); assert.equal(data.tilesets[0].image, '../素材/world/dungeon-tiles-v2.png'); assert.equal(data.tilesets[0].tiles.length, 88);
+    assert.equal(data.tilesets[0].tilecount, 88); assert.equal(data.tilesets[0].image, '../素材/地形とモンスター/dungeon-tiles-v2.png'); assert.equal(data.tilesets[0].tiles.length, 88);
     // 床8枚・壁8枚が重複せず、正しい番号として検査を通ります。
     for (let i = 0; i < 16; i++) { assert.equal(isFloorTile(theme.firstGid + i), i < 8 || isChestTile(theme.firstGid + i)); assert.equal(isWallTile(theme.firstGid + i), i >= 8); }
     // 開始地点から、上下左右の歩けるマスを調べます。

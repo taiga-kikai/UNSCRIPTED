@@ -2,7 +2,7 @@
 // ユーザーが保存した装備JSONを、編集画面と同じ検証で取り込みます。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 // 素材フォルダーと、入力ファイルを指定します。
-const root=path.resolve(__dirname,'../public/素材/characters'),input=process.argv[2];
+const root=path.resolve(__dirname,'../public/素材/キャラクター'),input=process.argv[2];
 // ファイルを丸ごと読み込む前に容量を制限します。
 if(!input||fs.statSync(input).size>100000)throw Error('入力JSONがないか、大きすぎます');
 // 検証処理が参照する画面部品だけを、操作しない代用品で用意します。

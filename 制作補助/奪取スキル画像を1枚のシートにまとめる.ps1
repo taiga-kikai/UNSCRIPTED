@@ -22,7 +22,7 @@ try {
     }
   }
   # ゲームが参照する別ファイルへ保存し、生成原本も残します。
-  $atlas.Save((Join-Path $projectRoot 'public/素材/ui/stolen-skills-v1.png'),[Drawing.Imaging.ImageFormat]::Png)
+  $atlas.Save((Join-Path $projectRoot 'public/素材/画面とスキルアイコン/stolen-skills-v1.png'),[Drawing.Imaging.ImageFormat]::Png)
 } finally {
   # 途中で失敗しても画像ファイルを開いたままにしません。
   $drawing.Dispose()

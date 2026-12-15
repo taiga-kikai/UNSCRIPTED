@@ -1,7 +1,7 @@
 # 既存の属性色とコマ構成を、新しい原画へ引き継ぎます。
 Add-Type -AssemblyName System.Drawing
 $root=Split-Path $PSScriptRoot -Parent
-$world=Join-Path $root 'public/素材/world'
+$world=Join-Path $root 'public/素材/地形とモンスター'
 function Save-ColorVariant([string]$Base,[string]$Name,[int[]]$Palette,[bool]$Slime) {
  $src=[System.Drawing.Bitmap]::new((Join-Path $world ($Base+'.png')));$dst=[System.Drawing.Bitmap]::new(64,64)
  try{for($y=0;$y -lt 64;$y++){for($x=0;$x -lt 64;$x++){$c=$src.GetPixel($x,$y);if($c.A -eq 0){continue};$light=($c.R+$c.G+$c.B)/3.0;$mask=if($Slime){$c.G -gt $c.R*1.15 -and $c.B -gt $c.R*1.1}else{$light -gt 85 -and $light -lt 246 -and [Math]::Abs([int]$c.R-$c.B) -lt 80};if($mask){$scale=.4+$light/255.0*.9;$rgb=@($Palette | ForEach-Object {[int][Math]::Min(255,[Math]::Round($_*$scale))});$c=[System.Drawing.Color]::FromArgb($c.A,$rgb[0],$rgb[1],$rgb[2])};$dst.SetPixel($x,$y,$c)}};$dst.Save((Join-Path $world ($Name+'.png')),[System.Drawing.Imaging.ImageFormat]::Png)}finally{$src.Dispose();$dst.Dispose()}

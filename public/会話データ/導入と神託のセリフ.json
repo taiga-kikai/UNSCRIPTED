@@ -3,19 +3,19 @@
   "title": "はじまりの神託",
   "scenes": {
     "town": {
-      "image": "素材/story/town.png",
+      "image": "素材/会話シーン/town.png",
       "alt": "朝の異世界の街並み"
     },
     "church": {
-      "image": "素材/story/church.png",
+      "image": "素材/会話シーン/church.png",
       "alt": "職業を授かる祭典が開かれる教会"
     },
     "oracle": {
-      "image": "素材/story/oracle.png",
+      "image": "素材/会話シーン/oracle.png",
       "alt": "金色の光が差す神託の空間"
     },
     "entrance": {
-      "image": "素材/story/entrance.png",
+      "image": "素材/会話シーン/entrance.png",
       "alt": "翌朝、町の外にあるダンジョンの入口"
     }
   },
@@ -28,24 +28,24 @@
     },
     "friend": {
       "name": "幼馴染",
-      "portrait": "素材/story/dialogue-cast-v1.png",
+      "portrait": "素材/会話シーン/dialogue-cast-v1.png",
       "portraitFrame": 1
     },
     "priest": {
       "name": "神官",
-      "portrait": "素材/story/dialogue-cast-v1.png",
+      "portrait": "素材/会話シーン/dialogue-cast-v1.png",
       "portraitFrame": 2
     },
     "god": {
       "name": "神",
-      "portrait": "素材/story/god-divine-v1.png"
+      "portrait": "素材/会話シーン/god-divine-v1.png"
     },
     "narrator": {
       "name": "物語"
     },
     "angel": {
       "name": "天使",
-      "portrait": "素材/story/angel.png"
+      "portrait": "素材/会話シーン/angel.png"
     }
   },
   "controls": {

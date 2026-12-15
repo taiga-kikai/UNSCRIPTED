@@ -19,7 +19,7 @@ export function showCaveTutorial(job: AllyJob, balance: Balance, onDone: () => v
   const finish=()=>{if(closed)return;cleanup();onDone();};
   const draw=()=>{
     const data=pages[page];
-    root.innerHTML=`<div class="cave-tutorial-shell"><header class="cave-tutorial-top"><span>UNSCRIPTED <small>／ FIRST EXPEDITION</small></span><button type="button" data-skip>説明をスキップ</button></header><div class="cave-tutorial-content"><div class="cave-tutorial-intro"><img src="${import.meta.env.BASE_URL}素材/story/angel.png" alt="案内役の天使"><div><p class="cave-step">冒険の準備 <span>${page+1} / ${pages.length}</span></p><h1 tabindex="-1"></h1><p data-introduction></p></div></div><div class="cave-tutorial-visuals controls-guide"></div></div><footer class="cave-tutorial-footer"><button type="button" data-back>前へ</button><div class="cave-progress" aria-label="説明の進み具合"></div><button type="button" data-next></button><small>あとから Esc → 操作方法で見直せます</small></footer></div>`;
+    root.innerHTML=`<div class="cave-tutorial-shell"><header class="cave-tutorial-top"><span>UNSCRIPTED <small>／ FIRST EXPEDITION</small></span><button type="button" data-skip>説明をスキップ</button></header><div class="cave-tutorial-content"><div class="cave-tutorial-intro"><img src="${import.meta.env.BASE_URL}素材/会話シーン/angel.png" alt="案内役の天使"><div><p class="cave-step">冒険の準備 <span>${page+1} / ${pages.length}</span></p><h1 tabindex="-1"></h1><p data-introduction></p></div></div><div class="cave-tutorial-visuals controls-guide"></div></div><footer class="cave-tutorial-footer"><button type="button" data-back>前へ</button><div class="cave-progress" aria-label="説明の進み具合"></div><button type="button" data-next></button><small>あとから Esc → 操作方法で見直せます</small></footer></div>`;
     // 文章と職業名は文字として置き、画像へ焼き込まずに直せるようにします。
     root.querySelector('h1')!.textContent=data.title;root.querySelector<HTMLElement>('[data-introduction]')!.textContent=data.text;
     const visuals=root.querySelector<HTMLElement>('.cave-tutorial-visuals')!,guide=document.createElement('div');renderControls(guide,job,balance);
@@ -27,7 +27,7 @@ export function showCaveTutorial(job: AllyJob, balance: Balance, onDone: () => v
     // 2枚目は自分と仲間を同じ攻撃範囲に置き、FFの危険を図でも伝えます。
     if(page===1){
       const friendly=document.createElement('article');friendly.className='cave-friendly-example';
-      const ally=job==='knight'?'warrior':'knight',body=(kind:string)=>`background-image:url('${import.meta.env.BASE_URL}素材/characters/${kind}/walk-v1/body-walk.png')`;
+      const ally=job==='knight'?'warrior':'knight',body=(kind:string)=>`background-image:url('${import.meta.env.BASE_URL}素材/キャラクター/${kind}/walk-v1/body-walk.png')`;
       friendly.innerHTML=`<h2>敵だけでなく、味方も巻き込む！</h2><div class="cave-friendly-scene" aria-hidden="true"><span class="cave-attack-zone"></span><div><span class="guide-character" style="${body(job)}"></span><b>自分</b></div><span class="cave-friendly-arrow">➜</span><div><span class="guide-character" style="${body(ally)}"></span><b>味方</b><small>− HP</small></div></div><p>仲間が範囲の中にいたら、<b>少し位置を変えてから攻撃</b>。味方の魔法の予兆からも離れよう。</p>`;
       visuals.prepend(friendly);visuals.classList.add('cave-tutorial-two');
     }

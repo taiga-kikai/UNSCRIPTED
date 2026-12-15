@@ -7,7 +7,7 @@ export function renderStolenAcquisition(root:HTMLElement,notice:{name:string}|un
 export function paintStolenIcon(element:HTMLElement,skill:StolenDefinition|undefined,extra=false){
   const key=(skill?.id??'locked')+(extra?':extra':'');if(element.dataset.skillIcon===key)return;
   element.dataset.skillIcon=key;element.classList.add('stolen-atlas-icon');element.classList.toggle('stolen-extra-icon',extra);element.setAttribute('role','img');element.setAttribute('aria-label',skill?(extra?skill.extra.name:skill.name):'未装備');
-  element.style.backgroundImage=skill?`url('${import.meta.env.BASE_URL}素材/ui/${extra?'stolen-extra/'+skill.id+'.svg':'stolen-skills-v1.png'}')`:`url('${import.meta.env.BASE_URL}素材/ui/skill-locked.svg')`;
+  element.style.backgroundImage=skill?`url('${import.meta.env.BASE_URL}素材/画面とスキルアイコン/${extra?'stolen-extra/'+skill.id+'.svg':'stolen-skills-v1.png'}')`:`url('${import.meta.env.BASE_URL}素材/画面とスキルアイコン/skill-locked.svg')`;
   element.style.backgroundSize=skill&&!extra?'600% 500%':'contain';element.style.backgroundPosition=skill&&!extra?`${skill.icon%6*20}% ${Math.floor(skill.icon/6)*25}%`:'center';
 }
 // Lv.1～3は従来どおり比較できます。進化タブは解放した技にだけ作ります。

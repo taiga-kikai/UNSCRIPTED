@@ -4,7 +4,7 @@
   "extensionsPath": "Tiled編集補助",
   "folders": [
     "public/マップ",
-    "public/素材/world"
+    "public/素材/地形とモンスター"
   ],
   "propertyTypes": []
 }

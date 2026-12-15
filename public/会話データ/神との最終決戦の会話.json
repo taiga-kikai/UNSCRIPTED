@@ -1,6 +1,6 @@
 {
   "title": "神の間",
-  "background": "素材/story/oracle.png",
+  "background": "素材/会話シーン/oracle.png",
   "intro": [
     {
       "speaker": "神",
@@ -233,7 +233,7 @@
       "red": true,
       "fontScale": 1.4,
       "addressViewer": true,
-      "portrait": "素材/world/final-shadow-v1.png",
+      "portrait": "素材/地形とモンスター/final-shadow-v1.png",
       "portraitStage": {
         "scale": 3.4,
         "x": -23,

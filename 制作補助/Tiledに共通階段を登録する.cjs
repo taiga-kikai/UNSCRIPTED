@@ -4,9 +4,9 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
 // マップの保存先を、このプロジェクト内に固定します。
 const root = path.resolve(__dirname, '..'), maps = path.join(root, 'public/マップ');
 // 画像を作り直さず、既存の共通階段を登録します。
-const stairs = { firstgid: 89, name: 'common-stairs', tilewidth: 32, tileheight: 32, tilecount: 1, columns: 1, spacing: 0, margin: 0, image: '../素材/world/common-stairs.png', imagewidth: 32, imageheight: 32, tiles: [{ id: 0, type: 'floor', properties: [{ name: '名前', type: 'string', value: '共通の降り階段' }, { name: '置くレイヤー', type: 'string', value: 'Ground' }] }] };
+const stairs = { firstgid: 89, name: 'common-stairs', tilewidth: 32, tileheight: 32, tilecount: 1, columns: 1, spacing: 0, margin: 0, image: '../素材/地形とモンスター/common-stairs.png', imagewidth: 32, imageheight: 32, tiles: [{ id: 0, type: 'floor', properties: [{ name: '名前', type: 'string', value: '共通の降り階段' }, { name: '置くレイヤー', type: 'string', value: 'Ground' }] }] };
 // 存在しない画像を登録して、表示エラーを増やさないようにします。
-if (!fs.existsSync(path.join(root, 'public/素材/world/common-stairs.png'))) throw Error('common-stairs.pngが見つかりません。');
+if (!fs.existsSync(path.join(root, 'public/素材/地形とモンスター/common-stairs.png'))) throw Error('common-stairs.pngが見つかりません。');
 // 共通パレットを使うマップだけを調べます。
 for (const name of fs.readdirSync(maps).filter(name => name.endsWith('.tmj'))) {
   // 保存データを読み、既に登録されているマップは触りません。

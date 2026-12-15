@@ -194,5 +194,10 @@
   "public/maps": "public/マップ",
   "public/config": "public/調整設定",
   "public/story": "public/会話データ",
-  "public/assets": "public/素材"
+  "public/assets": "public/素材",
+  "public/素材/characters": "public/素材/キャラクター",
+  "public/素材/world": "public/素材/地形とモンスター",
+  "public/素材/story": "public/素材/会話シーン",
+  "public/素材/ui": "public/素材/画面とスキルアイコン",
+  "public/素材/weapons": "public/素材/武器画像"
 }

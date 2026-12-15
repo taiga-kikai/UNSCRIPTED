@@ -248,7 +248,7 @@ Spawnsレイヤーに点を置き、名前を **dragon**（ドラゴン）また
 | Tiled内の床・壁チェック | [check-training-map.js](Tiled編集補助/check-training-map.js) |
 | ゲーム側のマップ読込・点／画像配置の検証 | [Tiledマップの読み込みと検証.ts](ゲーム本体/Tiledマップの読み込みと検証.ts) |
 | 起動前にマップを確認するコマンド | npm.cmd run check:map → [マップの床壁配置を確認する.ts](制作補助/マップの床壁配置を確認する.ts) |
-| モンスター画像 | [public/素材/world](public/素材/world/) |
+| モンスター画像 | [public/素材/world](public/素材/地形とモンスター/) |
 
 入口のcmdは2つの登録スクリプトを実行し、Tiled本体でプロジェクトと洞窟マップを開きます。パレット登録前のバックアップはbackups内へ保存します。登録処理は地形・配置点を動かしません。
 
@@ -363,7 +363,7 @@ Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にし
 
 ## ラスボス2形態
 
-天空神殿のマッププロパティ `adaptiveBoss`（bool）をONに設定済みです。ボスの点を増やす必要はありません。同じ1体が半分のHPで神の姿へ変身します。絵は `public/素材/world/final-shadow-v1.png`／`final-divine-v1.png`。数値は `強さ時間出現率の調整.json` の `finalBoss` グループ、3層の行動分析の閾値は `insight` グループです。
+天空神殿のマッププロパティ `adaptiveBoss`（bool）をONに設定済みです。ボスの点を増やす必要はありません。同じ1体が半分のHPで神の姿へ変身します。絵は `public/素材/地形とモンスター/final-shadow-v1.png`／`final-divine-v1.png`。数値は `強さ時間出現率の調整.json` の `finalBoss` グループ、3層の行動分析の閾値は `insight` グループです。
 
 ### 新職を置く（2026-12-11）
 

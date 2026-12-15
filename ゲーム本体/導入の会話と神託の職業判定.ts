@@ -16,9 +16,9 @@ export function parseOpening(input:unknown):OpeningData {
   // 必須の設定を確認し、巨大な配列による停止も防ぎます。
   if(!record(input)||!text(input.version,60)||!text(input.title,100)||!record(input.scenes)||!record(input.speakers)||!record(input.controls)||!Array.isArray(input.nodes)||input.nodes.length<6||input.nodes.length>200)throw Error('導入ストーリーの基本設定を確認してください。');
   // 画像はプロジェクト内のstoryフォルダーに限定します。
-  for(const scene of Object.values(input.scenes))if(!record(scene)||!text(scene.image,180)||!/^素材\/story\/[a-z0-9-]+\.png$/.test(scene.image)||!text(scene.alt,200))throw Error('場面の画像名と説明を確認してください。');
+  for(const scene of Object.values(input.scenes))if(!record(scene)||!text(scene.image,180)||!/^素材\/会話シーン\/[a-z0-9-]+\.png$/.test(scene.image)||!text(scene.alt,200))throw Error('場面の画像名と説明を確認してください。');
   // 表示する名前とボタン文言もJSON側で管理します。
-  for(const speaker of Object.values(input.speakers))if(!record(speaker)||!text(speaker.name,60)||(speaker.portrait!==undefined&&(typeof speaker.portrait!=='string'||!/^素材\/story\/[a-z0-9-]+\.png$/.test(speaker.portrait))))throw Error('話者の名前を確認してください。');
+  for(const speaker of Object.values(input.speakers))if(!record(speaker)||!text(speaker.name,60)||(speaker.portrait!==undefined&&(typeof speaker.portrait!=='string'||!/^素材\/会話シーン\/[a-z0-9-]+\.png$/.test(speaker.portrait))))throw Error('話者の名前を確認してください。');
   // まとめ画像の位置は0〜2だけを認め、人物の切り出し位置を壊さないようにします。
   for(const person of Object.values(input.speakers))if(record(person)&&person.portraitFrame!==undefined&&(!person.portrait||!Number.isInteger(person.portraitFrame)||(person.portraitFrame as number)<0||(person.portraitFrame as number)>2))throw Error('会話イラストの位置は0〜2で指定してください。');
   for(const key of ['next','start','skip','retry'])if(!text(input.controls[key],100))throw Error('導入のボタン文言を確認してください。');

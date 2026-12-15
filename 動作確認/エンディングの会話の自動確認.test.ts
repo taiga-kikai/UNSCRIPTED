@@ -32,7 +32,7 @@ test('本文・背景・重み・重複IDの不正入力を拒否する', () => 
     { title: 'x', lines: [{ speaker: '天使', text: '' }] },
     { ...raw, lines: [{ speaker: '天使', text: 'x', scene: 'missing' }] },
     { ...raw, scenes: { ...raw.scenes, cave: 'https://example.com/image.png' } },
-    { ...raw, scenes: { ...raw.scenes, cave: '素材/story/../../private.png' } },
+    { ...raw, scenes: { ...raw.scenes, cave: '素材/会話シーン/../../private.png' } },
     { ...raw, branches: raw.branches.map((branch: object) => ({ ...branch, weight: 0 })) },
     { ...raw, branches: [raw.branches[0], raw.branches[0]] },
     { ...raw, branches: [{ ...raw.branches[0], weight: -1 }] },

@@ -17,7 +17,7 @@ export function parseEnding(input: unknown): EndingStory {
     if (!record(input.scenes) || Object.keys(input.scenes).length > 20) throw Error('エンディングの背景一覧を確認してください。');
     for (const [key, file] of Object.entries(input.scenes)) {
       // 外部URLや上位フォルダーへ抜けるパスは、背景の指定として受け入れません。
-      if (!/^[a-z][a-z0-9-]{0,39}$/.test(key) || typeof file !== 'string' || !/^素材\/story\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.png$/.test(file)) throw Error('エンディングの背景パスを確認してください。');
+      if (!/^[a-z][a-z0-9-]{0,39}$/.test(key) || typeof file !== 'string' || !/^素材\/会話シーン\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.png$/.test(file)) throw Error('エンディングの背景パスを確認してください。');
       scenes[key] = file;
     }
   }

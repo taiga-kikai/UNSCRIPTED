@@ -30,7 +30,7 @@ export function parseRoom(data: unknown): Room {
   // 共通階段は追加の1枚だけ許可し、元の88枚の番号は変えません。
   if (tilesets.length >= 2 && (!record(tilesets[1]) || tilesets[1].name !== 'common-stairs' || tilesets[1].firstgid !== 89 || tilesets[1].tilecount !== 1 || tilesets[1].source)) throw Error('共通階段はcommon-stairs・開始番号89・1枚の埋め込みタイルにしてください。');
   // 3番目はオブジェクト配置専用のモンスター画像集です。床・壁へは置けません。
-  if(tilesets.length===3){const set=tilesets[2];if(!record(set)||set.name!=='monsters'||set.firstgid!==90||set.source||set.tilecount!==tiledEnemyKinds.length||!Array.isArray(set.tiles)||set.tiles.length!==tiledEnemyKinds.length||set.tiles.some((tile:unknown,i:number)=>!record(tile)||tile.id!==i||tile.image!=='../素材/world/'+enemyArtFile(tiledEnemyKinds[i])+'.png'))throw Error('monstersは開始番号90の定義済みの画像集を維持してください。');}
+  if(tilesets.length===3){const set=tilesets[2];if(!record(set)||set.name!=='monsters'||set.firstgid!==90||set.source||set.tilecount!==tiledEnemyKinds.length||!Array.isArray(set.tiles)||set.tiles.length!==tiledEnemyKinds.length||set.tiles.some((tile:unknown,i:number)=>!record(tile)||tile.id!==i||tile.image!=='../素材/地形とモンスター/'+enemyArtFile(tiledEnemyKinds[i])+'.png'))throw Error('monstersは開始番号90の定義済みの画像集を維持してください。');}
   // 名前付きレイヤーを探し、重複や欠落は明示して止めます。
   const named = (name: string) => { const found = layers.filter(layer => record(layer) && layer.name === name); if (found.length !== 1 || !record(found[0])) throw Error(`レイヤー「${name}」を1つ置いてください。`); return found[0]; };
   // 歩ける場所には床を敷き、壁の下の床は空欄でも受け入れます。

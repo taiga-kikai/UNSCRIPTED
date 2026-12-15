@@ -200,7 +200,7 @@
         {
          "columns":4,
          "firstgid":1,
-         "image":"..\/素材\/world\/dungeon-tiles-v2.png",
+         "image":"..\/素材\/地形とモンスター\/dungeon-tiles-v2.png",
          "imageheight":704,
          "imagewidth":128,
          "margin":0,
@@ -1535,7 +1535,7 @@
         {
          "columns":1,
          "firstgid":89,
-         "image":"..\/素材\/world\/common-stairs.png",
+         "image":"..\/素材\/地形とモンスター\/common-stairs.png",
          "imageheight":32,
          "imagewidth":32,
          "margin":0,
@@ -1584,7 +1584,7 @@
          "tiles":[
                 {
                  "id":0,
-                 "image":"..\/素材\/world\/goblin-melee-v2.png",
+                 "image":"..\/素材\/地形とモンスター\/goblin-melee-v2.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1602,7 +1602,7 @@
                 }, 
                 {
                  "id":1,
-                 "image":"..\/素材\/world\/lizardman.png",
+                 "image":"..\/素材\/地形とモンスター\/lizardman.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1620,7 +1620,7 @@
                 }, 
                 {
                  "id":2,
-                 "image":"..\/素材\/world\/orc.png",
+                 "image":"..\/素材\/地形とモンスター\/orc.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1638,7 +1638,7 @@
                 }, 
                 {
                  "id":3,
-                 "image":"..\/素材\/world\/wolf.png",
+                 "image":"..\/素材\/地形とモンスター\/wolf.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1656,7 +1656,7 @@
                 }, 
                 {
                  "id":4,
-                 "image":"..\/素材\/world\/demon.png",
+                 "image":"..\/素材\/地形とモンスター\/demon.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1674,7 +1674,7 @@
                 }, 
                 {
                  "id":5,
-                 "image":"..\/素材\/world\/slime-v3.png",
+                 "image":"..\/素材\/地形とモンスター\/slime-v3.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1692,7 +1692,7 @@
                 }, 
                 {
                  "id":6,
-                 "image":"..\/素材\/world\/skeleton-v3.png",
+                 "image":"..\/素材\/地形とモンスター\/skeleton-v3.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1710,7 +1710,7 @@
                 }, 
                 {
                  "id":7,
-                 "image":"..\/素材\/world\/dragon-v2.png",
+                 "image":"..\/素材\/地形とモンスター\/dragon-v2.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1728,7 +1728,7 @@
                 }, 
                 {
                  "id":8,
-                 "image":"..\/素材\/world\/golem-v2.png",
+                 "image":"..\/素材\/地形とモンスター\/golem-v2.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1746,7 +1746,7 @@
                 }, 
                 {
                  "id":9,
-                 "image":"..\/素材\/world\/minotaur.png",
+                 "image":"..\/素材\/地形とモンスター\/minotaur.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1764,7 +1764,7 @@
                 }, 
                 {
                  "id":10,
-                 "image":"..\/素材\/world\/kraken.png",
+                 "image":"..\/素材\/地形とモンスター\/kraken.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1782,7 +1782,7 @@
                 }, 
                 {
                  "id":11,
-                 "image":"..\/素材\/world\/lava-lizard.png",
+                 "image":"..\/素材\/地形とモンスター\/lava-lizard.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1800,7 +1800,7 @@
                 }, 
                 {
                  "id":12,
-                 "image":"..\/素材\/world\/voidwalker.png",
+                 "image":"..\/素材\/地形とモンスター\/voidwalker.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1818,7 +1818,7 @@
                 }, 
                 {
                  "id":13,
-                 "image":"..\/素材\/world\/metal-slime-flee.png",
+                 "image":"..\/素材\/地形とモンスター\/metal-slime-flee.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1836,7 +1836,7 @@
                 }, 
                 {
                  "id":14,
-                 "image":"..\/素材\/world\/treant.png",
+                 "image":"..\/素材\/地形とモンスター\/treant.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1854,7 +1854,7 @@
                 }, 
                 {
                  "id":15,
-                 "image":"..\/素材\/world\/saber-tiger.png",
+                 "image":"..\/素材\/地形とモンスター\/saber-tiger.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1872,7 +1872,7 @@
                 }, 
                 {
                  "id":16,
-                 "image":"..\/素材\/world\/cerberus.png",
+                 "image":"..\/素材\/地形とモンスター\/cerberus.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1890,7 +1890,7 @@
                 }, 
                 {
                  "id":17,
-                 "image":"..\/素材\/world\/spider.png",
+                 "image":"..\/素材\/地形とモンスター\/spider.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1908,7 +1908,7 @@
                 }, 
                 {
                  "id":18,
-                 "image":"..\/素材\/world\/goblin-archer.png",
+                 "image":"..\/素材\/地形とモンスター\/goblin-archer.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1926,7 +1926,7 @@
                 }, 
                 {
                  "id":19,
-                 "image":"..\/素材\/world\/goblin-shaman.png",
+                 "image":"..\/素材\/地形とモンスター\/goblin-shaman.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1944,7 +1944,7 @@
                 }, 
                 {
                  "id":20,
-                 "image":"..\/素材\/world\/hobgoblin.png",
+                 "image":"..\/素材\/地形とモンスター\/hobgoblin.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1962,7 +1962,7 @@
                 }, 
                 {
                  "id":21,
-                 "image":"..\/素材\/world\/goblin-king.png",
+                 "image":"..\/素材\/地形とモンスター\/goblin-king.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1980,7 +1980,7 @@
                 }, 
                 {
                  "id":22,
-                 "image":"..\/素材\/world\/dark-elf.png",
+                 "image":"..\/素材\/地形とモンスター\/dark-elf.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -1998,7 +1998,7 @@
                 }, 
                 {
                  "id":23,
-                 "image":"..\/素材\/world\/necromancer.png",
+                 "image":"..\/素材\/地形とモンスター\/necromancer.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -2016,7 +2016,7 @@
                 }, 
                 {
                  "id":24,
-                 "image":"..\/素材\/world\/mimic.png",
+                 "image":"..\/素材\/地形とモンスター\/mimic.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -2034,7 +2034,7 @@
                 }, 
                 {
                  "id":25,
-                 "image":"..\/素材\/world\/killer-machine.png",
+                 "image":"..\/素材\/地形とモンスター\/killer-machine.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -2052,7 +2052,7 @@
                 }, 
                 {
                  "id":26,
-                 "image":"..\/素材\/world\/gargoyle.png",
+                 "image":"..\/素材\/地形とモンスター\/gargoyle.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[
@@ -2070,7 +2070,7 @@
                 }, 
                 {
                  "id":27,
-                 "image":"..\/素材\/world\/gargoyle-statue.png",
+                 "image":"..\/素材\/地形とモンスター\/gargoyle-statue.png",
                  "imageheight":64,
                  "imagewidth":64,
                  "properties":[

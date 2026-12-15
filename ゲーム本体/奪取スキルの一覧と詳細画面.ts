@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from './画像の日本語パスを解決する.ts';
 // ファイルの役割：奪取スキルの選択と詳細を表示します。未解放の進化内容は隠します。
 import {stolenSkills,stolenDefinition,stolenDetails,stolenThresholds,evolvedStolen,type StolenDefinition} from './奪取スキルの習得と発動.ts';
 import type {Battle} from './戦闘移動回復の中心処理.ts';
@@ -7,7 +9,7 @@ export function renderStolenAcquisition(root:HTMLElement,notice:{name:string}|un
 export function paintStolenIcon(element:HTMLElement,skill:StolenDefinition|undefined,extra=false){
   const key=(skill?.id??'locked')+(extra?':extra':'');if(element.dataset.skillIcon===key)return;
   element.dataset.skillIcon=key;element.classList.add('stolen-atlas-icon');element.classList.toggle('stolen-extra-icon',extra);element.setAttribute('role','img');element.setAttribute('aria-label',skill?(extra?skill.extra.name:skill.name):'未装備');
-  element.style.backgroundImage=skill?`url('${import.meta.env.BASE_URL}素材/画面とスキルアイコン/${extra?'stolen-extra/'+skill.id+'.svg':'奪取スキルのアイコン一覧.png'}')`:`url('${import.meta.env.BASE_URL}素材/画面とスキルアイコン/未習得スキル.svg')`;
+  element.style.backgroundImage=skill?imagePath(`url('${import.meta.env.BASE_URL}素材/画面とスキルアイコン/${extra?'stolen-extra/'+skill.id+'.svg':'奪取スキルのアイコン一覧.png'}')`):imagePath(`url('${import.meta.env.BASE_URL}素材/画面とスキルアイコン/未習得スキル.svg')`);
   element.style.backgroundSize=skill&&!extra?'600% 500%':'contain';element.style.backgroundPosition=skill&&!extra?`${skill.icon%6*20}% ${Math.floor(skill.icon/6)*25}%`:'center';
 }
 // Lv.1～3は従来どおり比較できます。進化タブは解放した技にだけ作ります。

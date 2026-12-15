@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // 追加マップと全64タイルを、実際のゲームと同じ読み込み規則で確認します。
 import { test } from 'node:test';
 // 枚数や通行条件が違っていれば、成功扱いにしません。
@@ -13,13 +15,13 @@ import vm from 'node:vm';
 // 各テーマを検査し、開始から出口候補へ歩けることを確認します。
 test('4テーマは全88タイルを共有し、開始から出口候補へ到達できる', () => {
   // 保存されたテーマ一覧から、検査するマップを取得します。
-  const catalog = JSON.parse(fs.readFileSync(new URL('../public/調整設定/地形タイルと通行判定の設定.json', import.meta.url), 'utf8'));
+  const catalog = JSON.parse(fs.readFileSync(imagePath(new URL('../public/調整設定/地形タイルと通行判定の設定.json', import.meta.url)), 'utf8'));
   // 元24種類と追加64種類の合計を確認します。
   assert.equal(catalog.tileCount, 88); assert.equal(catalog.themes.length, 4);
   // テーマごとに、地形・タイル設定・到達可能性を確認します。
   for (const theme of catalog.themes) {
     // 実際のTiledファイルを、ゲーム本体の処理へ渡します。
-    const data = JSON.parse(fs.readFileSync(new URL(`../public/マップ/${theme.map}`, import.meta.url), 'utf8')), room = parseRoom(data);
+    const data = JSON.parse(fs.readFileSync(imagePath(new URL(`../public/マップ/${theme.map}`, import.meta.url)), 'utf8')), room = parseRoom(data);
     // 全マップで同じパレットを使い、64枚が別のテーマでも選べるようにします。
     assert.equal(data.tilesets[0].tilecount, 88); assert.equal(data.tilesets[0].image, '../素材/地形とモンスター/洞窟の地形タイル.png'); assert.equal(data.tilesets[0].tiles.length, 88);
     // 床8枚・壁8枚が重複せず、正しい番号として検査を通ります。
@@ -42,7 +44,7 @@ test('4テーマは全88タイルを共有し、開始から出口候補へ到�
 // 階段の絵を床として使え、壁として使わないことを確認します。
 test('共通階段はGroundへ配置し、タイルセット未登録なら拒否する', () => {
   // ユーザーのファイルを変更しない検査用コピーです。
-  const data = JSON.parse(fs.readFileSync(new URL('../public/マップ/火山ステージの基盤マップ.tmj', import.meta.url), 'utf8'));
+  const data = JSON.parse(fs.readFileSync(imagePath(new URL('../public/マップ/火山ステージの基盤マップ.tmj', import.meta.url)), 'utf8'));
   // 階段候補の床だけを、共通階段の絵へ置き換えます。
   const cell = 12 * data.width + 68; data.layers.find((layer: { name: string }) => layer.name === 'Ground').data[cell] = 89;
   // 通行可能な床として受け入れます。
@@ -57,7 +59,7 @@ test('全88タイルの用途がゲームとTiledで一致する', () => {
   // 登録処理だけを模し、マップの保存や画面操作は行いません。
   const context = vm.createContext({ tiled: { registerAction: () => ({}), extendMenu: () => {} } });
   // 実際に配布するTiled拡張を読みます。
-  vm.runInContext(fs.readFileSync(new URL('../Tiled編集補助/check-training-map.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(imagePath(new URL('../Tiled編集補助/check-training-map.js', import.meta.url)), 'utf8'), context);
   // Tiled内部の0始まり番号と、ゲームの1始まり番号を対応させます。
   for (let gid = 1; gid <= 88; gid++) { assert.equal(vm.runInContext(`floorTile(${gid - 1})`, context), isFloorTile(gid)); assert.equal(vm.runInContext(`wallTile(${gid - 1})`, context), isWallTile(gid)); }
 });

@@ -1,10 +1,12 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // 本番JSONを使い、二つの結末の抽選・共通会話・編集ミスへの防御を検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseEnding, selectEnding } from '../ゲーム本体/エンディング文章の読み込み確認.ts';
 // 調整し直した確率も実際のデータで検査できるよう、ファイルから読みます。
-const raw = JSON.parse(fs.readFileSync('public/会話データ/エンディングの会話と分岐.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync(imagePath('public/会話データ/エンディングの会話と分岐.json'), 'utf8'));
 const story = parseEnding(raw);
 test('共通の神の間・洞窟を経て、50％の境界で冒険とパン屋へ分かれる', () => {
   for (const [roll, branchId] of [[0, 'adventure'], [0.499999, 'adventure'], [0.5, 'bakery'], [0.999999, 'bakery']] as const) {
@@ -50,5 +52,5 @@ test('従来の文章のみのJSONも読み込め、分岐がなければ乱数�
 });
 test('全4場面の画像が存在し、分岐の全行が実在する背景だけを使う', () => {
   assert.equal(Object.keys(story.scenes!).length, 4);
-  for (const file of Object.values(story.scenes!)) assert.ok(fs.existsSync('public/' + file), file);
+  for (const file of Object.values(story.scenes!)) assert.ok(fs.existsSync(imagePath('public/' + file)), file);
 });

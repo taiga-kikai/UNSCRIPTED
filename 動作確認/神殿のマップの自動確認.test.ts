@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // 完成した会場の地形と、雑魚が出現しないことをゲームと同じ処理で確かめます。
 import { test } from 'node:test';
 // 条件に合わない場合は、検証を失敗にします。
@@ -11,7 +13,7 @@ import { Battle } from '../ゲーム本体/戦闘移動回復の中心処理.ts'
 // バランスは検査用の値を使い、ユーザーの調整を変更しません。
 import { defaultBalance } from '../ゲーム本体/ゲーム設定の読み込み確認.ts';
 // マップを1回読み取り、この検査内だけで使います。
-const data = JSON.parse(fs.readFileSync(new URL('../public/マップ/本編ラスボスの神殿マップ.tmj', import.meta.url), 'utf8'));
+const data = JSON.parse(fs.readFileSync(imagePath(new URL('../public/マップ/本編ラスボスの神殿マップ.tmj', import.meta.url)), 'utf8'));
 // 障害物のない会場と、越えられない外周をまとめて確認します。
 test('天空神殿は内部に障害物がなく、外周を越えず、雑魚が自然出現しない', () => {
   // 実ファイルから部屋を組み立てます。

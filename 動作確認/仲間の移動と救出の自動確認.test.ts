@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // 仲間の救出・追従・攻撃対象と、敵味方に当たる攻撃を検査します。
 import { test } from 'node:test';
 // 救出状態やHP、壁の通過を比較します。
@@ -74,7 +76,7 @@ test('救出済みの仲間はHPを保って次の階層へ移り、死亡した
 // Tiledの実際の読み取り規則と、騎士用設定の入力ミスを検査します。
 test('Spawnsのknight点を読み、壁内や不正な騎士設定を拒否する', () => {
   // ユーザーのマップではなく、検査用の床へknight点を追加します。
-  const source = JSON.parse(fs.readFileSync(new URL('../public/マップ/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); source.width = 20; source.height = 12; source.layers = [{ name: 'Ground', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(1) }, { name: 'Walls', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }, { name: 'knight', point: true, x: 304, y: 240 }] }]; assert.deepEqual(parseRoom(source).knights, [{ x: 304, y: 240, job: 'knight' }]); source.layers[1].data[7 * 20 + 9] = 2; assert.throws(() => parseRoom(source), /出現位置/);
+  const source = JSON.parse(fs.readFileSync(imagePath(new URL('../public/マップ/第1層洞窟のマップ.tmj', import.meta.url)), 'utf8')); source.width = 20; source.height = 12; source.layers = [{ name: 'Ground', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(1) }, { name: 'Walls', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }, { name: 'knight', point: true, x: 304, y: 240 }] }]; assert.deepEqual(parseRoom(source).knights, [{ x: 304, y: 240, job: 'knight' }]); source.layers[1].data[7 * 20 + 9] = 2; assert.throws(() => parseRoom(source), /出現位置/);
   // 0防御は許可しますが、救出より狭い行動範囲や極端な角度は拒否します。
   assert.equal(parseBalance({ ...balance, knightDefense: 0 }).knightDefense, 0); for (const invalid of [{ knightRoamTiles: 1 }, { knightAttackArc: 181 }, { knightAttackCooldownMs: 1 }]) assert.throws(() => parseBalance({ ...balance, ...invalid }));
 });

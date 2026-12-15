@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // 神託の回答・拒否・選び直し・探索開始を、画面から独立して検査します。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +9,7 @@ import {allyJobs,type AllyJob} from '../ゲーム本体/職業ごとの仲間の
 import {Battle} from '../ゲーム本体/戦闘移動回復の中心処理.ts';
 import {defaultBalance} from '../ゲーム本体/ゲーム設定の読み込み確認.ts';
 // ユーザーが編集する実際の会話データを検証対象にします。
-const raw=()=>JSON.parse(readFileSync('public/会話データ/導入と神託のセリフ.json','utf8'));
+const raw=()=>JSON.parse(readFileSync(imagePath('public/会話データ/導入と神託のセリフ.json'),'utf8'));
 // 同じ職業に対応する回答を選び、神の宣告まで会話を進めます。
 function oracle(job:AllyJob){const g=new OpeningStory(parseOpening(raw()));for(let i=0;i<100&&g.node.type!=='vocation';i++){if(g.node.type==='question')g.answer(g.node.choices!.find(c=>c.jobs.includes(job))!.id);else g.next();}assert.equal(g.node.type,'vocation');return g;}
 // 6職すべてが答えから提案され、そのままの職業で探索へ進めます。
@@ -21,4 +23,4 @@ test('同点の提案は固定順で、同じ回答の職業重複は二重加�
 // 手動編集で壊れやすい参照・選択肢・順序を検証します。
 test('不正な画像URL・話者・重複ID・質問・職業・確認漏れを拒否する',()=>{for(const change of [(d:any)=>d.scenes.town.image='https://example.com/a.png',(d:any)=>d.nodes[0].speaker='missing',(d:any)=>d.nodes[1].id=d.nodes[0].id,(d:any)=>d.nodes.find((n:any)=>n.type==='question').choices[0].jobs=['wizard'],(d:any)=>delete d.nodes.find((n:any)=>n.type==='vocation').confirmText,(d:any)=>d.nodes.pop(),(d:any)=>{d.nodes=d.nodes.filter((n:any)=>n.type!=='question'||n.id==='q1');}]){const d=raw();change(d);assert.throws(()=>parseOpening(d));}});
 // 指定画像が存在し、確定した職業のセリフへ置換できることを確かめます。
-test('全背景が実在し、JSON編集だけでセリフと名前が変えられる',()=>{const d=raw();d.speakers.friend.name='幼馴染（仮）';d.nodes[0].text='変更したセリフ';const parsed=parseOpening(d);for(const scene of Object.values(parsed.scenes))assert.ok(existsSync('public/'+scene.image));const g=new OpeningStory(parsed);assert.equal(g.node.text,'変更したセリフ');assert.equal(parsed.speakers.friend.name,'幼馴染（仮）');assert.equal(parsed.nodes.filter(n=>n.type==='question').length,3);});
+test('全背景が実在し、JSON編集だけでセリフと名前が変えられる',()=>{const d=raw();d.speakers.friend.name='幼馴染（仮）';d.nodes[0].text='変更したセリフ';const parsed=parseOpening(d);for(const scene of Object.values(parsed.scenes))assert.ok(existsSync(imagePath('public/'+scene.image)));const g=new OpeningStory(parsed);assert.equal(g.node.text,'変更したセリフ');assert.equal(parsed.speakers.friend.name,'幼馴染（仮）');assert.equal(parsed.nodes.filter(n=>n.type==='question').length,3);});

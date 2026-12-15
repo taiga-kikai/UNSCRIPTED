@@ -1,7 +1,9 @@
+// 自動で組み立てた画像名も日本語名へ統一します。
+const imagePath=require('./画像の日本語名を解決する.cjs');
 // ファイルの役割：会話演出編集の保存・読み戻し・画像参照を検査する開発補助ツールです。
 // ブラウザー操作の代わりに、実際の単体HTMLの編集・保存処理を代用DOMで検査します。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'会話演出を編集.html'),'utf8');
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(imagePath(path.join(root,'会話演出を編集.html')),'utf8');
 // 外部のJavaScriptを使わないため、ダブルクリック時にもモジュール取得は不要です。
 assert.ok(!/<script[^>]+src=/.test(html));const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const ids=new Map(),downloads=[];
@@ -34,7 +36,7 @@ async function main(){get('editor-save').onclick();assert.equal(downloads.at(-1)
   // 設定パネルを隠しても、会話の表示を壊しません。
   get('editor-toggle').onclick();assert.equal(get('editor-panel').hidden,true);get('editor-toggle').onclick();assert.equal(get('editor-panel').hidden,false);
   // 単体HTMLが使う画像は、同梱されるpublicフォルダー内に実在します。
-  const story=JSON.parse(fs.readFileSync(path.join(root,'public/会話データ/神との最終決戦の会話.json'),'utf8'));for(const asset of [story.background,'素材/会話シーン/神の会話用立ち絵.png',...story.intro.flatMap(l=>l.portrait?[l.portrait]:[])])assert.ok(fs.existsSync(path.join(root,'public',asset)),asset);
+  const story=JSON.parse(fs.readFileSync(imagePath(path.join(root,'public/会話データ/神との最終決戦の会話.json')),'utf8'));for(const asset of [story.background,'素材/会話シーン/神の会話用立ち絵.png',...story.intro.flatMap(l=>l.portrait?[l.portrait]:[])])assert.ok(fs.existsSync(imagePath(path.join(root,'public',asset))),asset);
   console.log('会話編集HTML：即時反映・JSON保存／読み戻し・不正JSON時の保持・画像パスを確認しました。');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

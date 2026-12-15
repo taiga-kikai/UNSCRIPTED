@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も日本語名へ統一します。
+const imagePath=require('./画像の日本語名を解決する.cjs');
 // 8職×3技の絵を作り直す原本です。座標を整数に揃え、拡大してもドットの輪郭を保ちます。
 const fs = require('node:fs');
 const path = require('node:path');
@@ -61,5 +63,5 @@ const jobs={
 // 公開用フォルダーに24枚を書き出します。ゲームの数値・戦闘処理は変更しません。
 const output=path.join(__dirname,'../public/素材/画面とスキルアイコン/job-skills-v2');
 fs.mkdirSync(output,{recursive:true});
-for(const [job,skills] of Object.entries(jobs)) skills.forEach((art,i)=>fs.writeFileSync(path.join(output,`${job}-${i+1}.svg`),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" shape-rendering="crispEdges">${rect(0,0,48,48,'#101d30')}${rect(2,2,44,44,'#172a40')}${rect(3,3,42,1,'#33506b')}${art}</svg>\n`));
+for(const [job,skills] of Object.entries(jobs)) skills.forEach((art,i)=>fs.writeFileSync(imagePath(path.join(output,`${job}-${i+1}.svg`)),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" shape-rendering="crispEdges">${rect(0,0,48,48,'#101d30')}${rect(2,2,44,44,'#172a40')}${rect(3,3,42,1,'#33506b')}${art}</svg>\n`));
 console.log('8職のスキルアイコン24枚を作成しました。');

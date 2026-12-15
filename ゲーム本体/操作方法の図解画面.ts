@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from './画像の日本語パスを解決する.ts';
 // ファイルの役割：キャラ・キー・攻撃範囲を使って、基本操作を図解します。
 import { allyProfile, type AllyJob } from './職業ごとの仲間の基本設定.ts';
 import { jobSkills, jobMilestones, jobAttacks } from './出会う仲間の選出と配置.ts';
@@ -7,8 +9,8 @@ import './controls.css';
 import { jobSkillArt } from './職業スキル画像の選択.ts';
 // 図中の画像には文章で同じ内容を添えるため、装飾として読み上げの重複を防ぎます。
 export function renderControls(root: HTMLElement, job: AllyJob, balance: Balance): void {
-  const base = import.meta.env.BASE_URL, image = (name: string) => '<img src="' + base + '素材/画面とスキルアイコン/' + name + '.svg" alt="">';
-  const character = '<span class="guide-character" style="background-image:url(&quot;' + base + '素材/キャラクター/' + job + '/walk-v1/歩行キャラ本体.png&quot;)"></span>';
+  const base = import.meta.env.BASE_URL, image = (name: string) => imagePath('<img src="' + base + '素材/画面とスキルアイコン/' + name + '.svg" alt="">');
+  const character = imagePath('<span class="guide-character" style="background-image:url(&quot;' + base + '素材/キャラクター/' + job + '/walk-v1/歩行キャラ本体.png&quot;)"></span>');
   const key = (name: string) => '<kbd>' + name + '</kbd>';
   // 固定の図と見出しを組み、職業によって変わるスキル名は後でtextContentで入れます。
   root.className = 'controls-guide';
@@ -23,6 +25,6 @@ export function renderControls(root: HTMLElement, job: AllyJob, balance: Balance
   </div><p class="guide-bottom-note"><b>照準の切り替え</b> Uを使った後は移動方向を狙います。マウスを動かすと、マウス照準へ戻ります。<br><b>味方への攻撃（FF）</b> 攻撃は味方にも当たります。仲間が範囲の中にいたら位置を変えましょう。</p>`;
   const skills = root.querySelector<HTMLElement>('[data-guide-skills]')!, levels = jobMilestones(job, balance);
   // 選んだ職業の技・解放レベルを戦闘と同じ一覧から表示します。弓だけは長押し操作も案内します。
-  for (let i = 0; i < 4; i++) { const cell = document.createElement('div'), icon = document.createElement('img'), badge = document.createElement('kbd'), label = document.createElement('span'); icon.src = i < 3 ? jobSkillArt(job, i) : base + '素材/画面とスキルアイコン/奪取ヒール.svg'; icon.alt = ''; badge.textContent = String(i + 1); label.textContent = i < 3 ? jobSkills[job][i] : '奪取スキル'; if (i === 0) cell.className = 'guide-cooling'; cell.append(icon, badge, label); skills.append(cell); }
+  for (let i = 0; i < 4; i++) { const cell = document.createElement('div'), icon = document.createElement('img'), badge = document.createElement('kbd'), label = document.createElement('span'); icon.src = i < 3 ? jobSkillArt(job, i) : imagePath(base + '素材/画面とスキルアイコン/奪取ヒール.svg'); icon.alt = ''; badge.textContent = String(i + 1); label.textContent = i < 3 ? jobSkills[job][i] : '奪取スキル'; if (i === 0) cell.className = 'guide-cooling'; cell.append(icon, badge, label); skills.append(cell); }
   root.querySelector<HTMLElement>('[data-guide-job]')!.textContent = allyProfile(job, balance).name + '：Lv.' + levels.join('・Lv.') + 'で1～3を習得。' + (job === 'archer' ? ' 弓の2は長押し→離して発射。' : '');
 }

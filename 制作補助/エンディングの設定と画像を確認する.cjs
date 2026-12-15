@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も日本語名へ統一します。
+const imagePath=require('./画像の日本語名を解決する.cjs');
 // ファイルの役割：本番のエンディング表示を動かし、両分岐の会話送りと失敗時の復帰を検証します。
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict'), esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
@@ -15,8 +17,8 @@ class Element {
 // 画像の存在確認も行い、JSON上のパスと公開素材の取り違えを検出します。
 async function check(roll, broken = false) {
   const body = new Element('body'), main = new Element('main'), header = new Element('header'), focus = new Element('button'); header.inert = true; body.append(main, header);
-  const json = JSON.parse(fs.readFileSync(path.join(root, 'public/会話データ/エンディングの会話と分岐.json'), 'utf8')), images = [];
-  const sandbox = { HTMLElement: Element, document: { body, activeElement: focus, createElement: tag => new Element(tag), querySelectorAll: () => [main, header] }, Image: class { set src(file) { assert.ok(fs.existsSync(path.join(root, file)), file); images.push(file); } }, fetch: async () => ({ ok: true, json: async () => broken ? { title: '壊れたデータ' } : json }), Math: Object.assign(Object.create(Math), { random: () => roll }) };
+  const json = JSON.parse(fs.readFileSync(imagePath(path.join(root, 'public/会話データ/エンディングの会話と分岐.json')), 'utf8')), images = [];
+  const sandbox = { HTMLElement: Element, document: { body, activeElement: focus, createElement: tag => new Element(tag), querySelectorAll: () => [main, header] }, Image: class { set src(file) { assert.ok(fs.existsSync(imagePath(path.join(root, file))), file); images.push(file); } }, fetch: async () => ({ ok: true, json: async () => broken ? { title: '壊れたデータ' } : json }), Math: Object.assign(Object.create(Math), { random: () => roll }) };
   vm.createContext(sandbox); vm.runInContext(source, sandbox);
   let completed = 0; await sandbox.Ending.playEnding(() => { completed++; });
   const screen = body.children.find(child => child.tag === 'section');

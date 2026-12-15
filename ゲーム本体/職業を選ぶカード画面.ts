@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from './画像の日本語パスを解決する.ts';
 // ファイルの役割：8職の選択カードと、選んだ職業の見た目・能力・技を表示します。
 import { allyJobs, allyDisplayName, type AllyJob } from './職業ごとの仲間の基本設定.ts';
 // 戦闘で使う名前と数値をそのまま読み、選択画面専用の能力値を作りません。
@@ -42,7 +44,7 @@ export function chooseParty(onStart: (party: PartySelection) => void, previous?:
     panel.querySelector('.party-picker-footer p')!.firstChild!.textContent = '選んだ職業を、神に伝えます。';
     el('start-party').firstChild!.textContent = 'この職業を選ぶ ';
   }
-  const characterAsset = (job: AllyJob, file: string) => import.meta.env.BASE_URL + '素材/キャラクター/' + job + '/walk-v1/' + file;
+  const characterAsset = (job: AllyJob, file: string) => imagePath(import.meta.env.BASE_URL + '素材/キャラクター/' + job + '/walk-v1/' + file);
   const name = (job: AllyJob) => allyDisplayName(job, 1, defaultBalance);
   // 8職とも同じ寸法の顔と体を使い、選択してもレイアウトが飛び跳ねないようにします。
   const draw = () => {

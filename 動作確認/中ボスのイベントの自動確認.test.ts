@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // 中ボスの出現条件・能力・討伐・会話・階段封印を、本番の戦闘モデルで検査します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,4 +25,4 @@ test('専用3攻撃を予兆後に使い、瀕死では予兆が短くなる',()
 // 再訪でHPの回復や複製が起きず、討伐と会話完了も同じ冒険に残ります。
 test('再訪時は同じ中ボスを保持し、倒した後は再出現しない',()=>{const g=game();g.step(16,input);const enemy=g.slimes.find(e=>e.guardian)!;enemy.hp-=20;g.enterRoom({...room('other'),stairGuardian:false});g.enterRoom(room());assert.equal(g.slimes.filter(e=>e.guardian).length,1);assert.equal(g.slimes.find(e=>e.guardian),enemy);(g as any).hit(enemy,enemy.hp+10000,1,false);advance(g,guardianStory.lines.reduce((n,l)=>n+l.durationMs+(l.delayMs??0),0)+100);g.enterRoom({...room('other'),stairGuardian:false});g.enterRoom(room());g.step(16,input);assert.equal(g.slimes.filter(e=>e.guardian).length,0);assert.equal(g.stairsUnlocked,true);});
 // イベントは草原だけに設定し、編集ミスは無言で無効にせず検出します。
-test('Tiledで草原だけ中ボスを有効化し、誤った型と会話時間を拒否',()=>{for(const file of ['第1層洞窟のマップ.tmj','第2層草原のマップ.tmj','第3層異界のマップ.tmj']){const data=JSON.parse(readFileSync('public/マップ/'+file,'utf8'));assert.equal(parseRoom(data).stairGuardian,file==='第2層草原のマップ.tmj');if(file==='第2層草原のマップ.tmj'){data.properties.find((p:any)=>p.name==='stairGuardian').value='true';assert.throws(()=>parseRoom(data));}}const story=structuredClone(guardianStory);story.lines[0].durationMs=0;assert.throws(()=>parseGuardianStory(story));});
+test('Tiledで草原だけ中ボスを有効化し、誤った型と会話時間を拒否',()=>{for(const file of ['第1層洞窟のマップ.tmj','第2層草原のマップ.tmj','第3層異界のマップ.tmj']){const data=JSON.parse(readFileSync(imagePath('public/マップ/'+file),'utf8'));assert.equal(parseRoom(data).stairGuardian,file==='第2層草原のマップ.tmj');if(file==='第2層草原のマップ.tmj'){data.properties.find((p:any)=>p.name==='stairGuardian').value='true';assert.throws(()=>parseRoom(data));}}const story=structuredClone(guardianStory);story.lines[0].durationMs=0;assert.throws(()=>parseGuardianStory(story));});

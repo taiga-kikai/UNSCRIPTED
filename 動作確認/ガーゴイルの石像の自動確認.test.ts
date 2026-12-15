@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // 二段階の距離と、一度だけの起動を描画なしで検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,4 +21,4 @@ test('石像は障害物、起動後は元の床が通れる。床・壁デー�
 // 起動対象は操作キャラだけで、未救出者や仲間の接近では湧かせません。
 test('仲間だけが像へ近づいても起動せず、複数像はそれぞれ1回',()=>{const r={...room(),knights:[{x:760,y:400,job:'knight' as const}]},g=new Battle(r,b);g.knights[0].rescued=true;g.step(50,idle);assert.equal(g.slimes.length,0);const multi=new Battle({...room(160),gargoyles:[{x:560,y:400,statueId:'1'},{x:400,y:560,statueId:'2'}]},b);multi.step(50,idle);assert.equal(multi.slimes.length,2);for(let i=0;i<20;i++)multi.step(50,idle);assert.equal(multi.slimes.length,2);});
 // Tiled上では石像画像を出現点として読み、普通の敵とは別の一覧にします。
-test('Tiledの石像画像を登録し、同じIDの重複と距離設定の逆転を拒否する',()=>{const m=JSON.parse(fs.readFileSync(new URL('../public/マップ/モンスター配置の見本マップ.tmj',import.meta.url),'utf8'));m.layers.find((l:any)=>l.name==='Spawns').objects=[{name:'player',point:true,x:80,y:80},{id:8,name:'gargoyle-statue',gid:117,x:256,y:256,width:64,height:64,rotation:0}];const parsed=parseRoom(m);assert.equal(parsed.slimes.length,0);assert.equal(parsed.gargoyles![0].x,288);const copy=structuredClone(m);copy.layers.find((l:any)=>l.name==='Spawns').objects.push({id:8,name:'gargoyle-statue',point:true,x:500,y:500});assert.throws(()=>parseRoom(copy),/重複/);assert.throws(()=>parseBalance({...defaultBalance,gargoyleGlowRangeTiles:4,gargoyleWakeRangeTiles:5}));});
+test('Tiledの石像画像を登録し、同じIDの重複と距離設定の逆転を拒否する',()=>{const m=JSON.parse(fs.readFileSync(imagePath(new URL('../public/マップ/モンスター配置の見本マップ.tmj',import.meta.url)),'utf8'));m.layers.find((l:any)=>l.name==='Spawns').objects=[{name:'player',point:true,x:80,y:80},{id:8,name:'gargoyle-statue',gid:117,x:256,y:256,width:64,height:64,rotation:0}];const parsed=parseRoom(m);assert.equal(parsed.slimes.length,0);assert.equal(parsed.gargoyles![0].x,288);const copy=structuredClone(m);copy.layers.find((l:any)=>l.name==='Spawns').objects.push({id:8,name:'gargoyle-statue',point:true,x:500,y:500});assert.throws(()=>parseRoom(copy),/重複/);assert.throws(()=>parseBalance({...defaultBalance,gargoyleGlowRangeTiles:4,gargoyleWakeRangeTiles:5}));});

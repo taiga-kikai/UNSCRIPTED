@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from './画像の日本語パスを解決する.ts';
 // 回避戦の表示は、命中判定と同じ図形・設定を使います。
 import {echoDuelFrame,duelRules} from './裏ボスの攻撃パターンと回避判定.ts';
 // 裏ボスの回復低下をプロフィールに表示します。
@@ -135,48 +137,48 @@ class TrainingRoom extends Phaser.Scene {
     // TiledのJSONをPhaserのタイルマップとして読み込みます。
     for (const floor of floors) this.load.tilemapTiledJSON(floor.key, `${base}マップ/${floor.file}`);
     // 床と壁、輪郭と陰影を整えた4コマのスライムを読みます。
-    this.load.image('tiles', `${base}素材/地形とモンスター/洞窟の地形タイル.png`); this.load.spritesheet('slime', `${base}素材/地形とモンスター/slime-v3-frames.png`, { frameWidth: 64, frameHeight: 64 });
+    this.load.image('tiles', imagePath(`${base}素材/地形とモンスター/洞窟の地形タイル.png`)); this.load.spritesheet('slime', imagePath(`${base}素材/地形とモンスター/スライムの歩行コマ.png`), { frameWidth: 64, frameHeight: 64 });
     // 属性スライムは同じ4コマ、属性スケルトンは同じ体格で色違いを読みます。
     // 新種も4コマのドット画像を読み込み、待機と移動で呼吸の動きを表示します。
     // 生成した5種の静止ドット絵を読み込み、歩行アニメは後の工程で追加します。
-    for(const key of ['gargoyle-statue','gargoyle-statue-glow'])this.load.image(key,`${base}素材/地形とモンスター/${key}.png`);
-    for(const kind of newEnemyKinds)this.load.image(kind,`${base}素材/地形とモンスター/${enemyArtFile(kind)}.png`);
-    for(const kind of ['dragon','golem'])this.load.spritesheet(kind,`${base}素材/地形とモンスター/${kind}-v2-frames.png`,{frameWidth:64,frameHeight:64});
-    for(const variant of ['poison','fire','heal'])this.load.spritesheet('slime-'+variant,`${base}素材/地形とモンスター/slime-${variant}-v3-frames.png`,{frameWidth:64,frameHeight:64});
-    for(const variant of ['poison','fire'])this.load.image('skeleton-'+variant,`${base}素材/地形とモンスター/skeleton-${variant}-v3.png`);
+    for(const key of ['gargoyle-statue','gargoyle-statue-glow'])this.load.image(key,imagePath(`${base}素材/地形とモンスター/${key}.png`));
+    for(const kind of newEnemyKinds)this.load.image(kind,imagePath(`${base}素材/地形とモンスター/${enemyArtFile(kind)}.png`));
+    for(const kind of ['dragon','golem'])this.load.spritesheet(kind,imagePath(`${base}素材/地形とモンスター/${kind}-v2-frames.png`),{frameWidth:64,frameHeight:64});
+    for(const variant of ['poison','fire','heal'])this.load.spritesheet('slime-'+variant,imagePath(`${base}素材/地形とモンスター/slime-${variant}-v3-frames.png`),{frameWidth:64,frameHeight:64});
+    for(const variant of ['poison','fire'])this.load.image('skeleton-'+variant,imagePath(`${base}素材/地形とモンスター/skeleton-${variant}-v3.png`));
     // 全階層で同じ1枚の降り階段を使います。
-    this.load.image('stairs', `${base}素材/地形とモンスター/共通の下り階段.png`);
+    this.load.image('stairs', imagePath(`${base}素材/地形とモンスター/共通の下り階段.png`));
     // 天空神殿だけは白と金の専用タイルを使います。
-    this.load.image('sanctuary-tiles', `${base}素材/地形とモンスター/神殿の地形タイル.png`);
+    this.load.image('sanctuary-tiles', imagePath(`${base}素材/地形とモンスター/神殿の地形タイル.png`));
     // 正式デザイン前の神様は、小さなドット調SVGで表示します。
-    this.load.image('god', `${base}素材/地形とモンスター/神の仮戦闘画像.svg`);
+    this.load.image('god', imagePath(`${base}素材/地形とモンスター/神の仮戦闘画像.svg`));
     // 同じHPを引き継ぐ黒い人影と神の姿を読みます。
-    this.load.image('final-shadow',base+'素材/地形とモンスター/ラスボス第一形態.png');this.load.image('final-divine',base+'素材/地形とモンスター/ラスボス第二形態.png');
+    this.load.image('final-shadow',imagePath(base+'素材/地形とモンスター/ラスボス第一形態.png'));this.load.image('final-divine',imagePath(base+'素材/地形とモンスター/ラスボス第二形態.png'));
     // 骨の陰影と弓を描いたドット絵を読みます。表示サイズと当たり判定は変えません。
-    this.load.image('skeleton', `${base}素材/地形とモンスター/skeleton-v3.png`);
+    this.load.image('skeleton', imagePath(`${base}素材/地形とモンスター/スケルトン.png`));
     // 同じ薬の絵を地面と右端スロットで使い、箱は開封前だけ表示します。
-    this.load.image('potion', `${base}素材/画面とスキルアイコン/回復ポーション.svg`); this.load.image('chest', `${base}素材/地形とモンスター/宝箱.svg`);
+    this.load.image('potion', imagePath(`${base}素材/画面とスキルアイコン/回復ポーション.svg`)); this.load.image('chest', imagePath(`${base}素材/地形とモンスター/宝箱.svg`));
     // 拾った鉄の剣を、地面とキャラの持ち替えの両方に使います。
-    this.load.image('iron-sword', `${base}素材/地形とモンスター/鉄の剣.svg`);
+    this.load.image('iron-sword', imagePath(`${base}素材/地形とモンスター/鉄の剣.svg`));
     // 落ちた武器には既存のドット調アイコンを使い、武器種を見分けられるようにします。
     for(const weapon of lootWeapons){
       // 鉄の剣は直前の専用画像を再利用し、同じ名前で二重登録しません。
       if(weapon.id==='iron-sword')continue;
       // SVGは明示した大きさで画像化してから登録し、ブラウザーごとの黒い表示を防ぎます。
-      if(weapon.rarity==='legend')this.load.image(weapon.id,`${base}素材/武器画像/legend-${weapon.family}-icon.png`);
-      else this.load.svg(weapon.id,`${base}素材/画面とスキルアイコン/${weaponIcon(weapon.id)}.svg`,{width:32,height:32});
+      if(weapon.rarity==='legend')this.load.image(weapon.id,imagePath(`${base}素材/武器画像/legend-${weapon.family}-icon.png`));
+      else this.load.svg(weapon.id,imagePath(`${base}素材/画面とスキルアイコン/${weaponIcon(weapon.id)}.svg`),{width:32,height:32});
     }
     // 職業別に同じ柄位置へ整えたレジェンドを読み、既存の歩行と持ち方を引き継ぎます。
-    for(const job of allyJobs)this.load.image('legend-gear-'+job,`${base}素材/武器画像/legend-${job}.png`);
-    this.load.image('legend-thief-secondary',`${base}素材/武器画像/legend-thief-secondary.png`);
+    for(const job of allyJobs)this.load.image('legend-gear-'+job,imagePath(`${base}素材/武器画像/legend-${job}.png`));
+    this.load.image('legend-thief-secondary',imagePath(`${base}素材/武器画像/盗賊のレジェンド副武器.png`));
     // 死亡したキャラの体と、左上の顔の代わりに棺桶を使います。
-    this.load.image('coffin', `${base}素材/画面とスキルアイコン/戦闘不能の棺桶.svg`);
+    this.load.image('coffin', imagePath(`${base}素材/画面とスキルアイコン/戦闘不能の棺桶.svg`));
     // 完成済みの騎士素材と、ユーザー調整済みの装備位置を読み込みます。
-    for (const job of allyJobs.filter(job => job !== 'warrior')) { const folder = base + '素材/キャラクター/' + job + '/walk-v1/'; this.load.spritesheet(job, folder + '歩行キャラ本体.png', { frameWidth: 96, frameHeight: 96 }); this.load.image(job + '-sword', folder + '手持ち装備の重ね画像.png'); this.load.json(job + '-meta', folder + 'frame-metadata.json'); if (job === 'knight' || job === 'thief') this.load.image(job + '-shield', folder + '副装備の重ね画像.png'); }
+    for (const job of allyJobs.filter(job => job !== 'warrior')) { const folder = imagePath(base + '素材/キャラクター/' + job + '/walk-v1/'); this.load.spritesheet(job, imagePath(folder + '歩行キャラ本体.png'), { frameWidth: 96, frameHeight: 96 }); this.load.image(job + '-sword', imagePath(folder + '手持ち装備の重ね画像.png')); this.load.json(job + '-meta', folder + 'frame-metadata.json'); if (job === 'knight' || job === 'thief') this.load.image(job + '-shield', imagePath(folder + '副装備の重ね画像.png')); }
     // 戦士は完成版の96四方の歩行と、独立した剣を使います。
-    this.load.spritesheet('warrior', `${base}素材/キャラクター/warrior/walk-v1/歩行キャラ本体.png`, { frameWidth: 96, frameHeight: 96 }); this.load.image('sword', `${base}素材/キャラクター/warrior/walk-v1/剣の重ね画像.png`);
+    this.load.spritesheet('warrior', imagePath(`${base}素材/キャラクター/warrior/walk-v1/歩行キャラ本体.png`), { frameWidth: 96, frameHeight: 96 }); this.load.image('sword', imagePath(`${base}素材/キャラクター/warrior/walk-v1/剣の重ね画像.png`));
     // ユーザー調整済みの持ち位置と、ゲームバランスを読みます。
-    this.load.json('warrior-meta', `${base}素材/キャラクター/warrior/walk-v1/frame-metadata.json`); this.load.json('balance', `${base}調整設定/強さ時間出現率の調整.json`);
+    this.load.json('warrior-meta', imagePath(`${base}素材/キャラクター/warrior/walk-v1/frame-metadata.json`)); this.load.json('balance', `${base}調整設定/強さ時間出現率の調整.json`);
     // 読み込み失敗は無言の黒画面にせず、日本語で表示します。
     this.load.on('loaderror', (file: Phaser.Loader.File) => this.showError(`ファイルを読み込めません：${file.key}`));
   }
@@ -378,7 +380,7 @@ class TrainingRoom extends Phaser.Scene {
     const battle=this.battle;if(!battle)return;if(!battle.menuMember(this.menuMemberKey))this.menuMemberKey='player';
     // 停止中は一覧を作り直さず、カードを押したときのフォーカスを保ちます。
     const signature=JSON.stringify([this.menuMemberKey,battle.partyMembers.map(({key,member})=>[key,member.level,member.hp,battle.equipmentFor(key).find(item=>item.equipped)?.id])]);if(signature===this.menuPartySignature)return;this.menuPartySignature=signature;ui('menu-party').replaceChildren();
-    for(const {key,member}of battle.partyMembers){const button=document.createElement('button'),face=document.createElement('span'),text=document.createElement('span'),name=document.createElement('b'),hp=document.createElement('small'),gear=document.createElement('small'),stats=battle.memberStats(key)!;button.type='button';button.className='menu-member';button.setAttribute('aria-pressed',String(key===this.menuMemberKey));button.setAttribute('aria-label',allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level+'のステータス・装備');face.className='portrait'+(member.hp<=0?' portrait-coffin':'');face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'素材/キャラクター/'+member.job+"/walk-v1/顔アイコン.png')";face.setAttribute('aria-hidden','true');name.textContent=(key==='player'?'操作中：':'仲間：')+allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level;hp.textContent=Number(member.hp.toFixed(1))+' / '+stats.maxHp+' HP'+(member.hp<=0?'（戦闘不能）':'');gear.textContent=battle.equipmentFor(key).find(item=>item.equipped)?.name??'';text.append(name,hp,gear);button.append(face,text);
+    for(const {key,member}of battle.partyMembers){const button=document.createElement('button'),face=document.createElement('span'),text=document.createElement('span'),name=document.createElement('b'),hp=document.createElement('small'),gear=document.createElement('small'),stats=battle.memberStats(key)!;button.type='button';button.className='menu-member';button.setAttribute('aria-pressed',String(key===this.menuMemberKey));button.setAttribute('aria-label',allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level+'のステータス・装備');face.className='portrait'+(member.hp<=0?' portrait-coffin':'');face.style.backgroundImage=imagePath("url('"+import.meta.env.BASE_URL+'素材/キャラクター/'+member.job+"/walk-v1/顔アイコン.png')");face.setAttribute('aria-hidden','true');name.textContent=(key==='player'?'操作中：':'仲間：')+allyDisplayName(member.job,member.level,battle.balance)+' Lv.'+member.level;hp.textContent=Number(member.hp.toFixed(1))+' / '+stats.maxHp+' HP'+(member.hp<=0?'（戦闘不能）':'');gear.textContent=battle.equipmentFor(key).find(item=>item.equipped)?.name??'';text.append(name,hp,gear);button.append(face,text);
       // 顔を選ぶと能力詳細と装備先を同時に切り替え、他の人へ誤装備させません。
       button.onclick=()=>{this.menuMemberKey=key;this.selectedWeapon=battle.equipmentFor(key).find(item=>item.equipped)?.id??'starter';this.equipmentSignature='';ui('equipment-status').textContent='';this.renderMenuMembers();this.renderMemberDetails();this.renderEquipment();};ui('menu-party').append(button);
     }
@@ -405,11 +407,11 @@ class TrainingRoom extends Phaser.Scene {
       this.equipmentSignature=signature;ui('equipment-list').replaceChildren();
       // 選択職が使える武器だけを表示し、使用中の人は小さな顔で区別します。
       // 同じ種類は1項目にまとめ、装備中も含む総所持数を名前の横へ「×本数」で表示します。
-      for(const item of items){const button=document.createElement('button'),summary=document.createElement('span');button.type='button';button.className='equipment-option';button.setAttribute('aria-pressed',String(item.id===this.selectedWeapon));const definition=weaponDefinition(item.id);summary.textContent=(definition?'【'+rarityLabels[definition.rarity]+'】':'')+item.name+' ×'+item.count+'\n'+(item.healingBonus?'回復力＋'+item.healingBonus:'攻撃＋'+item.attackBonus)+(item.equipped?'　【装備中】':item.available<=0?'　【使用中】':'')+(item.ailment==='burn'?'　炎付与':item.ailment==='poison'?'　毒付与':'')+(item.id==='legend-healing-staff'?'　魔力弾＋回復':definition?.rarity==='legend'?'　通常攻撃2セット':'');if(definition?.rarity==='legend'){const icon=document.createElement('img');icon.src=import.meta.env.BASE_URL+'素材/武器画像/legend-'+definition.family+'-icon.png';icon.alt=definition.name;icon.width=40;icon.height=40;icon.style.imageRendering='pixelated';button.append(icon);}button.append(summary);
+      for(const item of items){const button=document.createElement('button'),summary=document.createElement('span');button.type='button';button.className='equipment-option';button.setAttribute('aria-pressed',String(item.id===this.selectedWeapon));const definition=weaponDefinition(item.id);summary.textContent=(definition?'【'+rarityLabels[definition.rarity]+'】':'')+item.name+' ×'+item.count+'\n'+(item.healingBonus?'回復力＋'+item.healingBonus:'攻撃＋'+item.attackBonus)+(item.equipped?'　【装備中】':item.available<=0?'　【使用中】':'')+(item.ailment==='burn'?'　炎付与':item.ailment==='poison'?'　毒付与':'')+(item.id==='legend-healing-staff'?'　魔力弾＋回復':definition?.rarity==='legend'?'　通常攻撃2セット':'');if(definition?.rarity==='legend'){const icon=document.createElement('img');icon.src=imagePath(import.meta.env.BASE_URL+'素材/武器画像/legend-'+definition.family+'-icon.png');icon.alt=definition.name;icon.width=40;icon.height=40;icon.style.imageRendering='pixelated';button.append(icon);}button.append(summary);
         // 各武器に装備後の攻撃力と増減を添え、選ぶ前から強さを比較できます。
         const comparison=battle.equipmentComparison(this.menuMemberKey,item.id);if(comparison){const power=document.createElement('span');power.className='equipment-power '+(comparison.difference>0?'up':comparison.difference<0?'down':'same');power.textContent='攻撃力 '+comparison.next+'（'+(comparison.difference>0?'+':'')+comparison.difference+'）'+(battle.menuMember(this.menuMemberKey)?.job==='support-mage'?'／回復力 '+comparison.nextHealing+'（'+(comparison.healingDifference>0?'+':'')+comparison.healingDifference+'）':'')+'／通常'+comparison.hits+'回'+(comparison.heals?'＋回復':'');button.append(power);}
         // アイコンの説明にも職業と操作中／仲間を含め、顔だけに頼らず確認できます。
-        if(item.users.length){const users=document.createElement('span');users.className='weapon-users';const caption=document.createElement('small');caption.textContent='装備中：';users.append(caption);for(const person of item.users){const face=document.createElement('span'),label=(person.key==='player'?'操作中の':'仲間の')+allyDisplayName(person.member.job,person.member.level,battle.balance);face.className='weapon-user-face';face.style.backgroundImage="url('"+import.meta.env.BASE_URL+'素材/キャラクター/'+person.member.job+"/walk-v1/顔アイコン.png')";face.title=label;face.setAttribute('role','img');face.setAttribute('aria-label',label);users.append(face);}button.append(users);}
+        if(item.users.length){const users=document.createElement('span');users.className='weapon-users';const caption=document.createElement('small');caption.textContent='装備中：';users.append(caption);for(const person of item.users){const face=document.createElement('span'),label=(person.key==='player'?'操作中の':'仲間の')+allyDisplayName(person.member.job,person.member.level,battle.balance);face.className='weapon-user-face';face.style.backgroundImage=imagePath("url('"+import.meta.env.BASE_URL+'素材/キャラクター/'+person.member.job+"/walk-v1/顔アイコン.png')");face.title=label;face.setAttribute('role','img');face.setAttribute('aria-label',label);users.append(face);}button.append(users);}
         // 一覧で選ぶだけでは装備を変えず、確認ボタンで付け替えます。
         button.onclick=()=>{this.selectedWeapon=item.id;ui('equipment-status').textContent='';this.renderEquipment();ui('equipment-list').querySelectorAll<HTMLButtonElement>('button')[items.findIndex(choice=>choice.id===item.id)]?.focus();};ui('equipment-list').append(button);
       }
@@ -533,7 +535,7 @@ class TrainingRoom extends Phaser.Scene {
       if (attacking && knight.hp > 0 && profile.mode === 'melee') { this.effects.lineStyle(4, 0xb9d8ef, 0.9).beginPath(); this.effects.arc(knight.x, knight.y - 12, profile.range, knight.angle - b.knightAttackArc * Math.PI / 360, knight.angle + b.knightAttackArc * Math.PI / 360); this.effects.strokePath(); }
     }
     // 救出済みの全員を顔・レベル・HPとともに左上へ追加します。
-    const rescued = battle.knights.filter(knight => knight.rescued), partySignature = rescued.map(knight => knight.id).join(','); if (partySignature !== this.partySignature) { this.partySignature = partySignature; ui('ally-party').replaceChildren(); for (const knight of rescued) { const card = document.createElement('div'); card.className = 'party-member ally-member'; card.setAttribute('aria-label', `仲間の${allyProfile(knight.job, b).name}${knight.id + 1}の状態`); const portrait = document.createElement('div'); portrait.className = 'portrait'; portrait.style.backgroundImage = `url('${import.meta.env.BASE_URL}素材/キャラクター/${knight.job}/walk-v1/顔アイコン.png')`; portrait.setAttribute('role', 'img'); portrait.setAttribute('aria-label', allyProfile(knight.job, b).name + 'の顔'); const status = document.createElement('div'); status.className = 'member-status'; const title = document.createElement('b'); title.id = `knight-title-${knight.id}`; const hp = document.createElement('div'); hp.className = 'hp-track'; hp.id = `knight-hp-${knight.id}`; hp.setAttribute('role', 'progressbar'); hp.setAttribute('aria-label', `${allyProfile(knight.job, b).name}${knight.id + 1}のHP`); const fill = document.createElement('i'); fill.id = `knight-fill-${knight.id}`; hp.append(fill); const text = document.createElement('small'); text.id = `knight-text-${knight.id}`; const effects = document.createElement('div'); effects.id = 'ally-effects-' + knight.id; effects.className = 'profile-effects'; effects.setAttribute('aria-label', '仲間の一時効果'); status.append(title, hp, text, effects); card.append(portrait, status); ui('ally-party').append(card); } }
+    const rescued = battle.knights.filter(knight => knight.rescued), partySignature = rescued.map(knight => knight.id).join(','); if (partySignature !== this.partySignature) { this.partySignature = partySignature; ui('ally-party').replaceChildren(); for (const knight of rescued) { const card = document.createElement('div'); card.className = 'party-member ally-member'; card.setAttribute('aria-label', `仲間の${allyProfile(knight.job, b).name}${knight.id + 1}の状態`); const portrait = document.createElement('div'); portrait.className = 'portrait'; portrait.style.backgroundImage = imagePath(`url('${import.meta.env.BASE_URL}素材/キャラクター/${knight.job}/walk-v1/顔アイコン.png')`); portrait.setAttribute('role', 'img'); portrait.setAttribute('aria-label', allyProfile(knight.job, b).name + 'の顔'); const status = document.createElement('div'); status.className = 'member-status'; const title = document.createElement('b'); title.id = `knight-title-${knight.id}`; const hp = document.createElement('div'); hp.className = 'hp-track'; hp.id = `knight-hp-${knight.id}`; hp.setAttribute('role', 'progressbar'); hp.setAttribute('aria-label', `${allyProfile(knight.job, b).name}${knight.id + 1}のHP`); const fill = document.createElement('i'); fill.id = `knight-fill-${knight.id}`; hp.append(fill); const text = document.createElement('small'); text.id = `knight-text-${knight.id}`; const effects = document.createElement('div'); effects.id = 'ally-effects-' + knight.id; effects.className = 'profile-effects'; effects.setAttribute('aria-label', '仲間の一時効果'); status.append(title, hp, text, effects); card.append(portrait, status); ui('ally-party').append(card); } }
     // HP残量による緑・黄・赤・死亡時の灰色は、プレイヤーと同じ閾値にします。
     for (const knight of rescued) { ui(`knight-title-${knight.id}`).textContent = `${allyDisplayName(knight.job, knight.level, b)} Lv.${knight.level}${knight.hp <= 0 ? '　戦闘不能' : ''}`; const maxHp = knightStats(knight.level, b, knight.job).maxHp, state = healthState(knight.hp, maxHp, b.hpYellowPercent, b.hpRedPercent), fill = ui(`knight-fill-${knight.id}`); fill.style.width = `${knight.hp / maxHp * 100}%`; fill.style.background = { healthy: '#94d866', caution: '#edcf67', danger: '#e27667', dead: '#85898e' }[state]; ui(`knight-hp-${knight.id}`).setAttribute('aria-valuenow', String(knight.hp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemax', String(maxHp)); ui(`knight-hp-${knight.id}`).setAttribute('aria-valuemin', '0'); ui(`knight-text-${knight.id}`).textContent = `${Number(knight.hp.toFixed(1))} / ${maxHp} HP${knight.job === 'support-mage' ? ' · 回復力' + Number(battle.healingPower(knight).toFixed(1)) : ''} · ${knight.level >= b.maxLevel ? '最大レベル' : `EXP ${Number(knight.experience.toFixed(2))} / ${experienceRequired(knight.level, b)}`}`; }
     // 仲間の防御・再生・速度・ステルスも、同じプロフィール表示へまとめます。
@@ -667,7 +669,7 @@ class TrainingRoom extends Phaser.Scene {
     // 画面上のHPと残り敵数を更新します。
     ui('hp-fill').style.width = `${100 * p.hp / stats.maxHp}%`; ui('hp-text').textContent = `${Number(p.hp.toFixed(1))} / ${stats.maxHp} HP`;
     // 選んだ職業の顔と、現在のスキル名を反映します。
-    ui('player-portrait').style.backgroundImage=`url('${import.meta.env.BASE_URL}素材/キャラクター/${p.job}/walk-v1/顔アイコン.png')`;ui('player-portrait').className='portrait portrait-'+p.job+(p.hp<=0?' portrait-coffin':'');ui('player-portrait').setAttribute('aria-label',battle.memberDisplayName('player')+'の顔');
+    ui('player-portrait').style.backgroundImage=imagePath(`url('${import.meta.env.BASE_URL}素材/キャラクター/${p.job}/walk-v1/顔アイコン.png')`);ui('player-portrait').className='portrait portrait-'+p.job+(p.hp<=0?' portrait-coffin':'');ui('player-portrait').setAttribute('aria-label',battle.memberDisplayName('player')+'の顔');
     // 撃破で上がったレベルを、顔の隣へ反映します。
     ui('player-level').textContent = `Lv.${p.level}`;
     // 覚醒後は職業名を切り替えます。顔画像は現在の戦士のままです。
@@ -727,7 +729,7 @@ class TrainingRoom extends Phaser.Scene {
     // 通常攻撃の短いCDも、スキルと同じ形式で表示します。
     slot('attack', jobAttacks[battle.normalJob(p)].name, 'LMB/U', battle.attackReady, allyProfile(p.job,b).cooldown, false);
     // 通常攻撃のイラストを、選択職の剣・弓・魔力弾・杖・短剣へ切り替えます。
-    const attackArt=ui('attack').querySelector('img')!,attack=jobAttacks[battle.normalJob(p)];attackArt.src=import.meta.env.BASE_URL+'素材/画面とスキルアイコン/'+attack.icon+'.svg';attackArt.alt=attack.name;
+    const attackArt=ui('attack').querySelector('img')!,attack=jobAttacks[battle.normalJob(p)];attackArt.src=imagePath(import.meta.env.BASE_URL+'素材/画面とスキルアイコン/'+attack.icon+'.svg');attackArt.alt=attack.name;
     // 3スキルはそれぞれのCD設定を使い、秒数が違っても同じ割合で表示します。
     jobMilestones(p.job,b).forEach((level, index) => slot(`skill-${index + 1}`, jobSkills[p.job][index], String(index + 1), battle.skillReady[index], jobCooldowns(p.job,b)[index], p.level < level, level));
     // 24技それぞれの専用絵を表示し、読み上げには実際の技名を添えます。

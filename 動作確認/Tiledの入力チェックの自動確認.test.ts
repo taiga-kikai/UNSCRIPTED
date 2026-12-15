@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も共通の対応表で日本語名へ統一します。
+import {imagePath} from '../ゲーム本体/画像の日本語パスを解決する.ts';
 // Tiledがなくても、問題の場所と選択操作が正しいか確認します。
 import { test } from 'node:test';
 // 期待した結果との比較に使います。
@@ -21,7 +23,7 @@ test('Tiledチェックは問題マスを選び、絵を変更せず、再検査
   // 登録されたアクションを取得します。
   let action: () => unknown = () => undefined;
   // Tiled用スクリプトを、そのまま読み込んで実行します。
-  vm.runInNewContext(fs.readFileSync(new URL('../Tiled編集補助/check-training-map.js', import.meta.url), 'utf8'), { Qt: { rect: (x: number, y: number, width: number, height: number) => ({ x, y, width, height }) }, tiled: { activeAsset: map, registerAction: (_id: string, fn: () => unknown) => { action = fn; return {}; }, extendMenu: () => {}, alert: () => {}, warn: (message: string, activate: () => void) => warnings.push({ message, activate }) } });
+  vm.runInNewContext(fs.readFileSync(imagePath(new URL('../Tiled編集補助/check-training-map.js', import.meta.url)), 'utf8'), { Qt: { rect: (x: number, y: number, width: number, height: number) => ({ x, y, width, height }) }, tiled: { activeAsset: map, registerAction: (_id: string, fn: () => unknown) => { action = fn; return {}; }, extendMenu: () => {}, alert: () => {}, warn: (message: string, activate: () => void) => warnings.push({ message, activate }) } });
   // 3つの誤りが、それぞれ理由とともに見つかります。
   action(); assert.equal(warnings.length, 3); assert.match(warnings[0].message, /横2・縦1.*空欄/); assert.match(warnings[1].message, /壁など/); assert.match(warnings[2].message, /Walls.*床など/);
   // 問題を選ぶと、該当レイヤーだけを修正対象にします。

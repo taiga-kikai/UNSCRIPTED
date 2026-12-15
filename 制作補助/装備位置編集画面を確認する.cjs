@@ -1,3 +1,5 @@
+// 自動で組み立てた画像名も日本語名へ統一します。
+const imagePath=require('./画像の日本語名を解決する.cjs');
 // ファイルの役割：装備編集の操作・JSON検証・画像埋め込みを検査する開発補助ツールです。
 // 編集操作とJSON検証を、ブラウザーの外でも繰り返し確認します。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
@@ -8,7 +10,7 @@ const root=path.resolve(__dirname,'装備位置編集の元データ');
 // ブラウザー固有の部分だけを代用し、編集ロジックは実物を読みます。
 const sandbox={document:{createElement:()=>element('panel'),querySelector:id=>element(id),getElementById:element},console,setTimeout,Blob,URL};vm.createContext(sandbox);
 // 実際の職業データと編集処理を読み込みます。
-vm.runInContext(fs.readFileSync(path.join(root,'装備編集に渡す画像と接続データ.js'),'utf8')+';let selected=2,frame=0,running=true;let models=WALK_JOBS.map(()=>({render(){}}));function paint(){}',sandbox);vm.runInContext(fs.readFileSync(path.join(root,'武器位置のドラッグ保存操作.js'),'utf8'),sandbox);
+vm.runInContext(fs.readFileSync(imagePath(path.join(root,'装備編集に渡す画像と接続データ.js')),'utf8')+';let selected=2,frame=0,running=true;let models=WALK_JOBS.map(()=>({render(){}}));function paint(){}',sandbox);vm.runInContext(fs.readFileSync(imagePath(path.join(root,'武器位置のドラッグ保存操作.js')),'utf8'),sandbox);
 // 操作結果を同じ環境で取得するための関数です。
 const run=code=>vm.runInContext(code,sandbox);
 // ドラッグした距離が、画面倍率を考慮して手の位置へ反映されることを確認します。
@@ -26,6 +28,6 @@ for(const change of ['bad.version=99','bad.jobs[0].frames.pop()','bad.jobs[0].fr
 // 読込処理で失敗しても、編集中の設定が書き換わらないことを確認します。
 async function main(){const snapshot=run('JSON.stringify(WALK_JOBS)');await element('loadEdits').onchange({target:{files:[{size:10,text:async()=>'{broken'}],value:'test'}});assert.equal(run('JSON.stringify(WALK_JOBS)'),snapshot);
  // 単体HTMLには外部スクリプトや画像参照が残らないことを確認します。
- const html=fs.readFileSync(path.resolve(__dirname,'../装備位置編集.html'),'utf8');assert.equal((html.match(/const originals=/g)||[]).length,1);assert.ok(!/<script src=/.test(html));assert.ok(!/<img[^>]+src=/.test(html));console.log('ドラッグ、JSON往復、不正JSON時の保持、単体HTMLの埋め込みを確認しました');}
+ const html=fs.readFileSync(imagePath(path.resolve(__dirname,'../装備位置編集.html')),'utf8');assert.equal((html.match(/const originals=/g)||[]).length,1);assert.ok(!/<script src=/.test(html));assert.ok(!/<img[^>]+src=/.test(html));console.log('ドラッグ、JSON往復、不正JSON時の保持、単体HTMLの埋め込みを確認しました');}
 // 検証失敗を隠さず報告します。
 main().catch(error=>{console.error(error);process.exitCode=1;});

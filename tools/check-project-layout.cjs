@@ -23,7 +23,7 @@ for (const name of fs.readdirSync(path.join(root, 'public/maps')).filter(name =>
   mapCount++;
 }
 // 敵の名前から画像名へ変換する設定も、現在のPNGが存在するか確認します。
-const art = JSON.parse(fs.readFileSync(path.join(root, 'public/config/monster-art.json'), 'utf8'));
+const art = JSON.parse(fs.readFileSync(path.join(root, 'public/config/モンスター画像の設定.json'), 'utf8'));
 for (const image of Object.values(art)) assert.ok(fs.existsSync(path.join(root, 'public/assets/world', image + '.png')), image);
 // サブフォルダーを含めて現在のコードをたどり、固定名で参照する配信素材の取り残しを見つけます。
 function walk(folder) { return fs.readdirSync(folder, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(folder, item.name)) : [path.join(folder, item.name)]); }

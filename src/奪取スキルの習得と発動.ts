@@ -1,6 +1,6 @@
 // ファイルの役割：奪取スキルの習得・成長・効果を管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 奪取する技の名前・取得元・仮の強さを、編集用JSONからまとめて読みます。
-import data from '../public/config/stolen-skills.json' with {type:'json'};
+import data from '../public/config/奪取スキルの効果と成長設定.json' with {type:'json'};
 import type {Point} from './Tiledマップの読み込みと検証.ts';
 import type {AilmentKind} from './毒炎などの状態異常.ts';
 import type {Balance} from './ゲーム設定の読み込み確認.ts';
@@ -29,7 +29,7 @@ export function validateStolenCatalog(input:typeof data):void {
   for(const s of input.skills){if(!s.name||!s.sources.length||s.sourceNames.length!==s.sources.length||!/^#[0-9a-f]{6}$/i.test(s.color)||!['projectile','fan','area','target-area','heal','defense','attack','party-attack','speed','dash','teleport','combo'].includes(s.mode)||!Number.isInteger(s.icon)||s.icon<0||s.icon>=30||['cooldown','range','damage','count','interval','duration','slowPercent','boost','reduction','lifesteal'].some(k=>!Number.isFinite(s[k as 'damage'])||s[k as 'damage']<0)||s.cooldown<=0||s.range<=0||!Number.isInteger(s.count)||s.count<1||s.count>10||s.interval<50||s.slowPercent>80||s.reduction>80||s.lifesteal>100||s.ailment!==null&&!['burn','poison'].includes(s.ailment))throw Error('奪取スキル「'+s.id+'」の設定を確認してください。');}
 }
 validateStolenCatalog(data);
-// ヒールの既存Lv2基準はbalance.jsonを尊重し、全技の成長数を表示にも渡します。
+// ヒールの既存Lv2基準は強さ時間出現率の調整.jsonを尊重し、全技の成長数を表示にも渡します。
 export function stolenThresholds(id:string,b:Balance):number[]{return id==='heal'?[1,b.stolenHealLevel2Kills,Math.max(b.stolenHealLevel2Kills+1,data.thresholds[2])]:data.thresholds;}
 export function stolenLevel(id:string,kills:number,b:Balance):number{return stolenExtraUnlocked(kills)&&kills>=stolenThresholds(id,b)[2]?4:stolenThresholds(id,b).filter(n=>kills>=n).length;}
 export function stolenPower(s:StolenDefinition,level:number,b:Balance){const actual=evolvedStolen(s,level),normalLevel=Math.max(1,Math.min(3,level)),growth=data.growth[normalLevel-1];return {...actual,range:actual.mode==='teleport'?actual.range*growth:actual.range,damage:actual.damage*growth,boost:actual.boost*growth,reduction:Math.min(80,actual.reduction*growth),duration:actual.duration*(1+(normalLevel-1)*data.durationGrowthPerLevel),slowPercent:Math.min(80,actual.slowPercent*growth),healPercent:b.stolenHealBasePercent+(normalLevel-1)*b.stolenHealLevel2BonusPercent,cooldown:actual.id==='heal'?b.stolenHealCooldownSeconds:actual.cooldown};}

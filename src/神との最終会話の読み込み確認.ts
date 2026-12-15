@@ -5,7 +5,7 @@ import {validPortraitStage,type PortraitStage} from './会話人物の位置大�
 import {validDialogueCue,type DialogueCue} from './セリフの表示速度と間.ts';
 import type {GuardianLine} from './中ボスの出現と討伐イベント.ts';
 // 最終決戦前の対話と、第二形態の独白を同じ編集用JSONから読みます。
-import raw from '../public/story/final-confrontation.json' with {type:'json'};
+import raw from '../public/story/神との最終決戦の会話.json' with {type:'json'};
 // portraitはそのセリフだけの神の画像です。省略時は通常の第二形態を使います。
 // 壊れた話者・外部画像URL・無限待ち時間は、表示する前に拒否します。
 export type FinalConfrontationStory={title:string;background:string;intro:(DialogueCue&{speaker:'神'|'主人公';text:string;portrait?:string;portraitStage?:PortraitStage})[];transform:(GuardianLine&{speaker:'god'})[]};

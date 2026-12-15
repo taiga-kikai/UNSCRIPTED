@@ -1,6 +1,6 @@
 // ファイルの役割：調整用JSONを読み込み数値の形式を検証します。詳しい場所の案内は FILE_GUIDE.md。
 // 初期設定から型だけを作り、実際の数値は起動時に読み込めるようにします。
-import defaults from '../public/config/balance.json' with { type: 'json' };
+import defaults from '../public/config/強さ時間出現率の調整.json' with { type: 'json' };
 // Balanceはゲームで使う設定の型です。_comment_で始まる説明用の見出しは除外します。
 export type Balance = { [Key in keyof typeof defaults as Key extends `_comment_${string}` ? never : Key]: (typeof defaults)[Key] };
 // 説明用の文字列を除き、ゲームで使う値だけを標準設定へ取り出します。
@@ -8,7 +8,7 @@ export const defaultBalance: Balance = Object.fromEntries(Object.entries(default
 // 手で編集したJSONも、異常値をゲームへ渡す前に検証します。
 export function parseBalance(input: unknown): Balance {
   // 配列・nullなどを拒否します。
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) throw Error('balance.jsonは設定項目のあるJSONにしてください。');
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) throw Error('強さ時間出現率の調整.jsonは設定項目のあるJSONにしてください。');
   // 許可した項目だけを調べます。
   const data = input as Record<string, unknown>;
   // バランス版は変更理由と一緒に記録する文字列です。

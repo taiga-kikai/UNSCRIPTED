@@ -1,6 +1,6 @@
 // ファイルの役割：セリフの文字色・大きさ・表示間隔を制御します。詳しい場所の案内は FILE_GUIDE.md。
 // 会話の演出設定を共通化し、文章はJSONで安全に変更できるようにします。
-import rawTiming from '../public/story/dialogue-timing.json' with {type:'json'};
+import rawTiming from '../public/story/セリフの表示速度と待ち時間.json' with {type:'json'};
 export type DialogueCue={red?:boolean;fontScale?:number;delayMs?:number;addressViewer?:boolean;singleLine?:boolean;characterMs?:number;holdMs?:number};
 // characterMsは1文字を出す間隔、holdMsは全文表示後の待ち時間です。単位はミリ秒です。
 export function validTypingTiming(cue: {characterMs?:unknown;holdMs?:unknown}):boolean {return (cue.characterMs===undefined||typeof cue.characterMs==='number'&&Number.isFinite(cue.characterMs)&&cue.characterMs>=5&&cue.characterMs<=200)&&(cue.holdMs===undefined||typeof cue.holdMs==='number'&&Number.isFinite(cue.holdMs)&&cue.holdMs>=1000&&cue.holdMs<=5000);}

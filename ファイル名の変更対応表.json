@@ -64,5 +64,17 @@
   "public/maps/training-room.tmj": "public/maps/第1層洞窟のマップ.tmj",
   "public/maps/undersea-base.tmj": "public/maps/海中ステージの基盤マップ.tmj",
   "public/maps/void-realm-base.tmj": "public/maps/第3層異界のマップ.tmj",
-  "public/maps/volcano-base.tmj": "public/maps/火山ステージの基盤マップ.tmj"
+  "public/maps/volcano-base.tmj": "public/maps/火山ステージの基盤マップ.tmj",
+  "public/config/balance.json": "public/config/強さ時間出現率の調整.json",
+  "public/config/afterstory.json": "public/config/裏ボスの難易度調整.json",
+  "public/config/stolen-skills.json": "public/config/奪取スキルの効果と成長設定.json",
+  "public/config/monster-art.json": "public/config/モンスター画像の設定.json",
+  "public/config/tile-themes.json": "public/config/地形タイルと通行判定の設定.json",
+  "public/story/opening.json": "public/story/導入と神託のセリフ.json",
+  "public/story/angel.json": "public/story/天使のサポート会話.json",
+  "public/story/guardian.json": "public/story/中ボス討伐後の会話.json",
+  "public/story/final-confrontation.json": "public/story/神との最終決戦の会話.json",
+  "public/story/ending.json": "public/story/エンディングの会話と分岐.json",
+  "public/story/afterstory.json": "public/story/裏ボスの挑戦と再戦の会話.json",
+  "public/story/dialogue-timing.json": "public/story/セリフの表示速度と待ち時間.json"
 }

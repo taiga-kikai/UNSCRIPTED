@@ -8,7 +8,7 @@ import { defaultBalance } from './ゲーム設定の読み込み確認.ts';
 import './party.css';
 // 職業を選ぶ段階から、実際に使う技の絵を確認できるようにします。
 import { jobSkillArt } from './職業スキル画像の選択.ts';
-// 紹介文は戦い方の案内です。数値調整は従来どおりbalance.jsonで行います。
+// 紹介文は戦い方の案内です。数値調整は従来どおり強さ時間出現率の調整.jsonで行います。
 const introductions: Record<AllyJob, { role: string; text: string; color: string }> = {
   warrior: { role: '近接・攻撃', text: '剣を振るい、正面から道を切り開く。攻守のバランスと強力な斬撃が持ち味。', color: '#d8ae76' },
   knight: { role: '近接・守護', text: '堅い守りで仲間を支える盾役。敵を引きつけ、カウンターで反撃する。', color: '#9bb9df' },

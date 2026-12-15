@@ -15,7 +15,7 @@ class Element {
 // 画像の存在確認も行い、JSON上のパスと公開素材の取り違えを検出します。
 async function check(roll, broken = false) {
   const body = new Element('body'), main = new Element('main'), header = new Element('header'), focus = new Element('button'); header.inert = true; body.append(main, header);
-  const json = JSON.parse(fs.readFileSync(path.join(root, 'public/story/ending.json'), 'utf8')), images = [];
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'public/story/エンディングの会話と分岐.json'), 'utf8')), images = [];
   const sandbox = { HTMLElement: Element, document: { body, activeElement: focus, createElement: tag => new Element(tag), querySelectorAll: () => [main, header] }, Image: class { set src(file) { assert.ok(fs.existsSync(path.join(root, file)), file); images.push(file); } }, fetch: async () => ({ ok: true, json: async () => broken ? { title: '壊れたデータ' } : json }), Math: Object.assign(Object.create(Math), { random: () => roll }) };
   vm.createContext(sandbox); vm.runInContext(source, sandbox);
   let completed = 0; await sandbox.Ending.playEnding(() => { completed++; });

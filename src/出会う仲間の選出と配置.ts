@@ -1,7 +1,7 @@
 // ファイルの役割：救出する仲間の選出と配置条件を管理します。詳しい場所の案内は FILE_GUIDE.md。
 // 職業名・スキル名・解放レベル・CDを表示と操作で共通にします。
 import { allyJobs, allyProfile, type AllyJob } from './職業ごとの仲間の基本設定.ts';
-// 数値の正本は既存のbalance.jsonとし、選択画面へ重複コピーしません。
+// 数値の正本は既存の強さ時間出現率の調整.jsonとし、選択画面へ重複コピーしません。
 import type { Balance } from './ゲーム設定の読み込み確認.ts';
 // 今回は3人固定の試験編成です。後から編成方式を変える入口として分離します。
 export type PartySelection = { player: AllyJob; companions: [] | [AllyJob, AllyJob] };
@@ -26,6 +26,6 @@ export const jobAttacks: Record<AllyJob, {name:string;icon:string}> = {
 
 // 仲間NPCの通常攻撃CDを職業ごとに読み、操作キャラのCDとは分けます。
 export function allyNormalCooldown(job: AllyJob,b: Balance): number {
-  // 職業名を設定名へ結び付け、値はbalance.jsonの1か所だけで管理します。
+  // 職業名を設定名へ結び付け、値は強さ時間出現率の調整.jsonの1か所だけで管理します。
   return {dancer:b.allyDancerAttackCooldownMs,gambler:b.allyGamblerAttackCooldownMs,warrior:b.allyWarriorAttackCooldownMs,knight:b.allyKnightAttackCooldownMs,'offensive-mage':b.allyMageAttackCooldownMs,'support-mage':b.allySupportAttackCooldownMs,thief:b.allyThiefAttackCooldownMs,archer:b.allyArcherAttackCooldownMs}[job];
 }

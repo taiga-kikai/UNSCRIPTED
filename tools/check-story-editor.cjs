@@ -28,13 +28,13 @@ vm.createContext(sandbox);vm.runInContext(script,sandbox);
 // 最後の借り物の姿を選び、大きさの変更がその場で画像のtransformへ届くか確認します。
 get('editor-line').value='22';get('editor-line').onchange();get('editor-scale').value='3.2';get('editor-scale').oninput();assert.match(find(body,'.dialogue-speaker-portrait').style.transform,/scale\(3\.2\)/);
 // ダウンロードの中身が有効なJSONで、読み戻しても位置・姿を保持するか確認します。
-async function main(){get('editor-save').onclick();assert.equal(downloads.at(-1).download,'final-confrontation.json');const saved=JSON.parse(await latestBlob.text());assert.equal(saved.intro[22].portraitStage.scale,3.2);assert.equal(saved.intro[22].portrait,'assets/world/final-shadow-v1.png');get('editor-load').files=[{size:100,text:async()=>JSON.stringify(saved)}];await get('editor-load').onchange();get('editor-line').value='22';get('editor-line').onchange();assert.equal(get('editor-scale').value,'3.2');
+async function main(){get('editor-save').onclick();assert.equal(downloads.at(-1).download,'神との最終決戦の会話.json');const saved=JSON.parse(await latestBlob.text());assert.equal(saved.intro[22].portraitStage.scale,3.2);assert.equal(saved.intro[22].portrait,'assets/world/final-shadow-v1.png');get('editor-load').files=[{size:100,text:async()=>JSON.stringify(saved)}];await get('editor-load').onchange();get('editor-line').value='22';get('editor-line').onchange();assert.equal(get('editor-scale').value,'3.2');
   // 壊れたJSONの読み込み後も、編集中の設定を失いません。
   get('editor-load').files=[{size:10,text:async()=>'{broken'}];await get('editor-load').onchange();get('editor-save').onclick();assert.deepEqual(JSON.parse(await latestBlob.text()),saved);assert.match(get('editor-notice').textContent,/保存したJSON/);
   // 設定パネルを隠しても、会話の表示を壊しません。
   get('editor-toggle').onclick();assert.equal(get('editor-panel').hidden,true);get('editor-toggle').onclick();assert.equal(get('editor-panel').hidden,false);
   // 単体HTMLが使う画像は、同梱されるpublicフォルダー内に実在します。
-  const story=JSON.parse(fs.readFileSync(path.join(root,'public/story/final-confrontation.json'),'utf8'));for(const asset of [story.background,'assets/story/god-divine-v1.png',...story.intro.flatMap(l=>l.portrait?[l.portrait]:[])])assert.ok(fs.existsSync(path.join(root,'public',asset)),asset);
+  const story=JSON.parse(fs.readFileSync(path.join(root,'public/story/神との最終決戦の会話.json'),'utf8'));for(const asset of [story.background,'assets/story/god-divine-v1.png',...story.intro.flatMap(l=>l.portrait?[l.portrait]:[])])assert.ok(fs.existsSync(path.join(root,'public',asset)),asset);
   console.log('会話編集HTML：即時反映・JSON保存／読み戻し・不正JSON時の保持・画像パスを確認しました。');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

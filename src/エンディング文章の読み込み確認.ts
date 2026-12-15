@@ -11,7 +11,7 @@ function validLines(value: unknown, scenes: Record<string, string>): value is En
 }
 // 旧版の文章のみの形式も受け入れます。画像はプロジェクト内のstory画像に限定します。
 export function parseEnding(input: unknown): EndingStory {
-  if (!record(input) || typeof input.title !== 'string' || !input.title.trim() || input.title.length > 100) throw Error('ending.jsonのタイトルを確認してください。');
+  if (!record(input) || typeof input.title !== 'string' || !input.title.trim() || input.title.length > 100) throw Error('エンディングの会話と分岐.jsonのタイトルを確認してください。');
   const scenes: Record<string, string> = {};
   if (input.scenes !== undefined) {
     if (!record(input.scenes) || Object.keys(input.scenes).length > 20) throw Error('エンディングの背景一覧を確認してください。');
@@ -21,7 +21,7 @@ export function parseEnding(input: unknown): EndingStory {
       scenes[key] = file;
     }
   }
-  if (!validLines(input.lines, scenes)) throw Error('ending.jsonの文章と背景名を確認してください。');
+  if (!validLines(input.lines, scenes)) throw Error('エンディングの会話と分岐.jsonの文章と背景名を確認してください。');
   let branches: EndingBranch[] | undefined;
   if (input.branches !== undefined) {
     if (!Array.isArray(input.branches) || !input.branches.length || input.branches.length > 8) throw Error('エンディングの分岐を確認してください。');

@@ -13,7 +13,7 @@ export function allyProfile(job: AllyJob, balance: Balance) {
   if (job === 'knight') return { name: '騎士', mode: 'melee', hp: balance.knightHp, attack: balance.knightAttack, defense: balance.knightDefense, range: balance.knightAttackRange, cooldown: balance.knightAttackCooldownMs };
   // 新職は独立した数値を読み、通常攻撃は近距離として扱います。
   if(job==='dancer'||job==='gambler')return {name:job==='dancer'?'踊り子':'ギャンブラー',mode:'melee',hp:balance[job+'Hp' as 'dancerHp'],attack:balance[job+'Attack' as 'dancerAttack'],defense:balance[job+'Defense' as 'dancerDefense'],range:balance[job+'Range' as 'dancerRange'],cooldown:balance[job+'CooldownMs' as 'dancerCooldownMs']};
-  // 残り4職の能力はbalance.jsonの職業別の仮値を読みます。
+  // 残り4職の能力は強さ時間出現率の調整.jsonの職業別の仮値を読みます。
   const key = { 'offensive-mage': 'mage', 'support-mage': 'support', thief: 'thief', archer: 'archer' }[job] as 'mage' | 'support' | 'thief' | 'archer';
   // 支援も低威力の魔力弾を使い、盗賊だけを近接攻撃にします。
   return { name: { 'offensive-mage': '魔法使い', 'support-mage': '僧侶', thief: '盗賊', archer: '弓使い' }[job], mode: job === 'thief' ? 'melee' : 'ranged', hp: balance[key + 'Hp' as 'mageHp'], attack: balance[key + 'Attack' as 'mageAttack'], defense: balance[key + 'Defense' as 'mageDefense'], range: balance[key + 'Range' as 'mageRange'], cooldown: balance[key + 'CooldownMs' as 'mageCooldownMs'] };

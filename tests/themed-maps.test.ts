@@ -13,7 +13,7 @@ import vm from 'node:vm';
 // 各テーマを検査し、開始から出口候補へ歩けることを確認します。
 test('4テーマは全88タイルを共有し、開始から出口候補へ到達できる', () => {
   // 保存されたテーマ一覧から、検査するマップを取得します。
-  const catalog = JSON.parse(fs.readFileSync(new URL('../public/config/tile-themes.json', import.meta.url), 'utf8'));
+  const catalog = JSON.parse(fs.readFileSync(new URL('../public/config/地形タイルと通行判定の設定.json', import.meta.url), 'utf8'));
   // 元24種類と追加64種類の合計を確認します。
   assert.equal(catalog.tileCount, 88); assert.equal(catalog.themes.length, 4);
   // テーマごとに、地形・タイル設定・到達可能性を確認します。

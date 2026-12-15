@@ -1,5 +1,5 @@
 // EXTRA用の30枚を描く原本です。技を表す絵に金色の二重枠と輝きを添えます。
-const fs=require('node:fs'),path=require('node:path'),catalog=require('../public/config/stolen-skills.json');
+const fs=require('node:fs'),path=require('node:path'),catalog=require('../public/config/奪取スキルの効果と成長設定.json');
 // 64角の整数座標で描き、ゲームのドット調と揃えます。
 const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const p=(points,c)=>`<polygon points="${points}" fill="${c}"/>`;

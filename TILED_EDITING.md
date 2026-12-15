@@ -99,7 +99,7 @@ Wallsには壁だけを置きます。まずは柱を1〜2マス増やす程度�
 
 ## 数値も自分で変えたいとき
 
-`public/config/balance.json` をメモ帳などで開き、数字を変えて保存 → ブラウザーを更新します。カンマ・引用符は残してください。
+`public/config/強さ時間出現率の調整.json` をメモ帳などで開き、数字を変えて保存 → ブラウザーを更新します。カンマ・引用符は残してください。
 
 | 項目 | 意味 |
 | --- | --- |
@@ -206,7 +206,7 @@ Spawnsレイヤーで「点を挿入」し、名前を次から選んで入力�
 | poison-skeleton | 毒スケルトン（紫） |
 | fire-skeleton | 炎スケルトン（濃い赤） |
 
-壁や端から離れた床へ置き、出現位置同士は34ピクセル以上離してください。保存→ゲーム再読み込みで反映。時間経過の自然出現はbalance.jsonの割合で調整します。
+壁や端から離れた床へ置き、出現位置同士は34ピクセル以上離してください。保存→ゲーム再読み込みで反映。時間経過の自然出現は強さ時間出現率の調整.jsonの割合で調整します。
 
 
 ## ドラゴン・ゴーレムを置く
@@ -279,7 +279,7 @@ Spawnsレイヤーに点を置き、名前を **dragon**（ドラゴン）また
 
 Spawnsの起動エラーには問題のオブジェクトIDを表示します。Tiledのオブジェクト一覧で対象を探し、画像として置き直すか、点として作って種類名を入力します。名前を付けただけの四角形は出現位置になりません。
 
-2026-12-08の修正：洞窟のID98〜103のリザードマンを画像へ変換。ID99と102は重複回避のため小移動。床・壁・ほかの出現位置は維持。初期敵のデータ上限は100体へ拡張、実際に出る数はbalance.jsonのmaxMonstersまでです。仲間の上限は20人のまま。
+2026-12-08の修正：洞窟のID98〜103のリザードマンを画像へ変換。ID99と102は重複回避のため小移動。床・壁・ほかの出現位置は維持。初期敵のデータ上限は100体へ拡張、実際に出る数は強さ時間出現率の調整.jsonのmaxMonstersまでです。仲間の上限は20人のまま。
 
 
 
@@ -340,7 +340,7 @@ Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にし
 
 洞窟と草原は、マップのカスタムプロパティ **randomAlly（bool）をオン** に設定済みです。固定の仲間の点は置かなくて大丈夫です。
 
-ゲーム開始・階層到着時に、残りの職業から1人を抽選します。Tiledには抽選後の位置は表示されません。**入口（Spawnsのplayer）から歩いて6マス以内、直線で4マス以上**の床へ配置します。階段からは8マス離し、敵・宝箱と重ならない場所を選びます。入口付近に広めの床を用意してください。距離は `balance.json` の `recruitEntranceMinTiles`／`recruitEntranceMaxTiles` で変更できます。再訪しても増えません。
+ゲーム開始・階層到着時に、残りの職業から1人を抽選します。Tiledには抽選後の位置は表示されません。**入口（Spawnsのplayer）から歩いて6マス以内、直線で4マス以上**の床へ配置します。階段からは8マス離し、敵・宝箱と重ならない場所を選びます。入口付近に広めの床を用意してください。距離は `強さ時間出現率の調整.json` の `recruitEntranceMinTiles`／`recruitEntranceMaxTiles` で変更できます。再訪しても増えません。
 
 地形や敵はこれまでどおり編集できます。新しいマップを進行順へ組み込む際はrandomAllyと階層順を合わせて設定します。出会いの上限は冒険中2人です。
 
@@ -359,11 +359,11 @@ Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にし
 
 草原のマッププロパティ `stairGuardian`（bool）をONに設定済みです。中ボスをSpawnsに手で追加する必要はありません。階段から10マスで1体だけ出現し、討伐と会話が終わるまで階段を使えません。階段の近くには広めの通れる床を残してください。地形と既存の敵・宝箱はそのまま編集できます。
 
-中ボスの数値は `public/config/balance.json` の **第2層の中ボス** グループ。`guardianHpBase`／`guardianHpPerLevel`＝HPの基礎値／合計Lvごとの増分、`guardianDamage*`＝攻撃、`guardianDefense*`＝防御、`guardianRenderScale`＝絵の倍率です。`guardianWarningMs` は予兆、`guardianRecoveryMs` は攻撃後の休み。`guardianEnrage*` は瀕死時の強化です。
+中ボスの数値は `public/config/強さ時間出現率の調整.json` の **第2層の中ボス** グループ。`guardianHpBase`／`guardianHpPerLevel`＝HPの基礎値／合計Lvごとの増分、`guardianDamage*`＝攻撃、`guardianDefense*`＝防御、`guardianRenderScale`＝絵の倍率です。`guardianWarningMs` は予兆、`guardianRecoveryMs` は攻撃後の休み。`guardianEnrage*` は瀕死時の強化です。
 
 ## ラスボス2形態
 
-天空神殿のマッププロパティ `adaptiveBoss`（bool）をONに設定済みです。ボスの点を増やす必要はありません。同じ1体が半分のHPで神の姿へ変身します。絵は `public/assets/world/final-shadow-v1.png`／`final-divine-v1.png`。数値は `balance.json` の `finalBoss` グループ、3層の行動分析の閾値は `insight` グループです。
+天空神殿のマッププロパティ `adaptiveBoss`（bool）をONに設定済みです。ボスの点を増やす必要はありません。同じ1体が半分のHPで神の姿へ変身します。絵は `public/assets/world/final-shadow-v1.png`／`final-divine-v1.png`。数値は `強さ時間出現率の調整.json` の `finalBoss` グループ、3層の行動分析の閾値は `insight` グループです。
 
 ### 新職を置く（2026-12-11）
 

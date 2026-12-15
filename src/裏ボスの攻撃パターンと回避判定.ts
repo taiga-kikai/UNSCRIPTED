@@ -1,5 +1,5 @@
 // 裏ボスの回避戦。描画と命中判定は同じ図形を使い、予兆と実際の攻撃を合わせます。
-import config from '../public/config/afterstory.json' with {type:'json'};
+import config from '../public/config/裏ボスの難易度調整.json' with {type:'json'};
 import {canStand,type Point,type Room} from './Tiledマップの読み込みと検証.ts';
 export const duelRules=config.duel;
 // 円形の戦場・現在の段階・開始時刻だけを保存し、再開後も同じ弾と隙間を再現します。

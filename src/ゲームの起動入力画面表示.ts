@@ -131,7 +131,7 @@ class TrainingRoom extends Phaser.Scene {
     // Viteの配置先が変わっても同じ相対フォルダーから読みます。
     const base = import.meta.env.BASE_URL;
     // セリフを外部ファイルにして、文章だけを後から変更できます。
-    this.load.json('angel-lines',base+'story/angel.json');
+    this.load.json('angel-lines',base+'story/天使のサポート会話.json');
     // TiledのJSONをPhaserのタイルマップとして読み込みます。
     for (const floor of floors) this.load.tilemapTiledJSON(floor.key, `${base}maps/${floor.file}`);
     // 床と壁、輪郭と陰影を整えた4コマのスライムを読みます。
@@ -176,7 +176,7 @@ class TrainingRoom extends Phaser.Scene {
     // 戦士は完成版の96四方の歩行と、独立した剣を使います。
     this.load.spritesheet('warrior', `${base}assets/characters/warrior/walk-v1/body-walk.png`, { frameWidth: 96, frameHeight: 96 }); this.load.image('sword', `${base}assets/characters/warrior/walk-v1/sword-layer.png`);
     // ユーザー調整済みの持ち位置と、ゲームバランスを読みます。
-    this.load.json('warrior-meta', `${base}assets/characters/warrior/walk-v1/frame-metadata.json`); this.load.json('balance', `${base}config/balance.json`);
+    this.load.json('warrior-meta', `${base}assets/characters/warrior/walk-v1/frame-metadata.json`); this.load.json('balance', `${base}config/強さ時間出現率の調整.json`);
     // 読み込み失敗は無言の黒画面にせず、日本語で表示します。
     this.load.on('loaderror', (file: Phaser.Loader.File) => this.showError(`ファイルを読み込めません：${file.key}`));
   }

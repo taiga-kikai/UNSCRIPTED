@@ -15,7 +15,7 @@ import {finalConfrontation} from './神との最終会話の読み込み確認.t
 import {summarizeCombat,combineTotals,floorAdvice,bossTendency,chooseBossPattern,type FloorReport} from './階層ごとの戦闘の振り返り.ts';
 import {finalBossPower,finalBossStats,type FinalBossState} from './本編ラスボスの能力と形態.ts';
 // 裏ボスの終盤の手数は専用JSONに集約し、本編の神へ影響させません。
-import afterstorySettings from '../public/config/afterstory.json' with {type:'json'};
+import afterstorySettings from '../public/config/裏ボスの難易度調整.json' with {type:'json'};
 import {echoVolleyAngles,echoHitPower,type EchoVolley} from './裏ボスの旧弾幕と威力上限.ts';
 // 階段の守護者と神の割り込み会話を共通設定から読みます。
 import {guardianPower,guardianStory,type GuardianPower,type GuardianEvent} from './中ボスの出現と討伐イベント.ts';
@@ -508,12 +508,12 @@ export class Battle {
     if(this.recruitEncounters.size>=2)return;const jobs=allyJobs.filter(job=>job!==this.player.job&&!this.knights.some(k=>k.job===job)&&![...this.recruitEncounters.values()].some(k=>k.job===job));if(!jobs.length)return;
     // 入口のマスから上下左右へ探索し、壁で隔てられた孤立した床を候補にしません。
     const size=room.tileSize,start={x:Math.floor(room.player.x/size),y:Math.floor(room.player.y/size),distance:0},queue=[start],seen=new Set([start.x+','+start.y]);let spot:Point|undefined,count=0;
-    // 入口から歩いて最大6マスの範囲を探索し、開始点から4マス以上離れた床で待ってもらいます。数値はbalance.jsonで調整できます。
+    // 入口から歩いて最大6マスの範囲を探索し、開始点から4マス以上離れた床で待ってもらいます。数値は強さ時間出現率の調整.jsonで調整できます。
     for(let i=0;i<queue.length;i++){const cell=queue[i],point={x:(cell.x+.5)*size,y:(cell.y+.5)*size};if(canStand(room,point.x,point.y,this.balance.playerRadius)&&Math.hypot(point.x-room.player.x,point.y-room.player.y)>=this.balance.recruitEntranceMinTiles*size&&(room.stairs??[]).every(p=>Math.hypot(p.x-point.x,p.y-point.y)>8*size)&&[...this.slimes,...this.knights,...this.statues,...(room.chests??[])].every(p=>Math.hypot(p.x-point.x,p.y-point.y)>=64)){count++;if(this.random()<1/count)spot=point;}
       // キャラが通れる隣のマスだけを訪ね、マップ外や同じマスの再探索を防ぎます。
       for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const x=cell.x+dx,y=cell.y+dy,id=x+','+y;if(cell.distance>=this.balance.recruitEntranceMaxTiles||x<0||y<0||x>=room.width||y>=room.height||seen.has(id)||!canStand(room,(x+.5)*size,(y+.5)*size,this.balance.playerRadius))continue;seen.add(id);queue.push({x,y,distance:cell.distance+1});}}
     // 安全な場所がない場合は無理に壁へ置かず、編集時に直せるエラーを出します。
-    if(!spot)throw Error('仲間の配置場所がありません。入口付近に敵・宝箱と重ならない床を作ってください。距離はbalance.jsonのrecruitEntranceMinTiles／recruitEntranceMaxTilesで調整できます（階段からは8マス離します）。');
+    if(!spot)throw Error('仲間の配置場所がありません。入口付近に敵・宝箱と重ならない床を作ってください。距離は強さ時間出現率の調整.jsonのrecruitEntranceMinTiles／recruitEntranceMaxTilesで調整できます（階段からは8マス離します）。');
     // 未救出の1人を作ります。近づくと既存の救出処理で同行を始めます。
     const job=jobs[Math.min(jobs.length-1,Math.floor(this.random()*jobs.length))],member=makeKnight({...spot,job},this.knightId++,this.balance);this.recruitEncounters.set(key,member);this.knights.push(member);
   }

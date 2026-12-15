@@ -7,7 +7,7 @@ import {allyJobs,type AllyJob} from '../src/職業ごとの仲間の基本設定
 import {Battle} from '../src/戦闘移動回復の中心処理.ts';
 import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
 // ユーザーが編集する実際の会話データを検証対象にします。
-const raw=()=>JSON.parse(readFileSync('public/story/opening.json','utf8'));
+const raw=()=>JSON.parse(readFileSync('public/story/導入と神託のセリフ.json','utf8'));
 // 同じ職業に対応する回答を選び、神の宣告まで会話を進めます。
 function oracle(job:AllyJob){const g=new OpeningStory(parseOpening(raw()));for(let i=0;i<100&&g.node.type!=='vocation';i++){if(g.node.type==='question')g.answer(g.node.choices!.find(c=>c.jobs.includes(job))!.id);else g.next();}assert.equal(g.node.type,'vocation');return g;}
 // 6職すべてが答えから提案され、そのままの職業で探索へ進めます。

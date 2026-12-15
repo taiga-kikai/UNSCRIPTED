@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseEnding, selectEnding } from '../src/エンディング文章の読み込み確認.ts';
 // 調整し直した確率も実際のデータで検査できるよう、ファイルから読みます。
-const raw = JSON.parse(fs.readFileSync('public/story/ending.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('public/story/エンディングの会話と分岐.json', 'utf8'));
 const story = parseEnding(raw);
 test('共通の神の間・洞窟を経て、50％の境界で冒険とパン屋へ分かれる', () => {
   for (const [roll, branchId] of [[0, 'adventure'], [0.499999, 'adventure'], [0.5, 'bakery'], [0.999999, 'bakery']] as const) {

@@ -24,7 +24,7 @@ export function startOpening(onComplete:(party:PartySelection)=>void):void {
     root.replaceChildren();root.className='opening-story loading';const loading=document.createElement('p');loading.className='story-loading';loading.textContent='物語を読み込み中…';root.append(loading);
     try{
       // 不正な文章データは、背景や職業選択へ使う前に検証します。
-      const response=await fetch(import.meta.env.BASE_URL+'story/opening.json',{cache:'no-store'});if(!response.ok)throw Error('opening.jsonを読み込めませんでした。');const data=parseOpening(await response.json());model=new OpeningStory(data);
+      const response=await fetch(import.meta.env.BASE_URL+'story/導入と神託のセリフ.json',{cache:'no-store'});if(!response.ok)throw Error('導入と神託のセリフ.jsonを読み込めませんでした。');const data=parseOpening(await response.json());model=new OpeningStory(data);
       // 4場面を先に用意し、会話を進めたときに白い画面を出さないようにします。
       await Promise.all([...Object.values(data.scenes),...Object.values(data.speakers).filter(speaker=>speaker.portrait).map(speaker=>({image:speaker.portrait!}))].map(scene=>new Promise<void>((resolve,reject)=>{const image=new Image();image.onload=()=>resolve();image.onerror=()=>reject(Error('背景画像を読み込めません：'+scene.image));image.src=import.meta.env.BASE_URL+scene.image;})));
       if(completed)return;render(data);

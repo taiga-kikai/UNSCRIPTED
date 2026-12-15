@@ -11,7 +11,7 @@ export async function playEnding(onComplete: () => void, random: () => number = 
   // クリック連打やSpaceキーでも、勝利結果への移動は一度だけです。
   const finish = () => { if (done) return; done = true; root.remove(); background.forEach((element, index) => { element.inert = previousInert[index]; }); if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true }); onComplete(); };
   try {
-    const response = await fetch(import.meta.env.BASE_URL + 'story/ending.json', { cache: 'no-store' });
+    const response = await fetch(import.meta.env.BASE_URL + 'story/エンディングの会話と分岐.json', { cache: 'no-store' });
     if (!response.ok) throw Error('文章を読み込めませんでした。');
     // 抽選はここだけで実行します。両ルートとも共通の会話を経て、選ばれた結末へ進みます。
     const story = parseEnding(await response.json()), ending = selectEnding(story, random); let index = 0, shownScene = '';

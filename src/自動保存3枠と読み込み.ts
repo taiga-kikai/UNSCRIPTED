@@ -14,7 +14,7 @@ import type {AfterstoryRecord} from './裏ボスの準備と再挑戦.ts';
 export type SavedMember = { job: AllyJob; level: number; experience: number; hp: number; weapon: WeaponId; rescued: boolean; x: number; y: number };
 export type CheckpointProgress = { tutorialSeen?: boolean; player: SavedMember; members: SavedMember[]; potionCount: number; weaponCounts: Partial<Record<LootWeaponId, number>>; stolenKills: Record<string, number>; stolenEquipped?: string; floorReports: FloorReport[]; floorStyles: CombatStyle[] };
 export type SaveGame = { game: 'UNSCRIPTED'; version: 1 | 2; mode: 'floor-entry' | 'live'; savedAt: string; rulesVersion: string; floorIndex: number; progress: CheckpointProgress; live?: LiveState;afterstory?:AfterstoryRecord };
-// 値の上限は読み込みを安全にするための形式上の制限です。ゲームの強さはbalance.jsonで調整します。
+// 値の上限は読み込みを安全にするための形式上の制限です。ゲームの強さは強さ時間出現率の調整.jsonで調整します。
 export const MAX_SAVE_BYTES = 2097152;
 export type SaveStorage = Pick<Storage, 'getItem' | 'setItem'>;
 export type SaveSlot = { slot: number; raw: string | null; state: 'empty' | 'ready' | 'broken' | 'unavailable'; data?: SaveGame; message?: string };

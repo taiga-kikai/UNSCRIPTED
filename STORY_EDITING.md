@@ -1,10 +1,10 @@
 # 導入ストーリーの編集
 
-セリフの正本は [opening.json](public/story/opening.json) です。文章を画像に描き込んでいないので、画像生成をやり直す必要はありません。
+セリフの正本は [導入と神託のセリフ.json](public/story/導入と神託のセリフ.json) です。文章を画像に描き込んでいないので、画像生成をやり直す必要はありません。
 
 ## セリフを変える
 
-1. `public/story/opening.json` をVS Codeなどで開く。
+1. `public/story/導入と神託のセリフ.json` をVS Codeなどで開く。
 2. `nodes` 内で変えたいセリフの `text` を編集する。
 3. 保存し、ゲームを開き直す。導入は最初から再生される。
 
@@ -61,39 +61,39 @@
 
 ## 天使のサポート（実装済み）
 
-職業決定後、神が天使を紹介します。紹介の文章は `public/story/opening.json` の `angel-introduction` から編集できます。天使の立ち絵も表示します。
+職業決定後、神が天使を紹介します。紹介の文章は `public/story/導入と神託のセリフ.json` の `angel-introduction` から編集できます。天使の立ち絵も表示します。
 
-探索中の言葉は `public/story/angel.json` です。`name` は名前、`portrait` は顔画像、`greetings` は挨拶、`growth` はレベルアップ、`loot` は入手、`treasure` は宝箱、`friendlyFire` はFF注意、`event` はその他の出来事です。各配列にセリフを追加できます。
+探索中の言葉は `public/story/天使のサポート会話.json` です。`name` は名前、`portrait` は顔画像、`greetings` は挨拶、`growth` はレベルアップ、`loot` は入手、`treasure` は宝箱、`friendlyFire` はFF注意、`event` はその他の出来事です。各配列にセリフを追加できます。
 
 成長・入手・宝箱・その他では **`{detail}` を必ず残してください**。実際のレベル・武器名・本数をそこへ差し込みます。セリフはイベント番号で選ぶため、戦闘の乱数や再描画で変わりません。
 
-天使は戦闘・被弾・経験値分配・仲間枠に参加しません。欄内は直近40件の会話履歴です。FF注意は実際に仲間へ命中したときに表示し、連撃による連投を防ぐ間隔は `balance.json` の `friendlyFireCommentCooldownMs`（仮値2500＝2.5秒）で調整できます。
+天使は戦闘・被弾・経験値分配・仲間枠に参加しません。欄内は直近40件の会話履歴です。FF注意は実際に仲間へ命中したときに表示し、連撃による連投を防ぐ間隔は `強さ時間出現率の調整.json` の `friendlyFireCommentCooldownMs`（仮値2500＝2.5秒）で調整できます。
 
 ## 第2層の中ボスと神の割り込み
 
-[public/story/guardian.json](public/story/guardian.json) を編集します。`bossName` は中ボス名、`lines` は自動再生順です。`speaker` は `god`／`angel`、`text` は文章、`red` は赤い強調、`durationMs` は表示時間（1000＝1秒、500〜30000）です。`{boss}` は中ボス名に置き換わります。最初はgod、最後はangelにしてください。
+[public/story/中ボス討伐後の会話.json](public/story/中ボス討伐後の会話.json) を編集します。`bossName` は中ボス名、`lines` は自動再生順です。`speaker` は `god`／`angel`、`text` は文章、`red` は赤い強調、`durationMs` は表示時間（1000＝1秒、500〜30000）です。`{boss}` は中ボス名に置き換わります。最初はgod、最後はangelにしてください。
 
 神の間は天使欄を丸ごと専用フレームに切り替えます。最後の神の言葉は **「Ctrl Cっと」**。強制終了を説明する文章や、実際のキー入力はありません。その後天使の会話に戻り、最終行の時間が終わると階段が使えます。戦闘は一連の会話中停止します。
 
 ## 仮エンディング
 
-`public/story/ending.json` の `lines` を配列順に読みます。`speaker` は話者、`text` は文章です。神の討伐後、「次へ」で読み進め、最後に「冒険の記録を見る」で結果画面へ進みます。現在の結末は仮案です。文章だけを編集可能で、最終決定ではありません。
+`public/story/エンディングの会話と分岐.json` の `lines` を配列順に読みます。`speaker` は話者、`text` は文章です。神の討伐後、「次へ」で読み進め、最後に「冒険の記録を見る」で結果画面へ進みます。現在の結末は仮案です。文章だけを編集可能で、最終決定ではありません。
 
-階層ごとの天使の助言は `src/階層ごとの戦闘の振り返り.ts` の `floorAdvice`、判定値は `balance.json` の `insight` グループを編集します。実測した内容を説明する定型文で、生成AIは使いません。
+階層ごとの天使の助言は `src/階層ごとの戦闘の振り返り.ts` の `floorAdvice`、判定値は `強さ時間出現率の調整.json` の `insight` グループを編集します。実測した内容を説明する定型文で、生成AIは使いません。
 
 ## 最終決戦前・第二形態の会話（2026-12-11）
 
-`public/story/final-confrontation.json` を編集します。
+`public/story/神との最終決戦の会話.json` を編集します。
 
 - `title`：神の間の見出し。`background`：プロジェクト内の背景PNG。
 - `intro`：戦闘前の会話。`speaker` は「神」または「主人公」、`text` は文章。配列順にクリックで進み、最後は「最終決戦へ」。
 - `transform`：HP50％以下で流す神の独白。`speaker` は `god` 固定、`text` は文章、`red` は赤い強調、`durationMs` は1行の表示時間（1000＝1秒）。各500〜30000ms。
 
-独白は自動再生で、終了後に天使欄へ戻って第二形態の戦闘を再開します。どちらの会話中も戦闘は進みません。結末は従来どおり `ending.json` を編集してください。
+独白は自動再生で、終了後に天使欄へ戻って第二形態の戦闘を再開します。どちらの会話中も戦闘は進みません。結末は従来どおり `エンディングの会話と分岐.json` を編集してください。
 
 ## 会話イラストを変える
 
-- public/story/opening.json の speakers で、各人物の portrait を画像の場所へ変更します。画像は public/assets/story/ に置きます。
+- public/story/導入と神託のセリフ.json の speakers で、各人物の portrait を画像の場所へ変更します。画像は public/assets/story/ に置きます。
 - 幼馴染は dialogue-cast-v1.png の portraitFrame: 1、神官は同じ画像の portraitFrame: 2。位置は0から数えます。
 - 単独画像へ変える場合は portraitFrame を削除してください。天使・神は単独画像です。
 - 主人公・心の声・地の文にはイラストを出しません。生成シート左側の仮主人公も未採用です。
@@ -105,9 +105,9 @@
 
 ## 神の問いかけ・神託3問（2026-12-11）
 
-- 中ボス後：`public/story/guardian.json` の `lines`。
-- 決戦前：`public/story/final-confrontation.json` の `intro`。
-- 神託：`public/story/opening.json`。現在3問、全8職に各3種類の回答。質問数は2〜5問に対応。
+- 中ボス後：`public/story/中ボス討伐後の会話.json` の `lines`。
+- 決戦前：`public/story/神との最終決戦の会話.json` の `intro`。
+- 神託：`public/story/導入と神託のセリフ.json`。現在3問、全8職に各3種類の回答。質問数は2〜5問に対応。
 
 セリフに `red: true` で赤文字、`fontScale: 1.65` で文字倍率（0.8〜2.5）、`delayMs: 1600` で表示前の沈黙（0〜5000ミリ秒）を指定できます。`addressViewer: true` は決戦前の画面の縁を暗くします。JSONでは各項目名を二重引用符で囲みます。
 
@@ -120,7 +120,7 @@
 
 ## 中ボス後の一行表示とテンポ
 
-`guardian.json`の指定行に`singleLine: true`を追加。通信中は操作スロットを隠して下段を全幅で使い、必要なら文字サイズを縮めて一行に収めます。文章は維持し、表示時間・沈黙を合わせて約27秒へ短縮。`durationMs`は読める時間、`delayMs`は表示前の間です。
+`中ボス討伐後の会話.json`の指定行に`singleLine: true`を追加。通信中は操作スロットを隠して下段を全幅で使い、必要なら文字サイズを縮めて一行に収めます。文章は維持し、表示時間・沈黙を合わせて約27秒へ短縮。`durationMs`は読める時間、`delayMs`は表示前の間です。
 
 
 ## 神を確認しながら動かす
@@ -128,7 +128,7 @@
 1. プロジェクトの`会話演出を編集.html`をダブルクリック。サーバー起動は不要。
 2. セリフを選び、大きさ・左右上下・近づく時間を調整。スライダーは即時反映。「この場面を再生」で動きを確認。設定パネルは隠せます。
 3. 「確認中は待ち時間を省略」を外すと本番の間も再生。「表示する姿」で第二形態／借り物の姿を切替。
-4. 「JSONを保存」で保存し、`public/story/final-confrontation.json`を置き換えてゲームを再読み込み。保存JSONをCodexへ渡して反映を依頼しても構いません。
+4. 「JSONを保存」で保存し、`public/story/神との最終決戦の会話.json`を置き換えてゲームを再読み込み。保存JSONをCodexへ渡して反映を依頼しても構いません。
 
 `portraitStage`の例：`{"scale":3.4,"x":-23,"y":30,"durationMs":1600}`。scaleは0.5〜4、xは-45〜45、yは-40〜60、移動時間は0〜5000ミリ秒。マイナスxで左、プラスyで下。省略した行は直前の設定を維持します。
 
@@ -136,7 +136,7 @@
 
 ## 神撃破後の二つの結末（2026-12-12）
 
-編集先はpublic/story/ending.jsonです。
+編集先はpublic/story/エンディングの会話と分岐.jsonです。
 
 - lines：共通の神の間→洞窟の会話。speakerは話者、textは本文、sceneは背景の名前。
 - scenes：背景名とpublic内のPNGの対応。画像に文章は焼き込んでいません。
@@ -154,7 +154,7 @@ node tools/check-ending.cjsで両ルートの全文・背景・終了・不正JS
 
 ## 神の通信の文字送り（2026-12-12）
 
-中ボス後・ラスボス変身時の神の通信は、文字送り＋自動進行になりました。`public/story/dialogue-timing.json` の `characterMs: 20` が1文字20ms、`holdMs: 1500` が全文表示後1.5秒の待ち時間です。数字を小さくすると文字が速く出ます。characterMsは5～200、holdMsは1000～5000を指定できます。
+中ボス後・ラスボス変身時の神の通信は、文字送り＋自動進行になりました。`public/story/セリフの表示速度と待ち時間.json` の `characterMs: 20` が1文字20ms、`holdMs: 1500` が全文表示後1.5秒の待ち時間です。数字を小さくすると文字が速く出ます。characterMsは5～200、holdMsは1000～5000を指定できます。
 
 各セリフにも同名の値を追加すると、その行だけ上書きできます。神の自動通信の総時間は「delayMs＋文字数×characterMs＋holdMs」です。以前のdurationMsは互換用に残していますが、この神の通信では使用しません。天使の自動行と、決戦前・導入の手動送りは従来どおりです。
 

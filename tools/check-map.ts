@@ -8,6 +8,6 @@ import { parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 付属の1部屋を、JSONとして読み込みます。
 const room = parseRoom(JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')));
 // 戦闘の数値を検証します。
-parseBalance(JSON.parse(fs.readFileSync(new URL('../public/config/balance.json', import.meta.url), 'utf8')));
+parseBalance(JSON.parse(fs.readFileSync(new URL('../public/config/強さ時間出現率の調整.json', import.meta.url), 'utf8')));
 // サイズと敵の数が見える短い結果を表示します。
 console.log(`マップOK：${room.width}×${room.height}、スライム${room.slimes.length}体。設定OK。`);

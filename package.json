@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "check:map": "node --experimental-strip-types tools/マップの床壁配置を確認する.ts",
+    "test": "node --experimental-strip-types --test 動作確認/*.test.ts",
+    "check:map": "node --experimental-strip-types 制作補助/マップの床壁配置を確認する.ts",
     "build": "npm run typecheck && npm run check:map && vite build",
     "preview": "vite preview --host 127.0.0.1"
   },

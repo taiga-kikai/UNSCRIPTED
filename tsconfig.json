@@ -8,8 +8,18 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "lib": ["ES2022", "DOM"],
-    "types": ["vite/client", "node"]
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "vite/client",
+      "node"
+    ]
   },
-  "include": ["src", "tests", "tools/マップの床壁配置を確認する.ts"]
+  "include": [
+    "ゲーム本体",
+    "動作確認",
+    "制作補助/マップの床壁配置を確認する.ts"
+  ]
 }

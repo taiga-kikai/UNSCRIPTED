@@ -16,7 +16,7 @@ if errorlevel 1 (
   exit /b 1
 )
 rem 起動済みならサーバーを増やさず、同じゲーム画面を開きます。
-node tools\起動済みゲームの二重起動を防ぐ.cjs
+node 制作補助\起動済みゲームの二重起動を防ぐ.cjs
 if errorlevel 2 (
   echo Port 5173 is used by another application. Close it and try again.
   pause

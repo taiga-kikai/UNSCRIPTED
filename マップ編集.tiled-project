@@ -1,0 +1,10 @@
+{
+  "automappingRulesFile": "",
+  "commands": [],
+  "extensionsPath": "Tiled編集補助",
+  "folders": [
+    "public/maps",
+    "public/assets/world"
+  ],
+  "propertyTypes": []
+}

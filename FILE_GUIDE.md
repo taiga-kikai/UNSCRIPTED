@@ -1,5 +1,7 @@
 # ファイルの案内
 
+**英語の名前から探すときは [全ファイル名の日本語訳と役割一覧](ファイル名の日本語訳.md)。このページは「何を変えたいか」から編集先を探す案内です。
+
 [構成図・処理の流れ・拡張子の読み方](ARCHITECTURE.md)から、プログラム全体の関係を確認できます。
 
 UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本は [仕様書](AI_Action_RPG_仕様書.md) です。
@@ -93,7 +95,7 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 
 ## 検証と公開準備
 
-`npm.cmd test`、`npm.cmd run build`、`node tools/check-project-layout.cjs`で確認します。編集ツールの詳細は [toolsの案内](tools/README.md)。Cloudflare Pagesへの公開設定は別工程で、今回の整理では公開していません。
+`npm.cmd test`、`npm.cmd run build`、`node tools/check-project-layout.cjs`で確認します。編集ツールの詳細は [toolsの案内](tools/README.md)。公開先はRenderです。[公開手順](DEPLOYMENT.md)を参照してください。ゲームを変更するmainへのpushは公開更新につながります。
 
 GitHubの最終コミット欄は、最後に実際の変更をしたコミットの件名です。ソースには役割コメントを追加して各ファイルの件名にも用途を記載。画像本体は不要に加工せず、フォルダー案内と保管移動の件名で区別します。
 

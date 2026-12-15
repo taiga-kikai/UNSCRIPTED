@@ -1,9 +1,9 @@
-import {createEchoDuel} from '../src/echo-duel.ts';
+import {createEchoDuel} from '../src/裏ボスの攻撃パターンと回避判定.ts';
 // 裏ボスの自由編成・強化値・セーブ互換・広域マップを検証します。
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {afterstoryConfig,afterstoryBalance,afterstoryLines,applyAfterstoryLoadout,validateAfterstoryLoadout,completeAfterstoryRecord,type AfterstoryLoadout} from '../src/afterstory.ts';
-import {parseRoom,lineClear} from '../src/map.ts';import {Battle} from '../src/combat.ts';import {defaultBalance as b} from '../src/balance.ts';import {finalBossPower,finalBossStats} from '../src/final-boss.ts';import {floors} from '../src/floors.ts';import {createLiveSave,createSaveGame,decodeSave,parseSaveGame} from '../src/save-game.ts';import {stolenSkills} from '../src/stolen-skills.ts';
-import {echoVolleyAngles} from '../src/echo-barrage.ts';
+import {afterstoryConfig,afterstoryBalance,afterstoryLines,applyAfterstoryLoadout,validateAfterstoryLoadout,completeAfterstoryRecord,type AfterstoryLoadout} from '../src/裏ボスの準備と再挑戦.ts';
+import {parseRoom,lineClear} from '../src/Tiledマップの読み込みと検証.ts';import {Battle} from '../src/戦闘移動回復の中心処理.ts';import {defaultBalance as b} from '../src/ゲーム設定の読み込み確認.ts';import {finalBossPower,finalBossStats} from '../src/本編ラスボスの能力と形態.ts';import {floors} from '../src/階層の順番と階段判定.ts';import {createLiveSave,createSaveGame,decodeSave,parseSaveGame} from '../src/自動保存3枠と読み込み.ts';import {stolenSkills} from '../src/奪取スキルの習得と発動.ts';
+import {echoVolleyAngles} from '../src/裏ボスの旧弾幕と威力上限.ts';
 const loadout:AfterstoryLoadout={party:{player:'warrior',companions:['support-mage','knight']},weapons:['legend-sword','legend-healing-staff','legend-sword'],skill:'heal',arena:0};
 const map=(i=0)=>parseRoom(JSON.parse(fs.readFileSync(new URL('../public/maps/'+afterstoryConfig.arenas[i].file,import.meta.url),'utf8')));
 function game(){const value=new Battle(map(),afterstoryBalance(b),()=>.5);applyAfterstoryLoadout(value,structuredClone(loadout));return value;}
@@ -25,7 +25,7 @@ test('全方位弾には回転する抜け道があり、弾の同時数を200�
 // NPCの攻撃を止め、FFや反撃を混ぜずに回避AIだけでは無傷で済まないことを確認します。
 
 // 傷は裏ボスの実被弾だけで付与し、回復手段を重ねても共通の上限を使います。
-import {addEchoWound,echoHealing,echoWoundEffects} from '../src/echo-wounds.ts';
+import {addEchoWound,echoHealing,echoWoundEffects} from '../src/旧仕様の影の傷と回復制限.ts';
 test('影の傷は3段階、4秒回避で解除。回復枠は受け手ごとに共有する',()=>{
  const body={hp:0} as {hp:number;echoWoundStacks?:number;echoWoundUntil?:number};
  addEchoWound(body,100);assert.equal(echoHealing(body,100,10,100),6.5);

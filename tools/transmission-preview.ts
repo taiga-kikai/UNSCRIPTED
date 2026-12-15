@@ -1,8 +1,8 @@
 // 開発用の確認画面です。ゲームの戦闘や本物のセーブには触れません。
 import '../src/style.css';
-import { guardianStory } from '../src/guardian.ts';
-import { renderGuardianTransmission } from '../src/guardian-ui.ts';
-import { cueTotalMs } from '../src/dialogue-cues.ts';
+import { guardianStory } from '../src/中ボスの出現と討伐イベント.ts';
+import { renderGuardianTransmission } from '../src/中ボス討伐後の神の会話画面.ts';
+import { cueTotalMs } from '../src/セリフの表示速度と間.ts';
 // ユーザーが指定した赤い文章から再生し、次のセリフへの切り替わりまで確認できます。
 const lines=guardianStory.lines.filter(line=>line.speaker==='god'),start=Math.max(0,lines.findIndex(line=>line.text.includes('意志とは別')));
 let index=start,elapsed=0,paused=false,last=performance.now();

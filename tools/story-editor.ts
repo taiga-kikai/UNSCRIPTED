@@ -1,9 +1,9 @@
 // ファイルの役割：神の会話演出を調整する編集画面を制御する開発補助ツールです。
 // サーバーを立てずに神の接近演出を調整できる、ローカルHTML用の操作部分です。
-import {finalConfrontation,parseFinalConfrontation,type FinalConfrontationStory} from '../src/final-confrontation.ts';
-import {playFinalConfrontation} from '../src/final-confrontation-ui.ts';
-import {applyPortraitStage,portraitStageAt,type PortraitStage} from '../src/portrait-staging.ts';
-import {applyDialogueCue} from '../src/dialogue-cues.ts';
+import {finalConfrontation,parseFinalConfrontation,type FinalConfrontationStory} from '../src/神との最終会話の読み込み確認.ts';
+import {playFinalConfrontation} from '../src/神との最終会話の画面.ts';
+import {applyPortraitStage,portraitStageAt,type PortraitStage} from '../src/会話人物の位置大きさ接近演出.ts';
+import {applyDialogueCue} from '../src/セリフの表示速度と間.ts';
 // 編集中の値は元データと別に持ち、読み込み失敗で現在の編集を失いません。
 let story:FinalConfrontationStory=structuredClone(finalConfrontation),original=structuredClone(story),index=0,cleanup:undefined|(()=>void);
 const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;

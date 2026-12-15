@@ -3,9 +3,9 @@ import { test } from 'node:test';
 // 期待値との比較に使います。
 import assert from 'node:assert/strict';
 // 戦闘本体を表示なしで動かします。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 設定の検証もゲームと共通にします。
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 動かないプレイヤーで、矢の進行を確認します。
 const idle = { x: 0, y: 0, aim: { x: 600, y: 300 }, attack: false, dodge: false };
 // 射程内に1体を置き、自然出現は切って個々の攻撃を確かめます。

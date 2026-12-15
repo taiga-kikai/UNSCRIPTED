@@ -3,13 +3,13 @@ import { test } from 'node:test';
 // 倍率・命中・持続時間を比較します。
 import assert from 'node:assert/strict';
 // 本体と職業型を読みます。
-import { Battle, type Slime } from '../src/combat.ts';
+import { Battle, type Slime } from '../src/戦闘移動回復の中心処理.ts';
 // 既存の素材・設定で再現します。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 仲間の型と成長計算を使います。
-import type { Knight } from '../src/knights.ts';
+import type { Knight } from '../src/仲間の初期状態と移動.ts';
 // 各職の覚醒能力も同じ式で検査します。
-import { knightStats } from '../src/progression.ts';
+import { knightStats } from '../src/経験値レベル覚醒の計算.ts';
 // 検査中の敵の動き・反撃・ランダムドロップを止めます。
 const balance = { ...defaultBalance, slimeHp: 10000, slimeSpeed: 0, slimeTriggerRange: 1, slimeWarningMs: 10000, knightSpeed: 0, mageSpeed: 0, supportSpeed: 0, archerSpeed: 0, criticalChancePercent:0,warriorCriticalBonusPercent:0, potionDropPercent: 0 };
 // 壁のない小部屋に指定職を1人置きます。

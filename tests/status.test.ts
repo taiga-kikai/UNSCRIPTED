@@ -1,8 +1,8 @@
 // 状態異常を本物の戦闘時計で進め、付与・継続ダメージ・反射・死亡を検証します。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Battle } from '../src/combat.ts';
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
+import { defaultBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 成長や攻撃を混ぜず、状態異常だけのHP変化を観察します。
 const b={...defaultBalance,playerHp:100,slimeHp:1000,skeletonHp:2000,bossHp:10000,slimeSpeed:0,knightSpeed:0,slimeTriggerRange:1,slimeWarningMs:10000,potionDropPercent:0};
 const idle={x:0,y:0,aim:{x:401,y:400},attack:false,dodge:false};

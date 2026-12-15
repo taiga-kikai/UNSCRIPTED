@@ -7,7 +7,7 @@ function checkTrainingMap() {
     // 現在開いているマップを使い、未保存の編集も確認します。
     var map = tiled.activeAsset;
     // タイルセット単体を開いている場合は、マップを開くよう案内します。
-    if (!map || !map.isTileMap) { tiled.alert('training-room.tmjを開いてください。'); return; }
+    if (!map || !map.isTileMap) { tiled.alert('第1層洞窟のマップ.tmjを開いてください。'); return; }
     // 問題ごとに、レイヤー・マス・直し方を記録します。
     var issues = [];
     // 床と壁を別々に調べます。

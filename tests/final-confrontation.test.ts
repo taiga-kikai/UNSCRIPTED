@@ -1,9 +1,9 @@
 // 神の間と変身中の独白は、画面を閉じるだけで戦闘が勝手に進まないよう本体でも検査します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
-import {finalConfrontation,parseFinalConfrontation} from '../src/final-confrontation.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {finalConfrontation,parseFinalConfrontation} from '../src/神との最終会話の読み込み確認.ts';
 const room={roomId:'sanctuary',adaptiveBoss:true,width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],boss:{x:480,y:400},randomSpawns:false};
 const idle={x:0,y:0,aim:{x:480,y:400},attack:false,dodge:false};
 function game(){const b=new Battle(room,defaultBalance,()=>.5);b.configureParty({player:'warrior',companions:[]});return b;}

@@ -1,9 +1,9 @@
 // ボスへ当てる範囲と、普通の敵や壁の判定を分けて検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance as b} from '../src/balance.ts';
-import {guardianPower} from '../src/guardian.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance as b} from '../src/ゲーム設定の読み込み確認.ts';
+import {guardianPower} from '../src/中ボスの出現と討伐イベント.ts';
 const room={width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};
 function setup(kind:'normal'|'guardian'|'boss',x:number,y:number,job:'warrior'|'archer'|'offensive-mage'='warrior'){const g=new Battle(room,{...b,potionDropPercent:0,slimeExperience:0},()=>.9);g.configureParty({player:job,companions:[]});const e=(g as any).makeSlime({x,y,kind:'slime'});e.hp=10000;if(kind==='guardian')e.guardian=guardianPower(1,b);if(kind==='boss')e.boss=true;g.slimes.push(e);return {g,e};}
 // 剣は中心点まで届かなくても外側に触れれば命中し、通常敵の射程は増やしません。

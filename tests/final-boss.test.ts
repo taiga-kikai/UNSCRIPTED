@@ -2,13 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance,parseBalance} from '../src/balance.ts';
-import {summarizeCombat,emptyTotals,combineTotals,bossTendency,floorAdvice,chooseBossPattern} from '../src/combat-insights.ts';
-import {finalBossStats,finalBossPower} from '../src/final-boss.ts';
-import {enemyMaxHp} from '../src/enemy-types.ts';
-import {parseEnding} from '../src/ending-story.ts';
-import type {Room} from '../src/map.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {summarizeCombat,emptyTotals,combineTotals,bossTendency,floorAdvice,chooseBossPattern} from '../src/階層ごとの戦闘の振り返り.ts';
+import {finalBossStats,finalBossPower} from '../src/本編ラスボスの能力と形態.ts';
+import {enemyMaxHp} from '../src/モンスターの種類と画像名.ts';
+import {parseEnding} from '../src/エンディング文章の読み込み確認.ts';
+import type {Room} from '../src/Tiledマップの読み込みと検証.ts';
 const idle={x:0,y:0,aim:{x:500,y:400},attack:false,dodge:false};
 const room=(floor?:number):Room=>({roomId:'room-'+floor,analysisFloor:floor,width:40,height:30,tileSize:32,walls:new Set(),player:{x:400,y:400},slimes:[],randomSpawns:false});
 // 多数の敵に当たる一撃を、複数回の命中として数えません。

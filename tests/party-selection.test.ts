@@ -3,13 +3,13 @@ import { test } from 'node:test';
 // 比較にはNode標準の検証を使います。
 import assert from 'node:assert/strict';
 // 敵の移動と出現を止めた部屋で、操作による変化だけを検査します。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 実際の初期能力と解放レベルを使います。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 全6職と、表示にも使う成長式を読みます。
-import { allyJobs, type AllyJob } from '../src/allies.ts';
-import { knightStats } from '../src/progression.ts';
-import { validateParty } from '../src/party.ts';
+import { allyJobs, type AllyJob } from '../src/職業ごとの仲間の基本設定.ts';
+import { knightStats } from '../src/経験値レベル覚醒の計算.ts';
+import { validateParty } from '../src/出会う仲間の選出と配置.ts';
 // 広い床を使い、テスト中だけ敵と仲間の移動を止めます。
 const b={...defaultBalance,slimeHp:100000,slimeSpeed:0,slimeTriggerRange:0,knightSpeed:0,mageSpeed:0,supportSpeed:0,archerSpeed:0,thiefSpeed:0,potionDropPercent:0,criticalChancePercent:0};
 // 選択しなかった職業から2人を選び、主人公の左右に配置します。

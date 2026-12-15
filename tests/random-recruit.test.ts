@@ -3,9 +3,9 @@ import {test} from 'node:test';
 // 職業・人数・距離の誤りを検出します。
 import assert from 'node:assert/strict';
 // 画面と共通の戦闘・設定・マップ読込を使います。
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
-import {parseRoom,type Room} from '../src/map.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {parseRoom,type Room} from '../src/Tiledマップの読み込みと検証.ts';
 import {readFileSync} from 'node:fs';
 // 敵がいない部屋を使い、出会いの抽選だけを確認します。
 const room=(id:string):Room=>({roomId:id,randomAlly:true,width:40,height:30,tileSize:32,walls:new Set(),player:{x:112,y:112},slimes:[],stairs:[{x:1104,y:784}],randomSpawns:false});
@@ -28,5 +28,5 @@ test('孤立部屋を避け、配置できない時は明確なエラーにす�
 // ユーザーの実マップでも設定を読み、地形上に置けることを確認します。
 test('洞窟と草原はTiledのランダム救出が有効で固定仲間なし',()=>{
   const g=new Battle(room('init'),defaultBalance,()=>.5);g.configureParty({player:'warrior',companions:[]});
-  for(const file of ['training-room.tmj','grassland-base.tmj']){const r=parseRoom(JSON.parse(readFileSync('public/maps/'+file,'utf8')));r.roomId=file;assert.equal(r.randomAlly,true);assert.equal(r.knights?.length,0);const b=new Battle(r,defaultBalance,()=>.5);b.configureParty({player:'warrior',companions:[]});assert.equal(b.knights.length,1);assert.ok(r.stairs?.every(s=>Math.hypot(s.x-b.knights[0].x,s.y-b.knights[0].y)>256));}
+  for(const file of ['第1層洞窟のマップ.tmj','第2層草原のマップ.tmj']){const r=parseRoom(JSON.parse(readFileSync('public/maps/'+file,'utf8')));r.roomId=file;assert.equal(r.randomAlly,true);assert.equal(r.knights?.length,0);const b=new Battle(r,defaultBalance,()=>.5);b.configureParty({player:'warrior',companions:[]});assert.equal(b.knights.length,1);assert.ok(r.stairs?.every(s=>Math.hypot(s.x-b.knights[0].x,s.y-b.knights[0].y)>256));}
 });

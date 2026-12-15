@@ -1,10 +1,10 @@
 // 一瞬で続けて起きた入手も消さず、同じ文章の別イベントも残します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CommentFeed} from '../src/comment-feed.ts';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
-import type {Room} from '../src/map.ts';
+import {CommentFeed} from '../src/イベントの会話履歴.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import type {Room} from '../src/Tiledマップの読み込みと検証.ts';
 // 描画やユーザーの地形に依存しない、小さな部屋です。
 const room:Room={width:20,height:15,tileSize:32,walls:new Set(),player:{x:240,y:240},slimes:[],randomSpawns:false,chests:[{x:272,y:240}]};
 const idle={x:0,y:0,aim:{x:300,y:240},attack:false,dodge:false};

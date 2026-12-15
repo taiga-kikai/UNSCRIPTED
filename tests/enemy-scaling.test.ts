@@ -1,11 +1,11 @@
 // 階層別の敵が出現後に変化しないことを、実際の戦闘と共通の計算で確認します。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { snapshotEnemyStats } from '../src/enemy-scaling.ts';
-import { defaultBalance as b, parseBalance } from '../src/balance.ts';
-import { Battle, type Slime } from '../src/combat.ts';
-import { enemyMaxHp, newEnemyStats } from '../src/enemy-types.ts';
-import type { Room } from '../src/map.ts';
+import { snapshotEnemyStats } from '../src/階層とレベルに応じた敵の強さ.ts';
+import { defaultBalance as b, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
+import { Battle, type Slime } from '../src/戦闘移動回復の中心処理.ts';
+import { enemyMaxHp, newEnemyStats } from '../src/モンスターの種類と画像名.ts';
+import type { Room } from '../src/Tiledマップの読み込みと検証.ts';
 // 壁や個人のマップ編集に左右されない、十分に広い検証用の床です。
 const room = (floor = 1): Room => ({ analysisFloor: floor, width: 80, height: 60, tileSize: 32, walls: new Set(), player: { x: 640, y: 640 }, slimes: [] });
 const idle = { x: 0, y: 0, aim: { x: 700, y: 640 }, attack: false, dodge: false };

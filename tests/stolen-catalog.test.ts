@@ -1,12 +1,12 @@
 // 採用した全モンスターの登録と、実際の戦闘で技を使った結果を確認します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
-import {enemyKinds} from '../src/enemy-types.ts';
-import {stolenSkills,stolenDetails,stolenLevel,validateStolenCatalog} from '../src/stolen-skills.ts';
-import {jobSkillDetails} from '../src/skill-details.ts';
-import {allyJobs} from '../src/allies.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {enemyKinds} from '../src/モンスターの種類と画像名.ts';
+import {stolenSkills,stolenDetails,stolenLevel,validateStolenCatalog} from '../src/奪取スキルの習得と発動.ts';
+import {jobSkillDetails} from '../src/職業スキルの説明文.ts';
+import {allyJobs} from '../src/職業ごとの仲間の基本設定.ts';
 import catalog from '../public/config/stolen-skills.json' with {type:'json'};
 const room={width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};
 const idle={x:0,y:0,aim:{x:500,y:400},attack:false,dodge:false};

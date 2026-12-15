@@ -8,7 +8,7 @@ async function check() {
     // 起動済みページの見出しと読み込み先を確認します。
     const html = await response.text();
     // 別のサービスなら終了番号2で知らせ、勝手に停止させません。
-    process.exitCode = response.ok && html.includes('RULEBOUND') && html.includes('/src/main.ts') ? 0 : 2;
+    process.exitCode = response.ok && html.includes('RULEBOUND') && html.includes('/src/ゲームの起動入力画面表示.ts') ? 0 : 2;
   } catch {
     // 接続できなければ終了番号1とし、通常の起動処理へ進みます。
     process.exitCode = 1;

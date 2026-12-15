@@ -1,11 +1,11 @@
 // 全滅後に成長や探索結果を巻き戻さず、入口へ戻れることを検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance as b,parseBalance} from '../src/balance.ts';
-import {knightStats} from '../src/progression.ts';
-import {canStand,type Room} from '../src/map.ts';
-import {createLiveSave,decodeSave} from '../src/save-game.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance as b,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {knightStats} from '../src/経験値レベル覚醒の計算.ts';
+import {canStand,type Room} from '../src/Tiledマップの読み込みと検証.ts';
+import {createLiveSave,decodeSave} from '../src/自動保存3枠と読み込み.ts';
 const room:Room={width:40,height:30,tileSize:32,walls:new Set(),player:{x:96,y:96},slimes:[{x:600,y:600}],knights:[{x:128,y:96,job:'knight'},{x:800,y:640,job:'archer'}],randomSpawns:false};
 function lost(){const g=new Battle(room,b);g.player.level=8;g.player.experience=17;g.equippedWeapon='iron-sword';g.weaponCounts={'iron-sword':2};g.potionCount=2;g.stolen.kills.heal=6;g.stolen.equipped='heal';g.knights[0].rescued=true;g.knights[0].level=6;g.knights[0].weapon='iron-sword';g.player.x=700;g.player.y=500;g.player.hp=0;g.knights[0].hp=0;g.result='lost';g.elapsed=5000;g.attackReady=7000;g.skillReady=[8000,9000,10000];return g;}
 test('入口で主人公と救出済み仲間がHP20％になり、成長・装備・獲得品・CDを保つ',()=>{

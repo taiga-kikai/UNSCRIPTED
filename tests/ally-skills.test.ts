@@ -3,13 +3,13 @@ import { test } from 'node:test';
 // 小数の回復・軽減も比較します。
 import assert from 'node:assert/strict';
 // 表示なしの戦闘本体と設定を使います。
-import { Battle, type AttackSource } from '../src/combat.ts';
+import { Battle, type AttackSource } from '../src/戦闘移動回復の中心処理.ts';
 // 仮値が変わっても仕様の検査値は固定します。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 覚醒後の能力と効果アイコンを共通式で確認します。
-import { knightStats, playerStats } from '../src/progression.ts';
+import { knightStats, playerStats } from '../src/経験値レベル覚醒の計算.ts';
 // 表示用の効果は、期限切れや死亡で消えることを調べます。
-import { allyEffects } from '../src/effects-ui.ts';
+import { allyEffects } from '../src/強化状態異常のアイコン表示.ts';
 // 敵の反撃や自然出現を止め、スキルそのものを観察します。
 const balance = { ...defaultBalance, knightHp: 160, knightAttack: 12, knightDefense: 6, knightSpeed: 0, thiefSpeed: 0, slimeHp: 10000, slimeSpeed: 0, slimeTriggerRange: 1, slimeWarningMs: 10000, slimeBlastRadius: 1, knightGuardDurationSeconds: 5, knightRegenIntervalMs: 1000, knightRegenPercent: 5, knightChargeReductionPercent: 80, knightChargeMultiplier: 1.3 };
 // 必要な敵だけを置いた部屋を作ります。

@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><title>裏ボス編の制作確認</title><style>body{background:#142135;color:#fff;font:17px system-ui;padding:24px}button,a{display:block;margin:15px;padding:14px;color:inherit;background:#344759;border:1px solid #bac6ce}#status{white-space:pre-line}</style><h1>裏ボス編の制作確認</h1><p>会話・準備のプレビューは保存に触れません。実ゲーム確認用のボタンだけが、データ3を一時変更します。</p><button id="preview">会話と準備画面を見る（保存しない）</button><button id="prepare">データ3にクリア済みのテスト記録を用意する</button><a href="/">ゲームのタイトルへ</a><button id="restore">データ3をテスト前へ戻す</button><p id="status"></p><script type="module">
 // このページは開発サーバー用です。公開ビルドの入口やゲームの機能には登録しません。
-import {showAfterstoryPreparation} from '../src/afterstory-ui.ts';import {Battle} from '../src/combat.ts';import {defaultBalance} from '../src/balance.ts';import {SaveRepository,createSaveGame} from '../src/save-game.ts';
-import {renderStolenAcquisition} from '../src/stolen-ui.ts';
+import {showAfterstoryPreparation} from '../src/裏ボスの会話と編成画面.ts';import {Battle} from '../src/戦闘移動回復の中心処理.ts';import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';import {SaveRepository,createSaveGame} from '../src/自動保存3枠と読み込み.ts';
+import {renderStolenAcquisition} from '../src/奪取スキルの一覧と詳細画面.ts';
 // 大型通知もゲームと同じ部品で確認できます。冒険の保存には触れません。
 const extraNotice=document.createElement('div'),extraButton=document.createElement('button');extraNotice.id='extra-notice';extraNotice.hidden=true;extraNotice.innerHTML='<span id="extra-notice-icon"></span><span id="extra-notice-text"></span>';extraButton.textContent='EXTRA解放の大きな表示を確認';extraButton.onclick=()=>{renderStolenAcquisition(extraNotice,{name:'セレスティアルヒール'});setTimeout(()=>renderStolenAcquisition(extraNotice,undefined),5000);};document.body.append(extraButton,extraNotice);
 const status=document.querySelector('#status'),repository=new SaveRepository(()=>localStorage,defaultBalance),backupKey='unscripted:afterstory-test-backup';

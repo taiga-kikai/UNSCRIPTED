@@ -32,17 +32,17 @@
   "arenas": [
     {
       "name": "薄明の外縁街",
-      "file": "afterstory-town.tmj",
+      "file": "裏ボス薄明の外縁街のマップ.tmj",
       "description": "街へ続く大通りと広場。建物の間を抜けて影を迎え撃つ。"
     },
     {
       "name": "星映しの湖畔",
-      "file": "afterstory-lake.tmj",
+      "file": "裏ボス星映しの湖畔のマップ.tmj",
       "description": "水面を囲む広い岸辺と橋。中央広場から周囲へ回り込める。"
     },
     {
       "name": "忘却の花園",
-      "file": "afterstory-garden.tmj",
+      "file": "裏ボス忘却の花園のマップ.tmj",
       "description": "異界の花園と古い遺構。大きな回廊がいくつもの広場をつなぐ。"
     }
   ],

@@ -1,8 +1,8 @@
 // Qの回復先を、80％の境界・最大HPの違い・対象なし・所持数で検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Battle } from '../src/combat.ts';
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
+import { defaultBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 const balance = {...defaultBalance,playerHp:100,knightHp:200,archerHp:100,potionSelfPriorityPercent:80,potionHealPercent:30,potionStartCount:2};
 const input = {x:0,y:0,aim:{x:400,y:400},attack:false,dodge:false,potion:true};
 function game() {

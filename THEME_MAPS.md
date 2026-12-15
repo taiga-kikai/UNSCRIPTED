@@ -11,12 +11,12 @@
 
 | テーマ | 編集するファイル | たたき台の形 |
 | --- | --- | --- |
-| 火山 | [volcano-base.tmj](public/maps/volcano-base.tmj) | 黒い岩の広間を曲がった通路で接続 |
-| 海中 | [undersea-base.tmj](public/maps/undersea-base.tmj) | 海底の遺跡に広い部屋と砂の道 |
-| 草原 | [grassland-base.tmj](public/maps/grassland-base.tmj) | 広い草地に土道・木・岩 |
-| 異界 | [void-realm-base.tmj](public/maps/void-realm-base.tmj) | 白と紫の遺跡の島を細い道で接続 |
+| 火山 | [火山ステージの基盤マップ.tmj](public/maps/火山ステージの基盤マップ.tmj) | 黒い岩の広間を曲がった通路で接続 |
+| 海中 | [海中ステージの基盤マップ.tmj](public/maps/海中ステージの基盤マップ.tmj) | 海底の遺跡に広い部屋と砂の道 |
+| 草原 | [第2層草原のマップ.tmj](public/maps/第2層草原のマップ.tmj) | 広い草地に土道・木・岩 |
+| 異界 | [第3層異界のマップ.tmj](public/maps/第3層異界のマップ.tmj) | 白と紫の遺跡の島を細い道で接続 |
 
-すべて80×60マス、タイル32×32です。「Transitions」レイヤーの `stairs-down` 点は降り階段の位置です。まだ階層移動はしません。敵は最初は0体です。元の洞窟は `training-room.tmj` に残しています。
+すべて80×60マス、タイル32×32です。「Transitions」レイヤーの `stairs-down` 点は降り階段の位置です。まだ階層移動はしません。敵は最初は0体です。元の洞窟は `第1層洞窟のマップ.tmj` に残しています。
 
 ## どのマップでも全タイルを使える
 
@@ -38,7 +38,7 @@
 
 ## ゲームへの反映範囲
 
-現在の進行は洞窟 `training-room.tmj` → 草原 `grassland-base.tmj` → 天空神殿 `boss-sanctuary.tmj`。火山・海中・異界は編集用で進行ルート未接続です。使用マップと順番は [floors.ts](src/floors.ts)、全ファイルの場所は [READMEのステージ表](README.md#ステージの場所) を参照してください。ランダム選択は未実装です。
+現在の進行は洞窟 `第1層洞窟のマップ.tmj` → 草原 `第2層草原のマップ.tmj` → 天空神殿 `本編ラスボスの神殿マップ.tmj`。火山・海中・異界は編集用で進行ルート未接続です。使用マップと順番は [階層の順番と階段判定.ts](src/階層の順番と階段判定.ts)、全ファイルの場所は [READMEのステージ表](README.md#ステージの場所) を参照してください。ランダム選択は未実装です。
 
 今回の原画は `過去に使ってたデータ/イラスト/制作原本/`、ゲームとTiled共通の画像は `public/assets/world/dungeon-tiles-v2.png`、名前一覧は `public/config/tile-themes.json` にあります。元の画像とマップのバックアップも残しています。
 
@@ -69,4 +69,4 @@ Groundの共通階段タイルを踏むと移動確認が出ます。Transitions
 
 ## 天空神殿のボス会場
 
-public/maps/boss-sanctuary.tmjをTiledで開きます。内部はGround、外周の雲・縁石・柱はWallsです。開始位置はSpawns/player。BossMarkers/godは仮ボスの初期位置です。randomSpawnsのチェックを外すと雑魚が出ません。草原の階段から入り、仮ボスの神様を倒すとクリアです。
+public/maps/本編ラスボスの神殿マップ.tmjをTiledで開きます。内部はGround、外周の雲・縁石・柱はWallsです。開始位置はSpawns/player。BossMarkers/godは仮ボスの初期位置です。randomSpawnsのチェックを外すと雑魚が出ません。草原の階段から入り、仮ボスの神様を倒すとクリアです。

@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 // Tiledの保存ファイルを読み込みます。
 import fs from 'node:fs';
 // 床・壁・開始位置をゲームと同じ規則で検査します。
-import { parseRoom, canStand } from '../src/map.ts';
+import { parseRoom, canStand } from '../src/Tiledマップの読み込みと検証.ts';
 // 実際の時間経過による敵出現も確認します。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // バランスは検査用の値を使い、ユーザーの調整を変更しません。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // マップを1回読み取り、この検査内だけで使います。
-const data = JSON.parse(fs.readFileSync(new URL('../public/maps/boss-sanctuary.tmj', import.meta.url), 'utf8'));
+const data = JSON.parse(fs.readFileSync(new URL('../public/maps/本編ラスボスの神殿マップ.tmj', import.meta.url), 'utf8'));
 // 障害物のない会場と、越えられない外周をまとめて確認します。
 test('天空神殿は内部に障害物がなく、外周を越えず、雑魚が自然出現しない', () => {
   // 実ファイルから部屋を組み立てます。

@@ -3,13 +3,13 @@ import { test } from 'node:test';
 // 結果が期待した状態と同じか比較します。
 import assert from 'node:assert/strict';
 // ゲームと同じ戦闘処理を使います。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 時間と距離の初期設定を読み込みます。
-import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance as initialBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // この検査では10秒・10体を使い、実プレイの出現設定は変更しません。
 const defaultBalance = { ...initialBalance, spawnIntervalSeconds: 10, maxMonsters: 10, spawnMinDistanceTiles: 8 };
 // テスト専用の部屋の型です。
-import type { Room } from '../src/map.ts';
+import type { Room } from '../src/Tiledマップの読み込みと検証.ts';
 // 初期敵が0体の広い部屋で、ユーザーのマップとは独立して検査します。
 const room = (): Room => ({ width: 80, height: 60, tileSize: 32, walls: new Set(), player: { x: 640, y: 640 }, slimes: [] });
 // 何も操作しない入力で、敵だけを観察します。

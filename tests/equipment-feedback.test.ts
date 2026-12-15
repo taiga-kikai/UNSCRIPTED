@@ -1,10 +1,10 @@
 // 装備の比較値と入手通知が、実際の戦闘データに一致することを確認します。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
-import {allyJobs,type AllyJob} from '../src/allies.ts';
-import {weaponFamily,type LootWeaponId} from '../src/weapons.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {allyJobs,type AllyJob} from '../src/職業ごとの仲間の基本設定.ts';
+import {weaponFamily,type LootWeaponId} from '../src/武器の種類装備条件抽選.ts';
 // 素材の配置とは独立した、敵のいない小部屋を使います。
 const room={width:30,height:20,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};
 const idle={x:0,y:0,aim:{x:500,y:400},attack:false,dodge:false};

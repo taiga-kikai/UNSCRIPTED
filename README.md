@@ -6,7 +6,7 @@ PCのブラウザーで遊べます。キーボード・マウス操作に対応
 
 **コード名を日本語で探す → [全ファイル名の日本語訳と役割一覧](ファイル名の日本語訳.md)**
 
-例：index.html＝「ゲーム画面の土台」、main.ts＝「ゲームの起動・入力・画面表示」。
+例：index.html＝「ゲーム画面の土台」、ゲームの起動入力画面表示.ts＝「ゲームの起動・入力・画面表示」。
 
 [構成図・処理の流れ・拡張子の読み方](ARCHITECTURE.md)から、プログラム全体の関係を確認できます。
 
@@ -59,11 +59,11 @@ Phaser・Vite・Tiledは言語ではなく道具の名前です。詳しくは [
 | HP・攻撃力・移動速度・通常攻撃CDを変える | [balance.json](public/config/balance.json) | [職業の調整](public/config/設定の説明.md#職業を調整する) |
 | スキルの威力・CD・効果時間を変える | [balance.json](public/config/balance.json) | [スキルの調整](public/config/設定の説明.md#スキルを調整する) |
 | 経験値・成長・蘇生・毒炎を変える | [balance.json](public/config/balance.json) | [共通ルールの調整](public/config/設定の説明.md#共通ルールを調整する) |
-| 武器の種類・名前・装備できる職業を変える | [weapons.ts](src/weapons.ts) | 補正・付与率の数値は [設定ガイド](public/config/設定の説明.md#アイテムと装備を調整する) |
+| 武器の種類・名前・装備できる職業を変える | [武器の種類装備条件抽選.ts](src/武器の種類装備条件抽選.ts) | 補正・付与率の数値は [設定ガイド](public/config/設定の説明.md#アイテムと装備を調整する) |
 | キャラの手と武器の位置を調整する | [装備位置編集.html](装備位置編集.html)をダブルクリック | 結果はJSONで保存して開発へ反映 |
 | キャラ・敵・ステージの画像を探す | [画像の場所](#画像と画面の場所) | キャラ／敵／タイルを区別して掲載 |
-| プロフィール・スロット・コメント欄の見た目を変える | [style.css](src/style.css)・[index.html](index.html) | [画面の処理](src/main.ts) |
-| イベント文章・将来の天使のセリフを扱う | [comment-feed.ts](src/comment-feed.ts) | 発生条件と文章は [combat.ts](src/combat.ts)、階層到着は [main.ts](src/main.ts) |
+| プロフィール・スロット・コメント欄の見た目を変える | [style.css](src/style.css)・[index.html](index.html) | [画面の処理](src/ゲームの起動入力画面表示.ts) |
+| イベント文章・将来の天使のセリフを扱う | [イベントの会話履歴.ts](src/イベントの会話履歴.ts) | 発生条件と文章は [戦闘移動回復の中心処理.ts](src/戦闘移動回復の中心処理.ts)、階層到着は [ゲームの起動入力画面表示.ts](src/ゲームの起動入力画面表示.ts) |
 | 今日何を変更したか確認する | [変更内容と8コミットの対応表](CHANGELOG.md#2026-12-07のコミット案内) | [GitHubの履歴](https://github.com/taiga-kikai/UNSCRIPTED/commits/main/) |
 
 数値はJSON内の `▼ 戦士`・`▼ 敵共通` などの見出しから探せます。保存後にゲームを再読み込みすると反映され、保存があれば「続きから」で再開できます。ファイルを探すだけならGitHub、Tiledでの編集とプレイにはPC内のプロジェクトを使います。
@@ -72,14 +72,14 @@ Phaser・Vite・Tiledは言語ではなく道具の名前です。詳しくは [
 
 | ステージ | Tiledで開くファイル | 現在の使われ方 |
 | --- | --- | --- |
-| 洞窟 | [training-room.tmj](public/maps/training-room.tmj) | 第1層 |
-| 草原 | [grassland-base.tmj](public/maps/grassland-base.tmj) | 第2層 |
-| 天空神殿 | [boss-sanctuary.tmj](public/maps/boss-sanctuary.tmj) | ボス会場 |
-| 火山 | [volcano-base.tmj](public/maps/volcano-base.tmj) | 編集用。進行ルート未接続 |
-| 海中 | [undersea-base.tmj](public/maps/undersea-base.tmj) | 編集用。進行ルート未接続 |
-| 異界 | [void-realm-base.tmj](public/maps/void-realm-base.tmj) | 仮の第3層 |
+| 洞窟 | [第1層洞窟のマップ.tmj](public/maps/第1層洞窟のマップ.tmj) | 第1層 |
+| 草原 | [第2層草原のマップ.tmj](public/maps/第2層草原のマップ.tmj) | 第2層 |
+| 天空神殿 | [本編ラスボスの神殿マップ.tmj](public/maps/本編ラスボスの神殿マップ.tmj) | ボス会場 |
+| 火山 | [火山ステージの基盤マップ.tmj](public/maps/火山ステージの基盤マップ.tmj) | 編集用。進行ルート未接続 |
+| 海中 | [海中ステージの基盤マップ.tmj](public/maps/海中ステージの基盤マップ.tmj) | 編集用。進行ルート未接続 |
+| 異界 | [第3層異界のマップ.tmj](public/maps/第3層異界のマップ.tmj) | 仮の第3層 |
 
-順番・使うマップは [floors.ts](src/floors.ts)。到着地点は移動先の `Spawns/player`、神様の位置は天空神殿の `BossMarkers/god`。階段を踏むと「降りる／残る」を選べます。今は固定順で、マップのランダム選択は未実装です。
+順番・使うマップは [階層の順番と階段判定.ts](src/階層の順番と階段判定.ts)。到着地点は移動先の `Spawns/player`、神様の位置は天空神殿の `BossMarkers/god`。階段を踏むと「降りる／残る」を選べます。今は固定順で、マップのランダム選択は未実装です。
 
 ## 画像と画面の場所
 
@@ -89,9 +89,9 @@ Phaser・Vite・Tiledは言語ではなく道具の名前です。詳しくは [
 | スライム・スケルトン・ドラゴン・ゴーレム・タイル | [world](public/assets/world/) |
 | スロット・ポーション等のアイコン | [ui](public/assets/ui/) |
 | 敵の素材を作る処理 | [現役の素材整形ツール](tools/README.md) |
-| タイルの名前とGround／Wallsの判定 | [tile-themes.json](public/config/tile-themes.json)・[tile-catalog.ts](src/tile-catalog.ts) |
-| HP・小地図・キャラ等の画面への反映 | [main.ts](src/main.ts)、[小地図](src/minimap.ts) |
-| 下段イベント履歴の保持・表示 | [comment-feed.ts](src/comment-feed.ts) |
+| タイルの名前とGround／Wallsの判定 | [tile-themes.json](public/config/tile-themes.json)・[タイル番号と通行判定.ts](src/タイル番号と通行判定.ts) |
+| HP・小地図・キャラ等の画面への反映 | [ゲームの起動入力画面表示.ts](src/ゲームの起動入力画面表示.ts)、[小地図](src/敵味方が動く小地図.ts) |
+| 下段イベント履歴の保持・表示 | [イベントの会話履歴.ts](src/イベントの会話履歴.ts) |
 
 旧素材生成コマンドは保管フォルダーへ移動しました。現役の素材整形ツールも実行すると画像を上書きするため、必要なときだけ使います。画像を差し替えるときは、コマの大きさと透明背景を維持してください。
 
@@ -125,7 +125,7 @@ npm.cmd test
 npm.cmd run build
 ```
 
-`build` は型チェックと洞窟マップ検証を含み、出力は `dist/`。テストは別実行です。細かな攻撃・回復の動作は [combat.ts](src/combat.ts)、数値読み込みの検証は [balance.ts](src/balance.ts) にあります。
+`build` は型チェックと洞窟マップ検証を含み、出力は `dist/`。テストは別実行です。細かな攻撃・回復の動作は [戦闘移動回復の中心処理.ts](src/戦闘移動回復の中心処理.ts)、数値読み込みの検証は [ゲーム設定の読み込み確認.ts](src/ゲーム設定の読み込み確認.ts) にあります。
 
 | 確認したいこと | 資料 |
 | --- | --- |
@@ -150,7 +150,7 @@ npm.cmd run build
 
 第2層は階段の近くに中ボスが出現します。**討伐→神の割り込み会話→天使の会話**まで終わると第3層へ進めます。数値は `balance.json` のguardian項目、セリフは [guardian.json](public/story/guardian.json)、説明は [STORY_EDITING.md](STORY_EDITING.md#第2層の中ボスと神の割り込み)。
 
-ラスボスは黒い人影からHP半分で神の姿へ変身します。各層の天使の助言と3層分の集計により、不得意に応じた攻撃の比率が変わります。調整は `balance.json` の **insight／finalBoss**、集計と助言は `src/combat-insights.ts`、仮の結末は `public/story/ending.json`。記録は冒険中に保持し、討伐後の結果画面で確認できます。
+ラスボスは黒い人影からHP半分で神の姿へ変身します。各層の天使の助言と3層分の集計により、不得意に応じた攻撃の比率が変わります。調整は `balance.json` の **insight／finalBoss**、集計と助言は `src/階層ごとの戦闘の振り返り.ts`、仮の結末は `public/story/ending.json`。記録は冒険中に保持し、討伐後の結果画面で確認できます。
 
 ラスボス前の神の間の会話と、HP50％での神の独白は `public/story/final-confrontation.json`。入場は手動で読み進め、変身時は天使フレームで自動再生します。編集手順は [STORY_EDITING.md](STORY_EDITING.md#最終決戦前第二形態の会話2026-12-11)。
 

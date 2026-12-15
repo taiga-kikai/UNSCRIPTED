@@ -2,11 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {angelComments,parseAngelLines} from '../src/angel-support.ts';
-import {CommentFeed} from '../src/comment-feed.ts';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
-import {parseOpening} from '../src/opening-story.ts';
+import {angelComments,parseAngelLines} from '../src/天使のサポート会話.ts';
+import {CommentFeed} from '../src/イベントの会話履歴.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {parseOpening} from '../src/導入の会話と神託の職業判定.ts';
 const raw=()=>JSON.parse(readFileSync('public/story/angel.json','utf8'));
 // 手編集で壊れたセリフや外部URLを、ゲーム表示に使う前に拒否します。
 test('天使の実設定と画像は存在し、不正な設定や事実の差し込み忘れを拒否',()=>{const lines=parseAngelLines(raw());assert.ok(existsSync('public/'+lines.portrait));for(const change of [(d:any)=>d.name='',(d:any)=>d.portrait='https://example.com/a.png',(d:any)=>d.growth=[],(d:any)=>d.loot=['やったね！'],(d:any)=>d.friendlyFire=[5]]){const d=raw();change(d);assert.throws(()=>parseAngelLines(d));}});

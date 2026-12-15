@@ -1,11 +1,11 @@
 // EXTRAの解放境界・実際の効果・保存互換を確認します。実ユーザーの保存には触れません。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {StolenSystem,stolenSkills,stolenLevel,stolenPower,evolvedStolen,validateStolenCatalog,type StolenTarget} from '../src/stolen-skills.ts';
-import {defaultBalance as b} from '../src/balance.ts';
+import {StolenSystem,stolenSkills,stolenLevel,stolenPower,evolvedStolen,validateStolenCatalog,type StolenTarget} from '../src/奪取スキルの習得と発動.ts';
+import {defaultBalance as b} from '../src/ゲーム設定の読み込み確認.ts';
 import catalog from '../public/config/stolen-skills.json' with {type:'json'};
-import {Battle} from '../src/combat.ts';
-import {createLiveSave,decodeSave} from '../src/save-game.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {createLiveSave,decodeSave} from '../src/自動保存3枠と読み込み.ts';
 // 時計と味方を固定し、強化前後の差を戦闘以外の偶然に左右されず調べます。
 function fixture(){let now=0;const member=(key:string,x:number,hp=20):StolenTarget=>({key,body:{x,y:100,hp},maxHp:100,radius:8});const self=member('player',100),ally=member('ally:1',100),dead=member('ally:2',100,0),enemies=[member('enemy:1',160,1000),member('enemy:2',210,1000)],notices:string[]=[];const system=new StolenSystem({balance:b,now:()=>now,self:()=>self,members:()=>[self,ally,dead],enemies:()=>enemies,attack:()=>20,clear:()=>true,move:(body,dx,dy)=>{body.x+=dx;body.y+=dy;},hit:(t,p)=>{t.body.hp-=p;return p;},heal:(t,p)=>{t.body.hp=Math.min(t.maxHp,t.body.hp+p);},ailment:()=>{},slow:()=>{},warn:(_o,_t,_s,run)=>run(),notice:t=>notices.push(t)});return {system,self,ally,dead,enemies,notices,tick:(ms:number)=>{now+=ms;system.advance(ms);}};}
 test('全30技は29体までLv.3、30体でEXTRA。31体以降に解放通知を重複しない',()=>{for(const s of stolenSkills){assert.equal(stolenLevel(s.id,29,b),3);assert.equal(stolenLevel(s.id,30,b),4);assert.equal(stolenLevel(s.id,300,b),4);const f=fixture();f.system.kills[s.id]=29;f.system.record(s.sources[0]);assert.equal(f.system.level(s.id),4);assert.match(f.notices[0],/EXTRA解放/);f.system.record(s.sources[0]);assert.equal(f.notices.length,1);assert.equal(evolvedStolen(s,3).name,s.name);assert.equal(evolvedStolen(s,4).name,s.extra.name);}});

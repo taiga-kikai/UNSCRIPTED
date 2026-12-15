@@ -3,15 +3,15 @@ import { test } from 'node:test';
 // 射線・移動・CDの変化を比較します。
 import assert from 'node:assert/strict';
 // 共通の危険予測を直接検査します。
-import { friendlyFireRisk, type AttackShape } from '../src/friendly-fire.ts';
+import { friendlyFireRisk, type AttackShape } from '../src/味方への誤射の安全確認.ts';
 // 実際の戦闘・配置・設定を使います。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 移動先が壁を抜けないことも調べます。
-import { canStand, type Room } from '../src/map.ts';
+import { canStand, type Room } from '../src/Tiledマップの読み込みと検証.ts';
 // ユーザーの調整と検査の条件を分けます。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 手動でスナイプの発射時点を検査するため、仲間の型を読みます。
-import type { Knight } from '../src/knights.ts';
+import type { Knight } from '../src/仲間の初期状態と移動.ts';
 // 前方に敵がいる、壁のない小部屋です。
 const room = (): Room => ({ width: 40, height: 24, tileSize: 32, walls: new Set(), player: { x: 100, y: 304 }, slimes: [{ x: 540, y: 304 }], knights: [{ x: 300, y: 304, job: 'archer' }, { x: 400, y: 304, job: 'knight' }], randomSpawns: false });
 // 敵と巻き込まれる仲間は動かず、射手だけ位置を変えます。

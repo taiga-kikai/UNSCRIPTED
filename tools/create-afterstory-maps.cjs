@@ -1,7 +1,7 @@
 // クリア後の広域戦場3枚を作成します。以後はTiledで個別に編集できます。
 const fs=require('node:fs');
-const base=JSON.parse(fs.readFileSync('public/maps/grassland-base.tmj','utf8'));
-const themes=[['afterstory-town.tmj',5,13],['afterstory-lake.tmj',41,50],['afterstory-garden.tmj',73,82]];
+const base=JSON.parse(fs.readFileSync('public/maps/第2層草原のマップ.tmj','utf8'));
+const themes=[['裏ボス薄明の外縁街のマップ.tmj',5,13],['裏ボス星映しの湖畔のマップ.tmj',41,50],['裏ボス忘却の花園のマップ.tmj',73,82]];
 // 床・壁は既存の共通タイルを使い、新しい素材の読み込みや別形式を増やしません。
 for(let theme=0;theme<themes.length;theme++){
   const [file,floor,wall]=themes[theme],width=96,height=72,ground=[],walls=[];

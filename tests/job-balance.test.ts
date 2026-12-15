@@ -1,12 +1,12 @@
 // 今回の実際のバランス値と、窃盗の最後の一撃の条件を確認します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance as b} from '../src/balance.ts';
-import {jobSpeed} from '../src/party.ts';
-import {knightStats} from '../src/progression.ts';
-import {guardianPower} from '../src/guardian.ts';
-import {finalBossPower} from '../src/final-boss.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance as b} from '../src/ゲーム設定の読み込み確認.ts';
+import {jobSpeed} from '../src/出会う仲間の選出と配置.ts';
+import {knightStats} from '../src/経験値レベル覚醒の計算.ts';
+import {guardianPower} from '../src/中ボスの出現と討伐イベント.ts';
+import {finalBossPower} from '../src/本編ラスボスの能力と形態.ts';
 const idle={x:0,y:0,aim:{x:600,y:400},attack:false,dodge:false};
 const room={width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};
 function game(job:'warrior'|'thief'|'knight'|'archer',random=()=>.5){const g=new Battle(room,{...b,potionDropPercent:0,slimeExperience:0},random);g.configureParty({player:job,companions:[]});return g;}

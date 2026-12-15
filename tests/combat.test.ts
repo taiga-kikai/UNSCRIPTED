@@ -4,15 +4,15 @@ import test from 'node:test';
 // 期待した値と違えば失敗させる確認機能です。
 import assert from 'node:assert/strict';
 // 実際の戦闘・設定・マップ検証を読みます。
-import { Battle, type Input } from '../src/combat.ts';
+import { Battle, type Input } from '../src/戦闘移動回復の中心処理.ts';
 // 設定の初期値と検証関数です。
-import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance as initialBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 既存のダメージ検査では抽選を止め、クリティカルは専用テストで調べます。
 const defaultBalance = { ...initialBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0, playerDefense: 0, criticalChancePercent: 0 };
 // 地形の読み込みに本番と同じ検証を使います。
-import { parseRoom, type Room } from '../src/map.ts';
+import { parseRoom, type Room } from '../src/Tiledマップの読み込みと検証.ts';
 // ルール分析を境界条件で確認します。
-import { analyze } from '../src/analysis.ts';
+import { analyze } from '../src/戦闘記録の集計と助言.ts';
 // 実ファイルを読み、Tiledの出力自体を検証します。
 import fs from 'node:fs';
 // 壁のない検証用の部屋です。
@@ -82,7 +82,7 @@ test('分析は分母0・時間0・重複記録・複数命中でも壊れない
 // Tiledの編集間違いを、無言で読み込まず検出します。
 test('付属マップは読め、不正タイル・開始位置の重複・壁内の敵は拒否', () => {
   // 自然出現のみで初期の敵が0体でも読めることを確認し、ユーザーのマップ自体は変更しません。
-  const original = JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj', import.meta.url), 'utf8')); assert.equal(parseRoom(original).width, original.width);
+  const original = JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); assert.equal(parseRoom(original).width, original.width);
   // 間違った壁タイルは拒否します。
   const badTile = structuredClone(original); badTile.layers[1].data[0] = 999; assert.throws(() => parseRoom(badTile));
   // プレイヤーが2つある場合は拒否します。

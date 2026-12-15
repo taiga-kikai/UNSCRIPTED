@@ -3,11 +3,11 @@ import { test } from 'node:test';
 // HP・時間・全滅判定を比較します。
 import assert from 'node:assert/strict';
 // 本番と同じ戦闘処理を、画面なしで動かします。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 設定検証も共通のものを使います。
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 仮の部屋を作るため、地形の型を読みます。
-import type { Room } from '../src/map.ts';
+import type { Room } from '../src/Tiledマップの読み込みと検証.ts';
 // 蘇生の決定値は固定し、編集された能力値から検査を切り離します。
 const balance = { ...defaultBalance, reviveRangeTiles: 2, reviveDurationMs: 5000, reviveHpPercent: 30, playerHp: 100, knightHp: 160 };
 // 敵のいない床へ、2マス以内の仲間を配置します。

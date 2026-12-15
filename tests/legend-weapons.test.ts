@@ -1,10 +1,10 @@
 // レア度抽選・装備・二連攻撃を本物の戦闘処理で確認します。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance,parseBalance} from '../src/balance.ts';
-import {allyJobs,type AllyJob} from '../src/allies.ts';
-import {rollChestWeapon,weaponDefinition,weaponFamily,weaponBonus,type LootWeaponId} from '../src/weapons.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {allyJobs,type AllyJob} from '../src/職業ごとの仲間の基本設定.ts';
+import {rollChestWeapon,weaponDefinition,weaponFamily,weaponBonus,type LootWeaponId} from '../src/武器の種類装備条件抽選.ts';
 // 敵の反撃と味方のスキルを止め、通常攻撃の回数だけを測ります。
 const b={...defaultBalance,slimeHp:10000,slimeSpeed:0,slimeTriggerRange:0,criticalChancePercent:0,warriorCriticalBonusPercent:0,mageSpeed:0,knightSpeed:0,thiefSpeed:0,supportSpeed:0,archerSpeed:0,playerDefense:0};
 const idle={x:0,y:0,aim:{x:440,y:400},attack:false,dodge:false};

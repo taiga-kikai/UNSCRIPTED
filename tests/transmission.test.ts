@@ -1,11 +1,11 @@
 // 文字送りと全文表示後の待ち時間が、戦闘停止・再開でもずれないことを確認します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { transmissionFrame, cueTotalMs, dialogueTiming, validDialogueCue } from '../src/dialogue-cues.ts';
-import { Battle } from '../src/combat.ts';
-import { defaultBalance } from '../src/balance.ts';
-import { createLiveSave } from '../src/save-game.ts';
-import { guardianStory } from '../src/guardian.ts';
+import { transmissionFrame, cueTotalMs, dialogueTiming, validDialogueCue } from '../src/セリフの表示速度と間.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
+import { createLiveSave } from '../src/自動保存3枠と読み込み.ts';
+import { guardianStory } from '../src/中ボスの出現と討伐イベント.ts';
 test('沈黙→1文字ずつ→全文の順で、日本語と絵文字を途中で壊さず表示する', () => {
   const line = { text: '神😊だ。', delayMs: 100, characterMs: 20 };
   assert.deepEqual(transmissionFrame(line, 99), { text: '', pending: true, complete: false });

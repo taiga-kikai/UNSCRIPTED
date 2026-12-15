@@ -1,12 +1,67 @@
 // GitHub上のコードを、日本語の呼び名と役割で探せる一覧へまとめます。
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
-// 実ファイルは改名せず、Gitに登録したファイルだけを案内します。画像の未登録試作は含めません。
+// ゲーム処理とマップは日本語名を使い、現在の実ファイルを案内します。画像の未登録試作は含めません。
 const root=path.resolve(__dirname,'..'),guide=fs.readFileSync(path.join(root,'FILE_GUIDE.md'),'utf8'),roles={};
 for(const m of guide.matchAll(/\| \[([^\]]+)\]\(([^)]+)\) \| ([^|]+) \|/g))roles[m[2]]=m[3].trim();
 // 英語名と日本語の呼び名を対応させます。名称は実際の担当機能に合わせます。
 const source={
 'afterstory-ui':'裏ボスの会話と編成画面','afterstory':'裏ボスの準備と再挑戦','allies':'職業ごとの仲間の基本設定','analysis':'戦闘記録の集計と助言','angel-support':'天使のサポート会話','attack-warning':'範囲攻撃の予兆','balance':'ゲーム設定の読み込み確認','boss-adaptation':'戦い方に合わせるラスボス','cave-tutorial':'最初の洞窟の遊び方ガイド','combat-insights':'階層ごとの戦闘の振り返り','combat':'戦闘・移動・回復の中心処理','comment-feed':'イベントの会話履歴','controls-ui':'操作方法の図解画面','controls':'操作説明の見た目','dialogue-cues':'セリフの表示速度と間','echo-barrage':'裏ボスの旧弾幕と威力上限','echo-duel':'裏ボスの攻撃パターンと回避判定','echo-wounds':'旧仕様の影の傷と回復制限','effects-ui':'強化・状態異常のアイコン表示','ending-story':'エンディング文章の読み込み確認','ending-ui':'エンディングの会話画面','enemy-scaling':'階層とレベルに応じた敵の強さ','enemy-types':'モンスターの種類と画像名','final-boss':'本編ラスボスの能力と形態','final-confrontation-ui':'神との最終会話の画面','final-confrontation':'神との最終会話の読み込み確認','floors':'階層の順番と階段判定','friendly-fire':'味方への誤射の安全確認','guardian-ui':'中ボス討伐後の神の会話画面','guardian':'中ボスの出現と討伐イベント','hud':'HP・レベル表示用のデータ','job-skill-art':'職業スキル画像の選択','knights':'仲間の初期状態と移動','live-save':'途中再開データの検証と復元形式','main':'ゲームの起動・入力・画面表示','map':'Tiledマップの読み込みと検証','minimap':'敵味方が動く小地図','opening-story':'導入の会話と神託の職業判定','opening-ui':'導入の会話と職業選択画面','opening':'導入の会話画面の見た目','party-ui':'職業を選ぶカード画面','party':'出会う仲間の選出と配置','portrait-staging':'会話人物の位置・大きさ・接近演出','progression':'経験値・レベル・覚醒の計算','save-game':'自動保存3枠と読み込み','skill-details':'職業スキルの説明文','snipe':'弓の溜め時間と威力','status-ui':'能力と装備のメニュー画面','status':'毒・炎などの状態異常','stolen-skills':'奪取スキルの習得と発動','stolen-ui':'奪取スキルの一覧と詳細画面','story-portrait':'話している人物の画像選択','style':'ゲーム画面全体の見た目','tile-catalog':'タイル番号と通行判定','title-ui':'タイトルと続きからの画面','title':'タイトル画面の見た目','weapon-visuals':'装備する武器の画像と持ち位置','weapons':'武器の種類・装備条件・抽選'
 };
+// 改名した実ファイル名を、元の役割説明へ結び付けます。
+source["裏ボスの会話と編成画面"]=source["afterstory-ui"];
+source["裏ボスの準備と再挑戦"]=source["afterstory"];
+source["職業ごとの仲間の基本設定"]=source["allies"];
+source["戦闘記録の集計と助言"]=source["analysis"];
+source["天使のサポート会話"]=source["angel-support"];
+source["範囲攻撃の予兆"]=source["attack-warning"];
+source["ゲーム設定の読み込み確認"]=source["balance"];
+source["戦い方に合わせるラスボス"]=source["boss-adaptation"];
+source["最初の洞窟の遊び方ガイド"]=source["cave-tutorial"];
+source["階層ごとの戦闘の振り返り"]=source["combat-insights"];
+source["戦闘移動回復の中心処理"]=source["combat"];
+source["イベントの会話履歴"]=source["comment-feed"];
+source["操作方法の図解画面"]=source["controls-ui"];
+source["セリフの表示速度と間"]=source["dialogue-cues"];
+source["裏ボスの旧弾幕と威力上限"]=source["echo-barrage"];
+source["裏ボスの攻撃パターンと回避判定"]=source["echo-duel"];
+source["旧仕様の影の傷と回復制限"]=source["echo-wounds"];
+source["強化状態異常のアイコン表示"]=source["effects-ui"];
+source["エンディング文章の読み込み確認"]=source["ending-story"];
+source["エンディングの会話画面"]=source["ending-ui"];
+source["階層とレベルに応じた敵の強さ"]=source["enemy-scaling"];
+source["モンスターの種類と画像名"]=source["enemy-types"];
+source["本編ラスボスの能力と形態"]=source["final-boss"];
+source["神との最終会話の画面"]=source["final-confrontation-ui"];
+source["神との最終会話の読み込み確認"]=source["final-confrontation"];
+source["階層の順番と階段判定"]=source["floors"];
+source["味方への誤射の安全確認"]=source["friendly-fire"];
+source["中ボス討伐後の神の会話画面"]=source["guardian-ui"];
+source["中ボスの出現と討伐イベント"]=source["guardian"];
+source["HPレベル表示用のデータ"]=source["hud"];
+source["職業スキル画像の選択"]=source["job-skill-art"];
+source["仲間の初期状態と移動"]=source["knights"];
+source["途中再開データの検証と復元形式"]=source["live-save"];
+source["ゲームの起動入力画面表示"]=source["main"];
+source["Tiledマップの読み込みと検証"]=source["map"];
+source["敵味方が動く小地図"]=source["minimap"];
+source["導入の会話と神託の職業判定"]=source["opening-story"];
+source["導入の会話と職業選択画面"]=source["opening-ui"];
+source["職業を選ぶカード画面"]=source["party-ui"];
+source["出会う仲間の選出と配置"]=source["party"];
+source["会話人物の位置大きさ接近演出"]=source["portrait-staging"];
+source["経験値レベル覚醒の計算"]=source["progression"];
+source["自動保存3枠と読み込み"]=source["save-game"];
+source["職業スキルの説明文"]=source["skill-details"];
+source["弓の溜め時間と威力"]=source["snipe"];
+source["能力と装備のメニュー画面"]=source["status-ui"];
+source["毒炎などの状態異常"]=source["status"];
+source["奪取スキルの習得と発動"]=source["stolen-skills"];
+source["奪取スキルの一覧と詳細画面"]=source["stolen-ui"];
+source["話している人物の画像選択"]=source["story-portrait"];
+source["タイル番号と通行判定"]=source["tile-catalog"];
+source["タイトルと続きからの画面"]=source["title-ui"];
+source["装備する武器の画像と持ち位置"]=source["weapon-visuals"];
+source["武器の種類装備条件抽選"]=source["weapons"];
 const tools={
 'build-file-catalog':'ファイルの日本語案内を更新する','build-equipment-editor':'装備位置編集画面を作り直す','build-story-editor':'会話演出の編集画面を作り直す','build-walk-data':'キャラの歩行データをまとめる','build-monster-variants':'モンスターの属性違い画像を作る','build-stolen-atlas':'奪取スキル画像を1枚のシートにまとめる','check-map':'マップの床・壁・配置を確認する','check-equipment-editor':'装備位置編集画面を確認する','check-ending':'エンディングの設定と画像を確認する','check-project-layout':'素材の参照切れと保管状況を確認する','check-running-game':'起動済みゲームの二重起動を防ぐ','check-story-editor':'会話演出編集の保存を確認する','create-afterstory-maps':'裏ボス用マップの原形を作る','create-job-skill-icons':'職業スキルのアイコンを作る','create-stolen-extra-icons':'EXTRAスキルのアイコンを作る','defeat-recovery-preview':'全滅から入口復活を確認する','afterstory-preview':'裏ボスの会話と編成を確認する','ending-preview':'戦闘せずエンディングを確認する','ensure-common-stairs':'Tiledに共通階段を登録する','ensure-monster-palette':'Tiledに敵画像の一覧を登録する','import-equipment-settings':'調整した武器位置を取り込む','job-skill-preview':'職業スキル画像を一覧で見る','prepare-legend-weapons':'レジェンド武器の原画を整える','prepare-monster-art':'モンスターの原画をゲーム用に整える','stolen-extra-catalog':'スキル画像と効果の一覧を作る','stolen-extra-catalog-1':'EXTRAスキルの資料1ページ目','stolen-extra-catalog-2':'EXTRAスキルの資料2ページ目','stolen-extra-catalog-3':'EXTRAスキルの資料3ページ目','stolen-extra-preview':'EXTRA解放前後の表示を確認する','story-editor':'神の位置と接近演出を編集する','transmission-preview':'神の通信セリフを確認する',
 'add-common-stairs':'共通階段を追加する旧ツール','build-class-walks':'職業別の歩行画像を作る旧ツール','build-dungeon-tiles':'洞窟タイルを作る旧ツール','build-sanctuary':'ボス神殿を作る旧ツール','build-themed-worlds':'テーマ別の地形を作る旧ツール','build-void-prototype':'異界マップを作る旧ツール','check-thief-revision':'盗賊の修正版を確認する旧ツール','check-warrior-walk':'戦士の歩行を確認する旧ツール','create-enemy-textures':'敵の仮画像を作る旧ツール','create-training-assets':'訓練室の仮素材を作る旧ツール','preview-themed-worlds':'テーマ別素材を確認する旧ツール','serve-walk-preview':'歩行確認サーバーを起動する旧ツール'
@@ -15,6 +70,7 @@ const topics={
 'advanced-enemies':'強敵と召喚','afterstory':'裏ボスの準備と再戦','ally-jobs':'仲間の職業','ally-potions':'仲間のポーション拾い','ally-skills':'仲間のスキル','angel-support':'天使の会話','area-warning':'範囲攻撃の予兆','beasts':'ドラゴン・ゴーレム','boss-adaptation':'戦い方へのボスの対応','boss-hitboxes':'ボスの当たり判定','boss':'ボス戦','combat':'移動と戦闘','comment-feed':'イベントの会話履歴','defeat-recovery':'全滅後の入口復活','dungeon-tiles':'ダンジョンのタイル','echo-duel':'裏ボスの回避戦','ending-story':'エンディングの会話','enemy-scaling':'階層ごとの敵の成長','enemy-variants':'敵の属性違い','equipment-feedback':'装備の比較と入手通知','equipment':'武器の持ち替え','final-boss':'本編ラスボス','final-confrontation':'最終決戦の会話','floors':'階層移動','friendly-fire-avoidance':'仲間の誤射回避','gargoyle':'ガーゴイルの石像','guardian':'中ボスのイベント','horror-story':'不穏な会話演出','items':'アイテムと宝箱','job-balance':'職業の能力差','knights':'仲間の移動と救出','legend-weapons':'レジェンド武器','new-class-skills':'職業別の追加スキル','new-jobs':'踊り子・ギャンブラー','new-monsters':'追加モンスター','opening-story':'導入の会話と神託','party-progression':'仲間への経験値分配','party-selection':'職業の選択','portrait-staging':'会話人物の位置と拡大','potion-sharing':'仲間へのポーション使用','progression':'経験値・レベル・覚醒','random-recruit':'出会う仲間の抽選','revival':'仲間の蘇生','sanctuary':'神殿のマップ','save-game':'自動保存と途中再開','skeleton':'スケルトンの攻撃','skills':'戦士のスキル','spawning':'敵の自然出現','status':'毒・炎などの状態異常','stolen-catalog':'奪取スキルの資料一覧','stolen-extra':'EXTRA解放と効果','story-portrait':'会話人物の画像','support-theft':'僧侶とスキル奪取','themed-maps':'テーマ別マップ','tiled-check':'Tiledの入力チェック','transmission':'神の通信セリフ','void-floor':'異界の階層','weapon-status':'属性武器の効果'
 };
 const names={
+'ファイル名の変更対応表.json':['改名前と日本語名の対応表','以前のファイル名から、現在のゲーム処理・マップの名前を調べる資料。'],
 'src/README.md':['ゲーム本体の日本語案内','srcを開いた人向けの入口。全ファイル名の日本語一覧へのリンク。'],
 'index.html':['ゲーム画面の土台','画面の枠・ボタン・表示欄を用意する。ゲーム起動は「ゲームを起動.cmd」。'],
 'package.json':['使う部品と起動命令の一覧','Phaser・Viteなどの部品、dev・test・buildの命令を定義する。'],
@@ -43,18 +99,18 @@ const names={
 'public/story/ending.json':['エンディングのセリフと分岐','冒険・パン屋の結末と背景・抽選を指定する。'],
 'public/story/afterstory.json':['裏ボスの挑戦・再戦・勝利のセリフ','本編クリア後の物語を編集する。'],
 'public/story/dialogue-timing.json':['セリフの速度と待ち時間','文字の表示速度や、次のセリフまでの間を調整する。'],
-'public/maps/training-room.tmj':['第1層・洞窟のマップ','Tiledで編集する本編の最初の階層。'],
-'public/maps/grassland-base.tmj':['第2層・草原のマップ','Tiledで編集する本編の第2層。'],
-'public/maps/void-realm-base.tmj':['第3層・異界のマップ','Tiledで編集する本編の第3層。'],
-'public/maps/boss-sanctuary.tmj':['本編ラスボスの神殿マップ','神と戦う会場の地形。'],
-'public/maps/volcano-base.tmj':['火山ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
-'public/maps/undersea-base.tmj':['海中ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
-'public/maps/afterstory-town.tmj':['裏ボス・薄明の外縁街のマップ','裏ボスで選べる戦場。'],
-'public/maps/afterstory-lake.tmj':['裏ボス・星映しの湖畔のマップ','裏ボスで選べる戦場。'],
-'public/maps/afterstory-garden.tmj':['裏ボス・忘却の花園のマップ','裏ボスで選べる戦場。'],
-'public/maps/monster-showcase.tmj':['モンスター配置の見本マップ','Tiledで敵素材の配置を確認する制作資料。'],
-'public/maps/advanced-monsters-showcase.tmj':['追加モンスター配置の見本マップ','Tiledで追加した敵の配置を確認する制作資料。'],
-'public/maps/gargoyle-showcase.tmj':['ガーゴイルの石像の見本マップ','石像の配置や変化を確認する制作資料。'],
+'public/maps/第1層洞窟のマップ.tmj':['第1層・洞窟のマップ','Tiledで編集する本編の最初の階層。'],
+'public/maps/第2層草原のマップ.tmj':['第2層・草原のマップ','Tiledで編集する本編の第2層。'],
+'public/maps/第3層異界のマップ.tmj':['第3層・異界のマップ','Tiledで編集する本編の第3層。'],
+'public/maps/本編ラスボスの神殿マップ.tmj':['本編ラスボスの神殿マップ','神と戦う会場の地形。'],
+'public/maps/火山ステージの基盤マップ.tmj':['火山ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
+'public/maps/海中ステージの基盤マップ.tmj':['海中ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
+'public/maps/裏ボス薄明の外縁街のマップ.tmj':['裏ボス・薄明の外縁街のマップ','裏ボスで選べる戦場。'],
+'public/maps/裏ボス星映しの湖畔のマップ.tmj':['裏ボス・星映しの湖畔のマップ','裏ボスで選べる戦場。'],
+'public/maps/裏ボス忘却の花園のマップ.tmj':['裏ボス・忘却の花園のマップ','裏ボスで選べる戦場。'],
+'public/maps/モンスター配置の見本マップ.tmj':['モンスター配置の見本マップ','Tiledで敵素材の配置を確認する制作資料。'],
+'public/maps/追加モンスター配置の見本マップ.tmj':['追加モンスター配置の見本マップ','Tiledで追加した敵の配置を確認する制作資料。'],
+'public/maps/ガーゴイルの石像の見本マップ.tmj':['ガーゴイルの石像の見本マップ','石像の配置や変化を確認する制作資料。'],
 'extensions/check-training-map.js':['Tiledの編集チェック機能','Tiled内で床・壁・配置の問題を知らせる。'],
 'README.md':['この作品の入口','遊べるリンク・作品の説明・制作状況・各案内への入口。'],
 'AGENTS.md':['Codex向けの開発ルール','コードの説明方法、仕様管理、検証とGitの作業方針。'],
@@ -76,7 +132,10 @@ const names={
 const jobs={warrior:'戦士',knight:'騎士','offensive-mage':'魔法使い','support-mage':'僧侶',thief:'盗賊',archer:'弓使い',dancer:'踊り子',gambler:'ギャンブラー'};
 const own='tools/build-file-catalog.cjs',catalog='ファイル名の日本語訳.md';
 const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean),own,catalog,'src/README.md'])].filter(p=>fs.existsSync(path.join(root,p))||p===catalog||p==='src/README.md').sort();
-const selected=files.filter(p=>/\.(ts|js|cjs|ps1|cmd|html|css|json|ya?ml|tmj|tsj|tsx|tiled-project|md)$/i.test(p)||['.gitignore','.gitattributes','.node-version'].includes(p));
+// 改名前のGit登録と改名後の作業中ファイルの両方に対応します。
+for(const folder of ['src','public/maps'])for(const name of fs.readdirSync(path.join(root,folder)))if(!files.includes(folder+'/'+name))files.push(folder+'/'+name);
+if(!files.includes('ファイル名の変更対応表.json'))files.push('ファイル名の変更対応表.json');
+const selected=files.filter(p=>fs.existsSync(path.join(root,p))).filter(p=>/\.(ts|js|cjs|ps1|cmd|html|css|json|ya?ml|tmj|tsj|tsx|tiled-project|md)$/i.test(p)||['.gitignore','.gitattributes','.node-version'].includes(p));
 const missing=[];
 function explain(p){
  if(names[p])return names[p];
@@ -108,9 +167,9 @@ const groups=[['entry','最初に開く画面・起動・公開設定',p=>!p.inc
 // 各ファイルが必ず1つの区分に入ることを確認し、掲載漏れや二重掲載を防ぎます。
 for(const p of selected)if(groups.filter(([, ,accept])=>accept(p)).length!==1)throw Error('案内の区分を確認：'+p);
 const rows=new Map(selected.map(p=>[p,explain(p)]));if(missing.length)throw Error('日本語案内の未登録ファイル：\n'+missing.join('\n'));
-let output='# ファイル名の日本語訳と役割一覧\n\n**英語のファイル名が分からないときは、この一覧で探してください。**\n\n実ファイル名は動作や参照に必要なため維持し、ここに日本語の呼び名を付けています。名前のリンクを押すと実物が開きます。プログラムの入口と、普段編集する設定を分けて掲載しています。\n\n- 目的から探す：[編集先の案内](FILE_GUIDE.md)\n- 処理のつながりを知る：[構成図](ARCHITECTURE.md)\n- この一覧を更新する：プロジェクト直下で node tools/build-file-catalog.cjs\n\n';
+let output='# ファイル名の日本語訳と役割一覧\n\n**英語のファイル名が分からないときは、この一覧で探してください。**\n\nゲーム処理とマップの実ファイル名は日本語に変更済みです。index.htmlなど道具が指定する名前は維持しています。名前のリンクを押すと実物が開きます。プログラムの入口と、普段編集する設定を分けて掲載しています。\n\n- 目的から探す：[編集先の案内](FILE_GUIDE.md)\n- 処理のつながりを知る：[構成図](ARCHITECTURE.md)\n- この一覧を更新する：プロジェクト直下で node tools/build-file-catalog.cjs\n\n';
 output+='**目次：** '+groups.map(([id,title])=>'['+title+'](#'+id+')').join(' ／ ')+'\n\n';
-output+='| よくある目的 | 日本語での呼び名 | 実ファイル |\n| --- | --- | --- |\n| ゲームを起動 | ゲームを起動する | '+link('ゲームを起動.cmd')+' |\n| 画面の土台を変える | ゲーム画面の土台 | '+link('index.html')+' |\n| 画面と操作を変える | ゲームの起動・入力・画面表示 | '+link('src/main.ts')+' |\n| 敵や回復の強さを変える | 数値設定 | '+link('public/config/balance.json')+' |\n| 裏ボスを変える | 裏ボス専用の数値設定 | '+link('public/config/afterstory.json')+' |\n| マップを編集 | Tiledでマップ編集を始める | '+link('Tiledで部屋を編集.cmd')+' |\n\n';
+output+='| よくある目的 | 日本語での呼び名 | 実ファイル |\n| --- | --- | --- |\n| ゲームを起動 | ゲームを起動する | '+link('ゲームを起動.cmd')+' |\n| 画面の土台を変える | ゲーム画面の土台 | '+link('index.html')+' |\n| 画面と操作を変える | ゲームの起動・入力・画面表示 | '+link('src/ゲームの起動入力画面表示.ts')+' |\n| 敵や回復の強さを変える | 数値設定 | '+link('public/config/balance.json')+' |\n| 裏ボスを変える | 裏ボス専用の数値設定 | '+link('public/config/afterstory.json')+' |\n| マップを編集 | Tiledでマップ編集を始める | '+link('Tiledで部屋を編集.cmd')+' |\n\n';
 for(const [id,title,predicate]of groups){const matches=selected.filter(predicate);output+='<a id="'+id+'"></a>\n\n## '+title+'\n\n| 実ファイル | 日本語の呼び名 | 何をするファイル？ |\n| --- | --- | --- |\n';for(const p of matches){const [name,role]=rows.get(p);output+='| '+link(p)+' | '+clean(name)+' | '+clean(role)+' |\n';}output+='\n';}
 output+='## 一覧に個別掲載しないもの\n\n画像（PNG・SVGなど）はコードではありません。現役の画像は public/assets/、旧画像は「過去に使ってたデータ/イラスト/」にまとまっています。node_modules/ は導入した部品、dist/ は公開用の生成物で、通常は直接編集しません。Gitに未登録の試作はこの一覧に含めません。\n';
 fs.writeFileSync(path.join(root,catalog),output);

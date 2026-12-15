@@ -3,9 +3,9 @@ import { test } from 'node:test';
 // 時間と人数の境界を比較します。
 import assert from 'node:assert/strict';
 // 戦闘モデルと設定を使います。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 実際のバランスを変更せず、検査用の値を固定します。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 敵が動かず、円形魔法の中心に仲間がいる部屋を作ります。
 function game(friendCount = 1, friendSpeed = 155) { const b = { ...defaultBalance, areaAttackWarningMs: 800, allyFFAllowedTargets: 2, slimeHp: 10000, slimeSpeed: 0, slimeTriggerRange: 1, mageSpeed: 155, knightSpeed: friendSpeed }; const result = new Battle({ width: 40, height: 24, tileSize: 32, walls: new Set(), player: { x: 200, y: 304 }, knights: [{ x: 320, y: 304, job: 'offensive-mage' }, ...Array.from({ length: friendCount }, (_, i) => ({ x: 540 + i * 15, y: 304, job: 'knight' as const }))], slimes: [{ x: 540, y: 304 }], randomSpawns: false }, b); for (const member of result.knights) { member.rescued = true; member.attackReady = 100000; } result.knights[0].level = 4; return result; }
 // 主人公は動かさず仲間の反応を見ます。

@@ -3,11 +3,11 @@ import { test } from 'node:test';
 // 数値を比較して、経験値の消失や二重配布を検出します。
 import assert from 'node:assert/strict';
 // 実際の戦闘と共通の分配・能力計算を読みます。
-import { distributeExperience, knightStats, experienceRequired } from '../src/progression.ts';
+import { distributeExperience, knightStats, experienceRequired } from '../src/経験値レベル覚醒の計算.ts';
 // 設定を読み、ユーザーの調整とは別に検査値を固定します。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 敵の撃破から仲間の表示用データまで、同じ戦闘処理で確認します。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 必要経験値はLv.1が30、以後20ずつ増加する設定です。
 const balance = { ...defaultBalance, maxLevel: 15, levelExperienceBase: 30, levelExperienceIncrease: 20, criticalChancePercent:0,warriorCriticalBonusPercent:0, attackDamage: 100, slimeHp: 1, slimeExperience: 60 };
 // 端数を捨てず、2人で均等分配します。

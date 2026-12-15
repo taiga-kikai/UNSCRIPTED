@@ -3,11 +3,11 @@ import { test } from 'node:test';
 // HPや個数の期待値を比較します。
 import assert from 'node:assert/strict';
 // 敵への攻撃・取得・成長をそのまま動かします。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // ユーザーの設定は変更せず、検査用コピーだけを使います。
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 検査専用の床と出現位置の型です。
-import type { Room } from '../src/map.ts';
+import type { Room } from '../src/Tiledマップの読み込みと検証.ts';
 // 操作対象の右側に敵を置き、薬が自動取得されない距離で撃破します。
 const room = (): Room => ({ width: 30, height: 18, tileSize: 32, walls: new Set(), player: { x: 240, y: 300 }, slimes: [{ x: 300, y: 300 }], randomSpawns: false });
 // 攻撃と待機に共通の入力です。

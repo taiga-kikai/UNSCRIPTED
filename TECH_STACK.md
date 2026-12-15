@@ -18,7 +18,7 @@
 
 ```text
 src/
-  main.ts
+  ゲームの起動入力画面表示.ts
   scenes/
   combat/
   analysis/
@@ -68,4 +68,4 @@ Viteの配信素材はpublic。制作原本・旧素材は「過去に使って�
 
 ## 保存実装（2026-12-12）
 
-LocalStorage3枠へ約2秒ごと・メニュー・終了時に自動保存し、保存した場所から再開。手動JSON入出力は削除。src/save-game.tsが保存形式、src/live-save.tsが途中状態の検証、src/title-ui.tsが画面、src/combat.tsが復元を担当。専用サーバーやログインは不要。
+LocalStorage3枠へ約2秒ごと・メニュー・終了時に自動保存し、保存した場所から再開。手動JSON入出力は削除。src/自動保存3枠と読み込み.tsが保存形式、src/途中再開データの検証と復元形式.tsが途中状態の検証、src/タイトルと続きからの画面.tsが画面、src/戦闘移動回復の中心処理.tsが復元を担当。専用サーバーやログインは不要。

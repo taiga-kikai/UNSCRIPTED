@@ -3,11 +3,11 @@ import { test } from 'node:test';
 // 救出状態やHP、壁の通過を比較します。
 import assert from 'node:assert/strict';
 // 本番と同じ戦闘本体を動かします。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 既存の設定やマップ検証を使い、実ファイルは書き換えません。
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // Tiledからの配置と、移動先が床かを確認します。
-import { parseRoom, canStand, type Room } from '../src/map.ts';
+import { parseRoom, canStand, type Room } from '../src/Tiledマップの読み込みと検証.ts';
 // タイルセットだけを検査用コピーへ受け継ぎます。
 import fs from 'node:fs';
 // 敵の攻撃を遅らせ、騎士のルールを独立して確かめます。
@@ -74,7 +74,7 @@ test('救出済みの仲間はHPを保って次の階層へ移り、死亡した
 // Tiledの実際の読み取り規則と、騎士用設定の入力ミスを検査します。
 test('Spawnsのknight点を読み、壁内や不正な騎士設定を拒否する', () => {
   // ユーザーのマップではなく、検査用の床へknight点を追加します。
-  const source = JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj', import.meta.url), 'utf8')); source.width = 20; source.height = 12; source.layers = [{ name: 'Ground', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(1) }, { name: 'Walls', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }, { name: 'knight', point: true, x: 304, y: 240 }] }]; assert.deepEqual(parseRoom(source).knights, [{ x: 304, y: 240, job: 'knight' }]); source.layers[1].data[7 * 20 + 9] = 2; assert.throws(() => parseRoom(source), /出現位置/);
+  const source = JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); source.width = 20; source.height = 12; source.layers = [{ name: 'Ground', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(1) }, { name: 'Walls', type: 'tilelayer', width: 20, height: 12, data: Array(240).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }, { name: 'knight', point: true, x: 304, y: 240 }] }]; assert.deepEqual(parseRoom(source).knights, [{ x: 304, y: 240, job: 'knight' }]); source.layers[1].data[7 * 20 + 9] = 2; assert.throws(() => parseRoom(source), /出現位置/);
   // 0防御は許可しますが、救出より狭い行動範囲や極端な角度は拒否します。
   assert.equal(parseBalance({ ...balance, knightDefense: 0 }).knightDefense, 0); for (const invalid of [{ knightRoamTiles: 1 }, { knightAttackArc: 181 }, { knightAttackCooldownMs: 1 }]) assert.throws(() => parseBalance({ ...balance, ...invalid }));
 });

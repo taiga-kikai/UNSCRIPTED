@@ -2,17 +2,17 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {Battle,type Slime} from '../src/combat.ts';
-import {defaultBalance,parseBalance} from '../src/balance.ts';
-import {parseRoom,type Room} from '../src/map.ts';
-import {enemyKinds,enemyProfile,rollEnemyKind,type EnemyKind} from '../src/enemy-types.ts';
+import {Battle,type Slime} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {parseRoom,type Room} from '../src/Tiledマップの読み込みと検証.ts';
+import {enemyKinds,enemyProfile,rollEnemyKind,type EnemyKind} from '../src/モンスターの種類と画像名.ts';
 // 敵の移動を止め、短い予兆で命中・回復を観察します。元設定は変更しません。
 const b={...defaultBalance,slimeHp:1000,skeletonHp:1000,playerHp:100,slimeSpeed:0,skeletonSpeed:0,slimeDamage:1,skeletonDamage:1,slimeWarningMs:100,skeletonWarningMs:100,skeletonRecoveryMs:1000,potionDropPercent:0};
 const idle={x:0,y:0,aim:{x:700,y:400},attack:false,dodge:false};
 function room(kinds:EnemyKind[]):Room{return {width:40,height:30,tileSize:32,walls:new Set(),player:{x:400,y:400},slimes:kinds.map((kind,i)=>({x:440+i*100,y:400,kind})),randomSpawns:false};}
 function advance(game:Battle,ms:number){for(let i=0;i<ms/50;i++)game.step(50,idle);}
 // TiledのSpawnsへ各名の点を置けば、攻撃方式と属性を登録できます。
-test('Tiledの全敵名を読み、属性・回復役・新種を生成する',()=>{const data=JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj',import.meta.url),'utf8'));data.width=40;data.height=20;data.layers=[{type:'tilelayer',name:'Ground',width:40,height:20,data:Array(800).fill(1)},{type:'tilelayer',name:'Walls',width:40,height:20,data:Array(800).fill(0)},{type:'objectgroup',name:'Spawns',objects:[{name:'player',point:true,x:80,y:80},...enemyKinds.map((name,i)=>({name,point:true,x:160+(i%12)*80,y:160+Math.floor(i/12)*80}))]}];const parsed=parseRoom(data),battle=new Battle(parsed,b);assert.equal(battle.slimes.length,enemyKinds.length);assert.deepEqual(battle.slimes.map(enemy=>[!!enemy.skeleton,enemy.variant]),enemyKinds.map(kind=>{const p=enemyProfile(kind);return [p.skeleton,p.variant];}));data.layers[2].objects[1].name='heal-skeleton';assert.throws(()=>parseRoom(data));});
+test('Tiledの全敵名を読み、属性・回復役・新種を生成する',()=>{const data=JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj',import.meta.url),'utf8'));data.width=40;data.height=20;data.layers=[{type:'tilelayer',name:'Ground',width:40,height:20,data:Array(800).fill(1)},{type:'tilelayer',name:'Walls',width:40,height:20,data:Array(800).fill(0)},{type:'objectgroup',name:'Spawns',objects:[{name:'player',point:true,x:80,y:80},...enemyKinds.map((name,i)=>({name,point:true,x:160+(i%12)*80,y:160+Math.floor(i/12)*80}))]}];const parsed=parseRoom(data),battle=new Battle(parsed,b);assert.equal(battle.slimes.length,enemyKinds.length);assert.deepEqual(battle.slimes.map(enemy=>[!!enemy.skeleton,enemy.variant]),enemyKinds.map(kind=>{const p=enemyProfile(kind);return [p.skeleton,p.variant];}));data.layers[2].objects[1].name='heal-skeleton';assert.throws(()=>parseRoom(data));});
 // 割合の境界で、毒→炎→ヒール→通常の残りになることを確認します。
 test('ファミリー内の出現割合と0％・100％を扱う',()=>{assert.equal(rollEnemyKind(false,0,b),'poison-slime');assert.equal(rollEnemyKind(false,.2,b),'fire-slime');assert.equal(rollEnemyKind(false,.4,b),'heal-slime');assert.equal(rollEnemyKind(false,.5,b),'slime');assert.equal(rollEnemyKind(true,0,b),'poison-skeleton');assert.equal(rollEnemyKind(true,.25,b),'fire-skeleton');assert.equal(rollEnemyKind(true,.5,b),'skeleton');assert.equal(rollEnemyKind(false,.2,{...b,poisonSlimeSpawnPercent:0,fireSlimeSpawnPercent:0,healSlimeSpawnPercent:0}),'slime');});
 // 既存の出現間隔と上限を使いながら、追加種が時間経過で出ます。

@@ -4,15 +4,15 @@ import { test } from 'node:test';
 // 期待値と実際の結果を比較します。
 import assert from 'node:assert/strict';
 // 実際の戦闘処理と、HP表示の判定を使います。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 検証に使う初期設定を読み込みます。
-import { defaultBalance as initialBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance as initialBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 経験値の境界検査は10EXPで固定し、ユーザーが調整した実プレイの値は変更しません。
 const defaultBalance = { ...initialBalance,playerHp:100,attackDamage:16, playerDefense: 0, criticalChancePercent:0,warriorCriticalBonusPercent:0, slimeExperience: 10 };
 // 残量の色を判定する共通処理です。
-import { healthState } from '../src/hud.ts';
+import { healthState } from '../src/HPレベル表示用のデータ.ts';
 // 能力計算と、スキルの到達レベルも同じ設定から確かめます。
-import { playerStats, skillMilestones } from '../src/progression.ts';
+import { playerStats, skillMilestones } from '../src/経験値レベル覚醒の計算.ts';
 // 一撃で倒せる近くの敵を用意し、経験値処理を再現します。
 function battle(count = 1, overrides = {}) {
   // ユーザーの編集マップを使わず、壁のない小部屋を作ります。

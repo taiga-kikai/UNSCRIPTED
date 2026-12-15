@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 // 編集用JSONを、書き換えずに読みます。
 import fs from 'node:fs';
 // マップ検証と足元の壁判定です。
-import { parseRoom, canStand } from '../src/map.ts';
+import { parseRoom, canStand } from '../src/Tiledマップの読み込みと検証.ts';
 // 共通タイルの用途判定を使います。
-import { isFloorTile, isWallTile, isChestTile } from '../src/tile-catalog.ts';
+import { isFloorTile, isWallTile, isChestTile } from '../src/タイル番号と通行判定.ts';
 // Tiled用スクリプトも同じ用途判定か、別環境で照合します。
 import vm from 'node:vm';
 // 各テーマを検査し、開始から出口候補へ歩けることを確認します。
@@ -42,7 +42,7 @@ test('4テーマは全88タイルを共有し、開始から出口候補へ到�
 // 階段の絵を床として使え、壁として使わないことを確認します。
 test('共通階段はGroundへ配置し、タイルセット未登録なら拒否する', () => {
   // ユーザーのファイルを変更しない検査用コピーです。
-  const data = JSON.parse(fs.readFileSync(new URL('../public/maps/volcano-base.tmj', import.meta.url), 'utf8'));
+  const data = JSON.parse(fs.readFileSync(new URL('../public/maps/火山ステージの基盤マップ.tmj', import.meta.url), 'utf8'));
   // 階段候補の床だけを、共通階段の絵へ置き換えます。
   const cell = 12 * data.width + 68; data.layers.find((layer: { name: string }) => layer.name === 'Ground').data[cell] = 89;
   // 通行可能な床として受け入れます。

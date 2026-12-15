@@ -1,8 +1,8 @@
 // 仲間の薬使用は回復量を使い切れる不足HPがある場合だけに限定します。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
 // 150HPの20％＝30回復で、ユーザーの例の境界を再現します。
 const b={...defaultBalance,knightHp:150,potionHealPercent:20,knightSpeed:155,slimeSpeed:0,slimeTriggerRange:0,potionStartCount:0};
 const idle={x:0,y:0,aim:{x:500,y:400},attack:false,dodge:false};

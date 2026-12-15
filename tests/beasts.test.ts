@@ -2,10 +2,10 @@
 // 新種は実際の戦闘を進め、予兆・範囲・属性・回復・抽選を検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance,parseBalance} from '../src/balance.ts';
-import {enemyMaxHp,rollBeast,type EnemyKind} from '../src/enemy-types.ts';
-import type {Room} from '../src/map.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {enemyMaxHp,rollBeast,type EnemyKind} from '../src/モンスターの種類と画像名.ts';
+import type {Room} from '../src/Tiledマップの読み込みと検証.ts';
 // 壁のない広場と固定位置を作り、素材ではなく実際の命中を確認します。
 const b={...defaultBalance,playerHp:100,attackDamage:16,warriorCriticalBonusPercent:0,playerDefense:2,dragonSpeed:0,golemSpeed:0,dragonDamage:10,golemDamage:10,dragonWarningMs:200,golemWarningMs:200,potionDropPercent:0};
 const idle={x:0,y:0,aim:{x:700,y:400},attack:false,dodge:false};

@@ -10,7 +10,7 @@
 2. ブラウザーが開いたら、そのままにする。黒い起動ウィンドウも閉じない。
 3. **「Tiledで部屋を編集.cmd」** をダブルクリック。
 
-Tiledには `public/maps/training-room.tmj` が開きます。最初から部屋が用意されているので、「新しいマップ」を作る必要はありません。確認したTiledは1.12.2です。
+Tiledには `public/maps/第1層洞窟のマップ.tmj` が開きます。最初から部屋が用意されているので、「新しいマップ」を作る必要はありません。確認したTiledは1.12.2です。
 
 ## 問題のマスを探す（追加済み）
 
@@ -91,7 +91,7 @@ Wallsには壁だけを置きます。まずは柱を1〜2マス増やす程度�
 - 名前が違う：Ground / Walls / Spawns と player / slime の綴りを確認。
 - 壁の中に出現する：点を床の中央付近へ移す。
 - 床や壁の番号が違う：Groundに壁を塗っていないか、Wallsに床を塗っていないか確認。
-- 変わらない：Tiledで保存したファイルが `public/maps/training-room.tmj` か確認し、ブラウザーでCtrl+F5。
+- 変わらない：Tiledで保存したファイルが `public/maps/第1層洞窟のマップ.tmj` か確認し、ブラウザーでCtrl+F5。
 - ページが開かない：「ゲームを起動.cmd」をもう一度起動し、その黒いウィンドウを開いたままにする。
 - 起動時の黒いウィンドウにエラー：表示された場所をTiledで直して保存し、再起動する。
 
@@ -121,7 +121,7 @@ Wallsには壁だけを置きます。まずは柱を1〜2マス増やす程度�
 
 ## バックアップと公開
 
-大きく変える前に、`training-room.tmj` を別名でコピーしておくと戻せます。ゲームが読むのは元の名前のファイルだけです。
+大きく変える前に、`第1層洞窟のマップ.tmj` を別名でコピーしておくと戻せます。ゲームが読むのは元の名前のファイルだけです。
 
 編集とローカルで遊ぶ作業は、AIの利用回数に依存しません。GitHubの履歴やCloudflare Pagesへの反映は自動ではありません。公開版を更新するときは、ビルドと別途の公開作業が必要です。
 
@@ -234,7 +234,7 @@ Spawnsレイヤーに点を置き、名前を **dragon**（ドラゴン）また
 
 パレットには描き直したスライム・スケルトン・ドラゴン・ゴーレムもあります。新種5体は今はTiled配置だけで出現し、自然出現の抽選にはまだ入れていません。専用の歩行コマは未作成です。
 
-見本を見たい場合は **[monster-showcase.tmj](public/maps/monster-showcase.tmj)** をTiledで開いてください。既存ステージの床・壁・配置点は変更していません。
+見本を見たい場合は **[モンスター配置の見本マップ.tmj](public/maps/モンスター配置の見本マップ.tmj)** をTiledで開いてください。既存ステージの床・壁・配置点は変更していません。
 
 ### Tiledを扱うコマンドとファイル
 
@@ -246,7 +246,7 @@ Spawnsレイヤーに点を置き、名前を **dragon**（ドラゴン）また
 | 起動時に画像パレットを登録 | [ensure-monster-palette.cjs](tools/ensure-monster-palette.cjs) |
 | 起動時に共通階段を登録 | [ensure-common-stairs.cjs](tools/ensure-common-stairs.cjs) |
 | Tiled内の床・壁チェック | [check-training-map.js](extensions/check-training-map.js) |
-| ゲーム側のマップ読込・点／画像配置の検証 | [map.ts](src/map.ts) |
+| ゲーム側のマップ読込・点／画像配置の検証 | [Tiledマップの読み込みと検証.ts](src/Tiledマップの読み込みと検証.ts) |
 | 起動前にマップを確認するコマンド | npm.cmd run check:map → [check-map.ts](tools/check-map.ts) |
 | モンスター画像 | [public/assets/world](public/assets/world/) |
 
@@ -296,7 +296,7 @@ Spawnsの起動エラーには問題のオブジェクトIDを表示します。
 
 4体とも自然出現にはまだ追加していません。Tiledで置いた分だけ登場します。専用歩行コマは未作成。幅・高さを同じ16～128pxにして見た目のサイズを変えられます。
 
-見本は [monster-showcase.tmj](public/maps/monster-showcase.tmj)、[素材一覧](public/assets/world/biome-monsters-preview.png)。既存のパレット番号・地形・配置はこの追加で動かしません。
+見本は [モンスター配置の見本マップ.tmj](public/maps/モンスター配置の見本マップ.tmj)、[素材一覧](public/assets/world/biome-monsters-preview.png)。既存のパレット番号・地形・配置はこの追加で動かしません。
 
 
 ## 特性付きモンスター14種を配置する
@@ -320,7 +320,7 @@ monstersタブの末尾に13種を追加しました。ゴブリン近接は既�
 | ミミック | mimic | 宝箱からも出現 |
 | キラーマシン | killer-machine | 近接2回＋射撃 |
 
-Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にしてサイズ変更できます。名前付き点も使用可能。見本は [advanced-monsters-showcase.tmj](public/maps/advanced-monsters-showcase.tmj)。[14種の画像一覧](public/monster-draft-gallery.html)はHTMLを直接開いても確認できます。
+Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にしてサイズ変更できます。名前付き点も使用可能。見本は [追加モンスター配置の見本マップ.tmj](public/maps/追加モンスター配置の見本マップ.tmj)。[14種の画像一覧](public/monster-draft-gallery.html)はHTMLを直接開いても確認できます。
 
 ホブは仮3％で自然出現、ミミックは箱の開封時に仮5％。他の追加種は配置した分だけ出現します。召喚は個別上限と全体上限があり、召喚個体から経験値・薬は出ません。能力・CDはすべて仮調整です。
 
@@ -333,7 +333,7 @@ Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にし
 
 10マスで発光、5マスでモンスター化します。各像は冒険中一回だけ。撃破後や階層再訪でも復活せず、新しい冒険でリセットします。壁越し・仲間だけでは起動しません。敵数上限では空くまで保留します。
 
-確認用はpublic/maps/gargoyle-showcase.tmj。gargoyleを直接置くと最初から敵になり、石像の仕掛けは付きません。
+確認用はpublic/maps/ガーゴイルの石像の見本マップ.tmj。gargoyleを直接置くと最初から敵になり、石像の仕掛けは付きません。
 
 
 ## 第1・第2層のランダムな仲間
@@ -346,9 +346,9 @@ Spawnsへ画像オブジェクトで置き、幅と高さを同じ16～128にし
 
 ## 第3層・異界を編集する（2026-12-09）
 
-`public/maps/void-realm-base.tmj` をTiledで開きます。既存の `Ground`・`Walls`・`Spawns`・`Transitions` のまま編集可能です。全テーマとモンスターのパレットも使用できます。
+`public/maps/第3層異界のマップ.tmj` をTiledで開きます。既存の `Ground`・`Walls`・`Spawns`・`Transitions` のまま編集可能です。全テーマとモンスターのパレットも使用できます。
 
-- 現在の仮順序：洞窟→草原→異界→天空神殿。順序は `src/floors.ts`。
+- 現在の仮順序：洞窟→草原→異界→天空神殿。順序は `src/階層の順番と階段判定.ts`。
 - 80×60マス。南西の入口→浮遊島と曲がった橋→外周の分岐→中央の白い遺跡。宝箱5個と初期敵8体。
 - 開始地点は `Spawns` の `player`、中央の階段は `Ground` の共通階段と同じマスの `Transitions/stairs-down`。移動するときは階段の絵と点を一緒に動かしてください。
 - 黒い奈落は `Walls` の黒タイルで通行不可。橋は基本5マス幅。第3層の `randomAlly` はOFF（同行者は引き継ぐ）。

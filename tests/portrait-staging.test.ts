@@ -1,10 +1,10 @@
 // 神の接近設定とスナイプ矢の区別を、画面とは独立して確認します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validPortraitStage,portraitStageAt,defaultPortraitStage} from '../src/portrait-staging.ts';
-import {finalConfrontation,parseFinalConfrontation} from '../src/final-confrontation.ts';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
+import {validPortraitStage,portraitStageAt,defaultPortraitStage} from '../src/会話人物の位置大きさ接近演出.ts';
+import {finalConfrontation,parseFinalConfrontation} from '../src/神との最終会話の読み込み確認.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
 test('接近は行を越えて引き継ぎ、最後の借り物の姿で大きく迫る',()=>{const lines=finalConfrontation.intro,first=portraitStageAt(lines,0),middle=portraitStageAt(lines,12),last=portraitStageAt(lines,lines.length-1);assert.ok(first.scale<middle.scale&&middle.scale<last.scale);assert.ok(last.scale>=2.5);assert.ok(last.x<0&&last.y>0);assert.ok(lines.at(-1)!.portrait!.includes('final-shadow'));assert.deepEqual(portraitStageAt(lines,-1),defaultPortraitStage);assert.deepEqual(portraitStageAt(lines,1),first);});
 test('不正な接近のJSONと主人公の姿指定を拒否し、元データを保持',()=>{for(const change of [{scale:20},{x:-100},{y:Infinity},{durationMs:-1},{scale:'2'}]){const d=structuredClone(finalConfrontation);d.intro[0].portraitStage={...defaultPortraitStage,...change} as any;assert.equal(validPortraitStage(d.intro[0].portraitStage),false);assert.throws(()=>parseFinalConfrontation(d));}const d=structuredClone(finalConfrontation);d.intro.find(l=>l.speaker==='主人公')!.portraitStage={...defaultPortraitStage};assert.throws(()=>parseFinalConfrontation(d));assert.equal(finalConfrontation.intro[0].portraitStage!.scale,1);});
 const room={width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};

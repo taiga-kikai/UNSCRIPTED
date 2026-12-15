@@ -3,11 +3,11 @@ import { test } from 'node:test';
 // 結果と数値を比較します。
 import assert from 'node:assert/strict';
 // 本番と同じ戦闘処理を使います。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // ユーザーの設定は書き換えず、検査用コピーを使います。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 検査専用の部屋を定義するための型です。
-import type { Room } from '../src/map.ts';
+import type { Room } from '../src/Tiledマップの読み込みと検証.ts';
 // 壁のない小部屋で、攻撃が届く距離に神様を配置します。
 const room = (): Room => ({ width: 30, height: 18, tileSize: 32, walls: new Set(), player: { x: 400, y: 300 }, boss: { x: 440, y: 300 }, slimes: [], randomSpawns: false });
 // 何も操作しない入力も、神様の方を向くようにします。

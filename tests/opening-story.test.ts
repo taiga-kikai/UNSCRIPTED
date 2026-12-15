@@ -2,10 +2,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {parseOpening,OpeningStory,recommendOpeningJob,type OpeningData} from '../src/opening-story.ts';
-import {allyJobs,type AllyJob} from '../src/allies.ts';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
+import {parseOpening,OpeningStory,recommendOpeningJob,type OpeningData} from '../src/導入の会話と神託の職業判定.ts';
+import {allyJobs,type AllyJob} from '../src/職業ごとの仲間の基本設定.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
 // ユーザーが編集する実際の会話データを検証対象にします。
 const raw=()=>JSON.parse(readFileSync('public/story/opening.json','utf8'));
 // 同じ職業に対応する回答を選び、神の宣告まで会話を進めます。

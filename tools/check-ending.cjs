@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict'), esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
 // 本番の表示コードをそのまま使い、検査専用の別実装で成功したことにしません。
-const source = esbuild.buildSync({ entryPoints: [path.join(root, 'src/ending-ui.ts')], bundle: true, write: false, platform: 'browser', format: 'iife', globalName: 'Ending', define: { 'import.meta.env.BASE_URL': JSON.stringify('public/') } }).outputFiles[0].text;
+const source = esbuild.buildSync({ entryPoints: [path.join(root, 'src/エンディングの会話画面.ts')], bundle: true, write: false, platform: 'browser', format: 'iife', globalName: 'Ending', define: { 'import.meta.env.BASE_URL': JSON.stringify('public/') } }).outputFiles[0].text;
 // ブラウザーの画面部品だけを代用します。実際の見た目はブラウザーで別に確認します。
 class Element {
   constructor(tag) { this.tag = tag; this.children = []; this.style = {}; this.dataset = {}; this.inert = false; this.textContent = ''; this.attributes = {}; }

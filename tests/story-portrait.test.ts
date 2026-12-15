@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {portraitForSpeaker} from '../src/story-portrait.ts';
-import {parseOpening} from '../src/opening-story.ts';
+import {portraitForSpeaker} from '../src/話している人物の画像選択.ts';
+import {parseOpening} from '../src/導入の会話と神託の職業判定.ts';
 const data=()=>JSON.parse(fs.readFileSync('public/story/opening.json','utf8'));
 // 主人公と地の文には、前の登場人物の絵を流用しません。
 test('主人公・心の声・地の文・不明な話者には会話イラストを表示しない',()=>{for(const name of ['主人公','主人公・心の声','物語','','不明'])assert.equal(portraitForSpeaker(name),undefined);});

@@ -1,7 +1,7 @@
 // 実装中の設定と計算式から、進化アイコン付きの閲覧用一覧を作成します。
 import {writeFileSync} from 'node:fs';
-import {stolenSkills,stolenDetails} from '../src/stolen-skills.ts';
-import {defaultBalance} from '../src/balance.ts';
+import {stolenSkills,stolenDetails} from '../src/奪取スキルの習得と発動.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
 // 名前や説明に記号が含まれても、HTMLとして実行しないように文字を保護します。
 const escape=(value:string)=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 // プロジェクト直下の入口には、全30技を一度に並べます。

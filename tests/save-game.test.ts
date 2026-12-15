@@ -1,12 +1,12 @@
 // セーブ3枠・不正入力・容量不足・他タブとの競合を、実際の保存処理で検証します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Battle } from '../src/combat.ts';
-import { defaultBalance as b } from '../src/balance.ts';
-import { createSaveGame, createLiveSave, decodeSave, parseSaveGame, SaveRepository, MAX_SAVE_BYTES } from '../src/save-game.ts';
-import { allyJobs } from '../src/allies.ts';
-import { guardianStory } from '../src/guardian.ts';
-import type { Room } from '../src/map.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
+import { defaultBalance as b } from '../src/ゲーム設定の読み込み確認.ts';
+import { createSaveGame, createLiveSave, decodeSave, parseSaveGame, SaveRepository, MAX_SAVE_BYTES } from '../src/自動保存3枠と読み込み.ts';
+import { allyJobs } from '../src/職業ごとの仲間の基本設定.ts';
+import { guardianStory } from '../src/中ボスの出現と討伐イベント.ts';
+import type { Room } from '../src/Tiledマップの読み込みと検証.ts';
 const room = (floor = 1): Room => ({ roomId: 'save-floor-' + floor, analysisFloor: floor < 4 ? floor : undefined, width: 40, height: 30, tileSize: 32, walls: new Set(), player: { x: 320, y: 320 }, slimes: [{ x: 640, y: 320, kind: 'skeleton' }], randomSpawns: false });
 test('初回説明の既読を保存・階層移動で保持し、旧セーブは未読として安全に読む', () => {
   const btl = new Battle(room(), b); btl.configureParty({ player:'warrior', companions:[] }); btl.tutorialSeen = true;

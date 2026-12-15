@@ -1,10 +1,10 @@
 // 属性武器の取得・職業制限・実際の命中と付与を、本番の戦闘で確認します。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance,parseBalance} from '../src/balance.ts';
-import {chestWeaponPool,weaponDefinition,weaponFamily,rollChestWeapon,type LootWeaponId} from '../src/weapons.ts';
-import {allyJobs,type AllyJob} from '../src/allies.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {chestWeaponPool,weaponDefinition,weaponFamily,rollChestWeapon,type LootWeaponId} from '../src/武器の種類装備条件抽選.ts';
+import {allyJobs,type AllyJob} from '../src/職業ごとの仲間の基本設定.ts';
 // 敵は反撃させず、属性ダメージや攻撃だけを検査します。
 const b={...defaultBalance,mimicChestPercent:0,slimeHp:10000,slimeSpeed:0,slimeTriggerRange:1,knightSpeed:0,mageSpeed:0,supportSpeed:0,thiefSpeed:0,archerSpeed:0,criticalChancePercent:0,warriorCriticalBonusPercent:0,potionDropPercent:0};
 const idle={x:0,y:0,aim:{x:500,y:400},attack:false,dodge:false};
@@ -37,7 +37,7 @@ test('仲間の属性武器が通常攻撃に反映され、階層を越えて�
 // 未救出・死亡・戦闘中のメンバーへ、間違って装備を渡せません。
 test('装備先は救出済み生存者だけで、戦闘中の変更を拒否する',()=>{const battle=new Battle({...game().room,knights:[{x:700,y:400,job:'knight'}]},b);battle.weaponCounts['fire-sword']=1;battle.paused=true;assert.equal(battle.partyMembers.length,1);assert.equal(battle.equipWeapon('fire-sword','ally:0'),false);const member=battle.knights[0];member.rescued=true;member.hp=0;assert.equal(battle.equipWeapon('fire-sword','ally:0'),false);member.hp=b.knightHp;battle.paused=false;assert.equal(battle.equipWeapon('fire-sword','ally:0'),false);});
 // 魔力弾の見た目と命中効果が、同じ発射時属性を参照することを確認します。
-import { magicBoltColor } from '../src/weapon-visuals.ts';
+import { magicBoltColor } from '../src/装備する武器の画像と持ち位置.ts';
 test('魔力弾は白・炎オレンジ・毒紫で、プレイヤーと仲間の杖属性に連動する',()=>{
   assert.equal(magicBoltColor(),0xffffff);assert.equal(magicBoltColor('burn'),0xffa137);assert.equal(magicBoltColor('poison'),0xb184ef);
   for(const manual of [true,false]){const battle=manual?game('offensive-mage'):new Battle({...game().room,player:{x:200,y:400},knights:[{x:400,y:400,job:'offensive-mage'}]},b,()=>0);battle.slimes[0].x=550;const member=manual?battle.player:battle.knights[0];member.rescued=true;member.skillReady=[Infinity,Infinity,Infinity];battle.weaponCounts['fire-staff']=1;battle.paused=true;assert.equal(battle.equipWeapon('fire-staff',manual?'player':'ally:'+member.id),true);battle.paused=false;battle.step(50,{...idle,attack:manual});assert.equal(magicBoltColor(battle.allyShots[0].ailment),0xffa137);battle.weaponCounts['poison-staff']=1;battle.paused=true;battle.equipWeapon('poison-staff',manual?'player':'ally:'+member.id);assert.equal(magicBoltColor(battle.allyShots[0].ailment),0xffa137);}

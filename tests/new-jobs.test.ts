@@ -1,11 +1,11 @@
 // 新職の生死・確率の境界・全系統装備を、画像に依存しない戦闘で確認します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {allyProfile,type AllyJob} from '../src/allies.ts';
-import {defaultBalance as b,parseBalance} from '../src/balance.ts';
-import {knightStats} from '../src/progression.ts';
-import {weaponCompatible,rollChestWeapon} from '../src/weapons.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {allyProfile,type AllyJob} from '../src/職業ごとの仲間の基本設定.ts';
+import {defaultBalance as b,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {knightStats} from '../src/経験値レベル覚醒の計算.ts';
+import {weaponCompatible,rollChestWeapon} from '../src/武器の種類装備条件抽選.ts';
 const room={width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};
 const idle={x:0,y:0,aim:{x:600,y:400},attack:false,dodge:false};
 function game(job:AllyJob,random=()=>.9){const g=new Battle(room,{...b,slimeExperience:0},random);g.configureParty({player:job,companions:[]});return g;}

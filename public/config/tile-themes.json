@@ -6,7 +6,7 @@
     {
       "id": "volcano",
       "name": "火山",
-      "map": "volcano-base.tmj",
+      "map": "火山ステージの基盤マップ.tmj",
       "firstGid": 25,
       "floorCount": 8,
       "wallCount": 8,
@@ -32,7 +32,7 @@
     {
       "id": "undersea",
       "name": "海中",
-      "map": "undersea-base.tmj",
+      "map": "海中ステージの基盤マップ.tmj",
       "firstGid": 41,
       "floorCount": 8,
       "wallCount": 8,
@@ -58,7 +58,7 @@
     {
       "id": "grassland",
       "name": "草原",
-      "map": "grassland-base.tmj",
+      "map": "第2層草原のマップ.tmj",
       "firstGid": 57,
       "floorCount": 8,
       "wallCount": 8,
@@ -84,7 +84,7 @@
     {
       "id": "void-realm",
       "name": "異界",
-      "map": "void-realm-base.tmj",
+      "map": "第3層異界のマップ.tmj",
       "firstGid": 73,
       "floorCount": 8,
       "wallCount": 8,

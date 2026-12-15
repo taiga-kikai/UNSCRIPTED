@@ -4,11 +4,11 @@ import { test } from 'node:test';
 // 計算結果と期待した値を比較します。
 import assert from 'node:assert/strict';
 // ゲームと同じ戦闘と設定検証を使います。
-import { Battle, type Input } from '../src/combat.ts';
+import { Battle, type Input } from '../src/戦闘移動回復の中心処理.ts';
 // 既存のバランス設定を使い、テストで必要な値だけ固定します。
-import { defaultBalance, parseBalance, type Balance } from '../src/balance.ts';
+import { defaultBalance, parseBalance, type Balance } from '../src/ゲーム設定の読み込み確認.ts';
 // 当たり判定用の部屋の型です。
-import type { Point } from '../src/map.ts';
+import type { Point } from '../src/Tiledマップの読み込みと検証.ts';
 // 敵は動かさず、スキルの結果だけを確認できる部屋を用意します。
 function create(points: Point[] = [{ x: 300, y: 300 }], changes: Partial<Balance> = {}, random = () => 0.99) {
   // テスト中は自然出現を遅らせ、意図した敵だけを調べます。

@@ -2,12 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validDialogueCue,cueDelay,cueTotalMs} from '../src/dialogue-cues.ts';
-import {finalConfrontation,parseFinalConfrontation} from '../src/final-confrontation.ts';
-import {guardianStory,parseGuardianStory} from '../src/guardian.ts';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance} from '../src/balance.ts';
-import {parseOpening} from '../src/opening-story.ts';
+import {validDialogueCue,cueDelay,cueTotalMs} from '../src/セリフの表示速度と間.ts';
+import {finalConfrontation,parseFinalConfrontation} from '../src/神との最終会話の読み込み確認.ts';
+import {guardianStory,parseGuardianStory} from '../src/中ボスの出現と討伐イベント.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {parseOpening} from '../src/導入の会話と神託の職業判定.ts';
 const idle={x:0,y:0,aim:{x:700,y:400},attack:false,dodge:false};
 // 許可する演出だけを受け入れ、JSONへ不正な数値を書いた場合に止めます。
 test('赤文字・文字サイズ・間の設定を検証し、表示時間と沈黙を別に数える',()=>{assert.ok(validDialogueCue({red:true,fontScale:1.65,delayMs:1600,addressViewer:true}));assert.equal(cueDelay({}),0);assert.equal(cueTotalMs({durationMs:3000,delayMs:700}),3700);for(const cue of [{fontScale:10},{fontScale:NaN},{delayMs:-1},{delayMs:5001},{red:'yes'},{addressViewer:1}]){assert.equal(validDialogueCue(cue),false);const d=structuredClone(finalConfrontation);Object.assign(d.intro[0],cue);assert.throws(()=>parseFinalConfrontation(d));const g=structuredClone(guardianStory);Object.assign(g.lines[0],cue);assert.throws(()=>parseGuardianStory(g));}});

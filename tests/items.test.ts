@@ -4,11 +4,11 @@ import { test } from 'node:test';
 // 期待する個数・HP・エラーを比較します。
 import assert from 'node:assert/strict';
 // 実行中の戦闘と、外部JSONの読み込み検証です。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 数値とマップの検証は本番と同じ処理を使います。
-import { defaultBalance, parseBalance } from '../src/balance.ts';
+import { defaultBalance, parseBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // 部屋の型と、床の判定を読み込みます。
-import { parseRoom, canStand, type Room } from '../src/map.ts';
+import { parseRoom, canStand, type Room } from '../src/Tiledマップの読み込みと検証.ts';
 // タイルセットだけを使い、ユーザーの地形には依存しません。
 import fs from 'node:fs';
 // 何もしない入力を、Q・Eの検査に応じて上書きします。
@@ -48,7 +48,7 @@ test('Eは一度だけ剣を出し、薬は増やさず、壁越しと遠距離�
 // 配布の絵をGroundへ塗る方式と、点で置く方式を検査します。
 test('Tiledの宝箱は通れるGround判定で、Items点とも重複せず、不正設定を拒否する', () => {
   // 地形を検査用の平らな小部屋へ置き換えます。
-  const source = JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj', import.meta.url), 'utf8')); const width = 20, height = 12; source.width = width; source.height = height; source.layers = [{ name: 'Ground', type: 'tilelayer', width, height, data: Array(width * height).fill(1) }, { name: 'Walls', type: 'tilelayer', width, height, data: Array(width * height).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }] }, { name: 'Items', type: 'objectgroup', objects: [{ name: 'chest', point: true, x: 272, y: 240 }, { name: 'potion', point: true, x: 304, y: 240 }] }];
+  const source = JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); const width = 20, height = 12; source.width = width; source.height = height; source.layers = [{ name: 'Ground', type: 'tilelayer', width, height, data: Array(width * height).fill(1) }, { name: 'Walls', type: 'tilelayer', width, height, data: Array(width * height).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }] }, { name: 'Items', type: 'objectgroup', objects: [{ name: 'chest', point: true, x: 272, y: 240 }, { name: 'potion', point: true, x: 304, y: 240 }] }];
   // 点と絵が同じマスでも宝箱は1個です。
   source.layers[0].data[7 * width + 8] = 72; let parsed = parseRoom(source); assert.equal(parsed.chests?.length, 1); assert.equal(parsed.potions?.length, 1); assert.ok(canStand(parsed, 272, 240, 10));
   // ユーザーが追加した洞窟の20番も、同じ宝箱として認識します。

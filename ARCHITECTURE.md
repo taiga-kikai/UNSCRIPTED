@@ -10,9 +10,9 @@ UNSCRIPTEDはブラウザー内でゲームを動かす構成です。現在、�
 | --- | --- | --- |
 | 画面の土台 | HTML | [index.html](index.html) |
 | 見た目 | CSS | [style.css](src/style.css)、[opening.css](src/opening.css) |
-| 全体をつなぐ進行役 | TypeScript | [main.ts](src/main.ts) |
-| 戦闘の計算 | TypeScript | [combat.ts](src/combat.ts)と関連モジュール |
-| キャラ・地形・エフェクトの描画 | Phaser 3というライブラリー | main.tsから利用 |
+| 全体をつなぐ進行役 | TypeScript | [ゲームの起動入力画面表示.ts](src/ゲームの起動入力画面表示.ts) |
+| 戦闘の計算 | TypeScript | [戦闘移動回復の中心処理.ts](src/戦闘移動回復の中心処理.ts)と関連モジュール |
+| キャラ・地形・エフェクトの描画 | Phaser 3というライブラリー | ゲームの起動入力画面表示.tsから利用 |
 | 能力値・会話・素材の対応表 | JSON | [config](public/config/)、[story](public/story/) |
 | マップの地形と配置 | Tiledで作るJSON形式のデータ | [maps](public/maps/) |
 | 開発中の起動と公開用の変換 | Viteという開発ツール | [package.json](package.json)、[vite.config.ts](vite.config.ts) |
@@ -26,32 +26,32 @@ flowchart TD
   A[ゲームを起動.cmd] --> B[依存部品の確認・マップ検証]
   B --> C[Viteの開発サーバー]
   C --> D[ブラウザーがindex.htmlを開く]
-  D --> E[src/main.ts]
-  E --> T[title-ui.ts：タイトル・枠選択]
-  T --> F[opening-ui.ts：導入会話と神託]
-  T --> S[save-game.ts：続きからの検証]
+  D --> E[src/ゲームの起動入力画面表示.ts]
+  E --> T[タイトルと続きからの画面.ts：タイトル・枠選択]
+  T --> F[導入の会話と職業選択画面.ts：導入会話と神託]
+  T --> S[自動保存3枠と読み込み.ts：続きからの検証]
   S --> J
-  F --> G[opening-story.ts：会話・回答・職業の判定]
+  F --> G[導入の会話と神託の職業判定.ts：会話・回答・職業の判定]
   H[public/story/opening.json] --> F
-  G --> I[決まった職業をmain.tsへ渡す]
+  G --> I[決まった職業をゲームの起動入力画面表示.tsへ渡す]
   I --> J[Phaser.Gameを作り探索画面を開始]
   J --> K[マップ・画像・設定を読み込む]
   K --> L[検証済みの部屋と設定からBattleを作る]
 ~~~
 
 1. [ゲームを起動.cmd](ゲームを起動.cmd)がプロジェクトへ移動し、必要ならnpmで依存部品を導入します。マップ検証と既存サーバーの確認も行います。
-2. ブラウザーがindex.htmlを開くと、末尾のscriptからmain.tsが読み込まれます。開発中はViteがTypeScriptをブラウザーで動くJavaScriptへ変換します。
-3. main.tsはまずstartOpeningを呼び、導入会話と職業選択を進めます。選択完了後にPhaser.Gameを作るため、選択中に戦闘は進みません。
-4. main.tsのTrainingRoomシーンが画像・マップ・設定を読み込みます。シーンはゲーム画面をまとめるPhaserの単位です。現在はこの名前のシーンで各階層を扱います。
-5. map.tsのparseRoomとbalance.tsのparseBalanceでデータを検証し、戦闘を担当するBattleを初期化します。不正データならエラー画面へ進みます。
+2. ブラウザーがindex.htmlを開くと、末尾のscriptからゲームの起動入力画面表示.tsが読み込まれます。開発中はViteがTypeScriptをブラウザーで動くJavaScriptへ変換します。
+3. ゲームの起動入力画面表示.tsはまずstartOpeningを呼び、導入会話と職業選択を進めます。選択完了後にPhaser.Gameを作るため、選択中に戦闘は進みません。
+4. ゲームの起動入力画面表示.tsのTrainingRoomシーンが画像・マップ・設定を読み込みます。シーンはゲーム画面をまとめるPhaserの単位です。現在はこの名前のシーンで各階層を扱います。
+5. Tiledマップの読み込みと検証.tsのparseRoomとゲーム設定の読み込み確認.tsのparseBalanceでデータを検証し、戦闘を担当するBattleを初期化します。不正データならエラー画面へ進みます。
 
 ## 3. 探索中に繰り返す処理
 
 ~~~mermaid
 sequenceDiagram
   participant P as プレイヤー
-  participant M as main.ts
-  participant B as combat.tsのBattle
+  participant M as ゲームの起動入力画面表示.ts
+  participant B as 戦闘移動回復の中心処理.tsのBattle
   participant R as 関連する判定部品
   participant V as PhaserとHTML画面
   P->>M: キーボード・マウス操作
@@ -64,40 +64,40 @@ sequenceDiagram
   M->>V: キャラ・攻撃・HP・小地図・ログを更新
 ~~~
 
-deltaは「前の更新から何ミリ秒経ったか」、inputは「今回の操作」をまとめたものです。main.tsのupdateからBattle.stepへ渡します。ブラウザーの更新に合わせてこの流れを繰り返し、移動が続いて見えます。
+deltaは「前の更新から何ミリ秒経ったか」、inputは「今回の操作」をまとめたものです。ゲームの起動入力画面表示.tsのupdateからBattle.stepへ渡します。ブラウザーの更新に合わせてこの流れを繰り返し、移動が続いて見えます。
 
 **戦闘上の正しい状態はBattleが保持し、画面はその結果を表示する**という分担です。たとえばHPバーを短くするだけでは敵のHPは減りません。Battle側でHPが変わり、それを画面が反映します。
 
-一時停止中は戦闘の時計を進めない仕組みがあります。処理の入口と描画はmain.ts、戦闘時間や攻撃の成立はcombat.tsを確認します。
+一時停止中は戦闘の時計を進めない仕組みがあります。処理の入口と描画はゲームの起動入力画面表示.ts、戦闘時間や攻撃の成立は戦闘移動回復の中心処理.tsを確認します。
 
 ## 4. 戦闘計算を支える部品
 
 | 中心になるファイル | 関係するファイル | 分担 |
 | --- | --- | --- |
-| [combat.ts](src/combat.ts) | [map.ts](src/map.ts) | 移動先へ立てるか、壁で射線が遮られるか |
-| combat.ts | [party.ts](src/party.ts)、[allies.ts](src/allies.ts)、[knights.ts](src/knights.ts) | 職業の共通定義・仲間の能力・移動処理。knights.tsは初期の騎士実装に由来する名前 |
-| combat.ts | [weapons.ts](src/weapons.ts)、[weapon-visuals.ts](src/weapon-visuals.ts) | 武器の効果・装備条件と、描画用の素材対応 |
-| combat.ts | [progression.ts](src/progression.ts) | 必要経験値・分配・レベル別の能力値 |
-| combat.ts | [status.ts](src/status.ts) | 毒・炎などの残り時間と効果 |
-| combat.ts | [stolen-skills.ts](src/stolen-skills.ts) | 奪取技の定義・成長・効果 |
-| combat.ts | [attack-warning.ts](src/attack-warning.ts)、[friendly-fire.ts](src/friendly-fire.ts) | 予兆範囲と味方の巻き込みの予測 |
-| combat.ts | [snipe.ts](src/snipe.ts) | 弓のチャージ時間と威力の計算 |
-| combat.ts | [enemy-scaling.ts](src/enemy-scaling.ts) | 出現時の階層・チーム平均Lvから能力と報酬を固定 |
-| combat.ts | [enemy-types.ts](src/enemy-types.ts) | 敵の種類・能力・画像名の対応 |
-| combat.ts | [guardian.ts](src/guardian.ts)、[final-boss.ts](src/final-boss.ts) | 中ボス・最終ボスの進行と能力 |
+| [戦闘移動回復の中心処理.ts](src/戦闘移動回復の中心処理.ts) | [Tiledマップの読み込みと検証.ts](src/Tiledマップの読み込みと検証.ts) | 移動先へ立てるか、壁で射線が遮られるか |
+| 戦闘移動回復の中心処理.ts | [出会う仲間の選出と配置.ts](src/出会う仲間の選出と配置.ts)、[職業ごとの仲間の基本設定.ts](src/職業ごとの仲間の基本設定.ts)、[仲間の初期状態と移動.ts](src/仲間の初期状態と移動.ts) | 職業の共通定義・仲間の能力・移動処理。仲間の初期状態と移動.tsは初期の騎士実装に由来する名前 |
+| 戦闘移動回復の中心処理.ts | [武器の種類装備条件抽選.ts](src/武器の種類装備条件抽選.ts)、[装備する武器の画像と持ち位置.ts](src/装備する武器の画像と持ち位置.ts) | 武器の効果・装備条件と、描画用の素材対応 |
+| 戦闘移動回復の中心処理.ts | [経験値レベル覚醒の計算.ts](src/経験値レベル覚醒の計算.ts) | 必要経験値・分配・レベル別の能力値 |
+| 戦闘移動回復の中心処理.ts | [毒炎などの状態異常.ts](src/毒炎などの状態異常.ts) | 毒・炎などの残り時間と効果 |
+| 戦闘移動回復の中心処理.ts | [奪取スキルの習得と発動.ts](src/奪取スキルの習得と発動.ts) | 奪取技の定義・成長・効果 |
+| 戦闘移動回復の中心処理.ts | [範囲攻撃の予兆.ts](src/範囲攻撃の予兆.ts)、[味方への誤射の安全確認.ts](src/味方への誤射の安全確認.ts) | 予兆範囲と味方の巻き込みの予測 |
+| 戦闘移動回復の中心処理.ts | [弓の溜め時間と威力.ts](src/弓の溜め時間と威力.ts) | 弓のチャージ時間と威力の計算 |
+| 戦闘移動回復の中心処理.ts | [階層とレベルに応じた敵の強さ.ts](src/階層とレベルに応じた敵の強さ.ts) | 出現時の階層・チーム平均Lvから能力と報酬を固定 |
+| 戦闘移動回復の中心処理.ts | [モンスターの種類と画像名.ts](src/モンスターの種類と画像名.ts) | 敵の種類・能力・画像名の対応 |
+| 戦闘移動回復の中心処理.ts | [中ボスの出現と討伐イベント.ts](src/中ボスの出現と討伐イベント.ts)、[本編ラスボスの能力と形態.ts](src/本編ラスボスの能力と形態.ts) | 中ボス・最終ボスの進行と能力 |
 
-combat.tsは現在、多くの戦闘処理をまとめる大きな中心です。すべてが独立した小さな部品になっているわけではありません。将来の分割時も「計算」と「表示」の分担を保つ方針です。
+戦闘移動回復の中心処理.tsは現在、多くの戦闘処理をまとめる大きな中心です。すべてが独立した小さな部品になっているわけではありません。将来の分割時も「計算」と「表示」の分担を保つ方針です。
 
 ## 5. 画面は二つの仕組みを組み合わせる
 
 | 表示するもの | 仕組み | 主なファイル |
 | --- | --- | --- |
-| キャラ・敵・地形・攻撃のエフェクト | Phaserがゲーム用の描画領域へ描く | main.ts |
-| HPプロフィール・装備メニュー・スロット | HTMLの部品を書き換え、CSSで配置 | index.html、style.css、main.ts |
-| HPの色・一時効果・状態異常 | 判定結果をプロフィールへ反映 | [hud.ts](src/hud.ts)、[effects-ui.ts](src/effects-ui.ts)、[status-ui.ts](src/status-ui.ts) |
-| 小地図 | 地形と現在座標を使って描く | [minimap.ts](src/minimap.ts) |
-| ステータス・職業スキル説明 | メニューの内容を組み立てる | [status-ui.ts](src/status-ui.ts)、[skill-details.ts](src/skill-details.ts) |
-| 奪取スキルの一覧・詳細 | 選んだ技の情報を表示 | [stolen-ui.ts](src/stolen-ui.ts) |
+| キャラ・敵・地形・攻撃のエフェクト | Phaserがゲーム用の描画領域へ描く | ゲームの起動入力画面表示.ts |
+| HPプロフィール・装備メニュー・スロット | HTMLの部品を書き換え、CSSで配置 | index.html、style.css、ゲームの起動入力画面表示.ts |
+| HPの色・一時効果・状態異常 | 判定結果をプロフィールへ反映 | [HPレベル表示用のデータ.ts](src/HPレベル表示用のデータ.ts)、[強化状態異常のアイコン表示.ts](src/強化状態異常のアイコン表示.ts)、[能力と装備のメニュー画面.ts](src/能力と装備のメニュー画面.ts) |
+| 小地図 | 地形と現在座標を使って描く | [敵味方が動く小地図.ts](src/敵味方が動く小地図.ts) |
+| ステータス・職業スキル説明 | メニューの内容を組み立てる | [能力と装備のメニュー画面.ts](src/能力と装備のメニュー画面.ts)、[職業スキルの説明文.ts](src/職業スキルの説明文.ts) |
+| 奪取スキルの一覧・詳細 | 選んだ技の情報を表示 | [奪取スキルの一覧と詳細画面.ts](src/奪取スキルの一覧と詳細画面.ts) |
 
 キャラの描画は「体の画像＋武器の画像＋手の接続点」を組み合わせます。各職業のpublic/assets/characters/職業名/walk-v1にあるPNGとframe-metadata.jsonが対応します。武器の持ち位置を直すときは、装備位置編集.htmlを使います。
 
@@ -106,12 +106,12 @@ combat.tsは現在、多くの戦闘処理をまとめる大きな中心です�
 ~~~mermaid
 flowchart LR
   A[Tiledで編集] --> B[public/maps/*.tmjへ保存]
-  B --> C[main.tsが読み込む]
-  C --> D[map.tsがデータを検証・部屋へ変換]
-  D --> E[combat.ts：通行・配置・イベント判定]
-  D --> F[main.ts：地形を描画]
-  D --> G[minimap.ts：小地図を描画]
-  H[floors.ts：階層の順番] --> C
+  B --> C[ゲームの起動入力画面表示.tsが読み込む]
+  C --> D[Tiledマップの読み込みと検証.tsがデータを検証・部屋へ変換]
+  D --> E[戦闘移動回復の中心処理.ts：通行・配置・イベント判定]
+  D --> F[ゲームの起動入力画面表示.ts：地形を描画]
+  D --> G[敵味方が動く小地図.ts：小地図を描画]
+  H[階層の順番と階段判定.ts：階層の順番] --> C
 ~~~
 
 Tiledは制作時の編集アプリです。公開したゲームを遊ぶ人のPCにTiledを入れる必要はありません。ゲームが読むのは、Tiledで保存したデータと画像です。
@@ -119,21 +119,21 @@ Tiledは制作時の編集アプリです。公開したゲームを遊ぶ人の
 - Ground／Walls：床と壁。通行判定と描画へ使います。
 - Spawns：プレイヤー・敵・仲間の配置。登録名と画像の対応はTILED_EDITING.mdを参照します。
 - tilesets：タイルや敵画像の登録先。画像名を変えた場合はこの参照も関係します。
-- [floors.ts](src/floors.ts)：洞窟→草原→異界→天空神殿の順番と階段判定。
-- 階層移動ではmain.tsがBattleを引き継ぎ、enterRoomで部屋を切り替えます。毎回全員を初期状態へ戻す構成ではありません。
+- [階層の順番と階段判定.ts](src/階層の順番と階段判定.ts)：洞窟→草原→異界→天空神殿の順番と階段判定。
+- 階層移動ではゲームの起動入力画面表示.tsがBattleを引き継ぎ、enterRoomで部屋を切り替えます。毎回全員を初期状態へ戻す構成ではありません。
 
 ## 7. 会話・戦闘記録・ボスの適応
 
 | 流れ | データ | 読み取り・判定 | 表示・利用 |
 | --- | --- | --- | --- |
-| 導入・神託 | opening.json | opening-story.ts | opening-ui.ts |
-| 中ボス後の神の会話 | guardian.json | guardian.ts | guardian-ui.ts、main.ts |
-| 最終決戦前の会話 | final-confrontation.json | final-confrontation.ts | final-confrontation-ui.ts |
-| 結末 | ending.json | ending-story.ts | ending-ui.ts |
-| 天使の案内 | angel.json、戦闘イベント | angel-support.ts、comment-feed.ts | main.tsが案内欄へ反映 |
-| 戦い方の分析 | 攻撃・被弾・回避などの記録 | analysis.ts、combat-insights.ts、boss-adaptation.ts | 助言やラスボスの攻撃傾向へ反映 |
+| 導入・神託 | opening.json | 導入の会話と神託の職業判定.ts | 導入の会話と職業選択画面.ts |
+| 中ボス後の神の会話 | guardian.json | 中ボスの出現と討伐イベント.ts | 中ボス討伐後の神の会話画面.ts、ゲームの起動入力画面表示.ts |
+| 最終決戦前の会話 | final-confrontation.json | 神との最終会話の読み込み確認.ts | 神との最終会話の画面.ts |
+| 結末 | ending.json | エンディング文章の読み込み確認.ts | エンディングの会話画面.ts |
+| 天使の案内 | angel.json、戦闘イベント | 天使のサポート会話.ts、イベントの会話履歴.ts | ゲームの起動入力画面表示.tsが案内欄へ反映 |
+| 戦い方の分析 | 攻撃・被弾・回避などの記録 | 戦闘記録の集計と助言.ts、階層ごとの戦闘の振り返り.ts、戦い方に合わせるラスボス.ts | 助言やラスボスの攻撃傾向へ反映 |
 
-会話の文字色・大きさ・間はdialogue-cues.ts、人物の画像はstory-portrait.ts、拡大率・位置・接近時間はportrait-staging.tsが関係します。これらを各会話画面が利用します。
+会話の文字色・大きさ・間はセリフの表示速度と間.ts、人物の画像は話している人物の画像選択.ts、拡大率・位置・接近時間は会話人物の位置大きさ接近演出.tsが関係します。これらを各会話画面が利用します。
 
 分析はルールと集計に基づくもので、LLMに相談する処理ではありません。
 
@@ -144,7 +144,7 @@ JSONはすべて同じ読み方ではありません。
 | 読み方 | 現在の例 | 公開時の注意 |
 | --- | --- | --- |
 | 実行時に読み込む | opening.json、ending.json、Phaserが読むbalance.json・angel.json・マップ | 配信側のファイル更新後、再読み込みなどで読み直す必要がある |
-| importでプログラムへ取り込む | stolen-skills.json、monster-art.json、guardian.json、balance.tsの標準値 | 公開版への反映には再ビルドが必要 |
+| importでプログラムへ取り込む | stolen-skills.json、monster-art.json、guardian.json、ゲーム設定の読み込み確認.tsの標準値 | 公開版への反映には再ビルドが必要 |
 
 balance.jsonのように、実行時設定とプログラムの標準値の両方で参照するものもあります。**公開版を更新するときは、JSONだけを差し替えるより、プロジェクトを再ビルドしてdist一式を反映する運用が確実です。** ローカルでも設定変更後はゲームを再読み込みしてください。
 
@@ -174,7 +174,7 @@ Render Static Siteは2026-12-11に公開先として変更決定しましたが�
 
 ## 10. 拡張子で何が分かる？
 
-拡張子はファイル名の最後にある種類の目印です。例：combat.tsの拡張子は.ts。言語の種類を示すものと、画像・設定などのデータ形式を示すものがあります。PhaserやViteのような道具の名前そのものとは別です。
+拡張子はファイル名の最後にある種類の目印です。例：戦闘移動回復の中心処理.tsの拡張子は.ts。言語の種類を示すものと、画像・設定などのデータ形式を示すものがあります。PhaserやViteのような道具の名前そのものとは別です。
 
 | 拡張子・名前 | 言語／形式 | この作品での用途 | 通常の編集方法 |
 | --- | --- | --- | --- |
@@ -213,20 +213,20 @@ TypeScriptは公開用ビルドでJavaScriptへ変換されます。利用者の
 
 ## タイトルと保存の流れ（2026-12-12）
 
-起動時はmain.ts → title-ui.ts。「はじめから」は枠選択 → 導入会話 → 職業決定 → Phaser起動。「続きから」はsave-game.tsの検証 → 保存階層のマップ読み込み → Battle.restoreCheckpointで成長を復元 → Battle.restoreLiveStateで現在地・敵・宝箱・会話を復元。
+起動時はゲームの起動入力画面表示.ts → タイトルと続きからの画面.ts。「はじめから」は枠選択 → 導入会話 → 職業決定 → Phaser起動。「続きから」は自動保存3枠と読み込み.tsの検証 → 保存階層のマップ読み込み → Battle.restoreCheckpointで成長を復元 → Battle.restoreLiveStateで現在地・敵・宝箱・会話を復元。
 
-約2秒ごと・メニュー・終了時にBattle.checkpointProgressとliveState → save-game.ts／live-save.tsで検証 → 選んだLocalStorage1枠へ保存。手動のJSON入出力はありません。値のみを保存し、実行関数は保存対象外。データはブラウザー内にあり、GitHub・Renderへ送信しません。
+約2秒ごと・メニュー・終了時にBattle.checkpointProgressとliveState → 自動保存3枠と読み込み.ts／途中再開データの検証と復元形式.tsで検証 → 選んだLocalStorage1枠へ保存。手動のJSON入出力はありません。値のみを保存し、実行関数は保存対象外。データはブラウザー内にあり、GitHub・Renderへ送信しません。
 ## クリア後の追加経路（2026-12-13）
 
-本編ラスボス討伐 → `main.ts`がクリア印を保存 → `title-ui.ts`の特別な入口 → `afterstory-ui.ts`の会話・編成・EXTRA・武器・戦場選択 → `afterstory.ts`で専用Battleを準備 → 既存の戦闘・カメラ・HP表示 → 成績を保存して再挑戦。
+本編ラスボス討伐 → `ゲームの起動入力画面表示.ts`がクリア印を保存 → `タイトルと続きからの画面.ts`の特別な入口 → `裏ボスの会話と編成画面.ts`の会話・編成・EXTRA・武器・戦場選択 → `裏ボスの準備と再挑戦.ts`で専用Battleを準備 → 既存の戦闘・カメラ・HP表示 → 成績を保存して再挑戦。
 
 会話の正本は `public/story/afterstory.json`、専用調整値は `public/config/afterstory.json`。本編のbalance.jsonを直接書き換えず、裏ボス入場時だけ専用の値を組み合わせる。途中保存は既存のLiveStateを再利用し、SaveGameの任意項目afterstoryで解放・挑戦・勝利・戦闘中を区別する。
 
-全方位の連続弾幕は `echo-barrage.ts` で各波の角度を作り、`main.ts` の予兆と `combat.ts` の実弾が共用する。ボスの `echoBurst` が次の発射時刻・固定原点・波数を持ち、LiveStateの検証を経て途中保存へ含まれる。
+全方位の連続弾幕は `裏ボスの旧弾幕と威力上限.ts` で各波の角度を作り、`ゲームの起動入力画面表示.ts` の予兆と `戦闘移動回復の中心処理.ts` の実弾が共用する。ボスの `echoBurst` が次の発射時刻・固定原点・波数を持ち、LiveStateの検証を経て途中保存へ含まれる。
 
-- 裏ボス実被弾 → `echo-wounds.ts` で傷を更新 → `combat.ts` の共通回復入口で制限 → `main.ts` がプロフィール表示。傷と回復枠は `live-save.ts` が検証・保存。本編とAI通信には影響しない。
+- 裏ボス実被弾 → `旧仕様の影の傷と回復制限.ts` で傷を更新 → `戦闘移動回復の中心処理.ts` の共通回復入口で制限 → `ゲームの起動入力画面表示.ts` がプロフィール表示。傷と回復枠は `途中再開データの検証と復元形式.ts` が検証・保存。本編とAI通信には影響しない。
 
-- 裏ボスの新戦闘：echo-duel.ts が時刻から図形を計算 → combat.ts が命中・段階・結界を処理 → main.ts が同じ図形と戦場全体を描画。状態は final-boss.ts の duel にまとまり、live-save.ts で検証・復元。旧保存の項目は互換のため保持。
+- 裏ボスの新戦闘：裏ボスの攻撃パターンと回避判定.ts が時刻から図形を計算 → 戦闘移動回復の中心処理.ts が命中・段階・結界を処理 → ゲームの起動入力画面表示.ts が同じ図形と戦場全体を描画。状態は 本編ラスボスの能力と形態.ts の duel にまとまり、途中再開データの検証と復元形式.ts で検証・復元。旧保存の項目は互換のため保持。
 
 - 最新の裏ボスNPC：結界を無効化。echoEscapeGoal が将来の図形を一度計算して移動候補へ再利用し、evadeEchoDuel が通常速度と共通CDで回避。安全時には既存の職業別戦闘へ戻り、回避中も僧侶のヒールを進めます。
 

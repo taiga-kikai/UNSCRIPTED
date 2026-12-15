@@ -1,13 +1,13 @@
 // 職業と実測の距離から対策技を選び、必ず逃げ道と予兆を残すことを確認します。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Battle} from '../src/combat.ts';
-import {defaultBalance,parseBalance} from '../src/balance.ts';
-import {adaptiveBossTendency,emptyStyle,combineStyles,nextAdaptivePattern,insideBossSanctuary} from '../src/boss-adaptation.ts';
-import {emptyTotals} from '../src/combat-insights.ts';
-import {guardianStory} from '../src/guardian.ts';
-import {validDialogueCue} from '../src/dialogue-cues.ts';
-import type {AllyJob} from '../src/allies.ts';
+import {Battle} from '../src/戦闘移動回復の中心処理.ts';
+import {defaultBalance,parseBalance} from '../src/ゲーム設定の読み込み確認.ts';
+import {adaptiveBossTendency,emptyStyle,combineStyles,nextAdaptivePattern,insideBossSanctuary} from '../src/戦い方に合わせるラスボス.ts';
+import {emptyTotals} from '../src/階層ごとの戦闘の振り返り.ts';
+import {guardianStory} from '../src/中ボスの出現と討伐イベント.ts';
+import {validDialogueCue} from '../src/セリフの表示速度と間.ts';
+import type {AllyJob} from '../src/職業ごとの仲間の基本設定.ts';
 const idle={x:0,y:0,aim:{x:600,y:500},attack:false,dodge:false};
 function game(job:AllyJob='warrior'){const g=new Battle({roomId:'boss',adaptiveBoss:true,width:60,height:40,tileSize:32,walls:new Set<string>(),player:{x:500,y:500},boss:{x:600,y:500},slimes:[],randomSpawns:false},defaultBalance,()=>.5);g.configureParty({player:job,companions:['knight',job==='archer'?'thief':'archer']});g.completeFinalIntro();for(const k of g.knights){k.attackReady=Infinity;k.skillReady=[Infinity,Infinity,Infinity];}return g;}
 // 攻撃中の時刻はテストから指定し、描画や実時間に依存させません。

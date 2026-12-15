@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseEnding, selectEnding } from '../src/ending-story.ts';
+import { parseEnding, selectEnding } from '../src/エンディング文章の読み込み確認.ts';
 // 調整し直した確率も実際のデータで検査できるよう、ファイルから読みます。
 const raw = JSON.parse(fs.readFileSync('public/story/ending.json', 'utf8'));
 const story = parseEnding(raw);

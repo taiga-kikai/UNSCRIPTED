@@ -3,19 +3,19 @@ import { test } from 'node:test';
 // 期待する結果を比較します。
 import assert from 'node:assert/strict';
 // 実際の戦闘・マップ・階段判定を使います。
-import { Battle } from '../src/combat.ts';
+import { Battle } from '../src/戦闘移動回復の中心処理.ts';
 // 共通設定と、部屋の検証処理です。
-import { defaultBalance } from '../src/balance.ts';
+import { defaultBalance } from '../src/ゲーム設定の読み込み確認.ts';
 // ユーザーのマップを変更しない検査用コピーを作ります。
 import fs from 'node:fs';
 // 階段の入力形式を、ゲーム本体と同じ方法で確かめます。
-import { parseRoom } from '../src/map.ts';
+import { parseRoom } from '../src/Tiledマップの読み込みと検証.ts';
 // 階段は足元のマスで判定します。
-import { stairCell } from '../src/floors.ts';
+import { stairCell } from '../src/階層の順番と階段判定.ts';
 // 小さい固定マップを使い、編集中の配置とテストを切り離します。
 function data() {
   // タイルセットだけを実際のデータから使います。
-  const tilesets = JSON.parse(fs.readFileSync(new URL('../public/maps/training-room.tmj', import.meta.url), 'utf8')).tilesets;
+  const tilesets = JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')).tilesets;
   // 階段の絵は横6・縦5、開始地点は離れた床に置きます。
   const ground = Array(80).fill(1); ground[45] = 89;
   // Transitionsがなくても、階段の絵だけで動く形式です。

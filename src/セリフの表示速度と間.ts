@@ -1,4 +1,4 @@
-// ファイルの役割：セリフの文字色・大きさ・表示間隔を制御します。詳しい場所の案内は FILE_GUIDE.md。
+// ファイルの役割：セリフの文字色・大きさ・表示間隔を制御します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // 会話の演出設定を共通化し、文章はJSONで安全に変更できるようにします。
 import rawTiming from '../public/story/セリフの表示速度と待ち時間.json' with {type:'json'};
 export type DialogueCue={red?:boolean;fontScale?:number;delayMs?:number;addressViewer?:boolean;singleLine?:boolean;characterMs?:number;holdMs?:number};

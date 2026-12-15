@@ -173,5 +173,16 @@
   "tests/tiled-check.test.ts": "tests/Tiledの入力チェックの自動確認.test.ts",
   "tests/transmission.test.ts": "tests/神の通信セリフの自動確認.test.ts",
   "tests/void-floor.test.ts": "tests/異界の階層の自動確認.test.ts",
-  "tests/weapon-status.test.ts": "tests/属性武器の効果の自動確認.test.ts"
+  "tests/weapon-status.test.ts": "tests/属性武器の効果の自動確認.test.ts",
+  "AI_Action_RPG_仕様書.md": "ゲームの正式な仕様書.md",
+  "ARCHITECTURE.md": "プログラムのつながりと構成図.md",
+  "CHANGELOG.md": "変更履歴.md",
+  "DEPLOYMENT.md": "インターネットへ公開する手順.md",
+  "FILE_GUIDE.md": "編集したい目的から探す案内.md",
+  "MONSTER_SKILL_LIST.md": "モンスターと奪取スキルの一覧.md",
+  "ROADMAP.md": "これから作るものの一覧.md",
+  "STORY_EDITING.md": "ストーリーと会話を編集する手順.md",
+  "TECH_STACK.md": "使っている言語と道具の説明.md",
+  "THEME_MAPS.md": "ステージのテーマと素材の案内.md",
+  "TILED_EDITING.md": "Tiledでマップを作る手順.md"
 }

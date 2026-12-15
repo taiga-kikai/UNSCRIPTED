@@ -2,7 +2,7 @@
 
 ## 適用範囲と読む順序
 
-このフォルダー以下に適用する。最初に本書、`AI_Action_RPG_仕様書.md`、`TECH_STACK.md`、`ROADMAP.md`、`CHANGELOG.md` を読む。仕様の正本は `AI_Action_RPG_仕様書.md`。同じ内容の別仕様書を増やさない。
+このフォルダー以下に適用する。最初に本書、`ゲームの正式な仕様書.md`、`使っている言語と道具の説明.md`、`これから作るものの一覧.md`、`変更履歴.md` を読む。仕様の正本は `ゲームの正式な仕様書.md`。同じ内容の別仕様書を増やさない。
 
 ## 現在の状態
 
@@ -67,24 +67,24 @@
 
 ## ファイル整理後の案内（2026-12-11）
 
-- 編集先と各ソースの役割はFILE_GUIDE.md。現在のゲームとTiledの素材はpublic、現役の開発補助はtools。
+- 編集先と各ソースの役割は編集したい目的から探す案内.md。現在のゲームとTiledの素材はpublic、現役の開発補助はtools。
 - 旧素材・制作原本・旧コマンドは「過去に使ってたデータ」。当時のコードは履歴資料であり、そのまま実行しない。
 - 装備位置編集の元コードはtools/equipment-editor。入口の装備位置編集.htmlと会話演出を編集.htmlはルートに維持。
 - 整理の検証はnode tools/素材の参照切れと保管状況を確認する.cjs。保管画像の指紋と現役画像の参照を点検する。
 
 ## 構成とコミットの説明（2026-12-11）
 
-- ARCHITECTURE.mdは実装のつながりと拡張子の案内。構造を変更した際は実態に合わせて更新する。仕様の正本は引き続きAI_Action_RPG_仕様書.md。
+- プログラムのつながりと構成図.mdは実装のつながりと拡張子の案内。構造を変更した際は実態に合わせて更新する。仕様の正本は引き続きゲームの正式な仕様書.md。
 - コミット件名はファイルの用途と今回の変更が伝わる短い日本語にする。GitHubの最終コミット表示は実変更の履歴であり、空コミットや過去の履歴の改変で説明欄を作らない。
 
 ## Pages公開準備（2026-12-11）
 
-- 初回設定はDEPLOYMENT.md。main／npm run build／dist、Node.jsは.node-versionの22系。Cloudflareの連携・公開成功はまだ未確認。
+- 初回設定はインターネットへ公開する手順.md。main／npm run build／dist、Node.jsは.node-versionの22系。Cloudflareの連携・公開成功はまだ未確認。
 - Git連携が完了した後はmainへのpushが自動公開につながるので、その影響を踏まえて作業する。公開確認前に公開済みと報告しない。
 
 ## 公開先の変更（2026-12-11・確定）
 
-ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はDEPLOYMENT.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。
+ユーザーの希望により公開先をCloudflare PagesからRenderのStatic Siteへ変更。この決定が以前のCloudflare Pages方針より優先する。設定はrender.yaml、本人の初回操作はインターネットへ公開する手順.md。main／npm ci --include=dev && npm run build／dist。Node.jsは.node-versionの22系。公開URLと初回デプロイ成功は未確認。自動デプロイ設定後のmainへのpushは公開更新につながる。
 
 ## Render公開確認（2026-12-11）
 

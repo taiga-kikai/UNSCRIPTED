@@ -1,4 +1,4 @@
-// ファイルの役割：中ボス後の神による会話乗っ取りを表示します。詳しい場所の案内は FILE_GUIDE.md。
+// ファイルの役割：中ボス後の神による会話乗っ取りを表示します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // 神の通信はJSONの色・大きさ・一行指定を反映し、文字を画像へ埋め込みません。
 import {applyDialogueCue,transmissionFrame} from './セリフの表示速度と間.ts';
 import {guardianStory} from './中ボスの出現と討伐イベント.ts';

@@ -1,4 +1,4 @@
-// ファイルの役割：奪取スキルの習得・成長・効果を管理します。詳しい場所の案内は FILE_GUIDE.md。
+// ファイルの役割：奪取スキルの習得・成長・効果を管理します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // 奪取する技の名前・取得元・仮の強さを、編集用JSONからまとめて読みます。
 import data from '../public/config/奪取スキルの効果と成長設定.json' with {type:'json'};
 import type {Point} from './Tiledマップの読み込みと検証.ts';

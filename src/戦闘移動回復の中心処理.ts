@@ -2,7 +2,7 @@
 import {createEchoDuel,beginEchoCycle,echoDuelDanger,echoEscapeGoal,recordEchoMarks,duelRules,duelNames} from './裏ボスの攻撃パターンと回避判定.ts';
 // 影の傷は裏ボスの実被弾と、全回復手段の共通入口で扱います。
 import { addEchoWound, clearEchoWounds, echoHealing, echoWoundHitFloor } from './旧仕様の影の傷と回復制限.ts';
-// ファイルの役割：攻撃・移動・回復・敵味方の戦闘処理します。詳しい場所の案内は FILE_GUIDE.md。
+// ファイルの役割：攻撃・移動・回復・敵味方の戦闘処理します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // 距離・移動の実測と職業から、ボスの対策技を説明可能な規則で選びます。
 import {emptyStyle,combineStyles,adaptiveBossTendency,nextAdaptivePattern,insideBossSanctuary,type CombatStyle} from './戦い方に合わせるラスボス.ts';
 // 奪取スキルの成長・弾・強化を共通部品で管理します。

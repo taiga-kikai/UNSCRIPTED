@@ -1,4 +1,4 @@
-// ファイルの役割：Tiledの床・壁・出現位置を読み込み検証します。詳しい場所の案内は FILE_GUIDE.md。
+// ファイルの役割：Tiledの床・壁・出現位置を読み込み検証します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // 属性敵の配置名を、自然出現と同じ一覧で検証します。
 import { enemyKinds, tiledEnemyKinds, enemyArtFile, type EnemySpawn, type EnemyKind } from './モンスターの種類と画像名.ts';
 // 仲間の点の名前を、戦闘と同じ職業一覧で検証します。

@@ -1,7 +1,7 @@
 // GitHub上のコードを、日本語の呼び名と役割で探せる一覧へまとめます。
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 // ゲーム処理とマップは日本語名を使い、現在の実ファイルを案内します。画像の未登録試作は含めません。
-const root=path.resolve(__dirname,'..'),guide=fs.readFileSync(path.join(root,'FILE_GUIDE.md'),'utf8'),roles={};
+const root=path.resolve(__dirname,'..'),guide=fs.readFileSync(path.join(root,'編集したい目的から探す案内.md'),'utf8'),roles={};
 for(const m of guide.matchAll(/\| \[([^\]]+)\]\(([^)]+)\) \| ([^|]+) \|/g))roles[m[2]]=m[3].trim();
 // 英語名と日本語の呼び名を対応させます。名称は実際の担当機能に合わせます。
 const source={
@@ -207,18 +207,18 @@ const names={
 'extensions/check-training-map.js':['Tiledの編集チェック機能','Tiled内で床・壁・配置の問題を知らせる。'],
 'README.md':['この作品の入口','遊べるリンク・作品の説明・制作状況・各案内への入口。'],
 'AGENTS.md':['Codex向けの開発ルール','コードの説明方法、仕様管理、検証とGitの作業方針。'],
-'AI_Action_RPG_仕様書.md':['ゲームの正式な仕様書','確定事項・仮案・未決事項を管理する仕様の正本。'],
-'FILE_GUIDE.md':['編集したい目的から探す案内','強さ・マップ・セリフなど、何を編集するかから探す。'],
+'ゲームの正式な仕様書.md':['ゲームの正式な仕様書','確定事項・仮案・未決事項を管理する仕様の正本。'],
+'編集したい目的から探す案内.md':['編集したい目的から探す案内','強さ・マップ・セリフなど、何を編集するかから探す。'],
 'ファイル名の日本語訳.md':['全ファイル名の日本語訳と役割','英語の名前から日本語の意味と担当機能を調べる、この一覧。'],
-'ARCHITECTURE.md':['プログラムのつながりと構成図','どの処理がどのファイルへ渡るか、拡張子の読み方。'],
-'DEPLOYMENT.md':['インターネットへ公開する手順','Renderへの初回設定と更新方法。'],
-'CHANGELOG.md':['変更履歴','いつ、何を追加・修正したかの記録。'],
-'ROADMAP.md':['これから作るものの一覧','実装済みと未実装の開発予定。'],
-'TECH_STACK.md':['使っている言語と道具の説明','TypeScript・Phaser・Viteなどの技術構成。'],
-'MONSTER_SKILL_LIST.md':['モンスターと奪取スキルの一覧','敵の種類と奪取できる技を調べる資料。'],
-'STORY_EDITING.md':['ストーリーと会話を編集する手順','セリフ・背景・会話演出の編集方法。'],
-'THEME_MAPS.md':['ステージのテーマと素材の案内','洞窟・火山・海中・草原・異界などの素材。'],
-'TILED_EDITING.md':['Tiledでマップを作る手順','床・壁・敵・仲間・階段の配置方法。'],
+'プログラムのつながりと構成図.md':['プログラムのつながりと構成図','どの処理がどのファイルへ渡るか、拡張子の読み方。'],
+'インターネットへ公開する手順.md':['インターネットへ公開する手順','Renderへの初回設定と更新方法。'],
+'変更履歴.md':['変更履歴','いつ、何を追加・修正したかの記録。'],
+'これから作るものの一覧.md':['これから作るものの一覧','実装済みと未実装の開発予定。'],
+'使っている言語と道具の説明.md':['使っている言語と道具の説明','TypeScript・Phaser・Viteなどの技術構成。'],
+'モンスターと奪取スキルの一覧.md':['モンスターと奪取スキルの一覧','敵の種類と奪取できる技を調べる資料。'],
+'ストーリーと会話を編集する手順.md':['ストーリーと会話を編集する手順','セリフ・背景・会話演出の編集方法。'],
+'ステージのテーマと素材の案内.md':['ステージのテーマと素材の案内','洞窟・火山・海中・草原・異界などの素材。'],
+'Tiledでマップを作る手順.md':['Tiledでマップを作る手順','床・壁・敵・仲間・階段の配置方法。'],
 'CODEX_HANDOVER.md':['Codexへの引き継ぎ資料','過去の引き継ぎ内容。最新方針はAGENTSと仕様書を優先。'],
 };
 // 職業名を添えて、同名の画像設定や旧資料も見分けられるようにします。
@@ -228,6 +228,8 @@ const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-
 // 改名前のGit登録と改名後の作業中ファイルの両方に対応します。
 for(const folder of ['src','public/maps','public/config','public/story','tools','tools/equipment-editor','tests'])for(const name of fs.readdirSync(path.join(root,folder)))if(fs.statSync(path.join(root,folder,name)).isFile()&&!files.includes(folder+'/'+name))files.push(folder+'/'+name);
 if(!files.includes('ファイル名の変更対応表.json'))files.push('ファイル名の変更対応表.json');
+// 改名直後でGit登録前の説明書も、現在の実ファイル名で掲載します。
+for(const name of fs.readdirSync(root).filter(name=>name.endsWith('.md')))if(!files.includes(name))files.push(name);
 const selected=files.filter(p=>fs.existsSync(path.join(root,p))).filter(p=>/\.(ts|js|cjs|ps1|cmd|html|css|json|ya?ml|tmj|tsj|tsx|tiled-project|md)$/i.test(p)||['.gitignore','.gitattributes','.node-version'].includes(p));
 const missing=[];
 function explain(p){
@@ -260,7 +262,7 @@ const groups=[['entry','最初に開く画面・起動・公開設定',p=>!p.inc
 // 各ファイルが必ず1つの区分に入ることを確認し、掲載漏れや二重掲載を防ぎます。
 for(const p of selected)if(groups.filter(([, ,accept])=>accept(p)).length!==1)throw Error('案内の区分を確認：'+p);
 const rows=new Map(selected.map(p=>[p,explain(p)]));if(missing.length)throw Error('日本語案内の未登録ファイル：\n'+missing.join('\n'));
-let output='# ファイル名の日本語訳と役割一覧\n\n**英語のファイル名が分からないときは、この一覧で探してください。**\n\nゲーム処理とマップの実ファイル名は日本語に変更済みです。index.htmlなど道具が指定する名前は維持しています。名前のリンクを押すと実物が開きます。プログラムの入口と、普段編集する設定を分けて掲載しています。\n\n- 目的から探す：[編集先の案内](FILE_GUIDE.md)\n- 処理のつながりを知る：[構成図](ARCHITECTURE.md)\n- この一覧を更新する：プロジェクト直下で node tools/ファイルの日本語案内を更新する.cjs\n\n';
+let output='# ファイル名の日本語訳と役割一覧\n\n**英語のファイル名が分からないときは、この一覧で探してください。**\n\nゲーム処理とマップの実ファイル名は日本語に変更済みです。index.htmlなど道具が指定する名前は維持しています。名前のリンクを押すと実物が開きます。プログラムの入口と、普段編集する設定を分けて掲載しています。\n\n- 目的から探す：[編集先の案内](編集したい目的から探す案内.md)\n- 処理のつながりを知る：[構成図](プログラムのつながりと構成図.md)\n- この一覧を更新する：プロジェクト直下で node tools/ファイルの日本語案内を更新する.cjs\n\n';
 output+='**目次：** '+groups.map(([id,title])=>'['+title+'](#'+id+')').join(' ／ ')+'\n\n';
 output+='| よくある目的 | 日本語での呼び名 | 実ファイル |\n| --- | --- | --- |\n| ゲームを起動 | ゲームを起動する | '+link('ゲームを起動.cmd')+' |\n| 画面の土台を変える | ゲーム画面の土台 | '+link('index.html')+' |\n| 画面と操作を変える | ゲームの起動・入力・画面表示 | '+link('src/ゲームの起動入力画面表示.ts')+' |\n| 敵や回復の強さを変える | 数値設定 | '+link('public/config/強さ時間出現率の調整.json')+' |\n| 裏ボスを変える | 裏ボス専用の数値設定 | '+link('public/config/裏ボスの難易度調整.json')+' |\n| マップを編集 | Tiledでマップ編集を始める | '+link('Tiledで部屋を編集.cmd')+' |\n\n';
 for(const [id,title,predicate]of groups){const matches=selected.filter(predicate);output+='<a id="'+id+'"></a>\n\n## '+title+'\n\n| 実ファイル | 日本語の呼び名 | 何をするファイル？ |\n| --- | --- | --- |\n';for(const p of matches){const [name,role]=rows.get(p);output+='| '+link(p)+' | '+clean(name)+' | '+clean(role)+' |\n';}output+='\n';}

@@ -13,7 +13,7 @@ import { showTitle, confirmReturnToTitle } from './タイトルと続きから�
 import { SaveRepository, createLiveSave,createSaveGame, type SaveGame } from './自動保存3枠と読み込み.ts';
 import { defaultBalance } from './ゲーム設定の読み込み確認.ts';
 import './title.css';
-// ファイルの役割：Phaserの起動・描画・入力と各機能を接続します。詳しい場所の案内は FILE_GUIDE.md。
+// ファイルの役割：Phaserの起動・描画・入力と各機能を接続します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // ボスの予告名と判断に使った距離記録を、戦闘と共通の定義から表示します。
 import {bossPatternNames,combineStyles,formatCombatStyle} from './戦い方に合わせるラスボス.ts';
 import {echoVolleyAngles,echoVolleyNames} from './裏ボスの旧弾幕と威力上限.ts';
@@ -774,7 +774,7 @@ class TrainingRoom extends Phaser.Scene {
     if(battle.room.echoBoss&&saveSucceeded&&activeAfterstory){ui('retry').textContent=battle.result==='won'?'別の編成で再戦する':'編成を選んで再挑戦';ui('retry').onclick=()=>prepareAfterstory({...activeAfterstory!});}
   }
   // マップ編集の不備を、修正可能な短い案内にします。
-  private showError(message: string): void { this.battle = undefined; ui('overlay').hidden = false; ui('result-label').textContent = 'MAP / DATA ERROR'; ui('result-title').textContent = '読み込みを確認してください'; ui('result-detail').textContent = `${message}\nTILED_EDITING.mdの手順を確認し、保存してページを更新してください。`; ui('retry').textContent = 'ページを再読み込み'; ui('retry').onclick = () => window.location.reload(); ui('battle-status').textContent = '読み込みエラー'; }
+  private showError(message: string): void { this.battle = undefined; ui('overlay').hidden = false; ui('result-label').textContent = 'MAP / DATA ERROR'; ui('result-title').textContent = '読み込みを確認してください'; ui('result-detail').textContent = `${message}\nTiledでマップを作る手順.mdの手順を確認し、保存してページを更新してください。`; ui('retry').textContent = 'ページを再読み込み'; ui('retry').onclick = () => window.location.reload(); ui('battle-status').textContent = '読み込みエラー'; }
 }
 // 画面を広げてもドットをぼかさず、部屋の縦横比を維持します。
 let game: Phaser.Game | undefined;

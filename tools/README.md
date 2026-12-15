@@ -6,26 +6,26 @@
 
 | ファイル | 役割・コマンド |
 | --- | --- |
-| check-map.ts | npm.cmd run check:map：Tiledデータの形式と配置検証 |
-| check-project-layout.cjs | node tools/check-project-layout.cjs：素材の参照切れと保管データの保存確認 |
-| check-running-game.cjs | 起動CMDから既存サーバーを確認 |
-| ensure-common-stairs.cjs | Tiled起動時に共通階段の素材登録を補完 |
-| ensure-monster-palette.cjs | Tiled起動時にモンスター画像のパレットを補完 |
-| build-equipment-editor.cjs | node tools/build-equipment-editor.cjs：ルートの装備位置編集HTMLを再生成 |
-| check-equipment-editor.cjs | node tools/check-equipment-editor.cjs：ドラッグ・JSON・埋め込みを検証 |
-| build-walk-data.cjs | 現役6職の画像・接続点から装備編集用data.jsを更新 |
-| import-equipment-settings.cjs | node tools/import-equipment-settings.cjs 設定.json：保存した手・武器位置を検証して反映 |
-| build-story-editor.cjs | node tools/build-story-editor.cjs：会話演出の単体HTMLを生成 |
-| story-editor.ts | 会話演出編集画面の元コード |
-| check-story-editor.cjs | node tools/check-story-editor.cjs：演出変更・JSON往復・画像参照を検証 |
-| prepare-monster-art.ps1 | モンスター原画を透明PNGに整形。制作原本は保管フォルダーへ保存 |
-| build-monster-variants.ps1 | 現役スライム・スケルトンの属性色を生成。画像を上書きするので編集時のみ |
-| prepare-legend-weapons.ps1 | 原画からレジェンド武器とアイコンを整形。画像を上書き |
-| build-stolen-atlas.ps1 | 保管した原画から奪取アイコン一覧を生成。画像を上書き |
+| マップの床壁配置を確認する.ts | npm.cmd run check:map：Tiledデータの形式と配置検証 |
+| 素材の参照切れと保管状況を確認する.cjs | node tools/素材の参照切れと保管状況を確認する.cjs：素材の参照切れと保管データの保存確認 |
+| 起動済みゲームの二重起動を防ぐ.cjs | 起動CMDから既存サーバーを確認 |
+| Tiledに共通階段を登録する.cjs | Tiled起動時に共通階段の素材登録を補完 |
+| Tiledに敵画像の一覧を登録する.cjs | Tiled起動時にモンスター画像のパレットを補完 |
+| 装備位置編集画面を作り直す.cjs | node tools/装備位置編集画面を作り直す.cjs：ルートの装備位置編集HTMLを再生成 |
+| 装備位置編集画面を確認する.cjs | node tools/装備位置編集画面を確認する.cjs：ドラッグ・JSON・埋め込みを検証 |
+| キャラの歩行データをまとめる.cjs | 現役6職の画像・接続点から装備編集用装備編集に渡す画像と接続データ.jsを更新 |
+| 調整した武器位置を取り込む.cjs | node tools/調整した武器位置を取り込む.cjs 設定.json：保存した手・武器位置を検証して反映 |
+| 会話演出の編集画面を作り直す.cjs | node tools/会話演出の編集画面を作り直す.cjs：会話演出の単体HTMLを生成 |
+| 神の位置と接近演出を編集する.ts | 会話演出編集画面の元コード |
+| 会話演出編集の保存を確認する.cjs | node tools/会話演出編集の保存を確認する.cjs：演出変更・JSON往復・画像参照を検証 |
+| モンスターの原画をゲーム用に整える.ps1 | モンスター原画を透明PNGに整形。制作原本は保管フォルダーへ保存 |
+| モンスターの属性違い画像を作る.ps1 | 現役スライム・スケルトンの属性色を生成。画像を上書きするので編集時のみ |
+| レジェンド武器の原画を整える.ps1 | 原画からレジェンド武器とアイコンを整形。画像を上書き |
+| 奪取スキル画像を1枚のシートにまとめる.ps1 | 保管した原画から奪取アイコン一覧を生成。画像を上書き |
 
 旧マップを作り直す一度限りのコマンドと旧素材確認コマンドは [過去のコマンド](../過去に使ってたデータ/コマンド/) へ移しました。現在のマップを上書きするため、普段は実行しません。
 
 ## エンディングの確認
 
-- ending-preview.html / ending-preview.ts：ローカルサーバーで開き、冒険・パン屋の結末を選んで確認。本番と同じ表示コードを使う開発専用ページ。
-- check-ending.cjs：本番コードを動かし、両結末の会話・背景・終了とエラー時の復帰を検証。
+- 戦闘せずエンディングを確認する.html / 戦闘せずエンディングを確認する.ts：ローカルサーバーで開き、冒険・パン屋の結末を選んで確認。本番と同じ表示コードを使う開発専用ページ。
+- エンディングの設定と画像を確認する.cjs：本番コードを動かし、両結末の会話・背景・終了とエラー時の復帰を検証。

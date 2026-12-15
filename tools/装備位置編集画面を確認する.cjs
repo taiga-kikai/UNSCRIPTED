@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'equipment-editor');
 // ブラウザー固有の部分だけを代用し、編集ロジックは実物を読みます。
 const sandbox={document:{createElement:()=>element('panel'),querySelector:id=>element(id),getElementById:element},console,setTimeout,Blob,URL};vm.createContext(sandbox);
 // 実際の職業データと編集処理を読み込みます。
-vm.runInContext(fs.readFileSync(path.join(root,'data.js'),'utf8')+';let selected=2,frame=0,running=true;let models=WALK_JOBS.map(()=>({render(){}}));function paint(){}',sandbox);vm.runInContext(fs.readFileSync(path.join(root,'editor.js'),'utf8'),sandbox);
+vm.runInContext(fs.readFileSync(path.join(root,'装備編集に渡す画像と接続データ.js'),'utf8')+';let selected=2,frame=0,running=true;let models=WALK_JOBS.map(()=>({render(){}}));function paint(){}',sandbox);vm.runInContext(fs.readFileSync(path.join(root,'武器位置のドラッグ保存操作.js'),'utf8'),sandbox);
 // 操作結果を同じ環境で取得するための関数です。
 const run=code=>vm.runInContext(code,sandbox);
 // ドラッグした距離が、画面倍率を考慮して手の位置へ反映されることを確認します。

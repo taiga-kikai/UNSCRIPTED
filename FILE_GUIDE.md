@@ -15,7 +15,7 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 | EXTRA全30種の画像・名前・効果を見る | **[スキル画像と効果の一覧.html](スキル画像と効果の一覧.html)** をダブルクリック。サーバー起動不要。各技の「数値と待ち時間」で詳細表示 |
 | マップを作る | `Tiledで部屋を編集.cmd` → `public/maps/` |
 | 強さ・出現率・CDを変える | `public/config/強さ時間出現率の調整.json` と [設定の説明](public/config/設定の説明.md) |
-| ボス戦なしで両エンディングを見る | ローカルサーバーの `/tools/ending-preview.html`。手順は [会話編集ガイド](STORY_EDITING.md) |
+| ボス戦なしで両エンディングを見る | ローカルサーバーの `/tools/戦闘せずエンディングを確認する.html`。手順は [会話編集ガイド](STORY_EDITING.md) |
 | セリフを変える | `public/story/` のJSONと [会話編集ガイド](STORY_EDITING.md) |
 | 神の接近演出を確認する | `会話演出を編集.html` |
 | 武器の持ち位置を変える | `装備位置編集.html` → JSONで保存 |
@@ -95,7 +95,7 @@ UNSCRIPTEDを初めて見る人向けの案内です。ゲーム仕様の正本�
 
 ## 検証と公開準備
 
-`npm.cmd test`、`npm.cmd run build`、`node tools/check-project-layout.cjs`で確認します。編集ツールの詳細は [toolsの案内](tools/README.md)。公開先はRenderです。[公開手順](DEPLOYMENT.md)を参照してください。ゲームを変更するmainへのpushは公開更新につながります。
+`npm.cmd test`、`npm.cmd run build`、`node tools/素材の参照切れと保管状況を確認する.cjs`で確認します。編集ツールの詳細は [toolsの案内](tools/README.md)。公開先はRenderです。[公開手順](DEPLOYMENT.md)を参照してください。ゲームを変更するmainへのpushは公開更新につながります。
 
 GitHubの最終コミット欄は、最後に実際の変更をしたコミットの件名です。ソースには役割コメントを追加して各ファイルの件名にも用途を記載。画像本体は不要に加工せず、フォルダー案内と保管移動の件名で区別します。
 
@@ -115,7 +115,7 @@ GitHubの最終コミット欄は、最後に実際の変更をしたコミッ�
 
 一時停止の図解付き操作方法は `src/操作方法の図解画面.ts`、幅・カード・キーや範囲の図は `src/controls.css`。`src/ゲームの起動入力画面表示.ts` のmenuPageから操作中の職業と設定を渡します。既存の `public/assets/ui` とキャラ素材を再利用します。
 
-神の通信の速さと全文表示後の待ち時間は `public/story/セリフの表示速度と待ち時間.json`。時間計算は `src/セリフの表示速度と間.ts`、文字の表示は `src/中ボス討伐後の神の会話画面.ts`。確認用は `tools/transmission-preview.html`（開発サーバーで開く）。
+神の通信の速さと全文表示後の待ち時間は `public/story/セリフの表示速度と待ち時間.json`。時間計算は `src/セリフの表示速度と間.ts`、文字の表示は `src/中ボス討伐後の神の会話画面.ts`。確認用は `tools/神の通信セリフを確認する.html`（開発サーバーで開く）。
 
 Qのポーションを自分に使うHP基準は `public/config/強さ時間出現率の調整.json` の `potionSelfPriorityPercent`（80％）。回復先は `src/戦闘移動回復の中心処理.ts` のpotionTarget／usePotion、右端ボタンは `src/ゲームの起動入力画面表示.ts` から同じ判定を使います。
 
@@ -126,18 +126,18 @@ Qのポーションを自分に使うHP基準は `public/config/強さ時間出�
 ## 職業スキルの絵を調整する（2026-12-13）
 
 - 画像：`public/assets/ui/job-skills-v2/`。職業名＋1～3が対応する技です。
-- 描画原本：`tools/create-job-skill-icons.cjs`。`node tools/create-job-skill-icons.cjs` で再作成。
+- 描画原本：`tools/職業スキルのアイコンを作る.cjs`。`node tools/職業スキルのアイコンを作る.cjs` で再作成。
 - 参照先の共通管理：`src/職業スキル画像の選択.ts`。
-- 一覧確認：開発サーバー起動中に `/tools/job-skill-preview.html` を開くと24枚を比較できます。
+- 一覧確認：開発サーバー起動中に `/tools/職業スキル画像を一覧で見る.html` を開くと24枚を比較できます。
 
 ## 奪取スキルのEXTRAを調整する（2026-12-13）
 
 - `public/config/奪取スキルの効果と成長設定.json`：`extra.kills` が解放討伐数（30体）。各技の `extra` が進化名・説明・倍率・連射回数・全体化・貫通。
 - `src/奪取スキルの習得と発動.ts`：解放判定、進化効果、実際の発動と説明。`src/奪取スキルの一覧と詳細画面.ts`：解放した技だけ進化名・絵・タブを表示。
-- `public/assets/ui/stolen-extra/`：進化アイコン30枚。原本は `tools/create-stolen-extra-icons.cjs`、同コマンドをnodeで実行すると再作成。
-- `/tools/stolen-extra-preview.html`：制作中の表示確認。ボタンで解放前後を比較。ゲームの保存は変更しない。
+- `public/assets/ui/stolen-extra/`：進化アイコン30枚。原本は `tools/EXTRAスキルのアイコンを作る.cjs`、同コマンドをnodeで実行すると再作成。
+- `/tools/EXTRA解放前後の表示を確認する.html`：制作中の表示確認。ボタンで解放前後を比較。ゲームの保存は変更しない。
 - 一覧の入口は直下の `スキル画像と効果の一覧.html`。通常プレイの未解放非表示とは別の、制作用資料です。
-- 設定を変更した後は `node --experimental-strip-types tools/stolen-extra-catalog.ts` で一覧を再作成します。
+- 設定を変更した後は `node --experimental-strip-types tools/スキル画像と効果の一覧を作る.ts` で一覧を再作成します。
 
 ## クリア後・裏ボス編の編集先
 
@@ -147,8 +147,8 @@ Qのポーションを自分に使うHP基準は `public/config/強さ時間出�
 - `src/裏ボスの会話と編成画面.ts`／`src/afterstory.css`：会話、3人の職業と武器、EXTRA1種、戦場選択。
 - `src/自動保存3枠と読み込み.ts`：クリア印・挑戦数・討伐数・途中再開の検証。`src/タイトルと続きからの画面.ts`：特別な入口の表示。`src/ゲームの起動入力画面表示.ts`：本編クリア→準備→戦闘→結果を接続。
 - Tiledで開く3枚：`裏ボス薄明の外縁街のマップ.tmj`（街）、`裏ボス星映しの湖畔のマップ.tmj`（湖畔）、`裏ボス忘却の花園のマップ.tmj`（異界の花園）。Ground＝床、Walls＝障害物、Spawnsのplayer＝開始、BossMarkersのgod＝影の開始位置。
-- マップ作成原本は `tools/create-afterstory-maps.cjs`。Tiledで編集後に実行すると3枚を作り直すため、通常は再実行せず既存マップを編集する。
-- `/tools/afterstory-preview.html` は開発用の確認画面。通常の会話・準備プレビューは保存を変更しない。テスト記録作成はデータ3を退避して一時変更するので、確認後に復元する。
+- マップ作成原本は `tools/裏ボス用マップの原形を作る.cjs`。Tiledで編集後に実行すると3枚を作り直すため、通常は再実行せず既存マップを編集する。
+- `/tools/裏ボスの会話と編成を確認する.html` は開発用の確認画面。通常の会話・準備プレビューは保存を変更しない。テスト記録作成はデータ3を退避して一時変更するので、確認後に復元する。
 
 
 - `src/旧仕様の影の傷と回復制限.ts`：裏ボスの回復低下・回復合計の制限。数値は `public/config/裏ボスの難易度調整.json` の `shadowWounds`。
@@ -159,4 +159,4 @@ Qのポーションを自分に使うHP基準は `public/config/強さ時間出�
 
 - 足元爆破・十字砲撃：src/裏ボスの攻撃パターンと回避判定.ts の recordEchoMarks で位置を固定し、echoDuelFrame で予告・発動を共通計算。src/途中再開データの検証と復元形式.ts が保存を検証。反射の連続判定は src/戦闘移動回復の中心処理.ts の enemyContact。
 
-- 全滅後の本編復活：src/戦闘移動回復の中心処理.ts の recoverAtEntrance。ボタンと即時保存は src/ゲームの起動入力画面表示.ts の showResult。HP割合・無敵時間は public/config/強さ時間出現率の調整.json の defeatReviveHpPercent / defeatReviveInvincibleMs。開発用確認は tools/defeat-recovery-preview.html（開発サーバー専用、データ3の退避・復元付き）。
+- 全滅後の本編復活：src/戦闘移動回復の中心処理.ts の recoverAtEntrance。ボタンと即時保存は src/ゲームの起動入力画面表示.ts の showResult。HP割合・無敵時間は public/config/強さ時間出現率の調整.json の defeatReviveHpPercent / defeatReviveInvincibleMs。開発用確認は tools/全滅から入口復活を確認する.html（開発サーバー専用、データ3の退避・復元付き）。

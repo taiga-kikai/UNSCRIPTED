@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),esbuild=require('esbuild');
 const root=path.resolve(__dirname,'..');
 // JavaScriptとJSONをHTMLへまとめ、file://でもfetchや外部サーバーを不要にします。
-const result=esbuild.buildSync({entryPoints:[path.join(__dirname,'story-editor.ts')],bundle:true,write:false,format:'iife',platform:'browser',target:'es2022',define:{'import.meta.env.BASE_URL':JSON.stringify('public/')}});
+const result=esbuild.buildSync({entryPoints:[path.join(__dirname,'神の位置と接近演出を編集する.ts')],bundle:true,write:false,format:'iife',platform:'browser',target:'es2022',define:{'import.meta.env.BASE_URL':JSON.stringify('public/')}});
 // 画像は同じプロジェクトのpublic/assetsを使います。既存素材の再生成はしません。
 const css=fs.readFileSync(path.join(root,'src/style.css'),'utf8'),script=result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const fields=[['scale','大きさ（倍率）',.5,4,.05],['x','左右（％・負で左）',-45,45,1],['y','上下（％・正で下）',-40,60,1],['durationMs','近づく時間（ミリ秒）',0,5000,50]].map(([id,label,min,max,step])=>`<label>${label} <output id="value-${id}"></output><input aria-label="${label}" id="editor-${id}" type="range" min="${min}" max="${max}" step="${step}"></label>`).join('');

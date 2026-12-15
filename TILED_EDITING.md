@@ -243,11 +243,11 @@ Spawnsレイヤーに点を置き、名前を **dragon**（ドラゴン）また
 | ダブルクリックする入口 | [Tiledで部屋を編集.cmd](Tiledで部屋を編集.cmd) |
 | Tiledのプロジェクト設定 | [training-room.tiled-project](training-room.tiled-project) |
 | 編集するマップ | [public/maps](public/maps/) |
-| 起動時に画像パレットを登録 | [ensure-monster-palette.cjs](tools/ensure-monster-palette.cjs) |
-| 起動時に共通階段を登録 | [ensure-common-stairs.cjs](tools/ensure-common-stairs.cjs) |
+| 起動時に画像パレットを登録 | [Tiledに敵画像の一覧を登録する.cjs](tools/Tiledに敵画像の一覧を登録する.cjs) |
+| 起動時に共通階段を登録 | [Tiledに共通階段を登録する.cjs](tools/Tiledに共通階段を登録する.cjs) |
 | Tiled内の床・壁チェック | [check-training-map.js](extensions/check-training-map.js) |
 | ゲーム側のマップ読込・点／画像配置の検証 | [Tiledマップの読み込みと検証.ts](src/Tiledマップの読み込みと検証.ts) |
-| 起動前にマップを確認するコマンド | npm.cmd run check:map → [check-map.ts](tools/check-map.ts) |
+| 起動前にマップを確認するコマンド | npm.cmd run check:map → [マップの床壁配置を確認する.ts](tools/マップの床壁配置を確認する.ts) |
 | モンスター画像 | [public/assets/world](public/assets/world/) |
 
 入口のcmdは2つの登録スクリプトを実行し、Tiled本体でプロジェクトと洞窟マップを開きます。パレット登録前のバックアップはbackups内へ保存します。登録処理は地形・配置点を動かしません。

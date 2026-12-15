@@ -224,6 +224,14 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
 .confrontation-screen .dialogue-speaker-portrait{will-change:transform}
 @media(prefers-reduced-motion:reduce){.confrontation-screen .dialogue-speaker-portrait{transition:none!important}}
 
+/* エンディングは絵を明るく見せ、文章は画面下の読みやすい枠へ収めます。 */
+.epilogue-screen{padding:60px 0 3dvh;background-position:center;background-size:cover;image-rendering:pixelated}.epilogue-screen h1{font-size:clamp(13px,1.7vw,22px);letter-spacing:.08em;padding:8px 13px;border:1px solid #e1c98588;background:#142135cc;border-radius:3px;text-shadow:0 1px 4px #000}.epilogue-screen .ending-dialog{width:min(1120px,94%);max-height:44dvh;padding:18px 26px 14px;border:1px solid #e2c884;border-top:3px solid #eedb9f;background:linear-gradient(115deg,#152538f2,#172a39e8);box-shadow:0 8px 36px #0006;border-radius:4px}.epilogue-speaker{display:block;color:#f7d991;font-size:clamp(15px,1.5vw,20px);letter-spacing:.06em}.epilogue-screen .ending-dialog p{min-height:2.8em;margin:8px 0 14px;font-size:clamp(16px,1.7vw,23px);line-height:1.65}.epilogue-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #c3d1db33;padding-top:10px}.epilogue-footer small{color:#c6d9e8;font-size:11px}.epilogue-footer button{margin:0;min-width:110px;border:1px solid #e5cf8f;padding:8px 16px}.epilogue-footer button:focus-visible{outline:2px solid #ffdc86;outline-offset:3px}@media(max-height:550px){.epilogue-screen{padding-top:38px}.epilogue-screen h1{top:7px}.epilogue-screen .ending-dialog{padding:10px 16px;max-height:48dvh}.epilogue-screen .ending-dialog p{font-size:15px;line-height:1.45;margin:4px 0 8px}.epilogue-footer{padding-top:6px}.epilogue-footer small{display:none}}
+
+/* 開発用エンディング確認ページの入口を、本文が読める幅にします。 */
+.epilogue-preview{width:min(680px,92vw);margin:10vh auto;padding:28px;border:1px solid #a89768;background:#172533}.epilogue-preview p{line-height:1.8}.epilogue-preview select{margin:10px;padding:8px;font:inherit}.epilogue-preview button{padding:10px 20px}
+/* 透明な全文と表示中の文字を重ね、タイピング中も一行指定・改行位置を固定します。 */
+.guardian-message-text{display:inline-block;position:relative;white-space:pre-line}.transmission-layout{visibility:hidden}.transmission-visible{position:absolute;inset:0;text-align:inherit;white-space:inherit}.is-typing .transmission-visible:after{content:'▏';color:currentColor;font-weight:normal;opacity:.65}
+
 .editor-tools{position:fixed;left:12px;top:12px;z-index:30000;display:flex;gap:8px}.editor-tools button{font-size:13px;padding:8px}
 #editor-panel{position:fixed;left:12px;top:58px;width:320px;max-width:calc(100vw - 24px);max-height:42dvh;overflow:auto;z-index:30000;background:#132332f5;border:1px solid #a7bac6;border-radius:8px;padding:14px;box-shadow:0 8px 25px #0007;font-size:13px;text-align:left}
 #editor-panel[hidden]{display:none}#editor-panel h2{font-size:18px;margin:0 0 10px}#editor-panel label{display:block;margin:12px 0}#editor-panel input[type=range],#editor-panel select,#editor-panel textarea{width:100%}#editor-panel textarea{height:65px;resize:vertical;font:inherit;padding:6px}#editor-panel select{font:inherit;padding:5px}#editor-panel button{font:inherit;margin:4px 2px;padding:7px}#editor-panel output{color:#f3d789;font-weight:bold}#editor-notice{font-size:12px;line-height:1.5;color:#d4e9f0}#editor-panel small{display:block;line-height:1.6;color:#b9ccd4}#editor-panel input[type=file]{max-width:100%}
@@ -248,11 +256,21 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
     element.style.transform = `translate(${stage.x}vw,${stage.y}vh) scale(${stage.scale})`;
   }
 
+  // public/story/セリフの表示速度と待ち時間.json
+  var __default = {
+    characterMs: 20,
+    holdMs: 1500
+  };
+
   // src/セリフの表示速度と間.ts
+  function validTypingTiming(cue) {
+    return (cue.characterMs === void 0 || typeof cue.characterMs === "number" && Number.isFinite(cue.characterMs) && cue.characterMs >= 5 && cue.characterMs <= 200) && (cue.holdMs === void 0 || typeof cue.holdMs === "number" && Number.isFinite(cue.holdMs) && cue.holdMs >= 1e3 && cue.holdMs <= 5e3);
+  }
+  if (!validTypingTiming(__default)) throw Error("\u30BB\u30EA\u30D5\u306E\u6587\u5B57\u9001\u308A\u30FB\u5F85\u3061\u6642\u9593\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
   function validDialogueCue(value) {
     if (!value || typeof value !== "object") return false;
     const c = value;
-    return (c.singleLine === void 0 || typeof c.singleLine === "boolean") && (c.red === void 0 || typeof c.red === "boolean") && (c.addressViewer === void 0 || typeof c.addressViewer === "boolean") && (c.fontScale === void 0 || typeof c.fontScale === "number" && Number.isFinite(c.fontScale) && c.fontScale >= 0.8 && c.fontScale <= 2.5) && (c.delayMs === void 0 || typeof c.delayMs === "number" && Number.isFinite(c.delayMs) && c.delayMs >= 0 && c.delayMs <= 5e3);
+    return validTypingTiming(c) && (c.singleLine === void 0 || typeof c.singleLine === "boolean") && (c.red === void 0 || typeof c.red === "boolean") && (c.addressViewer === void 0 || typeof c.addressViewer === "boolean") && (c.fontScale === void 0 || typeof c.fontScale === "number" && Number.isFinite(c.fontScale) && c.fontScale >= 0.8 && c.fontScale <= 2.5) && (c.delayMs === void 0 || typeof c.delayMs === "number" && Number.isFinite(c.delayMs) && c.delayMs >= 0 && c.delayMs <= 5e3);
   }
   function cueDelay(cue) {
     return cue.delayMs ?? 0;
@@ -263,7 +281,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
   }
 
   // public/story/神との最終決戦の会話.json
-  var final_confrontation_default = {
+  var __default2 = {
     title: "\u795E\u306E\u9593",
     background: "assets/story/oracle.png",
     intro: [
@@ -541,10 +559,10 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
     if (!d || typeof d.title !== "string" || !d.title.trim() || typeof d.background !== "string" || !/^assets\/story\/[a-z0-9-]+\.png$/.test(d.background) || !Array.isArray(d.intro) || !d.intro.length || d.intro.length > 50 || d.intro.some((l) => !validPortraitStage(l?.portraitStage) || l?.portraitStage !== void 0 && l.speaker !== "\u795E" || l?.portrait !== void 0 && (l.speaker !== "\u795E" || typeof l.portrait !== "string" || !/^assets\/(story|world)\/[a-z0-9-]+\.png$/.test(l.portrait)) || !validDialogueCue(l) || !l || !["\u795E", "\u4E3B\u4EBA\u516C"].includes(l.speaker) || typeof l.text !== "string" || !l.text.trim() || l.text.length > 2e3) || !Array.isArray(d.transform) || !d.transform.length || d.transform.length > 20 || d.transform.some((l) => !validDialogueCue(l) || !l || l.speaker !== "god" || typeof l.text !== "string" || !l.text.trim() || l.text.length > 1e3 || typeof l.red !== "boolean" || !Number.isFinite(l.durationMs) || l.durationMs < 500 || l.durationMs > 3e4)) throw Error("\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     return d;
   }
-  var finalConfrontation = parseFinalConfrontation(final_confrontation_default);
+  var finalConfrontation = parseFinalConfrontation(__default2);
 
   // public/story/導入と神託のセリフ.json
-  var opening_default = {
+  var __default3 = {
     version: "opening-1",
     title: "\u306F\u3058\u307E\u308A\u306E\u795E\u8A17",
     scenes: {
@@ -1040,7 +1058,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
   };
 
   // src/話している人物の画像選択.ts
-  function portraitForSpeaker(name, people = opening_default.speakers) {
+  function portraitForSpeaker(name, people = __default3.speakers) {
     if (!name || ["hero", "thought", "narrator"].some((key) => people[key]?.name === name)) return void 0;
     return Object.entries(people).find(([key, person]) => !["hero", "thought", "narrator"].includes(key) && person.name === name && person.portrait)?.[1];
   }
@@ -1149,7 +1167,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
     return cleanup2;
   }
 
-  // tools/story-editor.ts
+  // tools/神の位置と接近演出を編集する.ts
   var story = structuredClone(finalConfrontation);
   var original = structuredClone(story);
   var index = 0;
@@ -1239,10 +1257,10 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
       parseFinalConfrontation(story);
       const url = URL.createObjectURL(new Blob([JSON.stringify(story, null, 2) + "\n"], { type: "application/json" })), a = document.createElement("a");
       a.href = url;
-      a.download = "神との最終決戦の会話.json";
+      a.download = "\u795E\u3068\u306E\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1e3);
-      notice.textContent = "\u4FDD\u5B58\u3057\u305FJSON\u3092public/story/神との最終決戦の会話.json\u3078\u7F6E\u304D\u63DB\u3048\u3001\u30B2\u30FC\u30E0\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+      notice.textContent = "\u4FDD\u5B58\u3057\u305FJSON\u3092public/story/\u795E\u3068\u306E\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71.json\u3078\u7F6E\u304D\u63DB\u3048\u3001\u30B2\u30FC\u30E0\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
     } catch (error) {
       notice.textContent = "\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\uFF1A" + error.message;
     }

@@ -66,6 +66,40 @@ const tools={
 'build-file-catalog':'ファイルの日本語案内を更新する','build-equipment-editor':'装備位置編集画面を作り直す','build-story-editor':'会話演出の編集画面を作り直す','build-walk-data':'キャラの歩行データをまとめる','build-monster-variants':'モンスターの属性違い画像を作る','build-stolen-atlas':'奪取スキル画像を1枚のシートにまとめる','check-map':'マップの床・壁・配置を確認する','check-equipment-editor':'装備位置編集画面を確認する','check-ending':'エンディングの設定と画像を確認する','check-project-layout':'素材の参照切れと保管状況を確認する','check-running-game':'起動済みゲームの二重起動を防ぐ','check-story-editor':'会話演出編集の保存を確認する','create-afterstory-maps':'裏ボス用マップの原形を作る','create-job-skill-icons':'職業スキルのアイコンを作る','create-stolen-extra-icons':'EXTRAスキルのアイコンを作る','defeat-recovery-preview':'全滅から入口復活を確認する','afterstory-preview':'裏ボスの会話と編成を確認する','ending-preview':'戦闘せずエンディングを確認する','ensure-common-stairs':'Tiledに共通階段を登録する','ensure-monster-palette':'Tiledに敵画像の一覧を登録する','import-equipment-settings':'調整した武器位置を取り込む','job-skill-preview':'職業スキル画像を一覧で見る','prepare-legend-weapons':'レジェンド武器の原画を整える','prepare-monster-art':'モンスターの原画をゲーム用に整える','stolen-extra-catalog':'スキル画像と効果の一覧を作る','stolen-extra-catalog-1':'EXTRAスキルの資料1ページ目','stolen-extra-catalog-2':'EXTRAスキルの資料2ページ目','stolen-extra-catalog-3':'EXTRAスキルの資料3ページ目','stolen-extra-preview':'EXTRA解放前後の表示を確認する','story-editor':'神の位置と接近演出を編集する','transmission-preview':'神の通信セリフを確認する',
 'add-common-stairs':'共通階段を追加する旧ツール','build-class-walks':'職業別の歩行画像を作る旧ツール','build-dungeon-tiles':'洞窟タイルを作る旧ツール','build-sanctuary':'ボス神殿を作る旧ツール','build-themed-worlds':'テーマ別の地形を作る旧ツール','build-void-prototype':'異界マップを作る旧ツール','check-thief-revision':'盗賊の修正版を確認する旧ツール','check-warrior-walk':'戦士の歩行を確認する旧ツール','create-enemy-textures':'敵の仮画像を作る旧ツール','create-training-assets':'訓練室の仮素材を作る旧ツール','preview-themed-worlds':'テーマ別素材を確認する旧ツール','serve-walk-preview':'歩行確認サーバーを起動する旧ツール'
 };
+// 日本語に改名した道具も、元の用途説明に結び付けます。
+tools["裏ボスの会話と編成を確認する"]=tools["afterstory-preview"];
+tools["装備位置編集画面を作り直す"]=tools["build-equipment-editor"];
+tools["ファイルの日本語案内を更新する"]=tools["build-file-catalog"];
+tools["モンスターの属性違い画像を作る"]=tools["build-monster-variants"];
+tools["奪取スキル画像を1枚のシートにまとめる"]=tools["build-stolen-atlas"];
+tools["会話演出の編集画面を作り直す"]=tools["build-story-editor"];
+tools["キャラの歩行データをまとめる"]=tools["build-walk-data"];
+tools["エンディングの設定と画像を確認する"]=tools["check-ending"];
+tools["装備位置編集画面を確認する"]=tools["check-equipment-editor"];
+tools["マップの床壁配置を確認する"]=tools["check-map"];
+tools["素材の参照切れと保管状況を確認する"]=tools["check-project-layout"];
+tools["起動済みゲームの二重起動を防ぐ"]=tools["check-running-game"];
+tools["会話演出編集の保存を確認する"]=tools["check-story-editor"];
+tools["裏ボス用マップの原形を作る"]=tools["create-afterstory-maps"];
+tools["職業スキルのアイコンを作る"]=tools["create-job-skill-icons"];
+tools["EXTRAスキルのアイコンを作る"]=tools["create-stolen-extra-icons"];
+tools["全滅から入口復活を確認する"]=tools["defeat-recovery-preview"];
+tools["戦闘せずエンディングを確認する"]=tools["ending-preview"];
+tools["戦闘せずエンディングを確認する"]=tools["ending-preview"];
+tools["Tiledに共通階段を登録する"]=tools["ensure-common-stairs"];
+tools["Tiledに敵画像の一覧を登録する"]=tools["ensure-monster-palette"];
+tools["調整した武器位置を取り込む"]=tools["import-equipment-settings"];
+tools["職業スキル画像を一覧で見る"]=tools["job-skill-preview"];
+tools["レジェンド武器の原画を整える"]=tools["prepare-legend-weapons"];
+tools["モンスターの原画をゲーム用に整える"]=tools["prepare-monster-art"];
+tools["EXTRAスキルの資料1ページ目"]=tools["stolen-extra-catalog-1"];
+tools["EXTRAスキルの資料2ページ目"]=tools["stolen-extra-catalog-2"];
+tools["EXTRAスキルの資料3ページ目"]=tools["stolen-extra-catalog-3"];
+tools["スキル画像と効果の一覧を作る"]=tools["stolen-extra-catalog"];
+tools["EXTRA解放前後の表示を確認する"]=tools["stolen-extra-preview"];
+tools["神の位置と接近演出を編集する"]=tools["story-editor"];
+tools["神の通信セリフを確認する"]=tools["transmission-preview"];
+tools["神の通信セリフを確認する"]=tools["transmission-preview"];
 const topics={
 'advanced-enemies':'強敵と召喚','afterstory':'裏ボスの準備と再戦','ally-jobs':'仲間の職業','ally-potions':'仲間のポーション拾い','ally-skills':'仲間のスキル','angel-support':'天使の会話','area-warning':'範囲攻撃の予兆','beasts':'ドラゴン・ゴーレム','boss-adaptation':'戦い方へのボスの対応','boss-hitboxes':'ボスの当たり判定','boss':'ボス戦','combat':'移動と戦闘','comment-feed':'イベントの会話履歴','defeat-recovery':'全滅後の入口復活','dungeon-tiles':'ダンジョンのタイル','echo-duel':'裏ボスの回避戦','ending-story':'エンディングの会話','enemy-scaling':'階層ごとの敵の成長','enemy-variants':'敵の属性違い','equipment-feedback':'装備の比較と入手通知','equipment':'武器の持ち替え','final-boss':'本編ラスボス','final-confrontation':'最終決戦の会話','floors':'階層移動','friendly-fire-avoidance':'仲間の誤射回避','gargoyle':'ガーゴイルの石像','guardian':'中ボスのイベント','horror-story':'不穏な会話演出','items':'アイテムと宝箱','job-balance':'職業の能力差','knights':'仲間の移動と救出','legend-weapons':'レジェンド武器','new-class-skills':'職業別の追加スキル','new-jobs':'踊り子・ギャンブラー','new-monsters':'追加モンスター','opening-story':'導入の会話と神託','party-progression':'仲間への経験値分配','party-selection':'職業の選択','portrait-staging':'会話人物の位置と拡大','potion-sharing':'仲間へのポーション使用','progression':'経験値・レベル・覚醒','random-recruit':'出会う仲間の抽選','revival':'仲間の蘇生','sanctuary':'神殿のマップ','save-game':'自動保存と途中再開','skeleton':'スケルトンの攻撃','skills':'戦士のスキル','spawning':'敵の自然出現','status':'毒・炎などの状態異常','stolen-catalog':'奪取スキルの資料一覧','stolen-extra':'EXTRA解放と効果','story-portrait':'会話人物の画像','support-theft':'僧侶とスキル奪取','themed-maps':'テーマ別マップ','tiled-check':'Tiledの入力チェック','transmission':'神の通信セリフ','void-floor':'異界の階層','weapon-status':'属性武器の効果'
 };
@@ -130,10 +164,10 @@ const names={
 };
 // 職業名を添えて、同名の画像設定や旧資料も見分けられるようにします。
 const jobs={warrior:'戦士',knight:'騎士','offensive-mage':'魔法使い','support-mage':'僧侶',thief:'盗賊',archer:'弓使い',dancer:'踊り子',gambler:'ギャンブラー'};
-const own='tools/build-file-catalog.cjs',catalog='ファイル名の日本語訳.md';
+const own='tools/ファイルの日本語案内を更新する.cjs',catalog='ファイル名の日本語訳.md';
 const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean),own,catalog,'src/README.md'])].filter(p=>fs.existsSync(path.join(root,p))||p===catalog||p==='src/README.md').sort();
 // 改名前のGit登録と改名後の作業中ファイルの両方に対応します。
-for(const folder of ['src','public/maps','public/config','public/story'])for(const name of fs.readdirSync(path.join(root,folder)))if(!files.includes(folder+'/'+name))files.push(folder+'/'+name);
+for(const folder of ['src','public/maps','public/config','public/story','tools','tools/equipment-editor'])for(const name of fs.readdirSync(path.join(root,folder)))if(fs.statSync(path.join(root,folder,name)).isFile()&&!files.includes(folder+'/'+name))files.push(folder+'/'+name);
 if(!files.includes('ファイル名の変更対応表.json'))files.push('ファイル名の変更対応表.json');
 const selected=files.filter(p=>fs.existsSync(path.join(root,p))).filter(p=>/\.(ts|js|cjs|ps1|cmd|html|css|json|ya?ml|tmj|tsj|tsx|tiled-project|md)$/i.test(p)||['.gitignore','.gitattributes','.node-version'].includes(p));
 const missing=[];
@@ -143,7 +177,7 @@ function explain(p){
  if(p.startsWith('tests/')&&p.endsWith('.test.ts')){const topic=topics[base.slice(0,-8)];if(topic){const match=fs.readFileSync(path.join(root,p),'utf8').match(/test\(['"]([^'"]+)/);return [topic+'の自動確認',match?'確認例：'+match[1]:'処理が期待どおり動くかを自動で確認する。'];}}
  if(p.startsWith('src/')){const name=source[stem];if(name){const css=p.endsWith('.css'),text=fs.readFileSync(path.join(root,p),'utf8'),comment=text.match(/ファイルの役割：([^。\r\n]+)/)?.[1]??text.match(/^\/\/ ([^\r\n]+)/)?.[1];return [name+(css&&!name.includes('見た目')?'の見た目':''),roles[p]??(css?'色・位置・大きさ・画面幅への対応を指定する。':comment??'この機能のデータ・処理をまとめる。')];}}
  if(p.startsWith('public/assets/characters/')&&base==='frame-metadata.json'){const job=jobs[p.split('/')[3]];return [job+'の体と武器の接続設定','前後左右のコマ、手の位置、武器の角度と前後関係。編集画面から調整する。'];}
- if(p.startsWith('tools/equipment-editor/')){const set={'data.js':['装備編集に渡す画像と接続データ','体・武器の画像と持ち位置を編集画面へ渡す。'],'editor.js':['武器位置のドラッグ・保存操作','位置・角度・前後の操作とJSON入出力。'],'renderer.js':['体と装備を重ねて描く処理','歩行のコマに合わせて武器を描画する。'],'ui.js':['装備編集の比較表示','方向や再生状態を管理し、各方向のカードを表示する。'],'index.html':['装備位置編集画面の元になるHTML','ルートの装備位置編集.htmlを生成するための元ファイル。'],'user-adjustments.json':['保存した装備位置の調整値','編集で決めた位置・角度などの接続データ。']};if(set[base])return set[base];}
+ if(p.startsWith('tools/equipment-editor/')){const set={'装備編集に渡す画像と接続データ.js':['装備編集に渡す画像と接続データ','体・武器の画像と持ち位置を編集画面へ渡す。'],'武器位置のドラッグ保存操作.js':['武器位置のドラッグ・保存操作','位置・角度・前後の操作とJSON入出力。'],'体と装備を重ねて描く処理.js':['体と装備を重ねて描く処理','歩行のコマに合わせて武器を描画する。'],'装備編集の比較表示.js':['装備編集の比較表示','方向や再生状態を管理し、各方向のカードを表示する。'],'装備位置編集画面の元になるHTML.html':['装備位置編集画面の元になるHTML','ルートの装備位置編集.htmlを生成するための元ファイル。'],'保存した装備位置の調整値.json':['保存した装備位置の調整値','編集で決めた位置・角度などの接続データ。']};if(set[base])return set[base];}
  if(p.startsWith('過去に使ってたデータ/')){
   const job=Object.entries(jobs).find(([key])=>p.includes('/'+key+'/'))?.[1]??'キャラ';
   if(base==='verification.json')return [job+'の歩行確認記録（旧版）','過去の画像確認の結果。現在のゲーム設定には使わない。'];
@@ -155,8 +189,8 @@ function explain(p){
   if(base==='animation.js')return ['戦士の歩行を再生する処理（旧版）','当時の歩行確認画面の動作。'];
   if(p.endsWith('.html'))return [base.includes('monster')?'敵画像の試作一覧（旧版）':base.includes('盗賊')?'盗賊の装備位置確認画面（旧版）':base==='preview.html'?'体と装備の重ね方の確認画面（旧版）':'戦士の歩行確認画面（旧版）','保管用の過去の確認画面。現在のゲームの入口には使わない。'];
  }
- if(p.startsWith('tools/')&&stem.startsWith('stolen-extra-catalog-'))return [tools[stem],'ダブルクリックで見られる単体HTML。入口はルートのスキル画像と効果の一覧.html。'];
- if(p==='tools/create-afterstory-maps.cjs')return [tools[stem],'裏ボスマップの制作原本。再実行は地形の再生成になるため、普段の編集はTiledで行う。'];
+ if(p.startsWith('tools/')&&stem.startsWith('EXTRAスキルの資料'))return [tools[stem],'ダブルクリックで見られる単体HTML。入口はルートのスキル画像と効果の一覧.html。'];
+ if(p==='tools/裏ボス用マップの原形を作る.cjs')return [tools[stem],'裏ボスマップの制作原本。再実行は地形の再生成になるため、普段の編集はTiledで行う。'];
  if(p.startsWith('tools/')&&tools[stem]){const text=fs.readFileSync(path.join(root,p),'utf8'),comment=text.match(/ファイルの役割：([^。\r\n]+)/)?.[1]??text.match(/^(?:\/\/|#) ([^\r\n]+)/)?.[1];return [tools[stem],p.endsWith('.html')?'制作用の確認画面。特記がないものは開発サーバー起動中に開く。':roles[p]??comment??'開発用の補助処理。素材や資料を作成・確認する。'];}
  if(p.endsWith('.md')){const title=fs.readFileSync(path.join(root,p),'utf8').match(/^# (.+)/m)?.[1];if(title)return [title,'このフォルダーの役割や操作方法を説明する文書。'];}
  missing.push(p);return ['未記入','役割の確認が必要。'];
@@ -167,7 +201,7 @@ const groups=[['entry','最初に開く画面・起動・公開設定',p=>!p.inc
 // 各ファイルが必ず1つの区分に入ることを確認し、掲載漏れや二重掲載を防ぎます。
 for(const p of selected)if(groups.filter(([, ,accept])=>accept(p)).length!==1)throw Error('案内の区分を確認：'+p);
 const rows=new Map(selected.map(p=>[p,explain(p)]));if(missing.length)throw Error('日本語案内の未登録ファイル：\n'+missing.join('\n'));
-let output='# ファイル名の日本語訳と役割一覧\n\n**英語のファイル名が分からないときは、この一覧で探してください。**\n\nゲーム処理とマップの実ファイル名は日本語に変更済みです。index.htmlなど道具が指定する名前は維持しています。名前のリンクを押すと実物が開きます。プログラムの入口と、普段編集する設定を分けて掲載しています。\n\n- 目的から探す：[編集先の案内](FILE_GUIDE.md)\n- 処理のつながりを知る：[構成図](ARCHITECTURE.md)\n- この一覧を更新する：プロジェクト直下で node tools/build-file-catalog.cjs\n\n';
+let output='# ファイル名の日本語訳と役割一覧\n\n**英語のファイル名が分からないときは、この一覧で探してください。**\n\nゲーム処理とマップの実ファイル名は日本語に変更済みです。index.htmlなど道具が指定する名前は維持しています。名前のリンクを押すと実物が開きます。プログラムの入口と、普段編集する設定を分けて掲載しています。\n\n- 目的から探す：[編集先の案内](FILE_GUIDE.md)\n- 処理のつながりを知る：[構成図](ARCHITECTURE.md)\n- この一覧を更新する：プロジェクト直下で node tools/ファイルの日本語案内を更新する.cjs\n\n';
 output+='**目次：** '+groups.map(([id,title])=>'['+title+'](#'+id+')').join(' ／ ')+'\n\n';
 output+='| よくある目的 | 日本語での呼び名 | 実ファイル |\n| --- | --- | --- |\n| ゲームを起動 | ゲームを起動する | '+link('ゲームを起動.cmd')+' |\n| 画面の土台を変える | ゲーム画面の土台 | '+link('index.html')+' |\n| 画面と操作を変える | ゲームの起動・入力・画面表示 | '+link('src/ゲームの起動入力画面表示.ts')+' |\n| 敵や回復の強さを変える | 数値設定 | '+link('public/config/強さ時間出現率の調整.json')+' |\n| 裏ボスを変える | 裏ボス専用の数値設定 | '+link('public/config/裏ボスの難易度調整.json')+' |\n| マップを編集 | Tiledでマップ編集を始める | '+link('Tiledで部屋を編集.cmd')+' |\n\n';
 for(const [id,title,predicate]of groups){const matches=selected.filter(predicate);output+='<a id="'+id+'"></a>\n\n## '+title+'\n\n| 実ファイル | 日本語の呼び名 | 何をするファイル？ |\n| --- | --- | --- |\n';for(const p of matches){const [name,role]=rows.get(p);output+='| '+link(p)+' | '+clean(name)+' | '+clean(role)+' |\n';}output+='\n';}

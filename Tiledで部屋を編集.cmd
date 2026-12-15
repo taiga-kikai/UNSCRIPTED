@@ -16,8 +16,8 @@ if errorlevel 1 (
 )
 if exist "C:\Program Files\Tiled\tiled.exe" (
  rem プロジェクトも開き、床・壁のチェック機能を読み込みます。
- start "" "C:\Program Files\Tiled\tiled.exe" "%~dp0マップ編集.tiled-project" "%~dp0public\maps\第1層洞窟のマップ.tmj"
+ start "" "C:\Program Files\Tiled\tiled.exe" "%~dp0マップ編集.tiled-project" "%~dp0public\マップ\第1層洞窟のマップ.tmj"
 ) else (
-  echo Open public\maps\第1層洞窟のマップ.tmj with Tiled.
+  echo Open public\マップ\第1層洞窟のマップ.tmj with Tiled.
   pause
 )

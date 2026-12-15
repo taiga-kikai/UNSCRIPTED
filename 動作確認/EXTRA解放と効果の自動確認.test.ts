@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {StolenSystem,stolenSkills,stolenLevel,stolenPower,evolvedStolen,validateStolenCatalog,type StolenTarget} from '../ゲーム本体/奪取スキルの習得と発動.ts';
 import {defaultBalance as b} from '../ゲーム本体/ゲーム設定の読み込み確認.ts';
-import catalog from '../public/config/奪取スキルの効果と成長設定.json' with {type:'json'};
+import catalog from '../public/調整設定/奪取スキルの効果と成長設定.json' with {type:'json'};
 import {Battle} from '../ゲーム本体/戦闘移動回復の中心処理.ts';
 import {createLiveSave,decodeSave} from '../ゲーム本体/自動保存3枠と読み込み.ts';
 // 時計と味方を固定し、強化前後の差を戦闘以外の偶然に左右されず調べます。

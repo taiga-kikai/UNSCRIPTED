@@ -2,7 +2,7 @@
 // 文字の色・大きさ・表示前の間は、会話の共通設定で検証します。
 import {validDialogueCue,type DialogueCue} from './セリフの表示速度と間.ts';
 // 中ボスの調整式と自動会話を表示から分離し、テストでも同じ規則を使います。
-import rawStory from '../public/story/中ボス討伐後の会話.json' with {type:'json'};
+import rawStory from '../public/会話データ/中ボス討伐後の会話.json' with {type:'json'};
 import type {Balance} from './ゲーム設定の読み込み確認.ts';
 // HPは最大値を別に持ち、毒・回復・上部バーも同じ値を参照します。
 export type GuardianPower={maxHp:number;damage:number;defense:number;speed:number;totalLevel:number};

@@ -7,7 +7,7 @@ import {enemyKinds} from '../ゲーム本体/モンスターの種類と画像�
 import {stolenSkills,stolenDetails,stolenLevel,validateStolenCatalog} from '../ゲーム本体/奪取スキルの習得と発動.ts';
 import {jobSkillDetails} from '../ゲーム本体/職業スキルの説明文.ts';
 import {allyJobs} from '../ゲーム本体/職業ごとの仲間の基本設定.ts';
-import catalog from '../public/config/奪取スキルの効果と成長設定.json' with {type:'json'};
+import catalog from '../public/調整設定/奪取スキルの効果と成長設定.json' with {type:'json'};
 const room={width:40,height:30,tileSize:32,walls:new Set<string>(),player:{x:400,y:400},slimes:[],randomSpawns:false};
 const idle={x:0,y:0,aim:{x:500,y:400},attack:false,dodge:false};
 // 敵の自動攻撃を止め、奪取技の効果だけを観測します。

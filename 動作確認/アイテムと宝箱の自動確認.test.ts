@@ -48,7 +48,7 @@ test('Eは一度だけ剣を出し、薬は増やさず、壁越しと遠距離�
 // 配布の絵をGroundへ塗る方式と、点で置く方式を検査します。
 test('Tiledの宝箱は通れるGround判定で、Items点とも重複せず、不正設定を拒否する', () => {
   // 地形を検査用の平らな小部屋へ置き換えます。
-  const source = JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); const width = 20, height = 12; source.width = width; source.height = height; source.layers = [{ name: 'Ground', type: 'tilelayer', width, height, data: Array(width * height).fill(1) }, { name: 'Walls', type: 'tilelayer', width, height, data: Array(width * height).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }] }, { name: 'Items', type: 'objectgroup', objects: [{ name: 'chest', point: true, x: 272, y: 240 }, { name: 'potion', point: true, x: 304, y: 240 }] }];
+  const source = JSON.parse(fs.readFileSync(new URL('../public/マップ/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); const width = 20, height = 12; source.width = width; source.height = height; source.layers = [{ name: 'Ground', type: 'tilelayer', width, height, data: Array(width * height).fill(1) }, { name: 'Walls', type: 'tilelayer', width, height, data: Array(width * height).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 240, y: 240 }] }, { name: 'Items', type: 'objectgroup', objects: [{ name: 'chest', point: true, x: 272, y: 240 }, { name: 'potion', point: true, x: 304, y: 240 }] }];
   // 点と絵が同じマスでも宝箱は1個です。
   source.layers[0].data[7 * width + 8] = 72; let parsed = parseRoom(source); assert.equal(parsed.chests?.length, 1); assert.equal(parsed.potions?.length, 1); assert.ok(canStand(parsed, 272, 240, 10));
   // ユーザーが追加した洞窟の20番も、同じ宝箱として認識します。

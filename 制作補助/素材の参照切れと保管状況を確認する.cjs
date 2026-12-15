@@ -12,8 +12,8 @@ for (const entry of manifest.files) {
 }
 // Tiledの画像配置はゲームと別に画像を参照するため、編集用も含む全マップを調べます。
 let mapCount = 0;
-for (const name of fs.readdirSync(path.join(root, 'public/maps')).filter(name => name.endsWith('.tmj'))) {
-  const folder = path.join(root, 'public/maps'), map = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8'));
+for (const name of fs.readdirSync(path.join(root, 'public/マップ')).filter(name => name.endsWith('.tmj'))) {
+  const folder = path.join(root, 'public/マップ'), map = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8'));
   for (const tileset of map.tilesets) {
     // 外部タイルセットを追加した場合も、そのファイルの存在を確認します。
     if (tileset.source) assert.ok(fs.existsSync(path.resolve(folder, tileset.source)), name + ': ' + tileset.source);
@@ -23,13 +23,13 @@ for (const name of fs.readdirSync(path.join(root, 'public/maps')).filter(name =>
   mapCount++;
 }
 // 敵の名前から画像名へ変換する設定も、現在のPNGが存在するか確認します。
-const art = JSON.parse(fs.readFileSync(path.join(root, 'public/config/モンスター画像の設定.json'), 'utf8'));
-for (const image of Object.values(art)) assert.ok(fs.existsSync(path.join(root, 'public/assets/world', image + '.png')), image);
+const art = JSON.parse(fs.readFileSync(path.join(root, 'public/調整設定/モンスター画像の設定.json'), 'utf8'));
+for (const image of Object.values(art)) assert.ok(fs.existsSync(path.join(root, 'public/素材/world', image + '.png')), image);
 // サブフォルダーを含めて現在のコードをたどり、固定名で参照する配信素材の取り残しを見つけます。
 function walk(folder) { return fs.readdirSync(folder, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(folder, item.name)) : [path.join(folder, item.name)]); }
 for (const file of [...walk(path.join(root, 'ゲーム本体')), path.join(root, 'index.html')]) {
   const text = fs.readFileSync(file, 'utf8');
-  for (const match of text.matchAll(/assets\/[\w./-]+\.(?:png|svg|json)/g)) assert.ok(fs.existsSync(path.join(root, 'public', match[0])), path.relative(root, file) + ': ' + match[0]);
+  for (const match of text.matchAll(/素材\/[\w./-]+\.(?:png|svg|json)/g)) assert.ok(fs.existsSync(path.join(root, 'public', match[0])), path.relative(root, file) + ': ' + match[0]);
 }
 // 旧素材がビルドの公開先へ紛れ込んでいないことも確認します。
 assert.ok(!fs.existsSync(path.join(root, 'public', archive)));

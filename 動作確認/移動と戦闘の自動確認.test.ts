@@ -82,7 +82,7 @@ test('分析は分母0・時間0・重複記録・複数命中でも壊れない
 // Tiledの編集間違いを、無言で読み込まず検出します。
 test('付属マップは読め、不正タイル・開始位置の重複・壁内の敵は拒否', () => {
   // 自然出現のみで初期の敵が0体でも読めることを確認し、ユーザーのマップ自体は変更しません。
-  const original = JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); assert.equal(parseRoom(original).width, original.width);
+  const original = JSON.parse(fs.readFileSync(new URL('../public/マップ/第1層洞窟のマップ.tmj', import.meta.url), 'utf8')); assert.equal(parseRoom(original).width, original.width);
   // 間違った壁タイルは拒否します。
   const badTile = structuredClone(original); badTile.layers[1].data[0] = 999; assert.throws(() => parseRoom(badTile));
   // プレイヤーが2つある場合は拒否します。

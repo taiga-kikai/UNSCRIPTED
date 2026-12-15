@@ -1,5 +1,5 @@
 // 裏ボスの弾幕は扇→輪→交差の順で巡回し、見て覚えられる難しさにします。
-import config from '../public/config/裏ボスの難易度調整.json' with {type:'json'};
+import config from '../public/調整設定/裏ボスの難易度調整.json' with {type:'json'};
 export type EchoVolley=0|1|2;
 export const echoVolleyNames=['全方位・扇の追撃','回転する輪の連弾','全方位・十字交差'] as const;
 // 予兆と発射が同じ角度一覧を使い、表示と当たり判定を一致させます。

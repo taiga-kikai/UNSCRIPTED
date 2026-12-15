@@ -7,7 +7,7 @@ import {CommentFeed} from '../ゲーム本体/イベントの会話履歴.ts';
 import {Battle} from '../ゲーム本体/戦闘移動回復の中心処理.ts';
 import {defaultBalance} from '../ゲーム本体/ゲーム設定の読み込み確認.ts';
 import {parseOpening} from '../ゲーム本体/導入の会話と神託の職業判定.ts';
-const raw=()=>JSON.parse(readFileSync('public/story/天使のサポート会話.json','utf8'));
+const raw=()=>JSON.parse(readFileSync('public/会話データ/天使のサポート会話.json','utf8'));
 // 手編集で壊れたセリフや外部URLを、ゲーム表示に使う前に拒否します。
 test('天使の実設定と画像は存在し、不正な設定や事実の差し込み忘れを拒否',()=>{const lines=parseAngelLines(raw());assert.ok(existsSync('public/'+lines.portrait));for(const change of [(d:any)=>d.name='',(d:any)=>d.portrait='https://example.com/a.png',(d:any)=>d.growth=[],(d:any)=>d.loot=['やったね！'],(d:any)=>d.friendlyFire=[5]]){const d=raw();change(d);assert.throws(()=>parseAngelLines(d));}});
 // 表示の変換は元記録を書き換えず、毎回同じ言葉を返します。
@@ -15,4 +15,4 @@ test('レベル・武器名・本数を残し、複数セリフを使い分け�
 // FF入口を直接通し、敵の攻撃や無敵で誤通知しないことも確かめます。
 test('味方への実命中だけを注意し、連撃は2.5秒間隔に抑える',()=>{const b=new Battle({width:30,height:20,tileSize:32,walls:new Set(),player:{x:400,y:400},slimes:[],knights:[{x:450,y:400,job:'knight'}],randomSpawns:false},defaultBalance),g=b as any,k=b.knights[0];g.hurtPlayer(10,false);assert.equal(b.comments.items.length,0);g.hurtPlayer(10,true);assert.equal(b.comments.items.length,0);b.player.hurtUntil=0;g.hurtPlayer(10,true);assert.equal(b.comments.items.length,1);g.hurtKnight(k,10,true);assert.equal(b.comments.items.length,1);b.elapsed=defaultBalance.friendlyFireCommentCooldownMs;k.hurtUntil=0;g.hurtKnight(k,10,true);assert.equal(b.comments.items.length,2);assert.ok(b.comments.items.every(c=>c.kind==='friendly-fire'));assert.equal(b.knights.length,1);assert.equal(b.player.experience,0);});
 // 職業を決めた後にだけ紹介し、画像パスの安全性も保ちます。
-test('神託後に天使が挨拶し、立ち絵はローカル画像だけを使う',()=>{const d=JSON.parse(readFileSync('public/story/導入と神託のセリフ.json','utf8')),parsed=parseOpening(d),blessing=parsed.nodes.findIndex(n=>n.id==='blessing'),angel=parsed.nodes.findIndex(n=>n.id==='angel-greeting');assert.ok(angel>blessing);assert.equal(parsed.nodes[angel].speaker,'angel');assert.ok(existsSync('public/'+parsed.speakers.angel.portrait));d.speakers.angel.portrait='../outside.png';assert.throws(()=>parseOpening(d));});
+test('神託後に天使が挨拶し、立ち絵はローカル画像だけを使う',()=>{const d=JSON.parse(readFileSync('public/会話データ/導入と神託のセリフ.json','utf8')),parsed=parseOpening(d),blessing=parsed.nodes.findIndex(n=>n.id==='blessing'),angel=parsed.nodes.findIndex(n=>n.id==='angel-greeting');assert.ok(angel>blessing);assert.equal(parsed.nodes[angel].speaker,'angel');assert.ok(existsSync('public/'+parsed.speakers.angel.portrait));d.speakers.angel.portrait='../outside.png';assert.throws(()=>parseOpening(d));});

@@ -15,7 +15,7 @@
 /* 既存画像の正面の顔だけを拡大し、ドットをぼかしません。 */
 .portrait{width:64px;height:64px;flex-shrink:0;background-repeat:no-repeat;image-rendering:pixelated;background-color:#263445;border:1px solid #53637a}
 /* 96ピクセルの歩行コマのうち、正面の顔がある範囲を映します。 */
-.portrait-warrior{background-image:url('../public/assets/characters/warrior/walk-v1/face-icon.png');background-size:768px 768px;background-position:-252px -32px}
+.portrait-warrior{background-image:url('../public/素材/characters/warrior/walk-v1/face-icon.png');background-size:768px 768px;background-position:-252px -32px}
 /* レベルとHPを十分な幅で表示し、未実装の仲間は表示しません。 */
 .member-status{min-width:0;flex:1}.hud .member-role{font-size:9px;color:#a4c5ee;margin:0 0 3px;letter-spacing:2px}.hud b{color:#f1f3fc}.hud b span{color:#dfcc92;font-size:13px;margin-left:14px}.hud .hp-track{width:100%;min-width:170px;height:10px;border:1px solid #8b9aaf;background:#0b111a;margin-top:7px}.hud .hp-track i{background:linear-gradient(#b9ed83,#70bd43)}.hud #hp-text{color:#e0e7ee;font-size:11px;margin-top:4px}.hud-right{background:#121a25e8;border:1px solid #738397;padding:8px 12px;box-shadow:2px 2px 0 #080d16}
 /* 小さい画面では顔と枠を縮め、ゲームの見える範囲を確保します。 */
@@ -58,9 +58,9 @@
 /* 装備中の印と、これから装備する選択枠を別々に表示します。 */
 #equipment-list{display:grid;gap:8px;margin:14px 0}.equipment-option{width:100%;padding:12px;text-align:left;white-space:pre-line;line-height:1.7;color:#e8edf3;background:#253346;border:1px solid #74849b;border-radius:6px}.equipment-option[aria-pressed=true]{border:2px solid #e6c577;background:#3c4250}.equipment-option:focus-visible{outline:3px solid #a3d9ef;outline-offset:2px}#equipment-detail{font-size:13px;color:#f1d899}#equip-selected{width:100%;min-height:42px}#equipment-status{font-size:12px;color:#a4e5bd;min-height:18px}
 /* 仲間は操作キャラの下にまとめ、多い場合は一覧内をスクロールします。 */
-#ally-party{position:absolute;left:12px;top:130px;z-index:2;max-height:32%;overflow-y:auto;display:grid;gap:5px;pointer-events:auto}.ally-member{min-width:230px;padding:4px 8px 4px 4px;gap:7px}.ally-member .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.portrait-knight{background-image:url('../public/assets/characters/knight/walk-v1/face-icon.png')}.ally-member b{font-size:12px}.ally-member small{font-size:10px}.ally-member .hp-track{height:7px;min-width:130px}.ally-member .hp-track i{display:block;height:100%}@media(max-width:700px){#ally-party{left:6px;top:86px;max-height:28%}.ally-member{min-width:150px}.ally-member .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.ally-member b,.ally-member small{font-size:8px}.ally-member .hp-track{min-width:80px;height:5px}}@media(max-width:420px){#ally-party{top:65px;left:4px}.ally-member{min-width:120px}.ally-member .hp-track{min-width:60px}}
+#ally-party{position:absolute;left:12px;top:130px;z-index:2;max-height:32%;overflow-y:auto;display:grid;gap:5px;pointer-events:auto}.ally-member{min-width:230px;padding:4px 8px 4px 4px;gap:7px}.ally-member .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.portrait-knight{background-image:url('../public/素材/characters/knight/walk-v1/face-icon.png')}.ally-member b{font-size:12px}.ally-member small{font-size:10px}.ally-member .hp-track{height:7px;min-width:130px}.ally-member .hp-track i{display:block;height:100%}@media(max-width:700px){#ally-party{left:6px;top:86px;max-height:28%}.ally-member{min-width:150px}.ally-member .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.ally-member b,.ally-member small{font-size:8px}.ally-member .hp-track{min-width:80px;height:5px}}@media(max-width:420px){#ally-party{top:65px;left:4px}.ally-member{min-width:120px}.ally-member .hp-track{min-width:60px}}
 /* 死亡時の顔は棺桶に替え、蘇生後はクラスを外して元の顔へ戻します。 */
-.portrait-coffin{background-image:url('../public/assets/ui/coffin.svg')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+.portrait-coffin{background-image:url('../public/素材/ui/coffin.svg')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
 /* 蘇生は画面上の説明と、残り時間のゲージで確認できます。 */
 #revive-panel{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);z-index:3;min-width:230px;padding:10px 14px;background:#132a31ee;border:1px solid #9bdacb;border-radius:6px;text-align:center;color:#e5fff8;pointer-events:none}#revive-panel[hidden]{display:none}#revive-gauge{height:8px;background:#38464b;margin:7px 0}#revive-fill{height:100%;display:block;background:#9adfd1}#revive-time{font:11px monospace}@media(max-width:700px){#revive-panel{bottom:98px;min-width:180px;padding:5px 8px;font-size:10px}}@media(max-width:420px){#revive-panel{bottom:74px;min-width:150px;font-size:8px}}
 
@@ -235,7 +235,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
 .editor-tools{position:fixed;left:12px;top:12px;z-index:30000;display:flex;gap:8px}.editor-tools button{font-size:13px;padding:8px}
 #editor-panel{position:fixed;left:12px;top:58px;width:320px;max-width:calc(100vw - 24px);max-height:42dvh;overflow:auto;z-index:30000;background:#132332f5;border:1px solid #a7bac6;border-radius:8px;padding:14px;box-shadow:0 8px 25px #0007;font-size:13px;text-align:left}
 #editor-panel[hidden]{display:none}#editor-panel h2{font-size:18px;margin:0 0 10px}#editor-panel label{display:block;margin:12px 0}#editor-panel input[type=range],#editor-panel select,#editor-panel textarea{width:100%}#editor-panel textarea{height:65px;resize:vertical;font:inherit;padding:6px}#editor-panel select{font:inherit;padding:5px}#editor-panel button{font:inherit;margin:4px 2px;padding:7px}#editor-panel output{color:#f3d789;font-weight:bold}#editor-notice{font-size:12px;line-height:1.5;color:#d4e9f0}#editor-panel small{display:block;line-height:1.6;color:#b9ccd4}#editor-panel input[type=file]{max-width:100%}
-</style><body><div class="editor-tools"><button id="editor-toggle">設定を隠す</button><button id="editor-prev">前のセリフ</button><button id="editor-next">次のセリフ</button><button id="editor-play">この場面を再生</button></div><aside id="editor-panel" aria-label="会話演出の設定"><h2>神の接近を調整</h2><label>セリフ<select id="editor-line" aria-label="セリフを選ぶ"></select></label><label>表示する姿<select id="editor-form"><option value="divine">神・第二形態</option><option value="shadow">借り物の姿・第一形態</option></select></label><label>大きさ（倍率） <output id="value-scale"></output><input aria-label="大きさ（倍率）" id="editor-scale" type="range" min="0.5" max="4" step="0.05"></label><label>左右（％・負で左） <output id="value-x"></output><input aria-label="左右（％・負で左）" id="editor-x" type="range" min="-45" max="45" step="1"></label><label>上下（％・正で下） <output id="value-y"></output><input aria-label="上下（％・正で下）" id="editor-y" type="range" min="-40" max="60" step="1"></label><label>近づく時間（ミリ秒） <output id="value-durationMs"></output><input aria-label="近づく時間（ミリ秒）" id="editor-durationMs" type="range" min="0" max="5000" step="50"></label><label>セリフ<textarea id="editor-text" maxlength="2000"></textarea></label><label>文字の倍率<input id="editor-font" aria-label="文字の倍率" type="range" min=".8" max="2.5" step=".05"></label><label>表示前の間（ミリ秒）<input id="editor-delay" type="number" min="0" max="5000" step="50"></label><label><input id="editor-red" type="checkbox">赤文字</label><label><input id="editor-viewer" type="checkbox">画面の縁を暗くする</label><label><input id="editor-skip" type="checkbox" checked>確認中は待ち時間を省略</label><button id="editor-from-start">最初から再生</button><button id="editor-reset">この行を元に戻す</button><button id="editor-save">JSONを保存</button><label>保存したJSONを読み込む<input id="editor-load" type="file" accept=".json,application/json"></label><p id="editor-notice" role="status">スライダーはすぐ反映。動きは「この場面を再生」で確認できます。</p><small>保存後：public/story/神との最終決戦の会話.jsonへ置き換えてゲームを再読み込み。HTMLとpublicフォルダーは同じ場所に置いてください。</small></aside><script>"use strict";
+</style><body><div class="editor-tools"><button id="editor-toggle">設定を隠す</button><button id="editor-prev">前のセリフ</button><button id="editor-next">次のセリフ</button><button id="editor-play">この場面を再生</button></div><aside id="editor-panel" aria-label="会話演出の設定"><h2>神の接近を調整</h2><label>セリフ<select id="editor-line" aria-label="セリフを選ぶ"></select></label><label>表示する姿<select id="editor-form"><option value="divine">神・第二形態</option><option value="shadow">借り物の姿・第一形態</option></select></label><label>大きさ（倍率） <output id="value-scale"></output><input aria-label="大きさ（倍率）" id="editor-scale" type="range" min="0.5" max="4" step="0.05"></label><label>左右（％・負で左） <output id="value-x"></output><input aria-label="左右（％・負で左）" id="editor-x" type="range" min="-45" max="45" step="1"></label><label>上下（％・正で下） <output id="value-y"></output><input aria-label="上下（％・正で下）" id="editor-y" type="range" min="-40" max="60" step="1"></label><label>近づく時間（ミリ秒） <output id="value-durationMs"></output><input aria-label="近づく時間（ミリ秒）" id="editor-durationMs" type="range" min="0" max="5000" step="50"></label><label>セリフ<textarea id="editor-text" maxlength="2000"></textarea></label><label>文字の倍率<input id="editor-font" aria-label="文字の倍率" type="range" min=".8" max="2.5" step=".05"></label><label>表示前の間（ミリ秒）<input id="editor-delay" type="number" min="0" max="5000" step="50"></label><label><input id="editor-red" type="checkbox">赤文字</label><label><input id="editor-viewer" type="checkbox">画面の縁を暗くする</label><label><input id="editor-skip" type="checkbox" checked>確認中は待ち時間を省略</label><button id="editor-from-start">最初から再生</button><button id="editor-reset">この行を元に戻す</button><button id="editor-save">JSONを保存</button><label>保存したJSONを読み込む<input id="editor-load" type="file" accept=".json,application/json"></label><p id="editor-notice" role="status">スライダーはすぐ反映。動きは「この場面を再生」で確認できます。</p><small>保存後：public/会話データ/神との最終決戦の会話.jsonへ置き換えてゲームを再読み込み。HTMLとpublicフォルダーは同じ場所に置いてください。</small></aside><script>"use strict";
 (() => {
   // ゲーム本体/会話人物の位置大きさ接近演出.ts
   var defaultPortraitStage = { scale: 1, x: 0, y: 0, durationMs: 900 };
@@ -256,7 +256,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
     element.style.transform = `translate(${stage.x}vw,${stage.y}vh) scale(${stage.scale})`;
   }
 
-  // public/story/セリフの表示速度と待ち時間.json
+  // public/会話データ/セリフの表示速度と待ち時間.json
   var __default = {
     characterMs: 20,
     holdMs: 1500
@@ -280,10 +280,10 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
     element.style.setProperty("--dialogue-font-scale", String(cue.fontScale ?? 1));
   }
 
-  // public/story/神との最終決戦の会話.json
+  // public/会話データ/神との最終決戦の会話.json
   var __default2 = {
     title: "\u795E\u306E\u9593",
-    background: "assets/story/oracle.png",
+    background: "\u7D20\u6750/story/oracle.png",
     intro: [
       {
         speaker: "\u795E",
@@ -516,7 +516,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
         red: true,
         fontScale: 1.4,
         addressViewer: true,
-        portrait: "assets/world/final-shadow-v1.png",
+        portrait: "\u7D20\u6750/world/final-shadow-v1.png",
         portraitStage: {
           scale: 3.4,
           x: -23,
@@ -556,30 +556,30 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
   // ゲーム本体/神との最終会話の読み込み確認.ts
   function parseFinalConfrontation(input) {
     const d = input;
-    if (!d || typeof d.title !== "string" || !d.title.trim() || typeof d.background !== "string" || !/^assets\/story\/[a-z0-9-]+\.png$/.test(d.background) || !Array.isArray(d.intro) || !d.intro.length || d.intro.length > 50 || d.intro.some((l) => !validPortraitStage(l?.portraitStage) || l?.portraitStage !== void 0 && l.speaker !== "\u795E" || l?.portrait !== void 0 && (l.speaker !== "\u795E" || typeof l.portrait !== "string" || !/^assets\/(story|world)\/[a-z0-9-]+\.png$/.test(l.portrait)) || !validDialogueCue(l) || !l || !["\u795E", "\u4E3B\u4EBA\u516C"].includes(l.speaker) || typeof l.text !== "string" || !l.text.trim() || l.text.length > 2e3) || !Array.isArray(d.transform) || !d.transform.length || d.transform.length > 20 || d.transform.some((l) => !validDialogueCue(l) || !l || l.speaker !== "god" || typeof l.text !== "string" || !l.text.trim() || l.text.length > 1e3 || typeof l.red !== "boolean" || !Number.isFinite(l.durationMs) || l.durationMs < 500 || l.durationMs > 3e4)) throw Error("\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+    if (!d || typeof d.title !== "string" || !d.title.trim() || typeof d.background !== "string" || !/^素材\/story\/[a-z0-9-]+\.png$/.test(d.background) || !Array.isArray(d.intro) || !d.intro.length || d.intro.length > 50 || d.intro.some((l) => !validPortraitStage(l?.portraitStage) || l?.portraitStage !== void 0 && l.speaker !== "\u795E" || l?.portrait !== void 0 && (l.speaker !== "\u795E" || typeof l.portrait !== "string" || !/^素材\/(story|world)\/[a-z0-9-]+\.png$/.test(l.portrait)) || !validDialogueCue(l) || !l || !["\u795E", "\u4E3B\u4EBA\u516C"].includes(l.speaker) || typeof l.text !== "string" || !l.text.trim() || l.text.length > 2e3) || !Array.isArray(d.transform) || !d.transform.length || d.transform.length > 20 || d.transform.some((l) => !validDialogueCue(l) || !l || l.speaker !== "god" || typeof l.text !== "string" || !l.text.trim() || l.text.length > 1e3 || typeof l.red !== "boolean" || !Number.isFinite(l.durationMs) || l.durationMs < 500 || l.durationMs > 3e4)) throw Error("\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     return d;
   }
   var finalConfrontation = parseFinalConfrontation(__default2);
 
-  // public/story/導入と神託のセリフ.json
+  // public/会話データ/導入と神託のセリフ.json
   var __default3 = {
     version: "opening-1",
     title: "\u306F\u3058\u307E\u308A\u306E\u795E\u8A17",
     scenes: {
       town: {
-        image: "assets/story/town.png",
+        image: "\u7D20\u6750/story/town.png",
         alt: "\u671D\u306E\u7570\u4E16\u754C\u306E\u8857\u4E26\u307F"
       },
       church: {
-        image: "assets/story/church.png",
+        image: "\u7D20\u6750/story/church.png",
         alt: "\u8077\u696D\u3092\u6388\u304B\u308B\u796D\u5178\u304C\u958B\u304B\u308C\u308B\u6559\u4F1A"
       },
       oracle: {
-        image: "assets/story/oracle.png",
+        image: "\u7D20\u6750/story/oracle.png",
         alt: "\u91D1\u8272\u306E\u5149\u304C\u5DEE\u3059\u795E\u8A17\u306E\u7A7A\u9593"
       },
       entrance: {
-        image: "assets/story/entrance.png",
+        image: "\u7D20\u6750/story/entrance.png",
         alt: "\u7FCC\u671D\u3001\u753A\u306E\u5916\u306B\u3042\u308B\u30C0\u30F3\u30B8\u30E7\u30F3\u306E\u5165\u53E3"
       }
     },
@@ -592,24 +592,24 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
       },
       friend: {
         name: "\u5E7C\u99B4\u67D3",
-        portrait: "assets/story/dialogue-cast-v1.png",
+        portrait: "\u7D20\u6750/story/dialogue-cast-v1.png",
         portraitFrame: 1
       },
       priest: {
         name: "\u795E\u5B98",
-        portrait: "assets/story/dialogue-cast-v1.png",
+        portrait: "\u7D20\u6750/story/dialogue-cast-v1.png",
         portraitFrame: 2
       },
       god: {
         name: "\u795E",
-        portrait: "assets/story/god-divine-v1.png"
+        portrait: "\u7D20\u6750/story/god-divine-v1.png"
       },
       narrator: {
         name: "\u7269\u8A9E"
       },
       angel: {
         name: "\u5929\u4F7F",
-        portrait: "assets/story/angel.png"
+        portrait: "\u7D20\u6750/story/angel.png"
       }
     },
     controls: {
@@ -1243,7 +1243,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
   };
   get("editor-delay").onchange = () => story.intro[index].delayMs = Number(get("editor-delay").value);
   get("editor-form").onchange = () => {
-    if (get("editor-form").value === "shadow") story.intro[index].portrait = "assets/world/final-shadow-v1.png";
+    if (get("editor-form").value === "shadow") story.intro[index].portrait = "\u7D20\u6750/world/final-shadow-v1.png";
     else delete story.intro[index].portrait;
     play();
   };
@@ -1260,7 +1260,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
       a.download = "\u795E\u3068\u306E\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1e3);
-      notice.textContent = "\u4FDD\u5B58\u3057\u305FJSON\u3092public/story/\u795E\u3068\u306E\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71.json\u3078\u7F6E\u304D\u63DB\u3048\u3001\u30B2\u30FC\u30E0\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
+      notice.textContent = "\u4FDD\u5B58\u3057\u305FJSON\u3092public/\u4F1A\u8A71\u30C7\u30FC\u30BF/\u795E\u3068\u306E\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71.json\u3078\u7F6E\u304D\u63DB\u3048\u3001\u30B2\u30FC\u30E0\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
     } catch (error) {
       notice.textContent = "\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\uFF1A" + error.message;
     }

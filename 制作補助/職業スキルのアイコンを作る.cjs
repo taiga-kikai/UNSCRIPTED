@@ -59,7 +59,7 @@ const jobs={
   ]
 };
 // 公開用フォルダーに24枚を書き出します。ゲームの数値・戦闘処理は変更しません。
-const output=path.join(__dirname,'../public/assets/ui/job-skills-v2');
+const output=path.join(__dirname,'../public/素材/ui/job-skills-v2');
 fs.mkdirSync(output,{recursive:true});
 for(const [job,skills] of Object.entries(jobs)) skills.forEach((art,i)=>fs.writeFileSync(path.join(output,`${job}-${i+1}.svg`),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" shape-rendering="crispEdges">${rect(0,0,48,48,'#101d30')}${rect(2,2,44,44,'#172a40')}${rect(3,3,42,1,'#33506b')}${art}</svg>\n`));
 console.log('8職のスキルアイコン24枚を作成しました。');

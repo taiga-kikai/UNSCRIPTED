@@ -10,7 +10,7 @@ import {beginEchoCycle,createEchoDuel,echoDuelDanger,echoDuelFrame,duelRules,rec
 import {createLiveSave,decodeSave,parseSaveGame} from '../ゲーム本体/自動保存3枠と読み込み.ts';
 // 旧来のテスト用の短い名前を、日本語にしたマップの実ファイルへ対応させます。
 const arenaFiles:Record<string,string>={town:'裏ボス薄明の外縁街のマップ.tmj',lake:'裏ボス星映しの湖畔のマップ.tmj',garden:'裏ボス忘却の花園のマップ.tmj'};
-const room=(name='town')=>parseRoom(JSON.parse(fs.readFileSync(new URL('../public/maps/'+arenaFiles[name],import.meta.url),'utf8')));
+const room=(name='town')=>parseRoom(JSON.parse(fs.readFileSync(new URL('../public/マップ/'+arenaFiles[name],import.meta.url),'utf8')));
 function game(){const g=new Battle(room(),afterstoryBalance(balance),()=>.5);applyAfterstoryLoadout(g,{party:{player:'warrior',companions:['support-mage','knight']},weapons:['legend-sword','legend-healing-staff','legend-sword'],skill:'heal',arena:0});g.player.x=g.slimes[0].x;g.player.y=g.slimes[0].y+200;(g as any).advanceEchoDuel(g.slimes[0]);return g;}
 function active(cycle:number):EchoDuel{const r=room(),d=createEchoDuel(r,r.boss!,0);beginEchoCycle(d,{x:d.center.x,y:d.center.y+180},0);d.cycle=cycle;d.phase='attack';d.started=0;d.until=duelRules.attackMs;d.nextMarkAt=0;return d;}
 test('3戦場とも壁のない十分な円を確保し、安全地帯の移動先も全て床になる',()=>{

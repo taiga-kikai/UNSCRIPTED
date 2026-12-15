@@ -1,6 +1,6 @@
 // 裏ボスの調整・準備・会話を、通常の冒険とは別にまとめます。
-import config from '../public/config/裏ボスの難易度調整.json' with {type:'json'};
-import story from '../public/story/裏ボスの挑戦と再戦の会話.json' with {type:'json'};
+import config from '../public/調整設定/裏ボスの難易度調整.json' with {type:'json'};
+import story from '../public/会話データ/裏ボスの挑戦と再戦の会話.json' with {type:'json'};
 import type {Balance} from './ゲーム設定の読み込み確認.ts';
 import {Battle} from './戦闘移動回復の中心処理.ts';
 import {knightStats} from './経験値レベル覚醒の計算.ts';

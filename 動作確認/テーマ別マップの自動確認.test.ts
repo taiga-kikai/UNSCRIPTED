@@ -13,15 +13,15 @@ import vm from 'node:vm';
 // 各テーマを検査し、開始から出口候補へ歩けることを確認します。
 test('4テーマは全88タイルを共有し、開始から出口候補へ到達できる', () => {
   // 保存されたテーマ一覧から、検査するマップを取得します。
-  const catalog = JSON.parse(fs.readFileSync(new URL('../public/config/地形タイルと通行判定の設定.json', import.meta.url), 'utf8'));
+  const catalog = JSON.parse(fs.readFileSync(new URL('../public/調整設定/地形タイルと通行判定の設定.json', import.meta.url), 'utf8'));
   // 元24種類と追加64種類の合計を確認します。
   assert.equal(catalog.tileCount, 88); assert.equal(catalog.themes.length, 4);
   // テーマごとに、地形・タイル設定・到達可能性を確認します。
   for (const theme of catalog.themes) {
     // 実際のTiledファイルを、ゲーム本体の処理へ渡します。
-    const data = JSON.parse(fs.readFileSync(new URL(`../public/maps/${theme.map}`, import.meta.url), 'utf8')), room = parseRoom(data);
+    const data = JSON.parse(fs.readFileSync(new URL(`../public/マップ/${theme.map}`, import.meta.url), 'utf8')), room = parseRoom(data);
     // 全マップで同じパレットを使い、64枚が別のテーマでも選べるようにします。
-    assert.equal(data.tilesets[0].tilecount, 88); assert.equal(data.tilesets[0].image, '../assets/world/dungeon-tiles-v2.png'); assert.equal(data.tilesets[0].tiles.length, 88);
+    assert.equal(data.tilesets[0].tilecount, 88); assert.equal(data.tilesets[0].image, '../素材/world/dungeon-tiles-v2.png'); assert.equal(data.tilesets[0].tiles.length, 88);
     // 床8枚・壁8枚が重複せず、正しい番号として検査を通ります。
     for (let i = 0; i < 16; i++) { assert.equal(isFloorTile(theme.firstGid + i), i < 8 || isChestTile(theme.firstGid + i)); assert.equal(isWallTile(theme.firstGid + i), i >= 8); }
     // 開始地点から、上下左右の歩けるマスを調べます。
@@ -42,7 +42,7 @@ test('4テーマは全88タイルを共有し、開始から出口候補へ到�
 // 階段の絵を床として使え、壁として使わないことを確認します。
 test('共通階段はGroundへ配置し、タイルセット未登録なら拒否する', () => {
   // ユーザーのファイルを変更しない検査用コピーです。
-  const data = JSON.parse(fs.readFileSync(new URL('../public/maps/火山ステージの基盤マップ.tmj', import.meta.url), 'utf8'));
+  const data = JSON.parse(fs.readFileSync(new URL('../public/マップ/火山ステージの基盤マップ.tmj', import.meta.url), 'utf8'));
   // 階段候補の床だけを、共通階段の絵へ置き換えます。
   const cell = 12 * data.width + 68; data.layers.find((layer: { name: string }) => layer.name === 'Ground').data[cell] = 89;
   // 通行可能な床として受け入れます。

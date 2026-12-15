@@ -3,8 +3,8 @@
   "commands": [],
   "extensionsPath": "Tiled編集補助",
   "folders": [
-    "public/maps",
-    "public/assets/world"
+    "public/マップ",
+    "public/素材/world"
   ],
   "propertyTypes": []
 }

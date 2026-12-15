@@ -1,6 +1,6 @@
 // クリア後の広域戦場3枚を作成します。以後はTiledで個別に編集できます。
 const fs=require('node:fs');
-const base=JSON.parse(fs.readFileSync('public/maps/第2層草原のマップ.tmj','utf8'));
+const base=JSON.parse(fs.readFileSync('public/マップ/第2層草原のマップ.tmj','utf8'));
 const themes=[['裏ボス薄明の外縁街のマップ.tmj',5,13],['裏ボス星映しの湖畔のマップ.tmj',41,50],['裏ボス忘却の花園のマップ.tmj',73,82]];
 // 床・壁は既存の共通タイルを使い、新しい素材の読み込みや別形式を増やしません。
 for(let theme=0;theme<themes.length;theme++){
@@ -17,6 +17,6 @@ for(let theme=0;theme<themes.length;theme++){
     const variation=(x*17+y*31)%29;ground.push(floor+(variation<3?variation+1:0));walls.push(blocked?(theme===0&&(x+y)%31===0?15:wall):0);
   }
   const map={...base,width,height,nextlayerid:5,nextobjectid:3,properties:[{name:'adaptiveBoss',type:'bool',value:true},{name:'echoBoss',type:'bool',value:true},{name:'randomSpawns',type:'bool',value:false},{name:'randomAlly',type:'bool',value:false}],layers:[{id:1,name:'Ground',type:'tilelayer',width,height,x:0,y:0,visible:true,opacity:1,data:ground},{id:2,name:'Walls',type:'tilelayer',width,height,x:0,y:0,visible:true,opacity:1,data:walls},{id:3,name:'Spawns',type:'objectgroup',x:0,y:0,visible:true,opacity:1,objects:[{id:1,name:'player',point:true,x:48*32+16,y:59*32+16}]},{id:4,name:'BossMarkers',type:'objectgroup',x:0,y:0,visible:true,opacity:1,objects:[{id:2,name:'god',point:true,x:48*32+16,y:34*32+16}]}]};
-  fs.writeFileSync('public/maps/'+file,JSON.stringify(map,null,2)+'\n');
+  fs.writeFileSync('public/マップ/'+file,JSON.stringify(map,null,2)+'\n');
 }
 console.log('96×72マスの裏ボス戦場3枚を作成しました。');

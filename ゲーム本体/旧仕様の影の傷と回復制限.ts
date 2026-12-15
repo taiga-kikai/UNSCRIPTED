@@ -1,5 +1,5 @@
 // 裏ボスだけの「影の傷」。時間は戦闘内の時計を使うので一時停止中は進みません。
-import config from '../public/config/裏ボスの難易度調整.json' with {type:'json'};
+import config from '../public/調整設定/裏ボスの難易度調整.json' with {type:'json'};
 import type { ProfileEffect } from './強化状態異常のアイコン表示.ts';
 // 保存するのは重なり数・終了時刻・直近の回復合計です。古いセーブでは省略できます。
 export type EchoWounds={echoWoundStacks?:number;echoWoundUntil?:number;echoHealWindowUntil?:number;echoHealUsed?:number};

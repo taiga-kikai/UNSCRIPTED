@@ -2,5 +2,5 @@
 import type { AllyJob } from './職業ごとの仲間の基本設定.ts';
 // indexはスキルの順番（0～2）。表示キーの1～3へ合わせてファイル名に変換します。
 export function jobSkillArt(job: AllyJob, index: number): string {
-  return import.meta.env.BASE_URL + 'assets/ui/job-skills-v2/' + job + '-' + (index + 1) + '.svg';
+  return import.meta.env.BASE_URL + '素材/ui/job-skills-v2/' + job + '-' + (index + 1) + '.svg';
 }

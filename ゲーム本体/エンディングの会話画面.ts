@@ -11,7 +11,7 @@ export async function playEnding(onComplete: () => void, random: () => number = 
   // クリック連打やSpaceキーでも、勝利結果への移動は一度だけです。
   const finish = () => { if (done) return; done = true; root.remove(); background.forEach((element, index) => { element.inert = previousInert[index]; }); if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true }); onComplete(); };
   try {
-    const response = await fetch(import.meta.env.BASE_URL + 'story/エンディングの会話と分岐.json', { cache: 'no-store' });
+    const response = await fetch(import.meta.env.BASE_URL + '会話データ/エンディングの会話と分岐.json', { cache: 'no-store' });
     if (!response.ok) throw Error('文章を読み込めませんでした。');
     // 抽選はここだけで実行します。両ルートとも共通の会話を経て、選ばれた結末へ進みます。
     const story = parseEnding(await response.json()), ending = selectEnding(story, random); let index = 0, shownScene = '';
@@ -26,7 +26,7 @@ export async function playEnding(onComplete: () => void, random: () => number = 
     // 同じ場面のセリフでは背景を再設定せず、会話だけを更新します。
     const draw = () => {
       const line = ending.lines[index];
-      const scene = line.scene ?? shownScene, file = story.scenes?.[scene] ?? 'assets/story/oracle.png';
+      const scene = line.scene ?? shownScene, file = story.scenes?.[scene] ?? '素材/story/oracle.png';
       if (scene !== shownScene || !root.style.backgroundImage) { root.style.backgroundImage = 'linear-gradient(180deg,#09101d08 45%,#09101d55),url("' + import.meta.env.BASE_URL + file + '")'; shownScene = scene; }
       speaker.textContent = line.speaker; speaker.hidden = !line.speaker; words.textContent = line.text;
       root.dataset.endingScene = scene; root.setAttribute('aria-label', 'エンディング：' + (index >= story.lines.length ? ending.branchTitle ?? ending.title : ending.title));

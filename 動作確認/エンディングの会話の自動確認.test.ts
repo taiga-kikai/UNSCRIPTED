@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseEnding, selectEnding } from '../ゲーム本体/エンディング文章の読み込み確認.ts';
 // 調整し直した確率も実際のデータで検査できるよう、ファイルから読みます。
-const raw = JSON.parse(fs.readFileSync('public/story/エンディングの会話と分岐.json', 'utf8'));
+const raw = JSON.parse(fs.readFileSync('public/会話データ/エンディングの会話と分岐.json', 'utf8'));
 const story = parseEnding(raw);
 test('共通の神の間・洞窟を経て、50％の境界で冒険とパン屋へ分かれる', () => {
   for (const [roll, branchId] of [[0, 'adventure'], [0.499999, 'adventure'], [0.5, 'bakery'], [0.999999, 'bakery']] as const) {
@@ -32,7 +32,7 @@ test('本文・背景・重み・重複IDの不正入力を拒否する', () => 
     { title: 'x', lines: [{ speaker: '天使', text: '' }] },
     { ...raw, lines: [{ speaker: '天使', text: 'x', scene: 'missing' }] },
     { ...raw, scenes: { ...raw.scenes, cave: 'https://example.com/image.png' } },
-    { ...raw, scenes: { ...raw.scenes, cave: 'assets/story/../../private.png' } },
+    { ...raw, scenes: { ...raw.scenes, cave: '素材/story/../../private.png' } },
     { ...raw, branches: raw.branches.map((branch: object) => ({ ...branch, weight: 0 })) },
     { ...raw, branches: [raw.branches[0], raw.branches[0]] },
     { ...raw, branches: [{ ...raw.branches[0], weight: -1 }] },

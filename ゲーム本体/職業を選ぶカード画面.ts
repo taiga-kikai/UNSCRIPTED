@@ -42,7 +42,7 @@ export function chooseParty(onStart: (party: PartySelection) => void, previous?:
     panel.querySelector('.party-picker-footer p')!.firstChild!.textContent = '選んだ職業を、神に伝えます。';
     el('start-party').firstChild!.textContent = 'この職業を選ぶ ';
   }
-  const characterAsset = (job: AllyJob, file: string) => import.meta.env.BASE_URL + 'assets/characters/' + job + '/walk-v1/' + file;
+  const characterAsset = (job: AllyJob, file: string) => import.meta.env.BASE_URL + '素材/characters/' + job + '/walk-v1/' + file;
   const name = (job: AllyJob) => allyDisplayName(job, 1, defaultBalance);
   // 8職とも同じ寸法の顔と体を使い、選択してもレイアウトが飛び跳ねないようにします。
   const draw = () => {

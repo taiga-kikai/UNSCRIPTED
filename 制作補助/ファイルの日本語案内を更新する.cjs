@@ -180,30 +180,30 @@ const names={
 '会話演出を編集.html':['会話人物の位置と接近を編集する','ブラウザーで神の会話演出を調整する。'],
 '装備位置編集.html':['武器の持ち位置を編集する','体と装備の重ね方を調整し、結果をJSONへ保存する。'],
 'マップ編集.tiled-project':['Tiled編集用のプロジェクト','マップと編集補助をひとまとめにしたTiledの入口。'],
-'public/config/強さ時間出現率の調整.json':['強さ・時間・出現率の数値設定','HP・攻撃力・経験値・回復・出現間隔など。普段のバランス調整はここ。'],
-'public/config/裏ボスの難易度調整.json':['裏ボス専用の数値設定','弾幕・範囲攻撃・予兆・反撃時間・NPCの回避を調整する。'],
-'public/config/奪取スキルの効果と成長設定.json':['奪取スキルの名前・効果・成長設定','習得元の敵、技の威力、レベルとEXTRAの条件。'],
-'public/config/モンスター画像の設定.json':['モンスター画像の対応表','敵の種類と使用画像を結び付ける。'],
-'public/config/地形タイルと通行判定の設定.json':['地形のテーマとタイル対応表','床・壁・飾りなど、タイルの種類と通行ルール。'],
-'public/story/導入と神託のセリフ.json':['導入と神託のセリフ','幼馴染・神官・神との会話と職業を決める質問。'],
-'public/story/天使のサポート会話.json':['天使のサポートのセリフ','入手・成長・FFなど、戦闘中の案内。'],
-'public/story/中ボス討伐後の会話.json':['中ボス討伐後のセリフ','神による会話欄の乗っ取りと天使の反応。'],
-'public/story/神との最終決戦の会話.json':['神との最終決戦のセリフ','決戦前の会話と第二形態への変化時の独白。'],
-'public/story/エンディングの会話と分岐.json':['エンディングのセリフと分岐','冒険・パン屋の結末と背景・抽選を指定する。'],
-'public/story/裏ボスの挑戦と再戦の会話.json':['裏ボスの挑戦・再戦・勝利のセリフ','本編クリア後の物語を編集する。'],
-'public/story/セリフの表示速度と待ち時間.json':['セリフの速度と待ち時間','文字の表示速度や、次のセリフまでの間を調整する。'],
-'public/maps/第1層洞窟のマップ.tmj':['第1層・洞窟のマップ','Tiledで編集する本編の最初の階層。'],
-'public/maps/第2層草原のマップ.tmj':['第2層・草原のマップ','Tiledで編集する本編の第2層。'],
-'public/maps/第3層異界のマップ.tmj':['第3層・異界のマップ','Tiledで編集する本編の第3層。'],
-'public/maps/本編ラスボスの神殿マップ.tmj':['本編ラスボスの神殿マップ','神と戦う会場の地形。'],
-'public/maps/火山ステージの基盤マップ.tmj':['火山ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
-'public/maps/海中ステージの基盤マップ.tmj':['海中ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
-'public/maps/裏ボス薄明の外縁街のマップ.tmj':['裏ボス・薄明の外縁街のマップ','裏ボスで選べる戦場。'],
-'public/maps/裏ボス星映しの湖畔のマップ.tmj':['裏ボス・星映しの湖畔のマップ','裏ボスで選べる戦場。'],
-'public/maps/裏ボス忘却の花園のマップ.tmj':['裏ボス・忘却の花園のマップ','裏ボスで選べる戦場。'],
-'public/maps/モンスター配置の見本マップ.tmj':['モンスター配置の見本マップ','Tiledで敵素材の配置を確認する制作資料。'],
-'public/maps/追加モンスター配置の見本マップ.tmj':['追加モンスター配置の見本マップ','Tiledで追加した敵の配置を確認する制作資料。'],
-'public/maps/ガーゴイルの石像の見本マップ.tmj':['ガーゴイルの石像の見本マップ','石像の配置や変化を確認する制作資料。'],
+'public/調整設定/強さ時間出現率の調整.json':['強さ・時間・出現率の数値設定','HP・攻撃力・経験値・回復・出現間隔など。普段のバランス調整はここ。'],
+'public/調整設定/裏ボスの難易度調整.json':['裏ボス専用の数値設定','弾幕・範囲攻撃・予兆・反撃時間・NPCの回避を調整する。'],
+'public/調整設定/奪取スキルの効果と成長設定.json':['奪取スキルの名前・効果・成長設定','習得元の敵、技の威力、レベルとEXTRAの条件。'],
+'public/調整設定/モンスター画像の設定.json':['モンスター画像の対応表','敵の種類と使用画像を結び付ける。'],
+'public/調整設定/地形タイルと通行判定の設定.json':['地形のテーマとタイル対応表','床・壁・飾りなど、タイルの種類と通行ルール。'],
+'public/会話データ/導入と神託のセリフ.json':['導入と神託のセリフ','幼馴染・神官・神との会話と職業を決める質問。'],
+'public/会話データ/天使のサポート会話.json':['天使のサポートのセリフ','入手・成長・FFなど、戦闘中の案内。'],
+'public/会話データ/中ボス討伐後の会話.json':['中ボス討伐後のセリフ','神による会話欄の乗っ取りと天使の反応。'],
+'public/会話データ/神との最終決戦の会話.json':['神との最終決戦のセリフ','決戦前の会話と第二形態への変化時の独白。'],
+'public/会話データ/エンディングの会話と分岐.json':['エンディングのセリフと分岐','冒険・パン屋の結末と背景・抽選を指定する。'],
+'public/会話データ/裏ボスの挑戦と再戦の会話.json':['裏ボスの挑戦・再戦・勝利のセリフ','本編クリア後の物語を編集する。'],
+'public/会話データ/セリフの表示速度と待ち時間.json':['セリフの速度と待ち時間','文字の表示速度や、次のセリフまでの間を調整する。'],
+'public/マップ/第1層洞窟のマップ.tmj':['第1層・洞窟のマップ','Tiledで編集する本編の最初の階層。'],
+'public/マップ/第2層草原のマップ.tmj':['第2層・草原のマップ','Tiledで編集する本編の第2層。'],
+'public/マップ/第3層異界のマップ.tmj':['第3層・異界のマップ','Tiledで編集する本編の第3層。'],
+'public/マップ/本編ラスボスの神殿マップ.tmj':['本編ラスボスの神殿マップ','神と戦う会場の地形。'],
+'public/マップ/火山ステージの基盤マップ.tmj':['火山ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
+'public/マップ/海中ステージの基盤マップ.tmj':['海中ステージの基盤マップ','追加制作向け。本編の階層順には未接続。'],
+'public/マップ/裏ボス薄明の外縁街のマップ.tmj':['裏ボス・薄明の外縁街のマップ','裏ボスで選べる戦場。'],
+'public/マップ/裏ボス星映しの湖畔のマップ.tmj':['裏ボス・星映しの湖畔のマップ','裏ボスで選べる戦場。'],
+'public/マップ/裏ボス忘却の花園のマップ.tmj':['裏ボス・忘却の花園のマップ','裏ボスで選べる戦場。'],
+'public/マップ/モンスター配置の見本マップ.tmj':['モンスター配置の見本マップ','Tiledで敵素材の配置を確認する制作資料。'],
+'public/マップ/追加モンスター配置の見本マップ.tmj':['追加モンスター配置の見本マップ','Tiledで追加した敵の配置を確認する制作資料。'],
+'public/マップ/ガーゴイルの石像の見本マップ.tmj':['ガーゴイルの石像の見本マップ','石像の配置や変化を確認する制作資料。'],
 'Tiled編集補助/check-training-map.js':['Tiledの編集チェック機能','Tiled内で床・壁・配置の問題を知らせる。'],
 'README.md':['この作品の入口','遊べるリンク・作品の説明・制作状況・各案内への入口。'],
 'AGENTS.md':['Codex向けの開発ルール','コードの説明方法、仕様管理、検証とGitの作業方針。'],
@@ -224,9 +224,9 @@ const names={
 // 職業名を添えて、同名の画像設定や旧資料も見分けられるようにします。
 const jobs={warrior:'戦士',knight:'騎士','offensive-mage':'魔法使い','support-mage':'僧侶',thief:'盗賊',archer:'弓使い',dancer:'踊り子',gambler:'ギャンブラー'};
 const own='制作補助/ファイルの日本語案内を更新する.cjs',catalog='ファイル名の日本語訳.md';
-const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).map(p=>{const parts=p.split('/');const names={"src":"ゲーム本体","tools":"制作補助","tests":"動作確認","extensions":"Tiled編集補助","equipment-editor":"装備位置編集の元データ"};if(names[parts[0]])parts[0]=names[parts[0]];if(parts[0]==='制作補助'&&parts[1]==='equipment-editor')parts[1]=names['equipment-editor'];return parts.join('/');}),own,catalog,'マップ編集.tiled-project','ゲーム本体/README.md'])].filter(p=>fs.existsSync(path.join(root,p))||p===catalog||p==='ゲーム本体/README.md').sort();
+const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).map(p=>{const parts=p.split('/');const names={"src":"ゲーム本体","tools":"制作補助","tests":"動作確認","extensions":"Tiled編集補助","equipment-editor":"装備位置編集の元データ"};if(names[parts[0]])parts[0]=names[parts[0]];if(parts[0]==='制作補助'&&parts[1]==='equipment-editor')parts[1]=names['equipment-editor'];if(parts[0]==='public')parts[1]=({maps:'マップ',config:'調整設定',story:'会話データ',assets:'素材'})[parts[1]]??parts[1];return parts.join('/');}),own,catalog,'マップ編集.tiled-project','ゲーム本体/README.md'])].filter(p=>fs.existsSync(path.join(root,p))||p===catalog||p==='ゲーム本体/README.md').sort();
 // 改名前のGit登録と改名後の作業中ファイルの両方に対応します。
-for(const folder of ['ゲーム本体','public/maps','public/config','public/story','制作補助','制作補助/装備位置編集の元データ','動作確認'])for(const name of fs.readdirSync(path.join(root,folder)))if(fs.statSync(path.join(root,folder,name)).isFile()&&!files.includes(folder+'/'+name))files.push(folder+'/'+name);
+for(const folder of ['ゲーム本体','public/マップ','public/調整設定','public/会話データ','制作補助','制作補助/装備位置編集の元データ','動作確認'])for(const name of fs.readdirSync(path.join(root,folder)))if(fs.statSync(path.join(root,folder,name)).isFile()&&!files.includes(folder+'/'+name))files.push(folder+'/'+name);
 if(!files.includes('ファイル名の変更対応表.json'))files.push('ファイル名の変更対応表.json');
 // 改名直後でGit登録前の説明書も、現在の実ファイル名で掲載します。
 for(const name of fs.readdirSync(root).filter(name=>name.endsWith('.md')))if(!files.includes(name))files.push(name);
@@ -237,7 +237,7 @@ function explain(p){
  const base=path.posix.basename(p),stem=base.replace(/\.[^.]+$/,'');
  if(p.startsWith('動作確認/')&&p.endsWith('.test.ts')){const topic=topics[base.slice(0,-8)];if(topic){const match=fs.readFileSync(path.join(root,p),'utf8').match(/test\(['"]([^'"]+)/);return [topic+'の自動確認',match?'確認例：'+match[1]:'処理が期待どおり動くかを自動で確認する。'];}}
  if(p.startsWith('ゲーム本体/')){const name=source[stem];if(name){const css=p.endsWith('.css'),text=fs.readFileSync(path.join(root,p),'utf8'),comment=text.match(/ファイルの役割：([^。\r\n]+)/)?.[1]??text.match(/^\/\/ ([^\r\n]+)/)?.[1];return [name+(css&&!name.includes('見た目')?'の見た目':''),roles[p]??(css?'色・位置・大きさ・画面幅への対応を指定する。':comment??'この機能のデータ・処理をまとめる。')];}}
- if(p.startsWith('public/assets/characters/')&&base==='frame-metadata.json'){const job=jobs[p.split('/')[3]];return [job+'の体と武器の接続設定','前後左右のコマ、手の位置、武器の角度と前後関係。編集画面から調整する。'];}
+ if(p.startsWith('public/素材/characters/')&&base==='frame-metadata.json'){const job=jobs[p.split('/')[3]];return [job+'の体と武器の接続設定','前後左右のコマ、手の位置、武器の角度と前後関係。編集画面から調整する。'];}
  if(p.startsWith('制作補助/装備位置編集の元データ/')){const set={'装備編集に渡す画像と接続データ.js':['装備編集に渡す画像と接続データ','体・武器の画像と持ち位置を編集画面へ渡す。'],'武器位置のドラッグ保存操作.js':['武器位置のドラッグ・保存操作','位置・角度・前後の操作とJSON入出力。'],'体と装備を重ねて描く処理.js':['体と装備を重ねて描く処理','歩行のコマに合わせて武器を描画する。'],'装備編集の比較表示.js':['装備編集の比較表示','方向や再生状態を管理し、各方向のカードを表示する。'],'装備位置編集画面の元になるHTML.html':['装備位置編集画面の元になるHTML','ルートの装備位置編集.htmlを生成するための元ファイル。'],'保存した装備位置の調整値.json':['保存した装備位置の調整値','編集で決めた位置・角度などの接続データ。']};if(set[base])return set[base];}
  if(p.startsWith('過去に使ってたデータ/')){
   const job=Object.entries(jobs).find(([key])=>p.includes('/'+key+'/'))?.[1]??'キャラ';
@@ -245,7 +245,7 @@ function explain(p){
   if(base.includes('prompts')&&p.endsWith('.json'))return ['イラスト制作時の指示メモ（旧版）','原画を制作したときの資料。ゲーム中にAIを呼ぶ処理ではない。'];
   if(base==='prepare.ps1')return ['制作原画を整える処理（旧版）','当時の画像加工手順。保管資料として参照し、そのまま実行しない。'];
   if(tools[stem])return [tools[stem],'過去の制作コマンド。現在の編集先は現役ファイルの案内を参照。'];
-  if(base==='ending-prototype-v1.json')return ['仮エンディングの会話（旧版）','過去の文章案。現在の会話はpublic/story/エンディングの会話と分岐.json。'];
+  if(base==='ending-prototype-v1.json')return ['仮エンディングの会話（旧版）','過去の文章案。現在の会話はpublic/会話データ/エンディングの会話と分岐.json。'];
   if(base==='移動一覧.json')return ['職業別の移動素材一覧（旧版）','過去の歩行素材の対応資料。'];
   if(base==='animation.js')return ['戦士の歩行を再生する処理（旧版）','当時の歩行確認画面の動作。'];
   if(p.endsWith('.html'))return [base.includes('monster')?'敵画像の試作一覧（旧版）':base.includes('盗賊')?'盗賊の装備位置確認画面（旧版）':base==='preview.html'?'体と装備の重ね方の確認画面（旧版）':'戦士の歩行確認画面（旧版）','保管用の過去の確認画面。現在のゲームの入口には使わない。'];
@@ -258,18 +258,18 @@ function explain(p){
 }
 // GitHubの表から実ファイルへ移れるよう、リンクを相対パスで作ります。
 const clean=t=>String(t).replaceAll('|','／').replaceAll('\n',' '),link=p=>'['+p+'](<'+p+'>)';
-const groups=[['entry','最初に開く画面・起動・公開設定',p=>!p.includes('/')&&!p.endsWith('.md')],['game','ゲーム本体',p=>p.startsWith('ゲーム本体/')&&!p.endsWith('.md')],['settings','強さ・スキル・会話の設定',p=>!p.endsWith('.md')&&(p.startsWith('public/config/')||p.startsWith('public/story/'))],['maps','Tiledのマップ',p=>p.startsWith('public/maps/')&&!p.endsWith('.md')],['connections','体・武器の接続データ',p=>p.startsWith('public/assets/')&&!p.endsWith('.md')],['tools','制作と確認の道具',p=>p.startsWith('制作補助/')&&!p.endsWith('.md')],['tiled','Tiledの編集補助',p=>p.startsWith('Tiled編集補助/')&&!p.endsWith('.md')],['tests','動作確認のテスト',p=>p.startsWith('動作確認/')&&!p.endsWith('.md')],['documents','説明書',p=>p.endsWith('.md')&&!p.startsWith('過去に使ってたデータ/')],['archive','過去に使っていたコード・資料',p=>p.startsWith('過去に使ってたデータ/')]];
+const groups=[['entry','最初に開く画面・起動・公開設定',p=>!p.includes('/')&&!p.endsWith('.md')],['game','ゲーム本体',p=>p.startsWith('ゲーム本体/')&&!p.endsWith('.md')],['settings','強さ・スキル・会話の設定',p=>!p.endsWith('.md')&&(p.startsWith('public/調整設定/')||p.startsWith('public/会話データ/'))],['maps','Tiledのマップ',p=>p.startsWith('public/マップ/')&&!p.endsWith('.md')],['connections','体・武器の接続データ',p=>p.startsWith('public/素材/')&&!p.endsWith('.md')],['tools','制作と確認の道具',p=>p.startsWith('制作補助/')&&!p.endsWith('.md')],['tiled','Tiledの編集補助',p=>p.startsWith('Tiled編集補助/')&&!p.endsWith('.md')],['tests','動作確認のテスト',p=>p.startsWith('動作確認/')&&!p.endsWith('.md')],['documents','説明書',p=>p.endsWith('.md')&&!p.startsWith('過去に使ってたデータ/')],['archive','過去に使っていたコード・資料',p=>p.startsWith('過去に使ってたデータ/')]];
 // 各ファイルが必ず1つの区分に入ることを確認し、掲載漏れや二重掲載を防ぎます。
 for(const p of selected)if(groups.filter(([, ,accept])=>accept(p)).length!==1)throw Error('案内の区分を確認：'+p);
 const rows=new Map(selected.map(p=>[p,explain(p)]));if(missing.length)throw Error('日本語案内の未登録ファイル：\n'+missing.join('\n'));
 let output='# ファイル名の日本語訳と役割一覧\n\n**英語のファイル名が分からないときは、この一覧で探してください。**\n\nゲーム処理とマップの実ファイル名は日本語に変更済みです。index.htmlなど道具が指定する名前は維持しています。名前のリンクを押すと実物が開きます。プログラムの入口と、普段編集する設定を分けて掲載しています。\n\n- 目的から探す：[編集先の案内](編集したい目的から探す案内.md)\n- 処理のつながりを知る：[構成図](プログラムのつながりと構成図.md)\n- この一覧を更新する：プロジェクト直下で node 制作補助/ファイルの日本語案内を更新する.cjs\n\n';
 output+='**目次：** '+groups.map(([id,title])=>'['+title+'](#'+id+')').join(' ／ ')+'\n\n';
-output+='| よくある目的 | 日本語での呼び名 | 実ファイル |\n| --- | --- | --- |\n| ゲームを起動 | ゲームを起動する | '+link('ゲームを起動.cmd')+' |\n| 画面の土台を変える | ゲーム画面の土台 | '+link('index.html')+' |\n| 画面と操作を変える | ゲームの起動・入力・画面表示 | '+link('ゲーム本体/ゲームの起動入力画面表示.ts')+' |\n| 敵や回復の強さを変える | 数値設定 | '+link('public/config/強さ時間出現率の調整.json')+' |\n| 裏ボスを変える | 裏ボス専用の数値設定 | '+link('public/config/裏ボスの難易度調整.json')+' |\n| マップを編集 | Tiledでマップ編集を始める | '+link('Tiledで部屋を編集.cmd')+' |\n\n';
+output+='| よくある目的 | 日本語での呼び名 | 実ファイル |\n| --- | --- | --- |\n| ゲームを起動 | ゲームを起動する | '+link('ゲームを起動.cmd')+' |\n| 画面の土台を変える | ゲーム画面の土台 | '+link('index.html')+' |\n| 画面と操作を変える | ゲームの起動・入力・画面表示 | '+link('ゲーム本体/ゲームの起動入力画面表示.ts')+' |\n| 敵や回復の強さを変える | 数値設定 | '+link('public/調整設定/強さ時間出現率の調整.json')+' |\n| 裏ボスを変える | 裏ボス専用の数値設定 | '+link('public/調整設定/裏ボスの難易度調整.json')+' |\n| マップを編集 | Tiledでマップ編集を始める | '+link('Tiledで部屋を編集.cmd')+' |\n\n';
 for(const [id,title,predicate]of groups){const matches=selected.filter(predicate);output+='<a id="'+id+'"></a>\n\n## '+title+'\n\n| 実ファイル | 日本語の呼び名 | 何をするファイル？ |\n| --- | --- | --- |\n';for(const p of matches){const [name,role]=rows.get(p);output+='| '+link(p)+' | '+clean(name)+' | '+clean(role)+' |\n';}output+='\n';}
-output+='## 一覧に個別掲載しないもの\n\n画像（PNG・SVGなど）はコードではありません。現役の画像は public/assets/、旧画像は「過去に使ってたデータ/イラスト/」にまとまっています。node_modules/ は導入した部品、dist/ は公開用の生成物で、通常は直接編集しません。Gitに未登録の試作はこの一覧に含めません。\n';
+output+='## 一覧に個別掲載しないもの\n\n画像（PNG・SVGなど）はコードではありません。現役の画像は public/素材/、旧画像は「過去に使ってたデータ/イラスト/」にまとまっています。node_modules/ は導入した部品、dist/ は公開用の生成物で、通常は直接編集しません。Gitに未登録の試作はこの一覧に含めません。\n';
 fs.writeFileSync(path.join(root,catalog),output);
 // srcをGitHubで開いたときも、日本語の案内へすぐ戻れるようにします。
-let sourceDoc='# ゲーム本体のコードと日本語名\n\n[全フォルダーの日本語一覧を見る](../ファイル名の日本語訳.md)\n\n強さの数値は [強さ時間出現率の調整.json](../public/config/強さ時間出現率の調整.json)、裏ボス専用の数値は [裏ボスの難易度調整.json](../public/config/裏ボスの難易度調整.json) で調整します。ここにはゲームの動きを決める処理と、画面の見た目が入っています。\n\n| ファイル | 日本語の呼び名 | 何をするファイル？ |\n| --- | --- | --- |\n';
+let sourceDoc='# ゲーム本体のコードと日本語名\n\n[全フォルダーの日本語一覧を見る](../ファイル名の日本語訳.md)\n\n強さの数値は [強さ時間出現率の調整.json](../public/調整設定/強さ時間出現率の調整.json)、裏ボス専用の数値は [裏ボスの難易度調整.json](../public/調整設定/裏ボスの難易度調整.json) で調整します。ここにはゲームの動きを決める処理と、画面の見た目が入っています。\n\n| ファイル | 日本語の呼び名 | 何をするファイル？ |\n| --- | --- | --- |\n';
 for(const p of selected.filter(p=>p.startsWith('ゲーム本体/')&&!p.endsWith('.md'))){const [name,role]=rows.get(p),file=path.posix.basename(p);sourceDoc+='| ['+file+']('+file+') | '+clean(name)+' | '+clean(role)+' |\n';}
 fs.writeFileSync(path.join(root,'ゲーム本体/README.md'),sourceDoc);
 // 一覧から開くリンクが実在することを確認します。

@@ -9,7 +9,7 @@ import { parseRoom, canStand } from '../ゲーム本体/Tiledマップの読み�
 // マップの編集状態に左右されない、小さな検査用の部屋を作ります。
 function fixture() {
   // タイルセット設定だけを使い、出現位置や床はテスト専用にします。
-  const source = JSON.parse(fs.readFileSync(new URL('../public/maps/第1層洞窟のマップ.tmj', import.meta.url), 'utf8'));
+  const source = JSON.parse(fs.readFileSync(new URL('../public/マップ/第1層洞窟のマップ.tmj', import.meta.url), 'utf8'));
   // 10×8の床と空の壁、離れた2つの出現点で十分に検査できます。
   return { ...source, width: 10, height: 8, layers: [{ name: 'Ground', type: 'tilelayer', width: 10, height: 8, data: Array(80).fill(1) }, { name: 'Walls', type: 'tilelayer', width: 10, height: 8, data: Array(80).fill(0) }, { name: 'Spawns', type: 'objectgroup', objects: [{ name: 'player', point: true, x: 64, y: 64 }, { name: 'slime', point: true, x: 240, y: 176 }] }] };
 }

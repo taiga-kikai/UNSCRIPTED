@@ -28,5 +28,5 @@ test('孤立部屋を避け、配置できない時は明確なエラーにす�
 // ユーザーの実マップでも設定を読み、地形上に置けることを確認します。
 test('洞窟と草原はTiledのランダム救出が有効で固定仲間なし',()=>{
   const g=new Battle(room('init'),defaultBalance,()=>.5);g.configureParty({player:'warrior',companions:[]});
-  for(const file of ['第1層洞窟のマップ.tmj','第2層草原のマップ.tmj']){const r=parseRoom(JSON.parse(readFileSync('public/maps/'+file,'utf8')));r.roomId=file;assert.equal(r.randomAlly,true);assert.equal(r.knights?.length,0);const b=new Battle(r,defaultBalance,()=>.5);b.configureParty({player:'warrior',companions:[]});assert.equal(b.knights.length,1);assert.ok(r.stairs?.every(s=>Math.hypot(s.x-b.knights[0].x,s.y-b.knights[0].y)>256));}
+  for(const file of ['第1層洞窟のマップ.tmj','第2層草原のマップ.tmj']){const r=parseRoom(JSON.parse(readFileSync('public/マップ/'+file,'utf8')));r.roomId=file;assert.equal(r.randomAlly,true);assert.equal(r.knights?.length,0);const b=new Battle(r,defaultBalance,()=>.5);b.configureParty({player:'warrior',companions:[]});assert.equal(b.knights.length,1);assert.ok(r.stairs?.every(s=>Math.hypot(s.x-b.knights[0].x,s.y-b.knights[0].y)>256));}
 });

@@ -19,6 +19,6 @@ try {
   # 最近傍補間で四角いピクセルを保ち、足元を下端から2pxへそろえます。
   $g=[System.Drawing.Graphics]::FromImage($canvas)
   try{$g.Clear([System.Drawing.Color]::Transparent);$g.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor;$g.PixelOffsetMode=[System.Drawing.Drawing2D.PixelOffsetMode]::Half;$g.CompositingMode=[System.Drawing.Drawing2D.CompositingMode]::SourceCopy;$g.DrawImage($image,[System.Drawing.Rectangle]::new([int]((64-$drawWidth)/2),62-$drawHeight,$drawWidth,$drawHeight),$left,$top,$width,$height,[System.Drawing.GraphicsUnit]::Pixel)}finally{$g.Dispose()}
-  $target=Join-Path $projectRoot ('public/assets/world/'+$Name+'.png');$canvas.Save($target,[System.Drawing.Imaging.ImageFormat]::Png);Write-Output ($Name+': 64x64 PNG')
+  $target=Join-Path $projectRoot ('public/素材/world/'+$Name+'.png');$canvas.Save($target,[System.Drawing.Imaging.ImageFormat]::Png);Write-Output ($Name+': 64x64 PNG')
  }finally{$canvas.Dispose()}
 }finally{$image.Dispose()}

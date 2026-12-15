@@ -15,7 +15,7 @@ import {finalConfrontation} from './神との最終会話の読み込み確認.t
 import {summarizeCombat,combineTotals,floorAdvice,bossTendency,chooseBossPattern,type FloorReport} from './階層ごとの戦闘の振り返り.ts';
 import {finalBossPower,finalBossStats,type FinalBossState} from './本編ラスボスの能力と形態.ts';
 // 裏ボスの終盤の手数は専用JSONに集約し、本編の神へ影響させません。
-import afterstorySettings from '../public/config/裏ボスの難易度調整.json' with {type:'json'};
+import afterstorySettings from '../public/調整設定/裏ボスの難易度調整.json' with {type:'json'};
 import {echoVolleyAngles,echoHitPower,type EchoVolley} from './裏ボスの旧弾幕と威力上限.ts';
 // 階段の守護者と神の割り込み会話を共通設定から読みます。
 import {guardianPower,guardianStory,type GuardianPower,type GuardianEvent} from './中ボスの出現と討伐イベント.ts';

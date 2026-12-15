@@ -1,6 +1,6 @@
 // ファイルの役割：調整用JSONを読み込み数値の形式を検証します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // 初期設定から型だけを作り、実際の数値は起動時に読み込めるようにします。
-import defaults from '../public/config/強さ時間出現率の調整.json' with { type: 'json' };
+import defaults from '../public/調整設定/強さ時間出現率の調整.json' with { type: 'json' };
 // Balanceはゲームで使う設定の型です。_comment_で始まる説明用の見出しは除外します。
 export type Balance = { [Key in keyof typeof defaults as Key extends `_comment_${string}` ? never : Key]: (typeof defaults)[Key] };
 // 説明用の文字列を除き、ゲームで使う値だけを標準設定へ取り出します。

@@ -1,5 +1,5 @@
 // EXTRA用の30枚を描く原本です。技を表す絵に金色の二重枠と輝きを添えます。
-const fs=require('node:fs'),path=require('node:path'),catalog=require('../public/config/奪取スキルの効果と成長設定.json');
+const fs=require('node:fs'),path=require('node:path'),catalog=require('../public/調整設定/奪取スキルの効果と成長設定.json');
 // 64角の整数座標で描き、ゲームのドット調と揃えます。
 const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const p=(points,c)=>`<polygon points="${points}" fill="${c}"/>`;
@@ -50,6 +50,6 @@ const motifs={
  'stone-guard':c=>shield(c)+l('24,24 29,31 25,37 32,44', '#4c5967',2)+people()
 };
 // 進化の金枠を全技に揃え、通常版との見分けを色だけに頼りません。
-const output=path.join(__dirname,'../public/assets/ui/stolen-extra');fs.mkdirSync(output,{recursive:true});
+const output=path.join(__dirname,'../public/素材/ui/stolen-extra');fs.mkdirSync(output,{recursive:true});
 for(const skill of catalog.skills){const art=r(0,0,64,64,dark)+r(2,2,60,60,'#b18341')+r(4,4,56,56,'#34283b')+r(7,7,50,50,'#15263b')+motifs[skill.id](skill.color)+star(8,8)+star(56,56)+r(27,3,10,2,white);fs.writeFileSync(path.join(output,skill.id+'.svg'),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">${art}</svg>\n`);}
 console.log('EXTRA専用アイコン30枚を作成しました。');

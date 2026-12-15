@@ -1,6 +1,6 @@
 // ファイルの役割：モンスターの種類・素材名・属性を定義します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // Tiledとゲームで、同じ原画ファイル名を参照します。
-import artFiles from '../public/config/モンスター画像の設定.json' with {type:'json'};
+import artFiles from '../public/調整設定/モンスター画像の設定.json' with {type:'json'};
 // Tiledと自然出現で、同じ敵名・属性・回復役を使います。
 import type { Point } from './Tiledマップの読み込みと検証.ts';
 import type { Balance } from './ゲーム設定の読み込み確認.ts';

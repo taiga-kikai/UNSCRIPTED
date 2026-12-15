@@ -103,6 +103,65 @@ tools["神の通信セリフを確認する"]=tools["transmission-preview"];
 const topics={
 'advanced-enemies':'強敵と召喚','afterstory':'裏ボスの準備と再戦','ally-jobs':'仲間の職業','ally-potions':'仲間のポーション拾い','ally-skills':'仲間のスキル','angel-support':'天使の会話','area-warning':'範囲攻撃の予兆','beasts':'ドラゴン・ゴーレム','boss-adaptation':'戦い方へのボスの対応','boss-hitboxes':'ボスの当たり判定','boss':'ボス戦','combat':'移動と戦闘','comment-feed':'イベントの会話履歴','defeat-recovery':'全滅後の入口復活','dungeon-tiles':'ダンジョンのタイル','echo-duel':'裏ボスの回避戦','ending-story':'エンディングの会話','enemy-scaling':'階層ごとの敵の成長','enemy-variants':'敵の属性違い','equipment-feedback':'装備の比較と入手通知','equipment':'武器の持ち替え','final-boss':'本編ラスボス','final-confrontation':'最終決戦の会話','floors':'階層移動','friendly-fire-avoidance':'仲間の誤射回避','gargoyle':'ガーゴイルの石像','guardian':'中ボスのイベント','horror-story':'不穏な会話演出','items':'アイテムと宝箱','job-balance':'職業の能力差','knights':'仲間の移動と救出','legend-weapons':'レジェンド武器','new-class-skills':'職業別の追加スキル','new-jobs':'踊り子・ギャンブラー','new-monsters':'追加モンスター','opening-story':'導入の会話と神託','party-progression':'仲間への経験値分配','party-selection':'職業の選択','portrait-staging':'会話人物の位置と拡大','potion-sharing':'仲間へのポーション使用','progression':'経験値・レベル・覚醒','random-recruit':'出会う仲間の抽選','revival':'仲間の蘇生','sanctuary':'神殿のマップ','save-game':'自動保存と途中再開','skeleton':'スケルトンの攻撃','skills':'戦士のスキル','spawning':'敵の自然出現','status':'毒・炎などの状態異常','stolen-catalog':'奪取スキルの資料一覧','stolen-extra':'EXTRA解放と効果','story-portrait':'会話人物の画像','support-theft':'僧侶とスキル奪取','themed-maps':'テーマ別マップ','tiled-check':'Tiledの入力チェック','transmission':'神の通信セリフ','void-floor':'異界の階層','weapon-status':'属性武器の効果'
 };
+// 日本語の実ファイル名でも、確認対象を元の説明へ対応させます。
+topics["仲間の誤射回避の自動確認"]=topics["friendly-fire-avoidance"];
+topics["最終決戦の会話の自動確認"]=topics["final-confrontation"];
+topics["装備の比較と入手通知の自動確認"]=topics["equipment-feedback"];
+topics["仲間への経験値分配の自動確認"]=topics["party-progression"];
+topics["強敵と召喚の自動確認"]=topics["advanced-enemies"];
+topics["職業別の追加スキルの自動確認"]=topics["new-class-skills"];
+topics["会話人物の位置と拡大の自動確認"]=topics["portrait-staging"];
+topics["戦い方へのボスの対応の自動確認"]=topics["boss-adaptation"];
+topics["全滅後の入口復活の自動確認"]=topics["defeat-recovery"];
+topics["職業の選択の自動確認"]=topics["party-selection"];
+topics["敵の属性違いの自動確認"]=topics["enemy-variants"];
+topics["レジェンド武器の自動確認"]=topics["legend-weapons"];
+topics["仲間へのポーション使用の自動確認"]=topics["potion-sharing"];
+topics["出会う仲間の抽選の自動確認"]=topics["random-recruit"];
+topics["奪取スキルの資料一覧の自動確認"]=topics["stolen-catalog"];
+topics["会話人物の画像の自動確認"]=topics["story-portrait"];
+topics["天使の会話の自動確認"]=topics["angel-support"];
+topics["ボスの当たり判定の自動確認"]=topics["boss-hitboxes"];
+topics["ダンジョンのタイルの自動確認"]=topics["dungeon-tiles"];
+topics["階層ごとの敵の成長の自動確認"]=topics["enemy-scaling"];
+topics["導入の会話と神託の自動確認"]=topics["opening-story"];
+topics["僧侶とスキル奪取の自動確認"]=topics["support-theft"];
+topics["属性武器の効果の自動確認"]=topics["weapon-status"];
+topics["仲間のポーション拾いの自動確認"]=topics["ally-potions"];
+topics["範囲攻撃の予兆の自動確認"]=topics["area-warning"];
+topics["イベントの会話履歴の自動確認"]=topics["comment-feed"];
+topics["エンディングの会話の自動確認"]=topics["ending-story"];
+topics["不穏な会話演出の自動確認"]=topics["horror-story"];
+topics["追加モンスターの自動確認"]=topics["new-monsters"];
+topics["EXTRA解放と効果の自動確認"]=topics["stolen-extra"];
+topics["神の通信セリフの自動確認"]=topics["transmission"];
+topics["仲間のスキルの自動確認"]=topics["ally-skills"];
+topics["職業の能力差の自動確認"]=topics["job-balance"];
+topics["経験値レベル覚醒の自動確認"]=topics["progression"];
+topics["テーマ別マップの自動確認"]=topics["themed-maps"];
+topics["Tiledの入力チェックの自動確認"]=topics["tiled-check"];
+topics["裏ボスの準備と再戦の自動確認"]=topics["afterstory"];
+topics["本編ラスボスの自動確認"]=topics["final-boss"];
+topics["異界の階層の自動確認"]=topics["void-floor"];
+topics["仲間の職業の自動確認"]=topics["ally-jobs"];
+topics["裏ボスの回避戦の自動確認"]=topics["echo-duel"];
+topics["武器の持ち替えの自動確認"]=topics["equipment"];
+topics["神殿のマップの自動確認"]=topics["sanctuary"];
+topics["自動保存と途中再開の自動確認"]=topics["save-game"];
+topics["ガーゴイルの石像の自動確認"]=topics["gargoyle"];
+topics["中ボスのイベントの自動確認"]=topics["guardian"];
+topics["踊り子ギャンブラーの自動確認"]=topics["new-jobs"];
+topics["スケルトンの攻撃の自動確認"]=topics["skeleton"];
+topics["敵の自然出現の自動確認"]=topics["spawning"];
+topics["仲間の移動と救出の自動確認"]=topics["knights"];
+topics["仲間の蘇生の自動確認"]=topics["revival"];
+topics["ドラゴンゴーレムの自動確認"]=topics["beasts"];
+topics["移動と戦闘の自動確認"]=topics["combat"];
+topics["階層移動の自動確認"]=topics["floors"];
+topics["戦士のスキルの自動確認"]=topics["skills"];
+topics["毒炎などの状態異常の自動確認"]=topics["status"];
+topics["アイテムと宝箱の自動確認"]=topics["items"];
+topics["ボス戦の自動確認"]=topics["boss"];
 const names={
 'ファイル名の変更対応表.json':['改名前と日本語名の対応表','以前のファイル名から、現在のゲーム処理・マップの名前を調べる資料。'],
 'src/README.md':['ゲーム本体の日本語案内','srcを開いた人向けの入口。全ファイル名の日本語一覧へのリンク。'],
@@ -167,7 +226,7 @@ const jobs={warrior:'戦士',knight:'騎士','offensive-mage':'魔法使い','su
 const own='tools/ファイルの日本語案内を更新する.cjs',catalog='ファイル名の日本語訳.md';
 const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean),own,catalog,'src/README.md'])].filter(p=>fs.existsSync(path.join(root,p))||p===catalog||p==='src/README.md').sort();
 // 改名前のGit登録と改名後の作業中ファイルの両方に対応します。
-for(const folder of ['src','public/maps','public/config','public/story','tools','tools/equipment-editor'])for(const name of fs.readdirSync(path.join(root,folder)))if(fs.statSync(path.join(root,folder,name)).isFile()&&!files.includes(folder+'/'+name))files.push(folder+'/'+name);
+for(const folder of ['src','public/maps','public/config','public/story','tools','tools/equipment-editor','tests'])for(const name of fs.readdirSync(path.join(root,folder)))if(fs.statSync(path.join(root,folder,name)).isFile()&&!files.includes(folder+'/'+name))files.push(folder+'/'+name);
 if(!files.includes('ファイル名の変更対応表.json'))files.push('ファイル名の変更対応表.json');
 const selected=files.filter(p=>fs.existsSync(path.join(root,p))).filter(p=>/\.(ts|js|cjs|ps1|cmd|html|css|json|ya?ml|tmj|tsj|tsx|tiled-project|md)$/i.test(p)||['.gitignore','.gitattributes','.node-version'].includes(p));
 const missing=[];
@@ -214,3 +273,8 @@ fs.writeFileSync(path.join(root,'src/README.md'),sourceDoc);
 // 一覧から開くリンクが実在することを確認します。
 for(const p of selected)if(!fs.existsSync(path.join(root,p)))throw Error('参照先が見つかりません：'+p);
 console.log('日本語の案内を更新：'+selected.length+'ファイル。掲載漏れ・重複・リンク先を確認済み。');
+
+// テストの一覧も共通の説明から作り、ファイルと案内をそろえます。
+let testDoc="# 自動テスト\n\nプロジェクトのルートで npm.cmd test を実行すると、下記のテストをまとめて確認します。\n\n日本語名に変更しても、末尾の.test.tsは実行対象の目印として維持しています。\n\n[全ファイルの案内](../ファイル名の日本語訳.md#tests) ／ [制作補助の確認方法](../tools/README.md)\n\nテストだけでは実ブラウザーの見た目まで保証しません。\n\n| ファイル | 確認すること |\n| --- | --- |\n";
+for(const p of selected.filter(p=>p.startsWith('tests/')&&p.endsWith('.test.ts'))){const file=path.posix.basename(p);testDoc+='| ['+file+']('+file+') | '+clean(rows.get(p)[1])+' |\n';}
+fs.writeFileSync(path.join(root,'tests/README.md'),testDoc);

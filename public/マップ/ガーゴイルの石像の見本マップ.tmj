@@ -1990,7 +1990,7 @@
     {
       "columns": 4,
       "firstgid": 1,
-      "image": "../素材/地形とモンスター/dungeon-tiles-v2.png",
+      "image": "../素材/地形とモンスター/洞窟の地形タイル.png",
       "imageheight": 704,
       "imagewidth": 128,
       "margin": 0,
@@ -3413,7 +3413,7 @@
     {
       "columns": 1,
       "firstgid": 89,
-      "image": "../素材/地形とモンスター/common-stairs.png",
+      "image": "../素材/地形とモンスター/共通の下り階段.png",
       "imageheight": 32,
       "imagewidth": 32,
       "margin": 0,

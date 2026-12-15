@@ -15,7 +15,7 @@
 /* 既存画像の正面の顔だけを拡大し、ドットをぼかしません。 */
 .portrait{width:64px;height:64px;flex-shrink:0;background-repeat:no-repeat;image-rendering:pixelated;background-color:#263445;border:1px solid #53637a}
 /* 96ピクセルの歩行コマのうち、正面の顔がある範囲を映します。 */
-.portrait-warrior{background-image:url('../public/素材/キャラクター/warrior/walk-v1/face-icon.png');background-size:768px 768px;background-position:-252px -32px}
+.portrait-warrior{background-image:url('../public/素材/キャラクター/warrior/walk-v1/顔アイコン.png');background-size:768px 768px;background-position:-252px -32px}
 /* レベルとHPを十分な幅で表示し、未実装の仲間は表示しません。 */
 .member-status{min-width:0;flex:1}.hud .member-role{font-size:9px;color:#a4c5ee;margin:0 0 3px;letter-spacing:2px}.hud b{color:#f1f3fc}.hud b span{color:#dfcc92;font-size:13px;margin-left:14px}.hud .hp-track{width:100%;min-width:170px;height:10px;border:1px solid #8b9aaf;background:#0b111a;margin-top:7px}.hud .hp-track i{background:linear-gradient(#b9ed83,#70bd43)}.hud #hp-text{color:#e0e7ee;font-size:11px;margin-top:4px}.hud-right{background:#121a25e8;border:1px solid #738397;padding:8px 12px;box-shadow:2px 2px 0 #080d16}
 /* 小さい画面では顔と枠を縮め、ゲームの見える範囲を確保します。 */
@@ -58,9 +58,9 @@
 /* 装備中の印と、これから装備する選択枠を別々に表示します。 */
 #equipment-list{display:grid;gap:8px;margin:14px 0}.equipment-option{width:100%;padding:12px;text-align:left;white-space:pre-line;line-height:1.7;color:#e8edf3;background:#253346;border:1px solid #74849b;border-radius:6px}.equipment-option[aria-pressed=true]{border:2px solid #e6c577;background:#3c4250}.equipment-option:focus-visible{outline:3px solid #a3d9ef;outline-offset:2px}#equipment-detail{font-size:13px;color:#f1d899}#equip-selected{width:100%;min-height:42px}#equipment-status{font-size:12px;color:#a4e5bd;min-height:18px}
 /* 仲間は操作キャラの下にまとめ、多い場合は一覧内をスクロールします。 */
-#ally-party{position:absolute;left:12px;top:130px;z-index:2;max-height:32%;overflow-y:auto;display:grid;gap:5px;pointer-events:auto}.ally-member{min-width:230px;padding:4px 8px 4px 4px;gap:7px}.ally-member .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.portrait-knight{background-image:url('../public/素材/キャラクター/knight/walk-v1/face-icon.png')}.ally-member b{font-size:12px}.ally-member small{font-size:10px}.ally-member .hp-track{height:7px;min-width:130px}.ally-member .hp-track i{display:block;height:100%}@media(max-width:700px){#ally-party{left:6px;top:86px;max-height:28%}.ally-member{min-width:150px}.ally-member .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.ally-member b,.ally-member small{font-size:8px}.ally-member .hp-track{min-width:80px;height:5px}}@media(max-width:420px){#ally-party{top:65px;left:4px}.ally-member{min-width:120px}.ally-member .hp-track{min-width:60px}}
+#ally-party{position:absolute;left:12px;top:130px;z-index:2;max-height:32%;overflow-y:auto;display:grid;gap:5px;pointer-events:auto}.ally-member{min-width:230px;padding:4px 8px 4px 4px;gap:7px}.ally-member .portrait{width:40px;height:40px;background-size:576px 576px;background-position:-189px -24px}.portrait-knight{background-image:url('../public/素材/キャラクター/knight/walk-v1/顔アイコン.png')}.ally-member b{font-size:12px}.ally-member small{font-size:10px}.ally-member .hp-track{height:7px;min-width:130px}.ally-member .hp-track i{display:block;height:100%}@media(max-width:700px){#ally-party{left:6px;top:86px;max-height:28%}.ally-member{min-width:150px}.ally-member .portrait{width:26px;height:26px;background-size:384px 384px;background-position:-126px -16px}.ally-member b,.ally-member small{font-size:8px}.ally-member .hp-track{min-width:80px;height:5px}}@media(max-width:420px){#ally-party{top:65px;left:4px}.ally-member{min-width:120px}.ally-member .hp-track{min-width:60px}}
 /* 死亡時の顔は棺桶に替え、蘇生後はクラスを外して元の顔へ戻します。 */
-.portrait-coffin{background-image:url('../public/素材/画面とスキルアイコン/coffin.svg')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
+.portrait-coffin{background-image:url('../public/素材/画面とスキルアイコン/戦闘不能の棺桶.svg')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat}
 /* 蘇生は画面上の説明と、残り時間のゲージで確認できます。 */
 #revive-panel{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);z-index:3;min-width:230px;padding:10px 14px;background:#132a31ee;border:1px solid #9bdacb;border-radius:6px;text-align:center;color:#e5fff8;pointer-events:none}#revive-panel[hidden]{display:none}#revive-gauge{height:8px;background:#38464b;margin:7px 0}#revive-fill{height:100%;display:block;background:#9adfd1}#revive-time{font:11px monospace}@media(max-width:700px){#revive-panel{bottom:98px;min-width:180px;padding:5px 8px;font-size:10px}}@media(max-width:420px){#revive-panel{bottom:74px;min-width:150px;font-size:8px}}
 
@@ -283,7 +283,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
   // public/会話データ/神との最終決戦の会話.json
   var __default2 = {
     title: "\u795E\u306E\u9593",
-    background: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/oracle.png",
+    background: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u795E\u8A17\u306E\u9593\u306E\u80CC\u666F.png",
     intro: [
       {
         speaker: "\u795E",
@@ -516,7 +516,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
         red: true,
         fontScale: 1.4,
         addressViewer: true,
-        portrait: "\u7D20\u6750/\u5730\u5F62\u3068\u30E2\u30F3\u30B9\u30BF\u30FC/final-shadow-v1.png",
+        portrait: "\u7D20\u6750/\u5730\u5F62\u3068\u30E2\u30F3\u30B9\u30BF\u30FC/\u30E9\u30B9\u30DC\u30B9\u7B2C\u4E00\u5F62\u614B.png",
         portraitStage: {
           scale: 3.4,
           x: -23,
@@ -556,7 +556,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
   // ゲーム本体/神との最終会話の読み込み確認.ts
   function parseFinalConfrontation(input) {
     const d = input;
-    if (!d || typeof d.title !== "string" || !d.title.trim() || typeof d.background !== "string" || !/^素材\/会話シーン\/[a-z0-9-]+\.png$/.test(d.background) || !Array.isArray(d.intro) || !d.intro.length || d.intro.length > 50 || d.intro.some((l) => !validPortraitStage(l?.portraitStage) || l?.portraitStage !== void 0 && l.speaker !== "\u795E" || l?.portrait !== void 0 && (l.speaker !== "\u795E" || typeof l.portrait !== "string" || !/^素材\/(会話シーン|地形とモンスター)\/[a-z0-9-]+\.png$/.test(l.portrait)) || !validDialogueCue(l) || !l || !["\u795E", "\u4E3B\u4EBA\u516C"].includes(l.speaker) || typeof l.text !== "string" || !l.text.trim() || l.text.length > 2e3) || !Array.isArray(d.transform) || !d.transform.length || d.transform.length > 20 || d.transform.some((l) => !validDialogueCue(l) || !l || l.speaker !== "god" || typeof l.text !== "string" || !l.text.trim() || l.text.length > 1e3 || typeof l.red !== "boolean" || !Number.isFinite(l.durationMs) || l.durationMs < 500 || l.durationMs > 3e4)) throw Error("\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+    if (!d || typeof d.title !== "string" || !d.title.trim() || typeof d.background !== "string" || !/^素材\/会話シーン\/[\p{L}\p{N}-]+\.png$/u.test(d.background) || !Array.isArray(d.intro) || !d.intro.length || d.intro.length > 50 || d.intro.some((l) => !validPortraitStage(l?.portraitStage) || l?.portraitStage !== void 0 && l.speaker !== "\u795E" || l?.portrait !== void 0 && (l.speaker !== "\u795E" || typeof l.portrait !== "string" || !/^素材\/(会話シーン|地形とモンスター)\/[\p{L}\p{N}-]+\.png$/u.test(l.portrait)) || !validDialogueCue(l) || !l || !["\u795E", "\u4E3B\u4EBA\u516C"].includes(l.speaker) || typeof l.text !== "string" || !l.text.trim() || l.text.length > 2e3) || !Array.isArray(d.transform) || !d.transform.length || d.transform.length > 20 || d.transform.some((l) => !validDialogueCue(l) || !l || l.speaker !== "god" || typeof l.text !== "string" || !l.text.trim() || l.text.length > 1e3 || typeof l.red !== "boolean" || !Number.isFinite(l.durationMs) || l.durationMs < 500 || l.durationMs > 3e4)) throw Error("\u6700\u7D42\u6C7A\u6226\u306E\u4F1A\u8A71\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     return d;
   }
   var finalConfrontation = parseFinalConfrontation(__default2);
@@ -567,19 +567,19 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
     title: "\u306F\u3058\u307E\u308A\u306E\u795E\u8A17",
     scenes: {
       town: {
-        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/town.png",
+        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u8857\u4E26\u307F\u306E\u80CC\u666F.png",
         alt: "\u671D\u306E\u7570\u4E16\u754C\u306E\u8857\u4E26\u307F"
       },
       church: {
-        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/church.png",
+        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u6559\u4F1A\u306E\u80CC\u666F.png",
         alt: "\u8077\u696D\u3092\u6388\u304B\u308B\u796D\u5178\u304C\u958B\u304B\u308C\u308B\u6559\u4F1A"
       },
       oracle: {
-        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/oracle.png",
+        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u795E\u8A17\u306E\u9593\u306E\u80CC\u666F.png",
         alt: "\u91D1\u8272\u306E\u5149\u304C\u5DEE\u3059\u795E\u8A17\u306E\u7A7A\u9593"
       },
       entrance: {
-        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/entrance.png",
+        image: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u30C0\u30F3\u30B8\u30E7\u30F3\u5165\u53E3\u306E\u80CC\u666F.png",
         alt: "\u7FCC\u671D\u3001\u753A\u306E\u5916\u306B\u3042\u308B\u30C0\u30F3\u30B8\u30E7\u30F3\u306E\u5165\u53E3"
       }
     },
@@ -592,24 +592,24 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
       },
       friend: {
         name: "\u5E7C\u99B4\u67D3",
-        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/dialogue-cast-v1.png",
+        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u4F1A\u8A71\u4EBA\u7269\u306E\u7ACB\u3061\u7D75\u4E00\u89A7.png",
         portraitFrame: 1
       },
       priest: {
         name: "\u795E\u5B98",
-        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/dialogue-cast-v1.png",
+        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u4F1A\u8A71\u4EBA\u7269\u306E\u7ACB\u3061\u7D75\u4E00\u89A7.png",
         portraitFrame: 2
       },
       god: {
         name: "\u795E",
-        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/god-divine-v1.png"
+        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u795E\u306E\u4F1A\u8A71\u7528\u7ACB\u3061\u7D75.png"
       },
       narrator: {
         name: "\u7269\u8A9E"
       },
       angel: {
         name: "\u5929\u4F7F",
-        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/angel.png"
+        portrait: "\u7D20\u6750/\u4F1A\u8A71\u30B7\u30FC\u30F3/\u6848\u5185\u5F79\u306E\u5929\u4F7F.png"
       }
     },
     controls: {
@@ -1243,7 +1243,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{h
   };
   get("editor-delay").onchange = () => story.intro[index].delayMs = Number(get("editor-delay").value);
   get("editor-form").onchange = () => {
-    if (get("editor-form").value === "shadow") story.intro[index].portrait = "\u7D20\u6750/\u5730\u5F62\u3068\u30E2\u30F3\u30B9\u30BF\u30FC/final-shadow-v1.png";
+    if (get("editor-form").value === "shadow") story.intro[index].portrait = "\u7D20\u6750/\u5730\u5F62\u3068\u30E2\u30F3\u30B9\u30BF\u30FC/\u30E9\u30B9\u30DC\u30B9\u7B2C\u4E00\u5F62\u614B.png";
     else delete story.intro[index].portrait;
     play();
   };

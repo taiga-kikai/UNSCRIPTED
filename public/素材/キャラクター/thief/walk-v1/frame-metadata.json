@@ -2,8 +2,8 @@
   "status": "prototype",
   "id": "thief",
   "name": "盗賊",
-  "bodyFile": "body-walk.png",
-  "gearFile": "equipment-layer.png",
+  "bodyFile": "歩行キャラ本体.png",
+  "gearFile": "手持ち装備の重ね画像.png",
   "frameSize": 96,
   "groundY": 78,
   "frameMs": 150,
@@ -710,7 +710,7 @@
     }
   ],
   "secondary": {
-    "gearFile": "secondary-layer.png",
+    "gearFile": "副装備の重ね画像.png",
     "gearGrip": [
       31.264705882352942,
       26.75

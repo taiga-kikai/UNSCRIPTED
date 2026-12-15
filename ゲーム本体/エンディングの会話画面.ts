@@ -26,7 +26,7 @@ export async function playEnding(onComplete: () => void, random: () => number = 
     // 同じ場面のセリフでは背景を再設定せず、会話だけを更新します。
     const draw = () => {
       const line = ending.lines[index];
-      const scene = line.scene ?? shownScene, file = story.scenes?.[scene] ?? '素材/会話シーン/oracle.png';
+      const scene = line.scene ?? shownScene, file = story.scenes?.[scene] ?? '素材/会話シーン/神託の間の背景.png';
       if (scene !== shownScene || !root.style.backgroundImage) { root.style.backgroundImage = 'linear-gradient(180deg,#09101d08 45%,#09101d55),url("' + import.meta.env.BASE_URL + file + '")'; shownScene = scene; }
       speaker.textContent = line.speaker; speaker.hidden = !line.speaker; words.textContent = line.text;
       root.dataset.endingScene = scene; root.setAttribute('aria-label', 'エンディング：' + (index >= story.lines.length ? ending.branchTitle ?? ending.title : ending.title));

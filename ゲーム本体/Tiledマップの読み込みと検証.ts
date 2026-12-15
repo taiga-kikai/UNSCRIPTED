@@ -45,7 +45,7 @@ export function parseRoom(data: unknown): Room {
     if (index !== -1) throw Error(`「${name}」横${index % width + 1}・縦${Math.floor(index / width) + 1}：${name === 'Ground' ? (layer.data[index] === 0 ? '床が空欄です。床で埋めてください。' : '床以外の絵か反転タイルです。床（置くレイヤー：Ground）で塗り直してください。') : '壁以外の絵か反転タイルです。消すか、壁・障害物（置くレイヤー：Walls）にしてください。'} Tiledの「マップ→床・壁の問題をチェック」で問題のマスを選択表示できます。`);
   }
   // 壁の座標を、素早く探せる文字列の集合へ変えます。
-  const sharedTiles = typeof tilesets[0].image === 'string' && tilesets[0].image.endsWith('dungeon-tiles-v2.png');
+  const sharedTiles = typeof tilesets[0].image === 'string' && tilesets[0].image.endsWith('洞窟の地形タイル.png');
   // 以前Wallsへ置いた宝箱も、共通画像の場合に限って通れる調べ物へ変えます。
   const walls = new Set<string>(); (wallLayer.data as number[]).forEach((gid, index) => { if (gid !== 0 && !(sharedTiles && isChestTile(gid))) walls.add(`${index % width},${Math.floor(index / width)}`); });
   // 出現位置は点オブジェクトで置きます。

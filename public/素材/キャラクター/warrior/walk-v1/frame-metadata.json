@@ -1,7 +1,7 @@
 {
   "status": "prototype",
-  "bodyFile": "body-walk.png",
-  "swordFile": "sword-layer.png",
+  "bodyFile": "歩行キャラ本体.png",
+  "swordFile": "剣の重ね画像.png",
   "frameSize": 96,
   "bodyHeight": 60,
   "groundY": 78,

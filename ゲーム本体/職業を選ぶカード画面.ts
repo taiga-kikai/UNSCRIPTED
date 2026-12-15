@@ -51,7 +51,7 @@ export function chooseParty(onStart: (party: PartySelection) => void, previous?:
     el('chosen-hero').textContent = name(selected); el('chosen-role').textContent = info.role;
     el('chosen-description').textContent = info.text;
     el('chosen-awakening').textContent = '覚醒職  ／  ' + allyDisplayName(selected, defaultBalance.awakeningLevel, defaultBalance);
-    el('hero-portrait').style.backgroundImage = 'url("' + characterAsset(selected, 'body-walk.png') + '")';
+    el('hero-portrait').style.backgroundImage = 'url("' + characterAsset(selected, '歩行キャラ本体.png') + '")';
     // ステータスは実際の初期値です。未経験者にも読みやすい4項目だけを表示します。
     el('chosen-stats').replaceChildren();
     for (const [label, value] of [['HP', stats.maxHp], ['攻撃力', stats.attack], ['防御力', stats.defense], ['回復力', stats.healing]] as const) { const cell = document.createElement('div'), term = document.createElement('dt'), number = document.createElement('dd'); term.textContent = label; number.textContent = String(value); cell.append(term, number); el('chosen-stats').append(cell); }
@@ -68,7 +68,7 @@ export function chooseParty(onStart: (party: PartySelection) => void, previous?:
   for (const job of allyJobs) {
     const button = document.createElement('button'), portrait = document.createElement('img'), copy = document.createElement('span'), label = document.createElement('b'), role = document.createElement('small'), marker = document.createElement('span');
     button.type = 'button'; button.dataset.job = job; button.setAttribute('aria-label', name(job));
-    portrait.src = characterAsset(job, 'face-icon.png'); portrait.alt = ''; portrait.width = 56; portrait.height = 56;
+    portrait.src = characterAsset(job, '顔アイコン.png'); portrait.alt = ''; portrait.width = 56; portrait.height = 56;
     label.textContent = name(job); role.textContent = introductions[job].role; copy.className = 'job-card-copy'; copy.append(label, role);
     marker.className = 'job-selected-mark'; marker.textContent = '✓'; marker.setAttribute('aria-hidden', 'true');
     button.append(portrait, copy, marker); button.onclick = () => { selected = job; draw(); }; el('hero-jobs').append(button);

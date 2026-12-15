@@ -22,7 +22,7 @@ for(const key of ['red','viewer'] as const)get<HTMLInputElement>('editor-'+key).
 // 大きさと待ち時間もJSONに保存し、本番とプレビューを同じ値にします。
 get<HTMLInputElement>('editor-font').oninput=()=>{story.intro[index].fontScale=Number(get<HTMLInputElement>('editor-font').value);const words=document.querySelector<HTMLElement>('.confrontation-screen .ending-dialog p');if(words)applyDialogueCue(words,story.intro[index]);};
 get<HTMLInputElement>('editor-delay').onchange=()=>story.intro[index].delayMs=Number(get<HTMLInputElement>('editor-delay').value);
-get<HTMLSelectElement>('editor-form').onchange=()=>{if(get<HTMLSelectElement>('editor-form').value==='shadow')story.intro[index].portrait='素材/地形とモンスター/final-shadow-v1.png';else delete story.intro[index].portrait;play();};
+get<HTMLSelectElement>('editor-form').onchange=()=>{if(get<HTMLSelectElement>('editor-form').value==='shadow')story.intro[index].portrait='素材/地形とモンスター/ラスボス第一形態.png';else delete story.intro[index].portrait;play();};
 picker.onchange=()=>play(Number(picker.value));get('editor-prev').onclick=()=>play(index-1);get('editor-next').onclick=()=>play(index+1);get('editor-play').onclick=()=>play();get('editor-from-start').onclick=()=>play(0);
 // ゲーム用のファイルへ自動上書きせず、内容を確認してからJSONを保存します。
 get('editor-save').onclick=()=>{try{parseFinalConfrontation(story);const url=URL.createObjectURL(new Blob([JSON.stringify(story,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='神との最終決戦の会話.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice.textContent='保存したJSONをpublic/会話データ/神との最終決戦の会話.jsonへ置き換え、ゲームを再読み込みしてください。';}catch(error){notice.textContent='保存できません：'+(error as Error).message;}};

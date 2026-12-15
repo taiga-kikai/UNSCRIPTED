@@ -1,6 +1,6 @@
 {
   "title": "神の間",
-  "background": "素材/会話シーン/oracle.png",
+  "background": "素材/会話シーン/神託の間の背景.png",
   "intro": [
     {
       "speaker": "神",
@@ -233,7 +233,7 @@
       "red": true,
       "fontScale": 1.4,
       "addressViewer": true,
-      "portrait": "素材/地形とモンスター/final-shadow-v1.png",
+      "portrait": "素材/地形とモンスター/ラスボス第一形態.png",
       "portraitStage": {
         "scale": 3.4,
         "x": -23,

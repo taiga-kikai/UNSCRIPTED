@@ -8,7 +8,7 @@ const groups=['greetings','growth','loot','treasure','friendlyFire','event'] as 
 export function parseAngelLines(input:unknown):AngelLines {
   if(typeof input!=='object'||input===null||Array.isArray(input))throw Error('天使のセリフ設定を確認してください。');const value=input as Record<string,unknown>;
   // イラストはプロジェクト内のPNGだけを使います。
-  if(typeof value.name!=='string'||!value.name.trim()||value.name.length>60||typeof value.portrait!=='string'||!/^素材\/会話シーン\/[a-z0-9-]+\.png$/.test(value.portrait))throw Error('天使の名前とイラストを確認してください。');
+  if(typeof value.name!=='string'||!value.name.trim()||value.name.length>60||typeof value.portrait!=='string'||!/^素材\/会話シーン\/[\p{L}\p{N}-]+\.png$/u.test(value.portrait))throw Error('天使の名前とイラストを確認してください。');
   // 空の候補をなくし、入手や成長では実際の内容を必ずセリフに含めます。
   for(const group of groups){const lines=value[group];if(!Array.isArray(lines)||!lines.length||lines.length>30||lines.some(line=>typeof line!=='string'||!line.trim()||line.length>1000||['growth','loot','treasure','event'].includes(group)&&!line.includes('{detail}')))throw Error('天使のセリフ「'+group+'」を確認してください。');}
   return value as unknown as AngelLines;

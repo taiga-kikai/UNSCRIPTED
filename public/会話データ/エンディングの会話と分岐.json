@@ -2,10 +2,10 @@
   "title": "筋書きのない明日",
   "_comment": "共通会話のあとbranchesを一度だけ抽選。weightが50と50なら半々。sceneはscenesの名前。本文・背景・確率はここで編集できます。",
   "scenes": {
-    "sanctuary": "素材/会話シーン/ending/sanctuary-free-v3.png",
-    "cave": "素材/会話シーン/ending/cave-together-v2.png",
-    "adventure": "素材/会話シーン/ending/angel-adventure.png",
-    "bakery": "素材/会話シーン/ending/angel-bakery.png"
+    "sanctuary": "素材/会話シーン/ending/解放された神の間.png",
+    "cave": "素材/会話シーン/ending/仲間と歩く洞窟.png",
+    "adventure": "素材/会話シーン/ending/天使と冒険を続ける結末.png",
+    "bakery": "素材/会話シーン/ending/天使とパン屋で働く結末.png"
   },
   "lines": [
     {

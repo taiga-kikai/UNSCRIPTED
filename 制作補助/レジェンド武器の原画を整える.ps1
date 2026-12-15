@@ -12,7 +12,7 @@ foreach($family in @('sword','dagger','staff','bow')){$image=[System.Drawing.Bit
 foreach($job in @('warrior','knight','thief','offensive-mage','support-mage','archer','thief-secondary')){
  $baseJob=if($job -eq 'thief-secondary'){'thief'}else{$job};$family=switch($baseJob){'warrior'{'sword'}'knight'{'sword'}'thief'{'dagger'}'archer'{'bow'}default{'staff'}}
  $folder=Join-Path $root ('public/素材/キャラクター/'+$baseJob+'/walk-v1');$metadata=Get-Content -Raw -LiteralPath (Join-Path $folder 'frame-metadata.json') | ConvertFrom-Json
- $originalName=if($baseJob -eq 'warrior'){'sword-layer.png'}elseif($job -eq 'thief-secondary'){'secondary-layer.png'}else{'equipment-layer.png'}
+ $originalName=if($baseJob -eq 'warrior'){'剣の重ね画像.png'}elseif($job -eq 'thief-secondary'){'副装備の重ね画像.png'}else{'手持ち装備の重ね画像.png'}
  $grip=if($baseJob -eq 'warrior'){$metadata.swordGrip}elseif($job -eq 'thief-secondary'){$metadata.secondary.gearGrip}else{$metadata.gearGrip}
  $original=[System.Drawing.Bitmap]::new((Join-Path $folder $originalName));$image=[System.Drawing.Bitmap]::new((Join-Path $raw ($family+'-source.png')))
  try{$target=Bounds $original;$bounds=Bounds $image;$anchor=$anchors[$family];$x=[int][Math]::Round($grip[0]-$target.Width*$anchor[0]);$y=[int][Math]::Round($grip[1]-$target.Height*$anchor[1]);DrawAsset $image $bounds (Join-Path $out ('legend-'+$job+'.png')) $x $y $target.Width $target.Height}finally{$image.Dispose();$original.Dispose()}

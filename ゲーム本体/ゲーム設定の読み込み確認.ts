@@ -35,6 +35,8 @@ export function parseBalance(input: unknown): Balance {
   // 入口の仲間を配置する距離が逆転したり、広すぎたりする設定を拒否します。
   if((data.recruitEntranceMinTiles as number)>(data.recruitEntranceMaxTiles as number)||(data.recruitEntranceMaxTiles as number)>12)throw Error('仲間の入口距離は最小≦最大、最大12マス以内にしてください。');
   // 判定を壊す大きさや角度を拒否します。
+  // 踊り子の通常攻撃を全周へ戻す誤設定を防ぎ、前方180度までに制限します。
+  if((data.dancerNormalArcDegrees as number)>180)throw Error('踊り子の通常攻撃角度は180度以下にしてください。');
   if ((data.attackArc as number) > 180 || (data.playerRadius as number) > 15 || (data.slimeRadius as number) > 15 || (data.dodgeDurationMs as number) > (data.dodgeCooldownMs as number)) throw Error('攻撃角度は180以下、半径は15以下、回避時間は待ち時間以下にしてください。');
   // 秒数・マス数・上限を扱いやすい範囲に制限し、処理量の急増を防ぎます。
   if (!Number.isInteger(data.maxMonsters) || (data.maxMonsters as number) > 100 || (data.spawnIntervalSeconds as number) < 0.1 || (data.spawnIntervalSeconds as number) > 3600 || (data.spawnMinDistanceTiles as number) > 100 || (data.monsterDetectionTiles as number) > 100) throw Error('敵数は整数1〜100、出現間隔は0.1〜3600秒、距離は100マス以下にしてください。');

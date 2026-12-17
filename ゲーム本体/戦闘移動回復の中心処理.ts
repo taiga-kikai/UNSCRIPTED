@@ -260,7 +260,7 @@ export class Battle {
   private jobAttack(member: Knight): void {
     const b=this.balance, profile=allyProfile(this.normalJob(member),b); if(this.elapsed<member.attackReady)return;if(member===this.player){this.playerAttackTrace=++this.attackId;this.log({kind:'attack',attackId:this.playerAttackTrace});}
     member.attackReady=this.elapsed+(member.job==='thief'&&this.elapsed<member.hasteUntil?b.thiefHasteAttackCooldownMs:profile.cooldown);member.slashUntil=this.elapsed+220;
-    if(member.job==='dancer')this.danceCircle(member,b.dancerRange,this.allyAttack(member)*b.dancerNormalMultiplier);else if(profile.mode==='ranged')this.fireAllyShot(member,member.angle,1,member.job==='archer'&&this.elapsed<member.homingUntil,this.weaponStatus);
+    if(member.job==='dancer')this.danceNormal(member,member.angle,this.allyAttack(member)*b.dancerNormalMultiplier);else if(profile.mode==='ranged')this.fireAllyShot(member,member.angle,1,member.job==='archer'&&this.elapsed<member.homingUntil,this.weaponStatus);
     else { const damage=this.normalMeleeDamage(member);this.allyMelee(member,member.angle,damage,undefined,undefined,this.weaponStatus); }
     this.queueNormalFollowups(member,member.angle);this.playerAttackTrace=undefined;
   }
@@ -278,7 +278,7 @@ export class Battle {
       if(member===this.player){this.slashUntil=member.slashUntil;this.slashAngle=angle;}
       if(ranged)this.fireAllyShot(member,angle,1,homing,ailment,damage);
       else if(member===this.player&&member.job==='warrior'){const id=++this.attackId;this.log({kind:'attack',attackId:id});this.hitFan(this.balance.attackRange,this.balance.attackArc,damage,id,critical,member,angle,ailment);}
-      else if(member.job==='dancer')this.danceCircle(member,this.balance.dancerRange,damage*this.balance.dancerNormalMultiplier);else this.allyMelee(member,angle,damage,undefined,undefined,ailment);
+      else if(member.job==='dancer')this.danceNormal(member,angle,damage*this.balance.dancerNormalMultiplier);else this.allyMelee(member,angle,damage,undefined,undefined,ailment);
     }finally{this.playerAttackTrace=previousTrace;}}});
   }
   // 停止中は呼ばれず、死亡や階層移動で破棄した攻撃は再生しません。
@@ -308,6 +308,13 @@ export class Battle {
     member.skillReady[index]=now+jobCooldowns(member.job,b)[index];return true;
   }
   // 踊り子の円は術者本人を除外し、壁の向こうへ届かせず、FFは通常どおり発生します。
+  // 通常攻撃は前方の扇だけへ当て、第三スキルの全周攻撃とは別にします。
+  private danceNormal(member:Knight,angle:number,power:number):void {
+    // 体の後ろにいる味方を巻き込まず、前方へ重なった味方へのFFは従来どおり判定します。
+    this.allyMelee(member,angle,power,this.balance.dancerRange,this.balance.dancerNormalArcDegrees,weaponDefinition(member===this.player?this.equippedWeapon:member.weapon)?.ailment);
+    // 操作中の踊り子にも、実際の攻撃方向に沿った扇の表示を渡します。
+    if(member===this.player){this.slashUntil=member.slashUntil;this.slashAngle=angle;}
+  }
   private danceCircle(member:Knight,radius:number,power:number):void {this.magicAreas.push({...member,radius,until:this.elapsed+250});this.allyMelee(member,member.angle,power,radius,360,weaponDefinition(member===this.player?this.equippedWeapon:member.weapon)?.ailment);}
   // 回転中も壁判定を使い、停止時間はゲームの時計だけで数えます。
   private advanceDance(member:Knight,dt:number):void {const dance=member.dance;if(!dance)return;if(member.hp<=0||this.elapsed>=dance.until){member.dance=undefined;return;}this.move(member,Math.cos(dance.angle)*this.balance.dancerSpinSpeed*dt/1000,Math.sin(dance.angle)*this.balance.dancerSpinSpeed*dt/1000,this.balance.playerRadius);member.walking=true;if(this.elapsed>=dance.next){dance.next+=this.balance.dancerSpinIntervalMs;this.danceCircle(member,this.balance.dancerSpinRadius,this.allyAttack(member)*this.balance.dancerSpinMultiplier);}}
@@ -627,7 +634,7 @@ export class Battle {
     return distance<=range+radius&&(distance<=radius||Math.abs(difference)<=arc*Math.PI/360+margin)&&lineClear(this.room,origin,point);
   }
   // 攻撃方式に合う射程や幅を選び、位置変更先でも同じ判定を使います。
-  private ffShape(member: Knight, kind: AttackShape['kind']): AttackShape { const b = this.balance; return { kind, range: kind === 'area' ? b.knightDetectionTiles * 32 : kind === 'charge' ? b.knightChargeRangeTiles * 32 : kind === 'melee' ? allyProfile(member.job, b).range : member.job === 'offensive-mage' ? allyProfile(member.job, b).range : member.job === 'thief' ? allyProfile(member.job,b).range : b.archerProjectileRangeTiles * 32, radius: kind === 'area' ? b.mageAreaRadiusTiles * 32 : kind === 'laser' ? b.mageLaserRadius : kind === 'charge' ? b.playerRadius + 4 : member.job === 'offensive-mage' ? b.mageBoltRadius : kind==='shot'||kind==='multi'?b.archerArrowRadius:3, arc: kind === 'multi' ? b.archerMultiArcDegrees : b.knightAttackArc, count: b.archerMultiCount, friendRadius: b.playerRadius, enemyRadius: b.slimeRadius, margin: b.allyFFSafetyMargin }; }
+  private ffShape(member: Knight, kind: AttackShape['kind']): AttackShape { const b = this.balance; return { kind, range: kind === 'area' ? b.knightDetectionTiles * 32 : kind === 'charge' ? b.knightChargeRangeTiles * 32 : kind === 'melee' ? allyProfile(member.job, b).range : member.job === 'offensive-mage' ? allyProfile(member.job, b).range : member.job === 'thief' ? allyProfile(member.job,b).range : b.archerProjectileRangeTiles * 32, radius: kind === 'area' ? b.mageAreaRadiusTiles * 32 : kind === 'laser' ? b.mageLaserRadius : kind === 'charge' ? b.playerRadius + 4 : member.job === 'offensive-mage' ? b.mageBoltRadius : kind==='shot'||kind==='multi'?b.archerArrowRadius:3, arc: kind === 'multi' ? b.archerMultiArcDegrees : kind==='melee'&&member.job==='dancer'?b.dancerNormalArcDegrees:b.knightAttackArc, count: b.archerMultiCount, friendRadius: b.playerRadius, enemyRadius: b.slimeRadius, margin: b.allyFFSafetyMargin }; }
   // 現在見えている味方を保護します。ステルス中は認知できず、誤爆の可能性が残ります。
   private ffFriends(member: Knight): Point[] { return [...(member.id !== -1 && this.player.hp > 0 && this.elapsed >= this.player.stealthUntil ? [this.player] : []), ...this.knights.filter(other => other.id !== member.id && other.hp > 0 && this.elapsed >= other.stealthUntil)]; }
   // 危険なら発射とCD消費を保留し、安全な横位置を探します。
@@ -783,7 +790,26 @@ export class Battle {
     const travel=Math.min(Math.hypot(goal.x-member.x,goal.y-member.y),(this.elapsed<member.dodgeUntil?this.balance.dodgeSpeed:base)*dt/1000),before={x:member.x,y:member.y};
     this.move(member,Math.cos(angle)*travel,Math.sin(angle)*travel,this.balance.playerRadius);member.angle=angle;member.walking=Math.hypot(member.x-before.x,member.y-before.y)>.05;return true;
   }
+  // 各棺桶の担当を先に決め、後から処理するNPCまで救助へ集まるのを防ぎます。
+  private assignReviveHelpers():Map<number,string>{
+    // 生存して救出済みの仲間だけが担当でき、1人を複数の棺桶には割り当てません。
+    const assigned=new Map<number,string>(),living=this.knights.filter(k=>k.rescued&&k.hp>0),dead=this.deadMembers().filter(m=>!m.knight||this.elapsed>=m.knight.stealthUntil);
+    // 主人公が実際に付き添える最寄りの棺桶は、NPCへ重複して依頼しません。
+    const playerTarget=this.player.hp>0?[...dead].sort((a,b)=>Math.hypot(a.point.x-this.player.x,a.point.y-this.player.y)-Math.hypot(b.point.x-this.player.x,b.point.y-this.player.y))[0]:undefined;
+    const inside=(point:Point,target:Point)=>Math.hypot(point.x-target.x,point.y-target.y)<=this.balance.reviveRangeTiles*32&&lineClear(this.room,point,target);
+    // 主人公を優先し、同じ棺桶では今いる担当者を保って蘇生ゲージを途切れにくくします。
+    for(const target of [...dead].sort((a,b)=>a.key==='player'?-1:b.key==='player'?1:0)){
+      if(playerTarget?.key===target.key&&inside(this.player,target.point))continue;
+      const choices=living.filter(k=>!assigned.has(k.id)).sort((a,b)=>Math.hypot(a.x-target.point.x,a.y-target.point.y)-Math.hypot(b.x-target.point.x,b.y-target.point.y)||a.id-b.id),near=choices.filter(k=>inside(k,target.point)),previous=this.revivals.find(r=>r.target===target.key)?.helper;
+      // 範囲内の生存者、向かっている担当、最寄りの順で選び、死亡や離脱時には代役を決めます。
+      const helper=near.find(k=>'knight:'+k.id===previous)??near[0]??choices.find(k=>k.reviveTarget===target.key)??choices[0];
+      if(helper)assigned.set(helper.id,target.key);
+    }
+    return assigned;
+  }
   private advanceKnights(dt: number): void {
+    // 前フレームの担当情報が消える前に、今回の救助担当を決めます。
+    const reviveAssignments=this.assignReviveHelpers();
     // 敵だけを攻撃対象として選び、プレイヤーや騎士を狙うことはありません。
     for (const knight of this.knights) {
       // 死亡や勝敗確定後は移動・攻撃をしません。
@@ -806,8 +832,9 @@ export class Battle {
       // 支援の即蘇生がCD中なら、従来の徒歩による蘇生を続けます。
       // 弓聖の回避・反撃は、通常移動や攻撃より先に処理します。
       if (this.advanceArcherDodge(knight, dt)) continue;
-      // 主人公の蘇生を最優先し、ほかの仲間も倒れていれば敵への攻撃より救助を優先します。
-      const revive = this.deadMembers().filter(member => member.knight?.id !== knight.id && (!member.knight || this.elapsed >= member.knight.stealthUntil)).sort((a, b) => a.key === 'player' ? -1 : b.key === 'player' ? 1 : Math.hypot(a.point.x - knight.x, a.point.y - knight.y) - Math.hypot(b.point.x - knight.x, b.point.y - knight.y))[0]; if (revive) { knight.reviveTarget = revive.key; knight.slashUntil = this.elapsed; if (Math.hypot(knight.x - revive.point.x, knight.y - revive.point.y) > this.balance.reviveRangeTiles * 32 || !lineClear(this.room, knight, revive.point)) moveKnight(knight, revive.point, this.room, this.balance, this.elapsed, dt, (point, dx, dy, radius) => this.move(point, dx*this.partySpeedMultiplier, dy*this.partySpeedMultiplier, radius)); continue; }
+      // 救助担当だけが棺桶へ向かい、ほかの仲間は攻撃・回復・回避を続けます。
+      const reviveKey=reviveAssignments.get(knight.id),revive=this.deadMembers().find(member=>member.key===reviveKey);
+      if(revive){knight.reviveTarget=revive.key;knight.slashUntil=this.elapsed;if(Math.hypot(knight.x-revive.point.x,knight.y-revive.point.y)>this.balance.reviveRangeTiles*32||!lineClear(this.room,knight,revive.point))moveKnight(knight,revive.point,this.room,this.balance,this.elapsed,dt,(point,dx,dy,radius)=>this.move(point,dx*this.partySpeedMultiplier,dy*this.partySpeedMultiplier,radius));continue;}
       // 味方を巻き込む位置からは先に移動し、到着か短い待機時間の後に再確認します。
       if (knight.ffMove && this.elapsed < knight.ffMoveUntil && Math.hypot(knight.x - knight.ffMove.x, knight.y - knight.ffMove.y) > 5) { moveKnight(knight, knight.ffMove, this.room, this.balance, this.elapsed, dt, (point, dx, dy, radius) => this.move(point, dx*this.partySpeedMultiplier, dy*this.partySpeedMultiplier, radius)); continue; } knight.ffMove = undefined;
       // 10マスより離れたら敵を狙わず、プレイヤーへ戻る移動を優先します。
@@ -838,7 +865,7 @@ export class Battle {
       // 発動時の向き・待ち時間を固定し、1撃で同じ相手へ二重に当てません。
       knight.angle = Math.atan2(target.y - knight.y, target.x - knight.x); knight.attackReady = this.elapsed + (knight.job === 'thief' && this.elapsed < knight.hasteUntil ? this.balance.thiefHasteAttackCooldownMs : allyNormalCooldown(knight.job,this.balance)); knight.slashUntil = this.elapsed + 220;
       // 弓と魔法は敵の方向へ弾を飛ばし、途中に味方がいれば誤爆します。
-      if(knight.job==='dancer'){this.danceCircle(knight,this.balance.dancerRange,this.allyAttack(knight)*this.balance.dancerNormalMultiplier);this.queueNormalFollowups(knight,knight.angle);continue;}
+      if(knight.job==='dancer'){this.danceNormal(knight,knight.angle,this.allyAttack(knight)*this.balance.dancerNormalMultiplier);this.queueNormalFollowups(knight,knight.angle);continue;}
       if (profile.mode === 'ranged') { this.fireAllyShot(knight, knight.angle, 1, knight.job === 'archer' && this.elapsed < knight.homingUntil,weaponDefinition(knight.weapon)?.ailment); this.queueNormalFollowups(knight,knight.angle); continue; }
       // 近接攻撃は共通処理へ渡し、盗賊だけ二段目を予約します。
       const damage = this.normalMeleeDamage(knight); this.allyMelee(knight, knight.angle, damage,undefined,undefined,weaponDefinition(knight.weapon)?.ailment); this.queueNormalFollowups(knight,knight.angle);

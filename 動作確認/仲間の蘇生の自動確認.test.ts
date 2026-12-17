@@ -68,3 +68,10 @@ test('壁越しには蘇生できず、主人公死亡後も敵は生きてい�
   // 蘇生設定の誤入力も、ゲームへ渡す前に拒否します。
   for (const invalid of [{ reviveDurationMs: 0 }, { reviveHpPercent: 101 }, { reviveRangeTiles: 101 }]) assert.throws(() => parseBalance({ ...balance, ...invalid }));
 });
+
+// 生存者全員を棺桶へ集めず、付き添い1人と戦闘を続ける1人に分かれることを確認します。
+test('NPC1人が蘇生サークルにいれば他のNPCは攻撃を続け、死亡時は交代する',()=>{const g=new Battle({...room(),knights:[{x:440,y:304},{x:700,y:304}],slimes:[{x:740,y:304}]},{...balance,slimeHp:10000,slimeSpeed:0},()=>.5);for(const k of g.knights)k.rescued=true;g.player.hp=0;g.slimes[0].phase='recover';g.slimes[0].until=999999;g.step(50,idle);assert.equal(g.knights[0].reviveTarget,'player');assert.equal(g.knights[1].reviveTarget,undefined);assert.equal(g.knights[1].targetId,g.slimes[0].id);assert.ok(g.slimes[0].hp<10000);const progress=g.revivals[0].progressMs;g.step(50,idle);assert.equal(g.revivals[0].progressMs,progress+50);g.knights[0].hp=0;g.step(50,idle);assert.equal(g.knights[1].reviveTarget,'player');assert.equal(g.knights[1].walking,true);});
+// 主人公が範囲内にいるだけでも担当済みとして扱い、ほかのNPCを戦闘へ残します。
+test('主人公が付き添う棺桶へNPCは集まらず、同じ担当がサークルを離れたら救助へ切り替わる',()=>{const g=new Battle({...room(),knights:[{x:440,y:304},{x:500,y:304}],slimes:[{x:540,y:304}]},{...balance,slimeHp:10000,slimeSpeed:0},()=>.5);for(const k of g.knights)k.rescued=true;g.knights[0].hp=0;g.slimes[0].phase='recover';g.slimes[0].until=999999;g.step(50,idle);assert.equal(g.revivals[0].helper,'player');assert.equal(g.knights[1].reviveTarget,undefined);assert.equal(g.knights[1].targetId,g.slimes[0].id);g.player.x=1000;g.step(50,idle);assert.equal(g.knights[1].reviveTarget,'knight:'+g.knights[0].id);});
+// 複数の棺桶がある場合も、各担当が分かれ、同じ人へ重複依頼しないようにします。
+test('複数の棺桶には別のNPCを1人ずつ割り当てる',()=>{const g=new Battle({...room(),knights:[{x:700,y:304},{x:440,y:304},{x:720,y:304}]},balance);for(const k of g.knights)k.rescued=true;g.player.hp=0;g.knights[0].hp=0;g.step(50,idle);assert.equal(g.knights[1].reviveTarget,'player');assert.equal(g.knights[2].reviveTarget,'knight:'+g.knights[0].id);assert.equal(g.revivals.length,2);});

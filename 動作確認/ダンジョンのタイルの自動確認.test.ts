@@ -56,3 +56,8 @@ test('壁の下の床は空欄でよく、壁なし・不正な壁・不正な�
     map.layers[1].data![44] = gid; map.layers[0].data![44] = 999; assert.throws(() => parseRoom(map), /Ground/);
   }
 });
+
+// 宝箱の土台はテーマではなく周囲の床へ合わせ、固定の緑色や別の宝箱を複製しません。
+import {chestFloorTile} from '../ゲーム本体/タイル番号と通行判定.ts';
+test('洞窟と火山の宝箱は周囲の石床へ戻り、階段と箱は床候補にしない',()=>{assert.equal(chestFloorTile(20,()=>5),5);assert.equal(chestFloorTile(20,()=>25),25);assert.equal(chestFloorTile(20,(dx,dy)=>dx===0&&dy===-1?89:dx===1&&dy===0?20:6),6);});
+test('宝箱が並ぶ場所は少し先の床を探し、周囲が空ならテーマの床へ戻す',()=>{assert.equal(chestFloorTile(20,(dx,dy)=>Math.abs(dx)+Math.abs(dy)===1?20:7),7);assert.equal(chestFloorTile(20,()=>undefined),5);assert.equal(chestFloorTile(56,()=>undefined),41);assert.equal(chestFloorTile(72,()=>undefined),57);assert.equal(chestFloorTile(88,()=>undefined),73);});

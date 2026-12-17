@@ -79,7 +79,7 @@ import { Minimap } from './敵味方が動く小地図.ts';
 // 今回の仮の階層順序と、階段を踏んだ判定を読み込みます。
 import { floors, stairCell,allFloorMaps,resolveFloor,rollDungeonRoute,legacyRoute,applyFloorRole,type DungeonRoute } from './階層の順番と階段判定.ts';
 // 宝箱の絵は通れる床に戻し、開閉できる物として別に描きます。
-import { isChestTile } from './タイル番号と通行判定.ts';
+import { isChestTile,chestFloorTile } from './タイル番号と通行判定.ts';
 // 装備の見え方を定義します。画像編集HTMLの出力と同じ項目です。
 type Display = { behind: boolean; hideGear?: boolean; flipX?: boolean; angle: number };
 // 各歩行コマに、右手の接続位置と装備の角度を保持します。
@@ -247,8 +247,8 @@ class TrainingRoom extends Phaser.Scene {
       const tileImages = stairs ? [tiles, stairs] : [tiles];
       // 床と壁を描き、当たり判定は戦闘モデル側と同じ壁データを使います。
       map.createLayer('Ground', tileImages); map.createLayer('Walls', tileImages);
-      // 宝箱タイルを土台の床へ置き換え、開閉する箱の画像を重ねます。元のTiledファイルは書き換えません。
-      for (const chest of room.chests ?? []) { const col = Math.floor(chest.x / 32), row = Math.floor(chest.y / 32); for (const layer of ['Ground', 'Walls']) { const tile = map.getTileAt(col, row, false, layer); if (tile && isChestTile(tile.index)) { if (layer === 'Ground' || !map.getTileAt(col, row, false, 'Ground')) map.putTileAt(tile.index === 20 ? 1 : tile.index === 56 ? 41 : tile.index === 72 ? 57 : 73, col, row, false, 'Ground'); if (layer === 'Walls') map.removeTileAt(col, row, false, false, 'Walls'); } } }
+      // 宝箱タイルを周囲と同じ土台の床へ置き換え、開閉する箱の画像を重ねます。元のTiledファイルは書き換えません。
+      for (const chest of room.chests ?? []) { const col = Math.floor(chest.x / 32), row = Math.floor(chest.y / 32); for (const layer of ['Ground', 'Walls']) { const tile = map.getTileAt(col, row, false, layer); if (tile && isChestTile(tile.index)) { if (layer === 'Ground' || !map.getTileAt(col, row, false, 'Ground')) map.putTileAt(chestFloorTile(tile.index,(dx,dy)=>map.getTileAt(col+dx,row+dy,false,'Ground')?.index), col, row, false, 'Ground'); if (layer === 'Walls') map.removeTileAt(col, row, false, false, 'Walls'); } } }
       // 点で置いた階段にも同じ絵を映します。Tiledの保存データは変更しません。
       if (stairs) for (const point of room.stairs ?? []) map.putTileAt(89, Math.floor(point.x / room.tileSize), Math.floor(point.y / room.tileSize), false, 'Ground');
       // 足元の影は体画像と独立させます。

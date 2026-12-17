@@ -1,0 +1,183 @@
+[
+  {
+    "file": "ガーゴイルの石像の見本マップ.tmj",
+    "title": "ガーゴイルの石像の見本マップ",
+    "width": 40,
+    "height": 24,
+    "chests": 12,
+    "enemies": 0,
+    "statues": 1,
+    "start": [
+      12,
+      12
+    ]
+  },
+  {
+    "file": "モンスター配置の見本マップ.tmj",
+    "title": "モンスター配置の見本マップ",
+    "width": 40,
+    "height": 20,
+    "chests": 12,
+    "enemies": 9,
+    "statues": 0,
+    "start": [
+      5,
+      12
+    ]
+  },
+  {
+    "file": "本編ラスボスの神殿マップ.tmj",
+    "title": "本編ラスボスの神殿マップ",
+    "width": 40,
+    "height": 30,
+    "chests": 6,
+    "enemies": 0,
+    "statues": 0,
+    "start": [
+      20,
+      23
+    ]
+  },
+  {
+    "file": "海中ステージの基盤マップ.tmj",
+    "title": "珊瑚に沈む王宮",
+    "width": 80,
+    "height": 60,
+    "chests": 30,
+    "enemies": 12,
+    "statues": 0,
+    "routeTiles": 94,
+    "start": [
+      11,
+      49
+    ],
+    "exit": [
+      68,
+      12
+    ]
+  },
+  {
+    "file": "火山ステージの基盤マップ.tmj",
+    "title": "熔岩環状神殿",
+    "width": 80,
+    "height": 60,
+    "chests": 30,
+    "enemies": 12,
+    "statues": 0,
+    "routeTiles": 95,
+    "start": [
+      10,
+      49
+    ],
+    "exit": [
+      68,
+      12
+    ]
+  },
+  {
+    "file": "第1層洞窟のマップ.tmj",
+    "title": "灯りの届かぬ鉱脈",
+    "width": 80,
+    "height": 60,
+    "chests": 28,
+    "enemies": 8,
+    "statues": 0,
+    "routeTiles": 101,
+    "start": [
+      10,
+      51
+    ],
+    "exit": [
+      68,
+      8
+    ]
+  },
+  {
+    "file": "第2層草原のマップ.tmj",
+    "title": "風渡る古城の森",
+    "width": 80,
+    "height": 60,
+    "chests": 30,
+    "enemies": 10,
+    "statues": 0,
+    "routeTiles": 101,
+    "start": [
+      10,
+      51
+    ],
+    "exit": [
+      68,
+      8
+    ]
+  },
+  {
+    "file": "第3層異界のマップ.tmj",
+    "title": "星の欠片をつなぐ回廊",
+    "width": 80,
+    "height": 60,
+    "chests": 32,
+    "enemies": 8,
+    "statues": 0,
+    "routeTiles": 95,
+    "start": [
+      10,
+      51
+    ],
+    "exit": [
+      65,
+      11
+    ]
+  },
+  {
+    "file": "裏ボス忘却の花園のマップ.tmj",
+    "title": "裏ボス忘却の花園のマップ",
+    "width": 96,
+    "height": 72,
+    "chests": 12,
+    "enemies": 0,
+    "statues": 0,
+    "start": [
+      48,
+      59
+    ]
+  },
+  {
+    "file": "裏ボス星映しの湖畔のマップ.tmj",
+    "title": "裏ボス星映しの湖畔のマップ",
+    "width": 96,
+    "height": 72,
+    "chests": 12,
+    "enemies": 0,
+    "statues": 0,
+    "start": [
+      48,
+      59
+    ]
+  },
+  {
+    "file": "裏ボス薄明の外縁街のマップ.tmj",
+    "title": "裏ボス薄明の外縁街のマップ",
+    "width": 96,
+    "height": 72,
+    "chests": 12,
+    "enemies": 0,
+    "statues": 0,
+    "start": [
+      48,
+      59
+    ]
+  },
+  {
+    "file": "追加モンスター配置の見本マップ.tmj",
+    "title": "追加モンスター配置の見本マップ",
+    "width": 64,
+    "height": 36,
+    "chests": 18,
+    "enemies": 14,
+    "statues": 0,
+    "start": [
+      5,
+      6
+    ]
+  }
+]

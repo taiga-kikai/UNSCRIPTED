@@ -84,5 +84,22 @@
     "markRadius": 62,
     "markActiveMs": 250,
     "crossWidth": 38
+  },
+  "_comment_baseBoss": "本編ラスボスの調整で裏ボスが同時に強くならないよう、裏ボスの計算に使う基準値を独立管理。",
+  "baseBoss": {
+    "finalBossDamageBase": 18,
+    "finalBossDamagePerLevel": 2,
+    "finalBossDefenseBase": 3,
+    "finalBossDefensePerLevel": 0.3,
+    "finalBossWarningMs": 1400,
+    "finalBossRecoveryMs": 900,
+    "finalBossProjectileCount": 3,
+    "finalBossProjectileSpeed": 250,
+    "finalBossPhase2DamageMultiplier": 1.45,
+    "finalBossPhase2DefenseMultiplier": 1.35,
+    "finalBossPhase2TempoMultiplier": 1.3,
+    "finalBossPhase2ExtraShots": 2,
+    "finalBossCloseWarningMs": 1200,
+    "finalBossSafeReactionMs": 1000
   }
 }

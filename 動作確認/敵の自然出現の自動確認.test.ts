@@ -54,3 +54,18 @@ test('出現設定の異常値を拒否する', () => {
   // 設定画面の代わりとなるJSONの境界値を確認します。
   for (const invalid of [{ maxMonsters: 1.5 }, { maxMonsters: 101 }, { spawnIntervalSeconds: 0 }, { monsterDetectionTiles: Infinity }]) assert.throws(() => parseBalance({ ...defaultBalance, ...invalid }));
 });
+// 地形の全候補が抽選され、別地形やイベント専用の敵が混ざらないことを確認します。
+import pools from '../public/調整設定/地形別の自然出現モンスター.json' with {type:'json'};
+import {rollNaturalEnemy,enemyKinds} from '../ゲーム本体/モンスターの種類と画像名.ts';
+test('地形ごとの全候補を重みに応じて抽選し、範囲外を出さない',()=>{
+ for(const [map,pool] of Object.entries(pools)){
+  if(typeof pool==='string')continue;
+  const entries=Object.entries(pool),total=entries.reduce((sum,[,w])=>sum+w,0);let offset=0;
+  for(const [kind,weight] of entries){assert.equal(rollNaturalEnemy(map,(offset+weight/2)/total),kind);offset+=weight;}
+  const allowed=new Set(Object.keys(pool));
+  for(let n=0;n<=1000;n++)assert.ok(allowed.has(rollNaturalEnemy(map,n/1000)!));
+  assert.ok(entries.every(([kind])=>enemyKinds.includes(kind as typeof enemyKinds[number])&&!['mimic','goblin-king','cerberus','necromancer'].includes(kind)));
+ }
+ assert.equal(rollNaturalEnemy(undefined,0.5),undefined);
+ assert.equal(rollNaturalEnemy('未登録.tmj',0.5),undefined);
+});

@@ -1,0 +1,8 @@
+{
+  "_comment": "地形ごとの自然出現候補と抽選の重み（仮値）。大きいほど出やすく、0で停止。同じ重みなら同確率。中ボス・ミミックは専用イベント。",
+  "第1層洞窟のマップ.tmj": {"slime":10,"poison-slime":6,"heal-slime":7,"skeleton":8,"poison-skeleton":5,"golem":5,"goblin":8,"goblin-archer":6,"goblin-shaman":4,"hobgoblin":2,"spider":6,"metal-slime":1,"gargoyle":3},
+  "第2層草原のマップ.tmj": {"slime":8,"poison-slime":5,"heal-slime":7,"skeleton":4,"goblin":8,"goblin-archer":6,"goblin-shaman":4,"hobgoblin":2,"orc":5,"wolf":7,"treant":6,"saber-tiger":4,"spider":5,"minotaur":3,"metal-slime":1},
+  "火山ステージの基盤マップ.tmj": {"fire-slime":10,"heal-slime":6,"fire-skeleton":8,"dragon":5,"golem":5,"lava-lizard":8,"demon":5,"orc":4,"minotaur":4,"gargoyle":4,"killer-machine":3,"metal-slime":1},
+  "海中ステージの基盤マップ.tmj": {"slime":7,"poison-slime":6,"heal-slime":7,"skeleton":5,"poison-skeleton":5,"kraken":8,"lizardman":8,"golem":4,"spider":4,"goblin-archer":4,"dark-elf":3,"metal-slime":1},
+  "第3層異界のマップ.tmj": {"poison-slime":5,"fire-slime":5,"heal-slime":7,"poison-skeleton":5,"fire-skeleton":5,"voidwalker":8,"demon":6,"dark-elf":6,"killer-machine":5,"dragon":4,"golem":4,"gargoyle":5,"hobgoblin":2,"metal-slime":1}
+}

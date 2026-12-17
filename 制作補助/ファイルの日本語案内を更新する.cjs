@@ -172,6 +172,7 @@ topics['全マップの到達性と宝箱の自動確認']='全マップの到�
 topics['ランダム階層と中ボス抽選の自動確認']='ランダム階層と中ボスの抽選';
 topics['ギャンブラーの借用武器の持ち方の自動確認']='ギャンブラーの借用武器の持ち方';
 const names={
+'public/調整設定/地形別の自然出現モンスター.json':['地形ごとの自然出現候補と割合','洞窟・草原・火山・海中・異界のモンスター候補と抽選の重みを調整する。'],
 '全マップの一覧.html':['全12マップを拡大して見比べる','ダブルクリックで開ける制作資料。開始・階段・宝箱・敵・ボスの位置を確認する。'],
 '制作補助/マップ制作の一覧.json':['完成マップのサイズと配置数の一覧','12枚の地形の説明、宝箱数、敵数、入口と階段を確認する制作結果。'],
 'public/調整設定/画像ファイル名の対応.json':['画像IDと日本語ファイル名の対応表','自動生成とゲームの読み込みで同じ日本語画像名を使うための設定。'],
@@ -236,7 +237,8 @@ const names={
 // 職業名を添えて、同名の画像設定や旧資料も見分けられるようにします。
 const jobs={warrior:'戦士',knight:'騎士','offensive-mage':'魔法使い','support-mage':'僧侶',thief:'盗賊',archer:'弓使い',dancer:'踊り子',gambler:'ギャンブラー'};
 const own='制作補助/ファイルの日本語案内を更新する.cjs',catalog='ファイル名の日本語訳.md';
-const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).map(p=>{const parts=p.split('/');const names={"src":"ゲーム本体","tools":"制作補助","tests":"動作確認","extensions":"Tiled編集補助","equipment-editor":"装備位置編集の元データ"};if(names[parts[0]])parts[0]=names[parts[0]];if(parts[0]==='制作補助'&&parts[1]==='equipment-editor')parts[1]=names['equipment-editor'];if(parts[0]==='public')parts[1]=({maps:'マップ',config:'調整設定',story:'会話データ',assets:'素材'})[parts[1]]??parts[1];if(parts[0]==='public'&&parts[1]==='素材')parts[2]=({"characters":"キャラクター","world":"地形とモンスター","story":"会話シーン","ui":"画面とスキルアイコン","weapons":"武器画像"})[parts[2]]??parts[2];return parts.join('/');}),own,catalog,'マップ編集.tiled-project','ゲーム本体/README.md'])].filter(p=>fs.existsSync(path.join(root,p))||p===catalog||p==='ゲーム本体/README.md').sort();
+const files=[...new Set([...execFileSync('git',['-c','core.quotepath=false','ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).map(p=>{const parts=p.split('/');const names={
+'public/調整設定/地形別の自然出現モンスター.json':['地形ごとの自然出現候補と割合','洞窟・草原・火山・海中・異界のモンスター候補と抽選の重みを調整する。'],"src":"ゲーム本体","tools":"制作補助","tests":"動作確認","extensions":"Tiled編集補助","equipment-editor":"装備位置編集の元データ"};if(names[parts[0]])parts[0]=names[parts[0]];if(parts[0]==='制作補助'&&parts[1]==='equipment-editor')parts[1]=names['equipment-editor'];if(parts[0]==='public')parts[1]=({maps:'マップ',config:'調整設定',story:'会話データ',assets:'素材'})[parts[1]]??parts[1];if(parts[0]==='public'&&parts[1]==='素材')parts[2]=({"characters":"キャラクター","world":"地形とモンスター","story":"会話シーン","ui":"画面とスキルアイコン","weapons":"武器画像"})[parts[2]]??parts[2];return parts.join('/');}),own,catalog,'マップ編集.tiled-project','ゲーム本体/README.md'])].filter(p=>fs.existsSync(path.join(root,p))||p===catalog||p==='ゲーム本体/README.md').sort();
 // 改名前のGit登録と改名後の作業中ファイルの両方に対応します。
 for(const folder of ['ゲーム本体','public/マップ','public/調整設定','public/会話データ','制作補助','制作補助/装備位置編集の元データ','動作確認'])for(const name of fs.readdirSync(path.join(root,folder)))if(fs.statSync(path.join(root,folder,name)).isFile()&&!files.includes(folder+'/'+name))files.push(folder+'/'+name);
 if(!files.includes('ファイル名の変更対応表.json'))files.push('ファイル名の変更対応表.json');

@@ -29,7 +29,7 @@ import { CommentFeed } from './イベントの会話履歴.ts';
 import type { CheckpointProgress, SavedMember } from './自動保存3枠と読み込み.ts';
 import type { LiveState } from './途中再開データの検証と復元形式.ts';
 import { snapshotEnemyStats, type EnemySpawnStats } from './階層とレベルに応じた敵の強さ.ts';
-import { enemyAilment, enemyProfile, enemyMaxHp, newEnemyStats, type NewEnemyKind, rollBeast, rollEnemyKind, type BeastKind, type EnemyVariant, type EnemySpawn } from './モンスターの種類と画像名.ts';
+import { enemyAilment, enemyProfile, enemyMaxHp, newEnemyStats, type NewEnemyKind, rollNaturalEnemy, rollBeast, rollEnemyKind, type BeastKind, type EnemyVariant, type EnemySpawn } from './モンスターの種類と画像名.ts';
 // 宝箱と装備は職業別の共通カタログから選びます。
 import { isLegendWeapon, rarityLabels, weaponFamily, lootWeapons, weaponDefinition, weaponBonus, weaponCompatible, weaponHealingBonus, rollChestWeapon, type LootWeaponId, type WeaponId } from './武器の種類装備条件抽選.ts';
 export type { WeaponId } from './武器の種類装備条件抽選.ts';
@@ -1127,8 +1127,8 @@ export class Battle {
         if (!visited.has(key) && canStand(this.room, (x + 0.5) * this.room.tileSize, (y + 0.5) * this.room.tileSize, this.balance.slimeRadius)) { visited.add(key); queue.push({ x, y }); }
       }
     }
-    // 候補がない場合は無理に出現させず、次の間隔で再試行します。
-    if (chosen) { const skeleton=this.random()<this.balance.skeletonSpawnPercent/100,enemy=this.makeSlime({...chosen,kind:this.random()<this.balance.hobgoblinSpawnPercent/100?'hobgoblin':rollBeast(this.random(),this.balance)??rollEnemyKind(skeleton,this.random(),this.balance)}); this.slimes.push(enemy); }
+    // 場所がなければ次回を待ち、場所があれば地形の候補から種類を抽選します。
+    if (chosen) { const skeleton=this.random()<this.balance.skeletonSpawnPercent/100,enemy=this.makeSlime({...chosen,kind:rollNaturalEnemy(this.room.roomId,this.random())??(this.random()<this.balance.hobgoblinSpawnPercent/100?'hobgoblin':rollBeast(this.random(),this.balance)??rollEnemyKind(skeleton,this.random(),this.balance))}); this.slimes.push(enemy); }
   }
   // 発射済みの敵の矢を細かく進め、高速でも壁やプレイヤーを飛び越えさせません。
   private advanceArrows(dt: number): void {

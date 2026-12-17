@@ -1,6 +1,8 @@
 // ファイルの役割：モンスターの種類・素材名・属性を定義します。詳しい場所の案内は 編集したい目的から探す案内.md。
 // Tiledとゲームで、同じ原画ファイル名を参照します。
 import artFiles from '../public/調整設定/モンスター画像の設定.json' with {type:'json'};
+// 地形ごとの候補と重みを、編集できる設定ファイルから読みます。
+import naturalPools from '../public/調整設定/地形別の自然出現モンスター.json' with {type:'json'};
 // Tiledと自然出現で、同じ敵名・属性・回復役を使います。
 import type { Point } from './Tiledマップの読み込みと検証.ts';
 import type { Balance } from './ゲーム設定の読み込み確認.ts';
@@ -18,6 +20,21 @@ export const tiledEnemyKinds=['goblin','lizardman','orc','wolf','demon','slime',
 export type NewEnemyKind=typeof newEnemyKinds[number];
 export const enemyKinds=['slime','poison-slime','fire-slime','heal-slime','skeleton','poison-skeleton','fire-skeleton','dragon','golem',...newEnemyKinds] as const;
 export type EnemyKind=typeof enemyKinds[number];
+// 存在しない敵や負の重みは、公開前の検証で見つけられるよう拒否します。
+const naturalEntries=Object.fromEntries(Object.entries(naturalPools).filter(([key])=>key!=='_comment').map(([key,value])=>{
+ const entries=Object.entries(value);
+ if(!entries.length||entries.some(([kind,weight])=>!enemyKinds.includes(kind as EnemyKind)||typeof weight!=='number'||!Number.isFinite(weight)||weight<0)||!entries.some(([,weight])=>weight>0))throw Error('自然出現設定を確認してください：'+key);
+ return [key,entries as [EnemyKind,number][]];
+}));
+// 重みを合計して抽選します。地形が未登録の見本マップは従来の抽選へ戻します。
+export function rollNaturalEnemy(roomId:string|undefined,roll:number):EnemyKind|undefined{
+ const entries=roomId?naturalEntries[roomId]:undefined;
+ if(!entries)return undefined;
+ // 0から1未満の乱数を、候補それぞれの重みの区間へ割り当てます。
+ let remaining=Math.max(0,Math.min(1-Number.EPSILON,roll))*entries.reduce((sum,[,weight])=>sum+weight,0);
+ for(const [kind,weight] of entries){remaining-=weight;if(remaining<0)return kind;}
+ return entries.filter(([,weight])=>weight>0).at(-1)![0];
+}
 export type EnemyVariant='normal'|'poison'|'fire'|'heal';
 export type EnemySpawn=Point & {kind?:EnemyKind;renderScale?:number};
 // 同じ毒・炎には耐性を持たせ、付与と免疫に同じ属性を使います。

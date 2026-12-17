@@ -1,7 +1,7 @@
 // ファイルの役割：3枠の自動保存と形式検証を、画面・戦闘から分離します。
 import type { Balance } from './ゲーム設定の読み込み確認.ts';
 import { allyJobs, type AllyJob } from './職業ごとの仲間の基本設定.ts';
-import { floors } from './階層の順番と階段判定.ts';
+import { floors,parseDungeonRoute,type DungeonRoute } from './階層の順番と階段判定.ts';
 import { lootWeapons, weaponCompatible, type WeaponId, type LootWeaponId } from './武器の種類装備条件抽選.ts';
 import { stolenSkills, stolenLevel } from './奪取スキルの習得と発動.ts';
 import { experienceRequired } from './経験値レベル覚醒の計算.ts';
@@ -12,7 +12,7 @@ import { parseLiveState, type LiveState } from './途中再開データの検証
 import type {AfterstoryRecord} from './裏ボスの準備と再挑戦.ts';
 // 成長と所持品の共通形式です。現在地などの途中状態はLiveStateで別に保持します。
 export type SavedMember = { job: AllyJob; level: number; experience: number; hp: number; weapon: WeaponId; rescued: boolean; x: number; y: number };
-export type CheckpointProgress = { tutorialSeen?: boolean; player: SavedMember; members: SavedMember[]; potionCount: number; weaponCounts: Partial<Record<LootWeaponId, number>>; stolenKills: Record<string, number>; stolenEquipped?: string; floorReports: FloorReport[]; floorStyles: CombatStyle[] };
+export type CheckpointProgress = { dungeonRoute?:DungeonRoute; tutorialSeen?: boolean; player: SavedMember; members: SavedMember[]; potionCount: number; weaponCounts: Partial<Record<LootWeaponId, number>>; stolenKills: Record<string, number>; stolenEquipped?: string; floorReports: FloorReport[]; floorStyles: CombatStyle[] };
 export type SaveGame = { game: 'UNSCRIPTED'; version: 1 | 2; mode: 'floor-entry' | 'live'; savedAt: string; rulesVersion: string; floorIndex: number; progress: CheckpointProgress; live?: LiveState;afterstory?:AfterstoryRecord };
 // 値の上限は読み込みを安全にするための形式上の制限です。ゲームの強さは強さ時間出現率の調整.jsonで調整します。
 export const MAX_SAVE_BYTES = 2097152;
@@ -34,6 +34,8 @@ function member(value: unknown, b: Balance): SavedMember {
 export function parseSaveGame(input: unknown, b: Balance): SaveGame {
   if (!record(input) || input.game !== 'UNSCRIPTED' || !(input.version === 1 && input.mode === 'floor-entry' || input.version === 2 && input.mode === 'live') || typeof input.savedAt !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(input.savedAt) || !Number.isFinite(Date.parse(input.savedAt)) || typeof input.rulesVersion !== 'string' || !input.rulesVersion || input.rulesVersion.length > 80 || !integer(input.floorIndex, 0, floors.length - 1) || !record(input.progress)) fail();
   const p = input.progress, player = member(p.player, b);
+  // 旧保存には抽選情報がなくてもよく、新保存の値が壊れていれば読み込みを拒否します。
+  const dungeonRoute=p.dungeonRoute===undefined?undefined:parseDungeonRoute(p.dungeonRoute);
   // 本編クリアの印と挑戦成績を読みます。途中の裏ボス保存には、この印を必須にします。
   const source=input.afterstory;let afterstory:AfterstoryRecord|undefined;
   if(source!==undefined){if(!record(source)||!integer(source.attempts,0,1000000)||!integer(source.victories,0,source.attempts as number)||typeof source.inBattle!=='boolean')fail();afterstory={attempts:source.attempts as number,victories:source.victories as number,inBattle:source.inBattle};if(afterstory.inBattle&&(input.floorIndex<4||input.mode!=='live'))fail();}
@@ -66,7 +68,7 @@ export function parseSaveGame(input: unknown, b: Balance): SaveGame {
     const actors = [live.player, ...live.knights], saved = [player, ...members];
     if (actors.length !== saved.length || actors.some((m, i) => ['job', 'level', 'experience', 'hp', 'rescued', 'x', 'y'].some(key => m[key as keyof typeof m] !== saved[i][key as keyof SavedMember]) || i > 0 && (m.weapon ?? 'starter') !== saved[i].weapon)) fail();
   }
-  return { game: 'UNSCRIPTED', version: input.version as 1 | 2, mode: input.mode as 'floor-entry' | 'live', savedAt: input.savedAt, rulesVersion: input.rulesVersion, floorIndex: input.floorIndex, progress: { tutorialSeen: p.tutorialSeen ?? false, player, members, potionCount: p.potionCount, weaponCounts, stolenKills, ...(typeof p.stolenEquipped === 'string' ? { stolenEquipped: p.stolenEquipped } : {}), floorReports, floorStyles }, ...(live ? { live } : {}),...(afterstory?{afterstory}:{}) };
+  return { game: 'UNSCRIPTED', version: input.version as 1 | 2, mode: input.mode as 'floor-entry' | 'live', savedAt: input.savedAt, rulesVersion: input.rulesVersion, floorIndex: input.floorIndex, progress: { ...(dungeonRoute?{dungeonRoute}:{}),tutorialSeen: p.tutorialSeen ?? false, player, members, potionCount: p.potionCount, weaponCounts, stolenKills, ...(typeof p.stolenEquipped === 'string' ? { stolenEquipped: p.stolenEquipped } : {}), floorReports, floorStyles }, ...(live ? { live } : {}),...(afterstory?{afterstory}:{}) };
 }
 // 保存領域の破損・将来版・巨大データを、復元前に拒否します。
 export function decodeSave(text: string, b: Balance): SaveGame { if (text.length > MAX_SAVE_BYTES) throw Error('セーブデータが大きすぎます。'); return parseSaveGame(JSON.parse(text), b); }

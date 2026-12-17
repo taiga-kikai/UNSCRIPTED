@@ -15,3 +15,8 @@ export type GuardianStory={bossName:string;lines:GuardianLine[]};
 export function parseGuardianStory(input:unknown):GuardianStory {const data=input as GuardianStory;if(!data||typeof data.bossName!=='string'||!data.bossName.trim()||!Array.isArray(data.lines)||data.lines.length<2||data.lines.length>30||data.lines.some(line=>!validDialogueCue(line)||!line||!['god','angel'].includes(line.speaker)||typeof line.text!=='string'||!line.text.trim()||line.text.length>500||typeof line.red!=='boolean'||!Number.isFinite(line.durationMs)||line.durationMs<500||line.durationMs>30000)||data.lines[0].speaker!=='god'||data.lines.at(-1)?.speaker!=='angel')throw Error('中ボス後の会話設定を確認してください。');return data;}
 // 画像に文字を焼き込まず、JSONだけで神と天使の言葉・表示時間を変更できます。
 export const guardianStory=parseGuardianStory(rawStory);
+
+// 画像と表示名だけを抽選し、能力と攻撃パターンは共通の守護者設定を使います。
+export const guardianCandidates=[{kind:'cerberus',name:'断罪の番犬・ケルベロス'},{kind:'goblin-king',name:'断罪の王・ゴブリンキング'},{kind:'necromancer',name:'断罪の死霊術師・ネクロマンサー'}] as const;
+export function rollGuardian(random:()=>number){return guardianCandidates[Math.min(guardianCandidates.length-1,Math.max(0,Math.floor(random()*guardianCandidates.length)))];}
+export function guardianDisplayName(kind?:string):string{return guardianCandidates.find(candidate=>candidate.kind===kind)?.name??guardianStory.bossName;}

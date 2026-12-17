@@ -2,7 +2,7 @@
 import { SaveRepository, type SaveSlot } from './自動保存3枠と読み込み.ts';
 import { defaultBalance } from './ゲーム設定の読み込み確認.ts';
 import { allyDisplayName } from './職業ごとの仲間の基本設定.ts';
-import { floors } from './階層の順番と階段判定.ts';
+import { floors,resolveFloor } from './階層の順番と階段判定.ts';
 // クリア後の入口名は専用設定と揃えます。
 import afterstorySettings from '../public/調整設定/裏ボスの難易度調整.json' with {type:'json'};
 // 画像生成や外部フォントを使わず、5×7の四角い文字で作品名を描きます。
@@ -47,7 +47,7 @@ export function showTitle(repository: SaveRepository, onNew: (slot: SaveSlot) =>
   const button = (label: string, action: () => void, parent: HTMLElement = content) => { const element = document.createElement('button'); element.type = 'button'; element.textContent = label; element.onclick = () => { try { message.textContent = ''; action(); } catch (error) { message.textContent = error instanceof Error ? error.message : '読み込めませんでした。'; } }; parent.append(element); return element; };
   const page = (title: string) => { root.classList.add('is-subpage'); content.replaceChildren(); content.className = 'title-content title-subpage'; message.textContent = ''; const heading = document.createElement('h2'); heading.textContent = title; content.append(heading); };
   const focus = () => content.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
-  const description = (slot: SaveSlot) => slot.state === 'ready' ? (slot.data!.afterstory?(slot.data!.afterstory.inBattle?'街に落ちた影 — 討伐を再開':afterstorySettings.title)+' ／ 挑戦'+slot.data!.afterstory.attempts+'回・討伐'+slot.data!.afterstory.victories+'回':floors[slot.data!.floorIndex].label + ' ／ ' + allyDisplayName(slot.data!.progress.player.job, slot.data!.progress.player.level, defaultBalance) + ' Lv.' + slot.data!.progress.player.level) + ' ／ ' + new Date(slot.data!.savedAt).toLocaleString('ja-JP') : slot.state === 'empty' ? '空き' : slot.state === 'broken' ? '読み込めないデータ（保持中）' : '保存領域を利用できません';
+  const description = (slot: SaveSlot) => slot.state === 'ready' ? (slot.data!.afterstory?(slot.data!.afterstory.inBattle?'街に落ちた影 — 討伐を再開':afterstorySettings.title)+' ／ 挑戦'+slot.data!.afterstory.attempts+'回・討伐'+slot.data!.afterstory.victories+'回':resolveFloor(slot.data!.floorIndex,slot.data!.progress.dungeonRoute).label + ' ／ ' + allyDisplayName(slot.data!.progress.player.job, slot.data!.progress.player.level, defaultBalance) + ' Lv.' + slot.data!.progress.player.level) + ' ／ ' + new Date(slot.data!.savedAt).toLocaleString('ja-JP') : slot.state === 'empty' ? '空き' : slot.state === 'broken' ? '読み込めないデータ（保持中）' : '保存領域を利用できません';
   const confirm = (text: string, accept: () => void, back: () => void) => { page('確認'); const words = document.createElement('p'); words.textContent = text; content.append(words); button('この内容で進む', accept); button('やめる', back); focus(); };
   const controls = () => {
     page('操作方法');

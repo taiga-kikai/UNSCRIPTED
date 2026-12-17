@@ -26,4 +26,4 @@ test('窃盗の非致死攻撃も吸収し、FFでは回復しない',()=>{const
 // 矢の外縁が広がることを、中心線から19px離れた敵への実際の命中で確認します。
 test('弓の半径8pxと表示24×4を適用し、射線から少しずれた敵にも当たる',()=>{const g=game('archer'),e=enemy(g,1000,500,419);(g as any).fireAllyShot(g.player,0);assert.equal(g.allyShots[0].radius,8);for(let i=0;i<20;i++)g.step(50,idle);assert.ok(e.hp<1000);assert.equal(b.archerArrowVisualLength,24);assert.equal(b.archerArrowVisualWidth,4);});
 // 合計レベルによる成長は維持し、HPは変更前に戻し、攻撃を受ける広さだけを増やします。
-test('中ボスとラスボスのHPは変更前を維持',()=>{for(const level of [1,24,45]){assert.equal(guardianPower(level,b).maxHp,600+level*110);assert.equal(finalBossPower(level,b).maxHp,1500+level*200);}});
+test('中ボスHPは維持し、本編ラスボスHPは強化設定を反映',()=>{for(const level of [1,24,45]){assert.equal(guardianPower(level,b).maxHp,600+level*110);assert.equal(finalBossPower(level,b).maxHp,2200+level*280);}});

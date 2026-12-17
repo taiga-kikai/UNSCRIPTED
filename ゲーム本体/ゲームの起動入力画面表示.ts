@@ -77,7 +77,7 @@ import { knightStats, experienceRequired } from './経験値レベル覚醒の�
 // 右上の地図は、Tiledの部屋と現在のキャラ座標から描きます。
 import { Minimap } from './敵味方が動く小地図.ts';
 // 今回の仮の階層順序と、階段を踏んだ判定を読み込みます。
-import { floors, stairCell } from './階層の順番と階段判定.ts';
+import { floors, stairCell,allFloorMaps,resolveFloor,rollDungeonRoute,legacyRoute,applyFloorRole,type DungeonRoute } from './階層の順番と階段判定.ts';
 // 宝箱の絵は通れる床に戻し、開閉できる物として別に描きます。
 import { isChestTile } from './タイル番号と通行判定.ts';
 // 装備の見え方を定義します。画像編集HTMLの出力と同じ項目です。
@@ -123,11 +123,12 @@ class TrainingRoom extends Phaser.Scene {
   // 動かない像の画像は敵の画像と別管理し、起動時に像だけ消します。
   private statueSprites = new Map<string,Phaser.GameObjects.Image>();
   // 階層移動時だけ戦闘データを受け取り、再挑戦では第1層へ戻します。
+  private dungeonRoute:DungeonRoute=legacyRoute;
   private floorIndex = 0; private carriedBattle?: Battle; private lastStair?: string; private stairsOpen = false; private changingFloor = false;
   // シーン名をPhaserへ登録します。
   constructor() { super('TrainingRoom'); }
   // シーンを切り替える際の、内部データだけを受け取ります。
-  init(data: { floorIndex?: number; carryBattle?: Battle } = {}): void { const floor = data.floorIndex ?? pendingRestore?.floorIndex ?? (pendingAfterstory?4+pendingAfterstory.arena:0); this.floorIndex = Number.isInteger(floor) && floor >= 0 && floor < floors.length ? floor : 0; this.carriedBattle = data.carryBattle; }
+  init(data: { floorIndex?: number; carryBattle?: Battle } = {}): void { const floor = data.floorIndex ?? pendingRestore?.floorIndex ?? (pendingAfterstory?4+pendingAfterstory.arena:0); this.floorIndex = Number.isInteger(floor) && floor >= 0 && floor < floors.length ? floor : 0; this.carriedBattle = data.carryBattle; this.dungeonRoute=data.carryBattle?.dungeonRoute??pendingRestore?.progress.dungeonRoute??(pendingRestore?legacyRoute:rollDungeonRoute()); }
   // マップと絵はすべて同じプロジェクトのローカルファイルです。
   preload(): void {
     // Viteの配置先が変わっても同じ相対フォルダーから読みます。
@@ -135,7 +136,7 @@ class TrainingRoom extends Phaser.Scene {
     // セリフを外部ファイルにして、文章だけを後から変更できます。
     this.load.json('angel-lines',base+'会話データ/天使のサポート会話.json');
     // TiledのJSONをPhaserのタイルマップとして読み込みます。
-    for (const floor of floors) this.load.tilemapTiledJSON(floor.key, `${base}マップ/${floor.file}`);
+    for (const floor of allFloorMaps) this.load.tilemapTiledJSON(floor.key, `${base}マップ/${floor.file}`);
     // 床と壁、輪郭と陰影を整えた4コマのスライムを読みます。
     this.load.image('tiles', imagePath(`${base}素材/地形とモンスター/洞窟の地形タイル.png`)); this.load.spritesheet('slime', imagePath(`${base}素材/地形とモンスター/スライムの歩行コマ.png`), { frameWidth: 64, frameHeight: 64 });
     // 属性スライムは同じ4コマ、属性スケルトンは同じ体格で色違いを読みます。
@@ -205,19 +206,20 @@ class TrainingRoom extends Phaser.Scene {
     // 不正なマップや設定があっても、理由を画面へ表示します。
     try {
       // Phaserが読んだ元のTiledデータを検証します。
-      const room = parseRoom(this.cache.tilemap.get(floors[this.floorIndex].key)?.data), baseBalance = parseBalance(this.cache.json.get('balance'));
+      const room = parseRoom(this.cache.tilemap.get(resolveFloor(this.floorIndex,this.dungeonRoute).key)?.data), baseBalance = parseBalance(this.cache.json.get('balance'));
       // 裏ボス用の強さは別設定から作り、本編の値は変更しません。
       const balance=this.floorIndex>=4?afterstoryBalance(baseBalance):baseBalance;
       // 天使の設定を検証し、案内欄の顔と名前を表示します。
       this.angelLines=parseAngelLines(this.cache.json.get('angel-lines')); ui<HTMLImageElement>('angel-portrait').src=import.meta.env.BASE_URL+this.angelLines.portrait; ui('angel-heading').textContent=this.angelLines.name+'のサポート';
       const newAdventure=!this.carriedBattle && !pendingRestore;
       // ファイル名を部屋の識別名にし、再入場でも同じ像を再起動しません。
-      room.roomId=floors[this.floorIndex].file;room.analysisFloor=this.floorIndex<3?this.floorIndex+1:undefined;
+      applyFloorRole(room,this.floorIndex,this.dungeonRoute);
       // 設定から戦闘を初期化します。
       this.battle = this.carriedBattle ?? new Battle(room, balance);
       // 続きからは検証済みの現在地・成長・敵・宝箱を復元します。
       const resumed = pendingRestore;
       if (this.carriedBattle) this.battle.enterRoom(room); else if (resumed) { this.battle.restoreCheckpoint(resumed.progress); if (resumed.live) this.battle.restoreLiveState(resumed.live); } else if(pendingAfterstory){applyAfterstoryLoadout(this.battle,pendingAfterstory);pendingAfterstory=undefined;}else this.battle.configureParty(selectedParty);
+      this.battle.dungeonRoute=[...this.dungeonRoute];
       this.carriedBattle = undefined; pendingRestore = undefined;
       activeBattle = this.battle; activeFloor = this.floorIndex;
       // 再開時は一時停止で迎え、不意に敵から攻撃されないようにします。旧入口保存はここで更新します。
@@ -227,7 +229,7 @@ class TrainingRoom extends Phaser.Scene {
       // 初回だけ挨拶し、階層移動で挨拶を繰り返しません。
       if(newAdventure)this.battle.comments.add(this.angelLines.greetings[0],this.battle.elapsed,'dialogue',this.angelLines.name);
       // 到着点が階段と重なっていても、その場で再び確認を出さないようにします。
-      this.lastStair = stairCell(room, this.battle.player); ui('floor-label').textContent = floors[this.floorIndex].label; this.battle.comments.add(floors[this.floorIndex].label+(resumed?'の冒険を再開':'へ到着'),this.battle.elapsed);
+      this.lastStair = stairCell(room, this.battle.player); ui('floor-label').textContent = resolveFloor(this.floorIndex,this.dungeonRoute).label; this.battle.comments.add(resolveFloor(this.floorIndex,this.dungeonRoute).label+(resumed?'の冒険を再開':'へ到着'),this.battle.elapsed);
       ui('event-comments').replaceChildren(); delete ui('event-comments').dataset.comments;
       // 地形はゲームと同じ検証済みデータを使い、食い違いを防ぎます。
       this.minimap = new Minimap(ui('minimap') as HTMLCanvasElement, room);
@@ -236,7 +238,7 @@ class TrainingRoom extends Phaser.Scene {
       // カメラが部屋の外へ進まないよう、マップ全体を移動範囲にします。
       this.cameras.main.setZoom(1).setBounds(0, 0, room.width * room.tileSize, room.height * room.tileSize);
       // タイルセット名とレイヤー名は、Tiledの編集契約と同じです。
-      const map = this.make.tilemap({ key: floors[this.floorIndex].key }), tiles = map.addTilesetImage('training-tiles', floors[this.floorIndex].tiles);
+      const map = this.make.tilemap({ key: resolveFloor(this.floorIndex,this.dungeonRoute).key }), tiles = map.addTilesetImage('training-tiles', resolveFloor(this.floorIndex,this.dungeonRoute).tiles);
       // タイルセットが使えない場合は、編集手順へ戻れるエラーにします。
       if (!tiles) throw Error('training-tilesタイルセットを読み込めません。');
       // 共通階段を登録したマップでは、通常のタイルと一緒に描きます。
@@ -343,7 +345,7 @@ class TrainingRoom extends Phaser.Scene {
     // 入力を持ち越して、選択を閉じた直後に攻撃しないようにします。
     this.stairsOpen = true; this.battle!.paused = true; this.attackQueued = false; this.dodgeQueued = false; this.skillQueued = undefined; this.input.keyboard?.resetKeys();
     // 未作成の第3層へ、空のマップとして移動させないようにします。
-    const next = floors[this.floorIndex + 1]; ui('stairs-detail').textContent = next ? `${next.label}へ降りますか？ レベル・HP・経験値は引き継ぎます。` : 'この先の階層は準備中です。今回はここまで探索できます。'; (ui('descend') as HTMLButtonElement).disabled = !next;
+    const next = resolveFloor(this.floorIndex + 1,this.dungeonRoute); ui('stairs-detail').textContent = next ? `${next.label}へ降りますか？ レベル・HP・経験値は引き継ぎます。` : 'この先の階層は準備中です。今回はここまで探索できます。'; (ui('descend') as HTMLButtonElement).disabled = !next;
     // 確認中は通常のメニューを重ねません。
     ui('pause-menu').hidden = true; ui('stairs-dialog').hidden = false; ui('battle-status').textContent = '階段 — 選択中は一時停止'; ui(next ? 'descend' : 'stay').focus();
   }
@@ -352,7 +354,7 @@ class TrainingRoom extends Phaser.Scene {
   // 移動先のデータが使えることを先に確かめ、失敗時は現在の階層を残します。
   private descend(): void {
     // 二重クリックや未作成の階層への移動を止めます。
-    const battle = this.battle, next = floors[this.floorIndex + 1]; if (!battle || !battle.stairsUnlocked || !next || !this.stairsOpen || this.changingFloor) return;
+    const battle = this.battle, next = resolveFloor(this.floorIndex + 1,this.dungeonRoute); if (!battle || !battle.stairsUnlocked || !next || !this.stairsOpen || this.changingFloor) return;
     // マップの読み込み失敗で、現在のキャラ状態を失わないようにします。
     try { parseRoom(this.cache.tilemap.get(next.key)?.data); } catch (error) { ui('stairs-detail').textContent = `移動先を確認してください：${error instanceof Error ? error.message : 'マップが不正です'} 「残る」で戻れます。`; return; }
     // 短い暗転中は選択ボタンを無効にして、1回だけ移動します。
@@ -663,7 +665,7 @@ class TrainingRoom extends Phaser.Scene {
       if (slime.phase === 'warning') { const radius = slime.boss ? b.bossBlastRadius : b.slimeBlastRadius, charge = 1 - (slime.until - now) / (slime.boss ? b.bossWarningMs : b.slimeWarningMs); this.effects.fillStyle(0xed755c, 0.08 + charge * 0.2).fillCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf39173, 0.95).strokeCircle(slime.blast.x, slime.blast.y, radius); this.effects.lineStyle(2, 0xf8c2a1, 0.9).strokeCircle(slime.blast.x, slime.blast.y, Math.max(2, radius * charge)); }
     });
     // ボスが画面外でも確認できる、上部固定のHPと数値を更新します。
-    const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=battle.room.echoBoss?afterstoryConfig.bossName:boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?guardianStory.bossName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
+    const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=battle.room.echoBoss?afterstoryConfig.bossName:boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?battle.guardianName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
     // 名前と避け方をHPバー下へ表示し、初見でも安全地帯を理解できるようにします。
     const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=battle.room.echoBoss?battle.echoDuelMessage:state&&boss?.phase==='warning'?(battle.room.echoBoss&&state.pattern===1?echoVolleyNames[state.echoVolley??0]:bossPatternNames[state.pattern])+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=battle.room.echoBoss?'攻撃順は同じです。隙間と反撃の合図を覚えて攻略しよう。':state?.tendency.reasons.join('／')??'';
     // 画面上のHPと残り敵数を更新します。
@@ -793,7 +795,7 @@ let activeBattle: Battle | undefined, activeFloor = 0, lastSaveWall = 0;
 function persistAdventure(battle: Battle, floor: number): void {
   lastSaveWall = Date.now();
   if (battle.result !== 'playing') return;
-  try { const data = createLiveSave(floor, battle.checkpointProgress(), battle.liveState(), battle.balance,activeAfterstory); const result = saves.write(activeSlot, data, expectedSaveRaw); expectedSaveRaw = result.raw; saveSucceeded = true; ui('save-status').textContent = '自動保存済み：' + floors[floor].label + ' ／ ' + new Date(data.savedAt).toLocaleTimeString('ja-JP'); }
+  try { const data = createLiveSave(floor, battle.checkpointProgress(), battle.liveState(), battle.balance,activeAfterstory); const result = saves.write(activeSlot, data, expectedSaveRaw); expectedSaveRaw = result.raw; saveSucceeded = true; ui('save-status').textContent = '自動保存済み：' + resolveFloor(floor,battle.dungeonRoute).label + ' ／ ' + new Date(data.savedAt).toLocaleTimeString('ja-JP'); }
   catch (error) { saveSucceeded = false; ui('save-status').textContent = error instanceof Error ? error.message : '自動保存できませんでした。'; }
 }
 // 終了時の保存は同期処理で行います。ブラウザーの強制終了時は直近2秒以内の保存から再開します。

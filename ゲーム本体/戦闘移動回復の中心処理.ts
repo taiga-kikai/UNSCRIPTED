@@ -1,3 +1,5 @@
+// 冒険中の抽選結果を保存し、階層移動や再開で引き直さないようにします。
+import type {DungeonRoute} from './階層の順番と階段判定.ts';
 // 専用回避戦の図形・時計を、表示と同じ規則で扱います。
 import {createEchoDuel,beginEchoCycle,echoDuelDanger,echoEscapeGoal,recordEchoMarks,duelRules,duelNames} from './裏ボスの攻撃パターンと回避判定.ts';
 // 影の傷は裏ボスの実被弾と、全回復手段の共通入口で扱います。
@@ -18,7 +20,7 @@ import {finalBossPower,finalBossStats,type FinalBossState} from './本編ラス�
 import afterstorySettings from '../public/調整設定/裏ボスの難易度調整.json' with {type:'json'};
 import {echoVolleyAngles,echoHitPower,type EchoVolley} from './裏ボスの旧弾幕と威力上限.ts';
 // 階段の守護者と神の割り込み会話を共通設定から読みます。
-import {guardianPower,guardianStory,type GuardianPower,type GuardianEvent} from './中ボスの出現と討伐イベント.ts';
+import {guardianPower,guardianStory,rollGuardian,guardianDisplayName,type GuardianPower,type GuardianEvent} from './中ボスの出現と討伐イベント.ts';
 // 入手品・成長・蘇生の文章を、上書きせずコメント欄へ残します。
 import { CommentFeed } from './イベントの会話履歴.ts';
 // 属性敵の攻撃・免疫・自然出現を共通定義から読みます。
@@ -149,9 +151,10 @@ export class Battle {
     this.knights = (room.knights ?? []).map(point => makeKnight(point, this.knightId++, balance));
   }
   // 階層入口の状態を、JSONへ保存できる値だけの新しいデータにします。
+  dungeonRoute?:DungeonRoute;
   checkpointProgress(): CheckpointProgress {
     const saveMember = (member: Knight, player = false): SavedMember => ({ job: member.job, level: member.level, experience: member.experience, hp: member.hp, weapon: player ? this.equippedWeapon : member.weapon ?? 'starter', rescued: member.rescued, x: member.x, y: member.y });
-    return { tutorialSeen: this.tutorialSeen, player: saveMember(this.player, true), members: this.knights.map(member => saveMember(member)), potionCount: this.potionCount, weaponCounts: { ...this.weaponCounts }, stolenKills: { ...this.stolen.kills }, stolenEquipped: this.stolen.equipped, floorReports: this.floorReports.map(report => ({ ...report, totals: { ...report.totals } })), floorStyles: this.floorStyles.map(style => ({ ...style })) };
+    return { ...(this.dungeonRoute?{dungeonRoute:[...this.dungeonRoute] as DungeonRoute}:{}),tutorialSeen: this.tutorialSeen, player: saveMember(this.player, true), members: this.knights.map(member => saveMember(member)), potionCount: this.potionCount, weaponCounts: { ...this.weaponCounts }, stolenKills: { ...this.stolen.kills }, stolenEquipped: this.stolen.equipped, floorReports: this.floorReports.map(report => ({ ...report, totals: { ...report.totals } })), floorStyles: this.floorStyles.map(style => ({ ...style })) };
   }
   // 現在地・敵・宝箱・経過時間を値だけに写します。関数で予約した攻撃や短い弾の演出は含めません。
   liveState(): LiveState {
@@ -198,6 +201,7 @@ export class Battle {
   // 検証済みのデータを新しいBattleへだけ適用し、入口からその階層をやり直します。
   restoreCheckpoint(progress: CheckpointProgress): void {
     if (this.elapsed !== 0) throw Error('再開は新しい戦闘で行ってください。');
+    this.dungeonRoute=progress.dungeonRoute?[...progress.dungeonRoute]:undefined;
     const b = this.balance, saved = progress.player; this.tutorialSeen = progress.tutorialSeen ?? false;
     // 主人公の位置は現在のTiled入口を使い、編集後の壁の中へ復元しません。
     this.player = { ...makeKnight({ ...this.room.player, job: saved.job }, -1, b), ...this.room.player, level: saved.level, experience: saved.experience, hp: Math.min(saved.hp, knightStats(saved.level, b, saved.job).maxHp), rescued: true, angle: 0, dodgeX: 0, dodgeY: 0 };
@@ -485,16 +489,18 @@ export class Battle {
   get guardianTalking():boolean{return this.guardianEvent?.phase==='talking';}
   // 中ボスが出る前から、天使の締めの言葉が終わるまで階段を封鎖します。
   get stairsUnlocked():boolean{return !this.room.stairGuardian||this.guardianEvent?.phase==='complete';}
-  get guardianLine(){const event=this.guardianEvent;return event?.phase==='talking'?{...guardianStory.lines[event.line],text:guardianStory.lines[event.line].text.replaceAll('{boss}',guardianStory.bossName),elapsedMs:event.lineElapsed,pending:event.lineElapsed<cueDelay(guardianStory.lines[event.line])}:undefined;}
+  // 名前は保存された中ボスの種類から決め、再開時も同じ相手を表示します。
+  get guardianName():string{return guardianDisplayName(this.guardianEvent?.enemy.species);}
+  get guardianLine(){const event=this.guardianEvent;return event?.phase==='talking'?{...guardianStory.lines[event.line],text:guardianStory.lines[event.line].text.replaceAll('{boss}',this.guardianName),elapsedMs:event.lineElapsed,pending:event.lineElapsed<cueDelay(guardianStory.lines[event.line])}:undefined;}
   // 会話の時計だけを進め、戦闘時間・毒・敵の攻撃・スキルCDは止めます。
-  private advanceGuardianDialogue(delta:number):void {const event=this.guardianEvent;if(!event||event.phase!=='talking')return;event.lineElapsed+=Math.min(50,Math.max(0,delta));const line=guardianStory.lines[event.line];if(line.speaker==='angel'&&event.announcedLine!==event.line&&event.lineElapsed>=cueDelay(line)){this.comments.add(line.text,this.elapsed,'dialogue','天使');event.announcedLine=event.line;}if(event.lineElapsed<cueTotalMs({...line,text:line.text.replaceAll('{boss}',guardianStory.bossName)}))return;event.lineElapsed=0;event.line++;if(event.line>=guardianStory.lines.length){event.phase='complete';this.comments.add('階段を覆っていた力が消えました。先へ進めますよ。',this.elapsed,'dialogue','天使');return;}event.announcedLine=undefined;}
+  private advanceGuardianDialogue(delta:number):void {const event=this.guardianEvent;if(!event||event.phase!=='talking')return;event.lineElapsed+=Math.min(50,Math.max(0,delta));const line=guardianStory.lines[event.line];if(line.speaker==='angel'&&event.announcedLine!==event.line&&event.lineElapsed>=cueDelay(line)){this.comments.add(line.text,this.elapsed,'dialogue','天使');event.announcedLine=event.line;}if(event.lineElapsed<cueTotalMs({...line,text:line.text.replaceAll('{boss}',this.guardianName)}))return;event.lineElapsed=0;event.line++;if(event.line>=guardianStory.lines.length){event.phase='complete';this.comments.add('階段を覆っていた力が消えました。先へ進めますよ。',this.elapsed,'dialogue','天使');return;}event.announcedLine=undefined;}
   // 階段から10マスで一度だけ出現。3人の合計レベルは生死を問わず出現時に固定します。
   private triggerGuardian():void {if(!this.room.stairGuardian||this.guardianEvent||this.player.hp<=0)return;const stairs=this.room.stairs?.find(p=>Math.hypot(p.x-this.player.x,p.y-this.player.y)<=this.balance.guardianTriggerTiles*32);if(!stairs)return;
     // 主人公からつながった床を探索し、壁・宝箱・生物と重ならない場所を探します。
     const start={x:Math.floor(this.player.x/32),y:Math.floor(this.player.y/32)},queue=[start],seen=new Set([start.x+','+start.y]);let spot:Point|undefined,best=-Infinity;
     for(let i=0;i<queue.length;i++){const cell=queue[i],point={x:(cell.x+.5)*32,y:(cell.y+.5)*32},distance=Math.hypot(point.x-this.player.x,point.y-this.player.y);if(Math.hypot(point.x-stairs.x,point.y-stairs.y)<=6*32&&distance>=3*32&&canStand(this.room,point.x,point.y,16)&&[...this.slimes.filter(e=>e.hp>0),...this.knights,...this.chests,...this.statues].every(p=>Math.hypot(p.x-point.x,p.y-point.y)>=48)&&distance>best){spot=point;best=distance;}for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const x=cell.x+dx,y=cell.y+dy,key=x+','+y;if(seen.has(key)||!canStand(this.room,(x+.5)*32,(y+.5)*32,16))continue;seen.add(key);queue.push({x,y});}}
     // 狭い編集マップでは壁へ無理に置かず、広い床へ移動したフレームで再試行します。
-    if(!spot)return;const total=this.player.level+this.knights.filter(k=>k.rescued).reduce((sum,k)=>sum+k.level,0),power=guardianPower(total,this.balance),enemy={...this.makeSlime({...spot,kind:'cerberus'}),spawnStats:undefined,guardian:power,hp:power.maxHp,renderScale:this.balance.guardianRenderScale,guardianAttack:0};this.slimes.push(enemy);this.guardianEvents.set(this.room.roomId??'stair-guardian',{phase:'fighting',enemyId:enemy.id,line:0,lineElapsed:0,enemy});this.comments.add(guardianStory.bossName+'が現れました！ 階段の封印を解くには、この守護者を倒す必要があります……！',this.elapsed,'dialogue','天使');
+    if(!spot)return;const total=this.player.level+this.knights.filter(k=>k.rescued).reduce((sum,k)=>sum+k.level,0),power=guardianPower(total,this.balance),candidate=rollGuardian(this.random),enemy={...this.makeSlime({...spot,kind:candidate.kind}),spawnStats:undefined,guardian:power,hp:power.maxHp,renderScale:this.balance.guardianRenderScale,guardianAttack:0};this.slimes.push(enemy);this.guardianEvents.set(this.room.roomId??'stair-guardian',{phase:'fighting',enemyId:enemy.id,line:0,lineElapsed:0,enemy});this.comments.add(this.guardianName+'が現れました！ 階段の封印を解くには、この守護者を倒す必要があります……！',this.elapsed,'dialogue','天使');
   }
   // 専用AIは認知距離で帰還せず、壁の向こうでも道を探して追跡します。
   private advanceGuardian(enemy:Slime,target:Point,dt:number):void {const b=this.balance,power=enemy.guardian!,rage=enemy.hp/power.maxHp<=b.guardianEnragePercent/100?b.guardianEnrageMultiplier:1,mode=(enemy.guardianAttack??0)%3,range=(mode===0?b.guardianBiteRadiusTiles:mode===1?10:12)*32;

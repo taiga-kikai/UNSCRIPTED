@@ -59,7 +59,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          60,
+          56
+        ],
+        "offHandBehind": false
       },
       {
         "source": [
@@ -77,7 +82,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          61,
+          55
+        ],
+        "offHandBehind": false
       },
       {
         "source": [
@@ -95,7 +105,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          60,
+          53
+        ],
+        "offHandBehind": false
       },
       {
         "source": [
@@ -113,7 +128,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          60,
+          52
+        ],
+        "offHandBehind": false
       }
     ],
     [
@@ -133,7 +153,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          49,
+          53
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -151,7 +176,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          49,
+          55
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -169,7 +199,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          48,
+          56
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -187,7 +222,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          48,
+          55
+        ],
+        "offHandBehind": true
       }
     ],
     [
@@ -207,7 +247,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          46,
+          53
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -225,7 +270,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          45,
+          53
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -243,7 +293,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          46,
+          53
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -261,7 +316,12 @@
           "behind": false,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          45,
+          54
+        ],
+        "offHandBehind": true
       }
     ],
     [
@@ -281,7 +341,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          36,
+          55
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -299,7 +364,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          36,
+          56
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -317,7 +387,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          37,
+          58
+        ],
+        "offHandBehind": true
       },
       {
         "source": [
@@ -335,7 +410,12 @@
           "behind": true,
           "hideGear": false,
           "flipX": false
-        }
+        },
+        "offHand": [
+          37,
+          59
+        ],
+        "offHandBehind": true
       }
     ]
   ],
@@ -516,5 +596,6 @@
       ],
       "handDetected": true
     }
-  ]
+  ],
+  "_comment_borrowedHands": "他職の武器を持つときもhandは本人の右手。offHandは左手、offHandBehindは体の後ろへ隠すかを指定。武器画像の柄の位置は元職業のgearGripを使う。"
 }

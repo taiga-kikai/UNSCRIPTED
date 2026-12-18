@@ -4,6 +4,12 @@
 
 PCのブラウザーで遊べます。キーボード・マウス操作に対応。
 
+## 📽️ [発表スライドを見る](https://docs.google.com/presentation/d/1dwEAKrP39ONkckPNsmp4tBnMPhdILrI_UhZotIancsg/preview)
+
+ゲーム概要、制作のきっかけ、FF・スキル奪取の実装の工夫、今後の展望を紹介しています。プレイ動画も掲載しています。
+
+[![UNSCRIPTEDの発表スライドの表紙](プレゼン資料/スライドの表紙.png)](https://docs.google.com/presentation/d/1dwEAKrP39ONkckPNsmp4tBnMPhdILrI_UhZotIancsg/preview)
+
 [全12マップの一覧](全マップの一覧.html) ／ [マップの完成内容と編集方法](public/マップ/README.md)
 
 **コード名を日本語で探す → [全ファイル名の日本語訳と役割一覧](ファイル名の日本語訳.md)**

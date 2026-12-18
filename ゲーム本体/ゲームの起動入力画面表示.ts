@@ -34,7 +34,7 @@ import {afterstoryConfig,afterstoryBalance,applyAfterstoryLoadout,completeAfters
 import {showAfterstoryPreparation,playAfterstoryVictory} from './裏ボスの会話と編成画面.ts';
 // 神の割り込み中だけ、天使欄を専用の大きなメッセージへ切り替えます。
 import {renderGuardianTransmission} from './中ボス討伐後の神の会話画面.ts';
-import {guardianStory} from './中ボスの出現と討伐イベント.ts';
+import {guardianStory,guardianAppearance} from './中ボスの出現と討伐イベント.ts';
 // ゲーム起動時は神託の物語を先に再生し、探索開始後だけPhaserを動かします。
 import {startOpening} from './導入の会話と職業選択画面.ts';
 import './opening.css';
@@ -616,9 +616,10 @@ class TrainingRoom extends Phaser.Scene {
       // 倒した敵は見えなくします。
       if (slime.hp <= 0) return;
       // 新しく出現した敵だけ画像を作り、敵番号に結び付けます。
-      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.finalBoss?(slime.finalBoss.form===1?'final-shadow':'final-divine'):slime.guardian?'cerberus':slime.boss ? 'god' : slime.species??slime.beast??(slime.skeleton?'skeleton':'slime')+(slime.variant&&slime.variant!=='normal'?'-'+slime.variant:'')).setOrigin(0.5,1).setScale(slime.renderScale??1));
-      // 同じ敵には同じ画像を使い続けます。
+      if (!this.enemies.has(slime.id)) this.enemies.set(slime.id, this.add.sprite(slime.x, slime.y, slime.finalBoss?(slime.finalBoss.form===1?'final-shadow':'final-divine'):slime.guardian?guardianAppearance(slime.species,b).texture:slime.boss ? 'god' : slime.species??slime.beast??(slime.skeleton?'skeleton':'slime')+(slime.variant&&slime.variant!=='normal'?'-'+slime.variant:'')).setOrigin(0.5,1).setScale(slime.renderScale??1));
+      // 保存済みの中ボスも本人の画像を使い、全候補を同じ倍率で表示します。
       const sprite = this.enemies.get(slime.id)!;
+      if(slime.guardian){const appearance=guardianAppearance(slime.species,b);sprite.setTexture(appearance.texture).setScale(appearance.scale);}
       // 半分以下の変身は画像だけ切り替え、サイズとHPを維持します。
       if(slime.finalBoss)sprite.setTexture(slime.finalBoss.form===1?'final-shadow':'final-divine');
       // 生きている敵は小さく上下動します。

@@ -20,3 +20,6 @@ export const guardianStory=parseGuardianStory(rawStory);
 export const guardianCandidates=[{kind:'cerberus',name:'断罪の番犬・ケルベロス'},{kind:'goblin-king',name:'断罪の王・ゴブリンキング'},{kind:'necromancer',name:'断罪の死霊術師・ネクロマンサー'}] as const;
 export function rollGuardian(random:()=>number){return guardianCandidates[Math.min(guardianCandidates.length-1,Math.max(0,Math.floor(random()*guardianCandidates.length)))];}
 export function guardianDisplayName(kind?:string):string{return guardianCandidates.find(candidate=>candidate.kind===kind)?.name??guardianStory.bossName;}
+
+// 名前と同じ候補から画像を選び、全中ボスをケルベロスと同じ表示倍率・被弾半径にそろえます。
+export function guardianAppearance(kind:string|undefined,b:Balance){return {texture:guardianCandidates.find(candidate=>candidate.kind===kind)?.kind??'cerberus',scale:b.guardianRenderScale,hitRadius:b.guardianHitRadius};}

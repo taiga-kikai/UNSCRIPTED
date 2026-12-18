@@ -20,7 +20,7 @@ import {finalBossPower,finalBossStats,type FinalBossState} from './本編ラス�
 import afterstorySettings from '../public/調整設定/裏ボスの難易度調整.json' with {type:'json'};
 import {echoVolleyAngles,echoHitPower,type EchoVolley} from './裏ボスの旧弾幕と威力上限.ts';
 // 階段の守護者と神の割り込み会話を共通設定から読みます。
-import {guardianPower,guardianStory,rollGuardian,guardianDisplayName,type GuardianPower,type GuardianEvent} from './中ボスの出現と討伐イベント.ts';
+import {guardianAppearance,guardianPower,guardianStory,rollGuardian,guardianDisplayName,type GuardianPower,type GuardianEvent} from './中ボスの出現と討伐イベント.ts';
 // 入手品・成長・蘇生の文章を、上書きせずコメント欄へ残します。
 import { CommentFeed } from './イベントの会話履歴.ts';
 // 属性敵の攻撃・免疫・自然出現を共通定義から読みます。
@@ -631,7 +631,7 @@ export class Battle {
   private clearAllyEffects(member: Knight): void { clearEchoWounds(member); this.normalFollowups=this.normalFollowups.filter(hit=>hit.owner!==member); this.ailments=this.ailments.filter(effect=>statusKey(effect.target)!==(member===this.player?'player':'ally:'+member.id)); member.slowUntil=0; this.stolen.buffs=this.stolen.buffs.filter(buff=>buff.body!==member); member.warriorBuffUntil = 0; member.guardUntil = 0; member.counterUntil = 0; member.stealUntil=0; member.hasteUntil = 0; member.stealthUntil = 0; member.dance=undefined; member.charge = undefined; member.doubleHit = undefined; member.homingUntil = 0; member.snipe = undefined; member.dodgeUntil = 0; member.ffMove = undefined; member.safetyWaitUntil = 0; member.warningMove = undefined; member.escapingUntil = 0; this.attackWarnings = this.attackWarnings.filter(warning => warning.ownerId !== member.id); }
   // 同じ扇・同じ壁判定を、敵と味方の両方に使います。
   // これはボスが攻撃を受ける広さだけです。移動の壁判定や、ボスが与える攻撃範囲は変えません。
-  private bossHitRadius(enemy:Point):number {const boss=enemy as Slime;return boss.guardian?this.balance.guardianHitRadius:boss.boss||boss.finalBoss?this.balance.finalBossHitRadius:0;}
+  private bossHitRadius(enemy:Point):number {const boss=enemy as Slime;return boss.guardian?guardianAppearance(boss.species,this.balance).hitRadius:boss.boss||boss.finalBoss?this.balance.finalBossHitRadius:0;}
   // 普通の敵の命中判定は従来どおり、ボスだけ大きい円として攻撃を受けます。
   private enemyHitRadius(enemy:Slime):number{return this.bossHitRadius(enemy)||this.balance.slimeRadius;}
   private inFan(origin: Point, point: Point, angle: number, range: number, arc: number, radius=0): boolean {

@@ -669,6 +669,10 @@ class TrainingRoom extends Phaser.Scene {
     const boss = battle.slimes.find(enemy => enemy.guardian&&enemy.hp>0)??battle.slimes.find(enemy => enemy.boss); const bossMax=boss?enemyMaxHp(boss,b):1; ui('boss-name').textContent=battle.room.echoBoss?afterstoryConfig.bossName:boss?.finalBoss?(boss.finalBoss.form===1?'筋書きを守る影':'世界を記す神'):boss?.guardian?battle.guardianName:'天空の守護神（仮）'; ui('boss-hp').setAttribute('aria-label',ui('boss-name').textContent+'のHP'); ui('boss-hud').hidden = !boss; ui('game-panel').classList.toggle('has-boss', !!boss); if (boss) { ui('boss-fill').style.width = `${100 * boss.hp / bossMax}%`; ui('boss-hp').setAttribute('aria-valuemax', String(bossMax)); ui('boss-hp').setAttribute('aria-valuenow', String(boss.hp)); ui('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${bossMax}`; }
     // 名前と避け方をHPバー下へ表示し、初見でも安全地帯を理解できるようにします。
     const bossPattern=ui('boss-pattern'),state=boss?.finalBoss;bossPattern.textContent=battle.room.echoBoss?battle.echoDuelMessage:state&&boss?.phase==='warning'?(battle.room.echoBoss&&state.pattern===1?echoVolleyNames[state.echoVolley??0]:bossPatternNames[state.pattern])+(state.pattern===4?'：緑の円へ近づいて！':state.pattern===3?'：ボスの足元から離れて！':'：予兆を避けて！'):'';bossPattern.title=battle.room.echoBoss?'攻撃順は同じです。隙間と反撃の合図を覚えて攻略しよう。':state?.tendency.reasons.join('／')??'';
+    // 反撃中だけ金色の合図を出し、戦闘時計の残り秒数をボスHPの下へ表示します。
+    const opportunity=battle.room.echoBoss&&!!boss&&boss.hp>0&&battle.echoDuel?.phase==='opening',cue=ui('echo-opening-cue');
+    cue.hidden=!opportunity;ui('game-panel').classList.toggle('echo-opening',opportunity);
+    if(opportunity){const remaining=Math.max(0,(battle.echoDuel!.until-now)/1000);bossPattern.textContent='⚔ 反撃チャンス！ 攻撃が通る — 残り'+remaining.toFixed(1)+'秒';}
     // 画面上のHPと残り敵数を更新します。
     ui('hp-fill').style.width = `${100 * p.hp / stats.maxHp}%`; ui('hp-text').textContent = `${Number(p.hp.toFixed(1))} / ${stats.maxHp} HP`;
     // 選んだ職業の顔と、現在のスキル名を反映します。

@@ -17,6 +17,8 @@
       <div id="floor-label" class="floor-label">第1層・洞窟</div>
       <!-- ボスHPはカメラに追従させず、画面上部へ常に表示します。 -->
       <div id="boss-hud" hidden><b id="boss-name">天空の守護神（仮）</b><div id="boss-hp" role="progressbar" aria-label="天空の守護神のHP" aria-valuemin="0" aria-valuemax="600" aria-valuenow="600"><i id="boss-fill"></i></div><small id="boss-hp-text"></small><div id="boss-pattern" aria-live="polite"></div></div>
+      <!-- 反撃開始を画面上に大きく知らせ、操作や照準は遮りません。 -->
+      <div id="echo-opening-cue" hidden role="status"><strong>反撃チャンス！</strong><span>今なら攻撃が通る！</span></div>
       <div id="game" tabindex="0" aria-label="ゲーム画面。WASD移動、左クリックまたはUで攻撃、Space回避"></div>
       <!-- レベルアップを操作を止めずに報告し、読み上げ機能にも伝えます。 -->
       <!-- 数字キーと画面ボタンを共通の発動処理へつなぎます。 -->

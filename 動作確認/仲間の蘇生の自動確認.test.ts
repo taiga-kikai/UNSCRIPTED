@@ -75,3 +75,11 @@ test('NPC1人が蘇生サークルにいれば他のNPCは攻撃を続け、死�
 test('主人公が付き添う棺桶へNPCは集まらず、同じ担当がサークルを離れたら救助へ切り替わる',()=>{const g=new Battle({...room(),knights:[{x:440,y:304},{x:500,y:304}],slimes:[{x:540,y:304}]},{...balance,slimeHp:10000,slimeSpeed:0},()=>.5);for(const k of g.knights)k.rescued=true;g.knights[0].hp=0;g.slimes[0].phase='recover';g.slimes[0].until=999999;g.step(50,idle);assert.equal(g.revivals[0].helper,'player');assert.equal(g.knights[1].reviveTarget,undefined);assert.equal(g.knights[1].targetId,g.slimes[0].id);g.player.x=1000;g.step(50,idle);assert.equal(g.knights[1].reviveTarget,'knight:'+g.knights[0].id);});
 // 複数の棺桶がある場合も、各担当が分かれ、同じ人へ重複依頼しないようにします。
 test('複数の棺桶には別のNPCを1人ずつ割り当てる',()=>{const g=new Battle({...room(),knights:[{x:700,y:304},{x:440,y:304},{x:720,y:304}]},balance);for(const k of g.knights)k.rescued=true;g.player.hp=0;g.knights[0].hp=0;g.step(50,idle);assert.equal(g.knights[1].reviveTarget,'player');assert.equal(g.knights[2].reviveTarget,'knight:'+g.knights[0].id);assert.equal(g.revivals.length,2);});
+// 世界の消去の安全円内でも、救助担当の情報と5秒の蘇生を継続します。
+test('世界の消去の予兆中も安全円内の仲間が主人公を蘇生できる',()=>{
+ const game=new Battle(room(),balance),helper=game.knights[0];helper.rescued=true;game.player.hp=0;
+ // 敵の攻撃処理は進めず、本物の安全円回避と蘇生処理の組み合わせを確認します。
+ game.slimes.push({id:999,x:700,y:304,hp:100,phase:'warning',until:999999,blast:{x:420,y:304},flashUntil:0,finalBoss:{pattern:4,introComplete:true}} as any);
+ for(let i=0;i<100;i++){(game as any).advanceKnights(50);(game as any).advanceRevivals(50);if(i===49)assert.equal(game.revivals[0].progressMs,2500);}
+ assert.ok(game.player.hp>0);assert.equal(game.revivals.length,0);
+});

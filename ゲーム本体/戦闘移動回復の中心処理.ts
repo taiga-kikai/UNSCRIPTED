@@ -824,6 +824,8 @@ export class Battle {
       if(this.echoCompanionsSheltered)continue;
       // 最初に2マスへ近づいた一度だけ救出し、その後は距離が離れても仲間状態を維持します。
       const distance = Math.hypot(knight.x - this.player.x, knight.y - this.player.y), roam = this.balance.knightRoamTiles * 32; if (!knight.rescued && distance <= this.balance.knightRescueTiles * 32 && lineClear(this.room, knight, this.player)) { knight.rescued = true; this.skillMessage = allyProfile(knight.job, this.balance).name + 'を救出！ 仲間になりました（FFあり）'; this.skillMessageUntil = this.elapsed + 3000; this.comments.add(this.skillMessage,this.elapsed); } if (!knight.rescued) continue;
+      // 安全円への退避で処理を切り上げても、蘇生担当を保持します。範囲外へ離れた場合は従来どおり進捗をリセットします。
+      knight.reviveTarget=reviveAssignments.get(knight.id);
       // 新しい図形から逃げる間も、僧侶の回復や防御強化と即蘇生は使います。
       if(this.evadeEchoDuel(knight,dt)){this.advanceAllySkills(knight,knight.job!=='dancer'&&knight.job!=='gambler');this.instantRevive(knight);knight.charge=undefined;knight.dance=undefined;this.attackWarnings=this.attackWarnings.filter(w=>w.ownerId!==knight.id);continue;}
       // ボスの対策技からは、攻撃中でも構えを解いて生存を優先します。

@@ -688,7 +688,7 @@ export class Battle {
   // 生存するパーティーを、最大HPとともにまとめます。単体回復ではステルスを除外できます。
   private livingParty(includeStealth = true) { return [...(this.player.hp > 0 && (includeStealth || this.elapsed >= this.player.stealthUntil) ? [{ point: this.player, maxHp: this.stats.maxHp }] : []), ...this.knights.filter(member => member.rescued && member.hp > 0 && (includeStealth || this.elapsed >= member.stealthUntil)).map(member => ({ point: member, maxHp: knightStats(member.level, this.balance, member.job).maxHp }))]; }
   // 回復量を最大HPまでに制限し、回復した量だけ文字で知らせます。
-  private healMember(point: Point & { hp: number }, maxHp: number, power: number): void { if (point.hp <= 0) return; const heal = this.room.echoBoss ? echoHealing(point, maxHp, power, this.elapsed) : Math.max(0, Math.min(maxHp - point.hp, power)); point.hp += heal; if (heal > 0) { this.combatTexts.push({ ...point, y: point.y - 65, id: ++this.textId, text: '+' + Number(heal.toFixed(1)) + ' HP', color: '#9cefae', started: this.elapsed, until: this.elapsed + 900 }); if (point === this.player) this.log({ kind: 'heal', amount: heal }); } }
+  private healMember(point: Point & { hp: number }, maxHp: number, power: number): void { if (point.hp <= 0) return; const heal = this.room.echoBoss ? echoHealing(point, maxHp, power, this.elapsed,!!this.echoDuel) : Math.max(0, Math.min(maxHp - point.hp, power)); point.hp += heal; if (heal > 0) { this.combatTexts.push({ ...point, y: point.y - 65, id: ++this.textId, text: '+' + Number(heal.toFixed(1)) + ' HP', color: '#9cefae', started: this.elapsed, until: this.elapsed + 900 }); if (point === this.player) this.log({ kind: 'heal', amount: heal }); } }
   // 全員への再生は、指定間隔ごとに生存者を回復します。死亡者を復活させません。
   private advancePartyRegen(): void { const regen = this.partyRegen; if (!regen) return; while (regen.next <= this.elapsed && regen.next <= regen.until) { for (const member of this.livingParty()) this.healMember(member.point, member.maxHp, regen.power); regen.next += this.balance.supportRegenIntervalMs; } if (this.elapsed >= regen.until) this.partyRegen = undefined; }
   // 支援職の即蘇生は距離や壁を問わず、死亡者1人を全回復で起こします。
@@ -1236,7 +1236,7 @@ export class Battle {
     if(target.kind==='enemy')this.hit(member as Slime,power,0,false,'enemy');else if(target.kind==='player')this.hurtPlayer(power,false,source,hitFloor);else this.hurtKnight(member as Knight,power,false,source,hitFloor);
     if(duelHit&&counter)(member as Knight).hurtUntil=this.elapsed+this.balance.hurtInvincibleMs;
     // 回避・反射・被弾無敵では傷を増やさず、生存中の実被弾だけ蓄積します。
-    if(echoHit&&!this.echoDuel&&member.hp>0&&member.hp<before){const old=(member as Knight).echoWoundStacks??0;const stacks=addEchoWound(member as Knight,this.elapsed);if(old===0||old!==stacks&&stacks===3)this.comments.add('影の傷で回復が弱まっています！ 少しの間、攻撃を避けましょう！',this.elapsed,'dialogue','天使');}
+    if(echoHit&&member.hp>0&&member.hp<before){const old=(member as Knight).echoWoundStacks??0;const stacks=addEchoWound(member as Knight,this.elapsed,!!this.echoDuel);if(old===0||old!==stacks&&stacks===3)this.comments.add('影の傷で回復が弱まっています！ 少しの間、攻撃を避けましょう！',this.elapsed,'dialogue','天使');}
     if(ailment&&(member.hp<before||counter))this.applyStatus(target,ailment,source);
     // 回避・被弾無敵で防がれた糸は減速させません。
     if(web&&(member.hp<before||counter))this.applySlow(target,source);

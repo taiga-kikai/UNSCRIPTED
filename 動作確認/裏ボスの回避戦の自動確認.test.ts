@@ -134,3 +134,17 @@ test('同じレベル・剣・強化状態なら戦士の通常攻撃は騎士�
  const g=game(),boss=g.slimes[0],knight=g.knights[1],warrior=g.player;const wp=(g as any).allyAttack(warrior),kp=(g as any).allyAttack(knight);assert.ok(wp>kp);
  for(const phase of ['attack','opening'] as const){g.echoDuel!.phase=phase;const hp=boss.hp;(g as any).allyHit(warrior,boss,wp);const wd=hp-boss.hp;boss.hp=hp;(g as any).allyHit(knight,boss,kp);const kd=hp-boss.hp;assert.ok(wd>=kd);boss.hp=hp;}
 });
+// 裏ボスの実際の被弾入口から、本人だけに回復半減を付けます。
+import {echoWoundEffects} from '../ゲーム本体/旧仕様の影の傷と回復制限.ts';
+test('裏ボスの被弾で本人の回復が50％になり、再被弾は期限更新だけ、4秒回避で解除',()=>{
+ const g=game(),boss=g.slimes[0];g.elapsed=2000;g.player.hurtUntil=0;g.player.dodgeUntil=0;g.player.hp=g.stats.maxHp;
+ (g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);
+ assert.equal(g.player.echoWoundStacks,1);const hp=g.player.hp;
+ (g as any).healMember(g.player,g.stats.maxHp,20);assert.equal(g.player.hp-hp,10);
+ assert.ok(echoWoundEffects(g.player,g.elapsed,true)[0].label.includes('50％'));
+ g.elapsed+=1000;g.player.hurtUntil=0;(g as any).enemyContact({kind:'player'},1,boss.id,undefined,false,true);
+ assert.equal(g.player.echoWoundStacks,1);assert.equal(g.player.echoWoundUntil,g.elapsed+4000);
+ const ally=g.knights[0];ally.hp=50;const before=ally.hp;(g as any).healMember(ally,200,20);assert.equal(ally.hp-before,20);
+ g.elapsed+=4000;g.player.hp=20;(g as any).healMember(g.player,g.stats.maxHp,20);assert.equal(g.player.hp,40);
+ assert.equal(echoWoundEffects(g.player,g.elapsed,true).length,0);
+});

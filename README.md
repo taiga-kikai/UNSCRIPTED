@@ -15,7 +15,7 @@ PCのブラウザーでプレイできます。インストール不要。キー
 
 ## 📽️ [発表スライドを見る](https://docs.google.com/presentation/d/1dwEAKrP39ONkckPNsmp4tBnMPhdILrI_UhZotIancsg/preview)
 
-制作のきっかけ、実装の工夫、今後の展望をプレイ動画とともに紹介しています。
+制作のきっかけ、実装の工夫、今後の展望をプレイ動画とともに紹介しています。(個人開発)
 
 [![UNSCRIPTEDの発表スライドの表紙](プレゼン資料/スライドの表紙.png)](https://docs.google.com/presentation/d/1dwEAKrP39ONkckPNsmp4tBnMPhdILrI_UhZotIancsg/preview)
 
